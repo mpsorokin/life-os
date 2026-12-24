@@ -5,7 +5,7 @@ import { readPlanner } from './migrate.ts';
 import { openedBetween } from './skills.ts';
 import type { Planner } from './types.ts';
 
-// null, пока ничего не меняли: тогда показываем пример от сегодняшнего дня.
+// null until the first change: then we show the example relative to today.
 const store = storedValue<Planner | null>('data', readPlanner);
 
 type Change = (planner: Planner) => Planner;
@@ -15,7 +15,7 @@ export const usePlanner = (today: string): Planner =>
 
 const read = () => store.get() ?? examplePlanner(toDay(new Date()));
 
-// Меняет планер и говорит, какие навыки открылись. `done` — что сказать ещё.
+// Changes the planner and announces opened skills. `done` is an extra message.
 export function changePlanner(change: Change, done = ''): void {
   const before = read();
   const after = change(before);
@@ -27,7 +27,7 @@ export function changePlanner(change: Change, done = ''): void {
   if (text) showToast(text);
 }
 
-// Удаление и другие правки, которые можно вернуть из сообщения внизу
+// Removals and other changes that can be undone from the toast
 export function changeWithUndo(change: Change, done: string): void {
   const before = store.get();
   store.set(change(read()));

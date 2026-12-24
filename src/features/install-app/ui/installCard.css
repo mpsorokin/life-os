@@ -17,7 +17,7 @@
   vertical-align: -0.15em;
 }
 
-/* Кнопка под текстом, крестик остаётся справа сверху */
+/* The button goes under the text, the cross stays at the top right */
 @media (max-width: 640px) {
   .install {
     grid-template-columns: auto minmax(0, 1fr) auto;

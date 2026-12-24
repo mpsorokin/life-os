@@ -17,7 +17,7 @@ import {
 } from '@/features/install-app/index.ts';
 import { reloadOnce } from '@/shared/lib/index.ts';
 
-// Файл старой версии уже удалён: открываем нужную страницу заново, в новой версии.
+// The old version's file is gone: reopen the requested page in the new version.
 window.addEventListener('vite:preloadError', (event) => {
   const next = router.state.navigation.location;
   if (reloadOnce(next && router.createHref(next))) event.preventDefault();

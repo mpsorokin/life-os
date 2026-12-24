@@ -6,13 +6,13 @@ import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { minimal2023Preset } from '@vite-pwa/assets-generator/config';
 
-// Показана внизу «Сегодня»; номер повышает хук post-commit.
+// Shown at the bottom of Today; the post-commit hook bumps it.
 const { version } = JSON.parse(readFileSync('package.json', 'utf8')) as {
   version: string;
 };
 
-// Фон иконки залит до краёв, а рисунок лежит в безопасной зоне,
-// поэтому дополнительные поля для Android и iOS не нужны.
+// The icon background is full-bleed and the drawing sits in the safe zone,
+// so Android and iOS need no extra padding.
 const opaque = { padding: 0, resizeOptions: { background: '#b8432b' } };
 const iconPreset = {
   ...minimal2023Preset,
@@ -20,8 +20,8 @@ const iconPreset = {
   apple: { ...minimal2023Preset.apple, ...opaque },
 };
 
-// Адреса в манифесте относительные: сайт лежит в подпапке GitHub Pages.
-// Картинки ярлыков и снимки делает `npm run pwa-images`.
+// Manifest URLs are relative: the site lives in a GitHub Pages subfolder.
+// `npm run pwa-images` makes the shortcut icons and screenshots.
 const shortcut = (name: string, path: string) => ({
   name,
   url: path,
@@ -44,11 +44,11 @@ const screenshot = (
 export default defineConfig({
   plugins: [
     react(),
-    // React Compiler сам кеширует компоненты: memo и useCallback вручную не пишем.
+    // React Compiler caches components: no manual memo or useCallback.
     babel({ presets: [reactCompilerPreset()] }),
     VitePWA({
       registerType: 'autoUpdate',
-      injectRegister: false, // регистрируем в src/app/main.tsx
+      injectRegister: false, // registered in src/app/main.tsx
       pwaAssets: {
         image: 'public/icon.svg',
         preset: iconPreset,
@@ -60,18 +60,18 @@ export default defineConfig({
         description: 'Личный планер на 2027 год',
         lang: 'ru',
         categories: ['productivity', 'lifestyle'],
-        // Без id: он считается от корня домена, и './' совпал бы с другими сайтами
-        // на том же github.io. По умолчанию это start_url, то есть /life-os/.
+        // No id: it resolves from the domain root, so './' would clash with other sites
+        // on the same github.io. The default is start_url, that is /life-os/.
         display: 'standalone',
         theme_color: '#eee3dd',
         background_color: '#f8f3f0',
-        // Меню по долгому нажатию на иконку
+        // The long-press menu of the icon
         shortcuts: [
-          shortcut('Неделя', 'week'),
+          shortcut('План', 'week'),
           shortcut('Привычки', 'habits'),
           shortcut('Зал', 'gym'),
         ],
-        // Окно установки в Chrome. В кеш service worker снимки не попадают.
+        // Chrome's install dialog. The service worker does not cache the screenshots.
         screenshots: [
           screenshot('today', 'narrow', 'Сегодня: план и привычки на день'),
           screenshot('week', 'narrow', 'Неделя: дела по дням'),
@@ -81,11 +81,11 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Открытая страница сразу под управлением service worker,
-        // поэтому работает без сети уже после первого захода.
+        // The open page is under service worker control at once,
+        // so it works offline right after the first visit.
         clientsClaim: true,
-        // Шрифты: только кириллица и латиница.
-        // Без webmanifest: плагин добавляет его сам, а повтор ломает установку.
+        // Fonts: Cyrillic and Latin only.
+        // No webmanifest: the plugin adds it itself, and a duplicate breaks the install.
         globPatterns: [
           '**/*.{js,css,html,svg,png,ico}',
           '**/*-{cyrillic,latin}-*.woff2',
@@ -97,12 +97,12 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
-  // Иначе dev-сервер разбирает и HTML прототипа в reference/.
+  // Otherwise the dev server also scans the prototype's HTML in reference/.
   optimizeDeps: { entries: ['index.html'] },
   build: {
     rollupOptions: {
       output: {
-        // React меняется редко: в своём файле он не скачивается заново с каждой версией.
+        // React rarely changes: in its own chunk it is not downloaded again with every version.
         manualChunks: (id) =>
           /[\\/]node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/.test(
             id,

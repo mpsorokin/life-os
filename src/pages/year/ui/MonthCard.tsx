@@ -13,7 +13,7 @@ import {
 interface Props {
   planner: Planner;
   year: number;
-  month: number; // 0 = январь
+  month: number; // 0 = January
   today: string;
   only: string | undefined;
 }

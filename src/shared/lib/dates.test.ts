@@ -4,6 +4,8 @@ import {
   dayAndMonth,
   isDay,
   monthName,
+  monthStart,
+  monthWeeks,
   toDay,
   weekOf,
   weekdayName,
@@ -34,7 +36,7 @@ describe('dates', () => {
   });
 
   it('начинает неделю с понедельника', () => {
-    const week = weekOf('2027-01-03'); // воскресенье
+    const week = weekOf('2027-01-03'); // Sunday
     expect(week[0]).toBe('2026-12-28');
     expect(week[6]).toBe('2027-01-03');
     expect(weekdayOf('2027-01-03')).toBe(7);
@@ -51,5 +53,15 @@ describe('dates', () => {
     expect(isDay('2027-02-28')).toBe(true);
     for (const bad of [null, '', '2027-02-30', '2027-13-01', '27-1-1', 'x'])
       expect(isDay(bad)).toBe(false);
+  });
+
+  it('листает месяцы через год и собирает недели месяца', () => {
+    expect(monthStart('2026-12-31', 1)).toBe('2027-01-01');
+    expect(monthStart('2027-01-31', -1)).toBe('2026-12-01');
+    const december = monthWeeks('2026-12-24');
+    expect(december).toHaveLength(5);
+    expect(december[0]?.[0]).toBe('2026-11-30');
+    expect(december.at(-1)?.at(-1)).toBe('2027-01-03');
+    expect(monthWeeks('2027-02-10')).toHaveLength(4); // Monday to Sunday exactly
   });
 });

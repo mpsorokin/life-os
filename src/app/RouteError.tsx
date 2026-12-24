@@ -2,8 +2,8 @@ import { useEffect } from 'react';
 import { useRouteError } from 'react-router';
 import { isChunkLoadError, reloadOnce } from '@/shared/lib/index.ts';
 
-// Вместо страницы, которая не загрузилась. Если вышла новая версия,
-// страница перезагрузится сама.
+// Shown instead of a page that failed to load. If a new version is out,
+// the page reloads itself.
 export default function RouteError() {
   const error = useRouteError();
   useEffect(() => {

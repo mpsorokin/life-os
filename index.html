@@ -8,17 +8,20 @@
     />
     <meta name="theme-color" content="#eee3dd" />
     <script>
-      // Тема до первой отрисовки, чтобы экран не мигал (src/app/theme.ts)
+      // Set the theme before the first paint so the screen does not flash (src/app/theme.ts)
       (() => {
         let theme;
+        let accent;
         try {
           theme = JSON.parse(localStorage.getItem('planner:theme'));
+          accent = JSON.parse(localStorage.getItem('planner:accent'));
         } catch {}
         const dark =
           theme === 'dark' ||
           (theme !== 'light' &&
             matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        if (accent) document.documentElement.dataset.accent = accent;
         if (dark)
           document.querySelector('meta[name="theme-color"]').content =
             '#2b211c';

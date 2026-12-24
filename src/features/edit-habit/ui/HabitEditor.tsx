@@ -2,12 +2,13 @@ import { useState, type SubmitEvent } from 'react';
 import {
   changePlanner,
   changeWithUndo,
+  COLORS,
   removeHabit,
   saveHabit,
 } from '@/entities/planner/index.ts';
 import { uid, useStoredValue, WEEKDAY_LABELS } from '@/shared/lib/index.ts';
 import { Dialog } from '@/shared/ui/index.ts';
-import { editedHabit, HABIT_COLORS, type HabitDraft } from '../model.ts';
+import { editedHabit, type HabitDraft } from '../model.ts';
 
 const close = () => editedHabit.set(null);
 
@@ -98,7 +99,7 @@ function HabitForm({ draft }: { draft: HabitDraft }) {
       <fieldset>
         <legend>Цвет</legend>
         <div className="accents">
-          {HABIT_COLORS.map(([label, value]) => (
+          {COLORS.map(([label, value]) => (
             <button
               type="button"
               key={value}

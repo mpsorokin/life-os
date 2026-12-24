@@ -1,5 +1,5 @@
-// Дата в планере — локальный день пользователя строкой YYYY-MM-DD.
-// toISOString() здесь нельзя: он переводит в UTC, и вечером или ночью день съезжает.
+// A date in the planner is the user's local day as a YYYY-MM-DD string.
+// No toISOString() here: it converts to UTC, so the day shifts in the evening or at night.
 const pad = (n: number) => String(n).padStart(2, '0');
 
 export const toDay = (d: Date) =>
@@ -24,7 +24,7 @@ export function addDays(day: string, n: number): string {
 export const daysBetween = (from: string, to: string) =>
   Math.round((fromDay(to).getTime() - fromDay(from).getTime()) / 864e5);
 
-// 1 = понедельник, 7 = воскресенье
+// 1 = Monday, 7 = Sunday
 export const weekdayOf = (day: string) => ((fromDay(day).getDay() + 6) % 7) + 1;
 
 export const weekOf = (day: string) =>
@@ -64,6 +64,21 @@ const MONTHS = [
 
 export const monthName = (day: string) =>
   MONTHS[fromDay(day).getMonth()]?.[0] ?? '';
+
+// First day of the month, `offset` months away
+export function monthStart(day: string, offset = 0): string {
+  const d = fromDay(day);
+  return toDay(new Date(d.getFullYear(), d.getMonth() + offset, 1));
+}
+
+// All weeks that touch the month, Monday to Sunday
+export function monthWeeks(day: string): string[][] {
+  const weeks: string[][] = [];
+  const next = monthStart(day, 1);
+  for (let d = weekOf(monthStart(day))[0]; d && d < next; d = addDays(d, 7))
+    weeks.push(weekOf(d));
+  return weeks;
+}
 
 // «24 декабря»
 export const dayAndMonth = (day: string) => {

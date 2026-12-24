@@ -14,7 +14,7 @@ import {
 } from '@/shared/lib/index.ts';
 import { color, Icon } from '@/shared/ui/index.ts';
 
-// Быстрый ввод дела с любой страницы. Ctrl+K или ⌘K ставит курсор сюда.
+// Quick task entry from any page. Ctrl+K or ⌘K focuses it.
 export default function QuickAdd() {
   const [text, setText] = useState('');
   const input = useRef<HTMLInputElement>(null);

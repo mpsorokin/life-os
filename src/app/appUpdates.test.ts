@@ -7,7 +7,7 @@ it('новая версия открывается со следующей ст�
   const router = createMemoryRouter([{ path: '/' }, { path: '/week' }]);
   const go = vi.fn();
   loadNextPageInFull(router, go);
-  await router.navigate('/?day=2027-01-05'); // тот же экран, другой день
+  await router.navigate('/?day=2027-01-05'); // same screen, another day
   expect(go).not.toHaveBeenCalled();
   await router.navigate('/week');
   await router.navigate('/');

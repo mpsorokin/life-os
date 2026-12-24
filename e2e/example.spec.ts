@@ -14,7 +14,7 @@ test('пример подписан, отметки сохраняются', asy
   await expect(page.getByText('24%')).toBeVisible();
 
   await page.getByRole('checkbox', { name: 'Забрать посылку' }).click();
-  await page.getByRole('button', { name: 'Готово' }).click(); // главное дело
+  await page.getByRole('button', { name: 'Готово' }).click(); // the main task
   await page.getByRole('button', { name: 'Вода: больше' }).click();
   await page.reload();
   await expect(page.getByText('Осталось 2 дела. По одному.')).toBeVisible();
@@ -46,7 +46,7 @@ test('тема идёт за системой, пока её не выбрали
   await page.reload();
   expect(await theme(page)).toBe('light');
 
-  await button.click(); // снова как в системе
+  await button.click(); // follows the system again
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(button).toHaveAttribute('aria-pressed', 'false');
   expect(await theme(page)).toBe('light');

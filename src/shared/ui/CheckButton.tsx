@@ -6,7 +6,7 @@ interface Props {
   onToggle: () => void;
 }
 
-// Кружок 28px, область нажатия 44px. Цвет берёт у родителя с классом tinted.
+// 28px circle, 44px tap target. Takes its colour from a parent with class `tinted`.
 export function CheckButton({ checked, label, onToggle }: Props) {
   return (
     <button

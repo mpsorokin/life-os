@@ -1,4 +1,4 @@
-// Деревья навыков из reference/prototype/skills.js
+// Skill trees from reference/prototype/skills.js
 import type { Tree } from './types.ts';
 
 export const EXAMPLE_TREES: Tree[] = [

@@ -89,7 +89,7 @@
   font-weight: 650;
 }
 
-/* Вес */
+/* Weight */
 .weight {
   display: flex;
   gap: 26px;
@@ -189,7 +189,7 @@
   background: var(--accent-ink);
 }
 
-/* Тренировка */
+/* Workout */
 .gym-start {
   display: grid;
   justify-items: start;

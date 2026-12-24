@@ -5,12 +5,13 @@ import {
   usePlanner,
 } from '@/entities/planner/index.ts';
 import { newTask, TaskItem } from '@/features/edit-task/index.ts';
+import { FocusCard } from '@/features/focus-timer/index.ts';
 import { InstallCard } from '@/features/install-app/index.ts';
 import { appVersion } from '@/shared/config/index.ts';
 import { useDayParam } from '@/shared/lib/index.ts';
 import { Icon } from '@/shared/ui/index.ts';
 import DayHero from './DayHero.tsx';
-import DayLine from './DayLine.tsx';
+import DayRibbon from './DayRibbon.tsx';
 import DaySummary from './DaySummary.tsx';
 import HabitList from './HabitList.tsx';
 import Interview from './Interview.tsx';
@@ -35,7 +36,7 @@ export default function TodayPage() {
         />
         <DaySummary planner={planner} day={day} today={today} />
       </div>
-      <DayLine tasks={tasks} now={now} isToday={day === today} />
+      <DayRibbon tasks={tasks} day={day} now={now} isToday={day === today} />
       <div className="today-cards">
         <section className="card">
           <div className="card-top">
@@ -56,6 +57,7 @@ export default function TodayPage() {
         </section>
         <HabitList planner={planner} day={day} today={today} />
         <div className="today-side">
+          <FocusCard planner={planner} today={today} />
           <Unlocks
             planner={planner}
             tasks={tasks}

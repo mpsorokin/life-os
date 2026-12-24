@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
-// Текущее время, обновляется раз в 30 секунд и при возврате в приложение:
-// открытый с вечера планер утром показывает новый день.
+// Current time, updated every 30 seconds and on return to the app:
+// a planner left open overnight shows the new day in the morning.
 export function useNow(): Date {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {

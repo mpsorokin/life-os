@@ -23,7 +23,7 @@
   font-size: 13px;
 }
 
-/* Итог дня */
+/* Day summary */
 .summary-ring {
   display: grid;
   place-content: center;
@@ -75,7 +75,7 @@
   margin-top: 6px;
 }
 
-/* Может открыться */
+/* May open today */
 .unlocks li {
   display: flex;
   align-items: center;
@@ -110,7 +110,7 @@
   font-weight: 530;
 }
 
-/* Записка о собеседовании */
+/* Interview note */
 .note {
   position: relative;
   margin-top: 8px;

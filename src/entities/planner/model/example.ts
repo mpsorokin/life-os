@@ -1,13 +1,14 @@
-// Вымышленные данные из прототипа (demo() в reference/prototype/lib.js).
-// Даты считаются от сегодняшнего дня, поэтому пример всегда свежий.
+// Made-up data from the prototype (demo() in reference/prototype/lib.js).
+// Dates are relative to today, so the example is always fresh.
 import { addDays, weekdayOf } from '@/shared/lib/index.ts';
 import { EXAMPLE_TREES } from './exampleTrees.ts';
-import type { Direction, Habit, Planner, Task } from './types.ts';
+import { goalYear } from './goals.ts';
+import type { Direction, Goal, Habit, Planner, Task } from './types.ts';
 
 const DAYS = 80;
 const EVERY_DAY = [1, 2, 3, 4, 5, 6, 7];
 
-// Число от 0 до 1, одинаковое для одного ключа: пример не меняется при перезагрузке.
+// A number from 0 to 1, stable per key: the example survives a reload unchanged.
 function chance(key: string): number {
   let h = 2166136261;
   for (const c of key) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
@@ -58,6 +59,7 @@ function exampleTasks(today: string): Task[] {
   return [
     task('a', 0, '09:00', 'Повторить замыкания и this', 'front', done),
     task('b', 0, '12:30', 'Решить 3 задачи на префиксные суммы', 'alg', {
+      minutes: 90,
       ...step('arrays', 1),
       main: true,
     }),
@@ -69,9 +71,12 @@ function exampleTasks(today: string): Task[] {
       'front',
       step('ts', 1),
     ),
-    task('d', 0, '19:00', 'Тренировка: верх тела', 'gym', step('pullups', 1)),
+    task('d', 0, '19:00', 'Тренировка: верх тела', 'gym', {
+      ...step('pullups', 1),
+      minutes: 75,
+    }),
     task('e', 0, null, 'Забрать посылку', 'life'),
-    task('f', 1, '11:00', 'Созвон с рекрутером', 'life'),
+    task('f', 1, '11:00', 'Созвон с рекрутером', 'life', { minutes: 30 }),
     task(
       'g',
       1,
@@ -98,6 +103,45 @@ function exampleTasks(today: string): Task[] {
   ];
 }
 
+function exampleGoals(today: string): Goal[] {
+  const goal = (
+    id: string,
+    title: string,
+    why: string,
+    color: string,
+    steps: [text: string, month: number | null, done?: boolean][],
+  ): Goal => ({
+    id,
+    year: goalYear(today),
+    title,
+    why,
+    color,
+    steps: steps.map(([text, month, done = false], i) => ({
+      id: `${id}-${i}`,
+      text,
+      month,
+      done,
+    })),
+  });
+  return [
+    goal('g1', 'Работа фронтендером', 'Делать то, что нравится', '#6b45b8', [
+      ['Обновить резюме', 1, true],
+      ['Пройти пять собеседований', 3],
+      ['Получить предложение', 5],
+    ]),
+    goal('g2', 'Пробежать 10 км', 'Чувствовать себя сильным', '#22604f', [
+      ['Бегать три раза в неделю', 2],
+      ['Записаться на забег', 4],
+      ['Забег', 6],
+    ]),
+    goal('g3', 'Прочитать 24 книги', 'По две в месяц', '#a8701a', [
+      ['Составить список', 1, true],
+      ['Дочитать шестую', 3],
+      ['Дочитать двенадцатую', null],
+    ]),
+  ];
+}
+
 export function examplePlanner(today: string): Planner {
   const habits = exampleHabits(addDays(today, -DAYS));
   const planner: Planner = {
@@ -110,6 +154,8 @@ export function examplePlanner(today: string): Planner {
     weights: {},
     workouts: [],
     trees: EXAMPLE_TREES,
+    goals: exampleGoals(today),
+    focus: [{ id: 'f1', date: today, minutes: 25 }],
   };
 
   for (let ago = DAYS; ago >= 0; ago--) {
@@ -148,8 +194,8 @@ export function examplePlanner(today: string): Planner {
   return planner;
 }
 
-// Записи примера узнаём по коротким id, у своих записей они длинные.
-const isExampleId = (id: string) => /^([a-o]|d\d+)$/.test(id);
+// Example entries have short ids, the user's own entries have long ones.
+const isExampleId = (id: string) => /^([a-o]|[dfg]\d+)$/.test(id);
 
 const EXAMPLE_STEPS = new Set(
   EXAMPLE_TREES.flatMap((t) =>
@@ -157,8 +203,8 @@ const EXAMPLE_STEPS = new Set(
   ),
 );
 
-// Чистый старт: вымышленные дела, тренировки и отметки уходят, свои дела
-// и тренировки остаются. Привычки и дерево тоже остаются, как заготовка.
+// Clean start: made-up tasks, workouts and marks go away, the user's own tasks
+// and workouts stay. Habits and trees stay too, as a starting point.
 export const cleanStart = (planner: Planner, today: string): Planner => ({
   example: false,
   workoutGoal: planner.workoutGoal,
@@ -168,6 +214,8 @@ export const cleanStart = (planner: Planner, today: string): Planner => ({
   marks: {},
   weights: {},
   workouts: planner.workouts.filter((w) => !isExampleId(w.id)),
+  goals: planner.goals.filter((g) => !isExampleId(g.id)),
+  focus: planner.focus.filter((f) => !isExampleId(f.id)),
   trees: planner.trees.map((tree) => ({
     ...tree,
     skills: tree.skills.map((skill) => ({

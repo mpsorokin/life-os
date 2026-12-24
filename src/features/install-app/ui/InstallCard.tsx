@@ -9,7 +9,7 @@ import {
 } from '../model.ts';
 import './installCard.css';
 
-// Где браузер умеет ставить сам, показываем кнопку, на iPhone и iPad — шаги.
+// A button where the browser can install by itself, steps on iPhone and iPad.
 export function InstallCard() {
   const offer = useStoredValue(offerStore);
   const dismissed = useStoredValue(dismissedStore);

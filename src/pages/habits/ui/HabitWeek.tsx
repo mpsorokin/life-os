@@ -16,7 +16,7 @@ interface Props {
   today: string;
 }
 
-// Сетка, а не <table>: на телефоне название привычки встаёт над её днями.
+// A grid, not a <table>: on a phone the habit name sits above its days.
 export default function HabitWeek({ planner, days, today }: Props) {
   const cell = (habit: Habit, day: string) => {
     const value = markOf(planner, habit, day);

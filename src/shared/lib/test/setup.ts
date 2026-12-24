@@ -1,4 +1,4 @@
-// Только для тестов: каждый начинается с пустой памяти и пустой страницы.
+// Tests only: each one starts with empty storage and an empty page.
 import { cleanup } from '@testing-library/react';
 import { afterEach, beforeEach } from 'vitest';
 

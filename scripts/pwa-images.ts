@@ -1,6 +1,6 @@
-// Картинки для манифеста (vite.config.ts): снимки для окна установки и значки ярлыков.
-// Запуск: `npm run build && npm run pwa-images`, результат в public/ закоммитить.
-// На снимках встроенный пример, личных данных в них нет.
+// Manifest images (vite.config.ts): install dialog screenshots and shortcut icons.
+// Run `npm run build && npm run pwa-images`, then commit the result in public/.
+// The screenshots show the built-in example, no personal data.
 import { chromium } from '@playwright/test';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -9,7 +9,7 @@ import { preview, runnerImport } from 'vite';
 const PORT = 4174;
 const NOW = new Date('2027-01-13T10:30:00');
 
-// Имя файла и адрес раздела → значок из меню
+// File name and section path → menu icon
 const SHORTCUTS = { week: 'calendar-days', habits: 'repeat', gym: 'dumbbell' };
 
 const { module: icons } = await runnerImport<{
@@ -48,7 +48,7 @@ async function screenshots(
   await page.close();
 }
 
-// Android обрезает значок до круга, поэтому рисунок держим в середине.
+// Android crops the icon to a circle, so the drawing stays in the middle.
 async function shortcutIcons() {
   const page = await browser.newPage({ viewport: { width: 192, height: 192 } });
   for (const [name, icon] of Object.entries(SHORTCUTS)) {

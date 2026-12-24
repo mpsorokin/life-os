@@ -7,7 +7,7 @@ interface Props {
   children: ReactNode;
 }
 
-// Окно поверх страницы. Закрывается по Esc, крестику и нажатию мимо.
+// A modal dialog. Closes on Esc, on the cross and on a click outside.
 export function Dialog({ title, onClose, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();

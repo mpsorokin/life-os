@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// На каждой странице добавляем своё, правим и проверяем после перезагрузки.
+// On every page: add an entry, edit it and check it after a reload.
 const errors: string[] = [];
 test.beforeEach(async ({ page }) => {
   errors.length = 0;
@@ -52,7 +52,7 @@ test('дело на день недели и перетаскивание в «�
     .getByRole('listitem')
     .filter({ hasText: 'Купить билеты' });
   await expect(task).toBeVisible();
-  if (isMobile) return; // на телефоне день меняют в окне дела
+  if (isMobile) return; // e2e/drag.spec.ts drags with a finger
   const inbox = day(page, 'Без даты');
   await task.dragTo(inbox);
   await expect(inbox.getByText('Купить билеты')).toBeVisible();

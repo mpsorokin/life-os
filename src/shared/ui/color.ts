@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 
-// Цвет и доля для CSS: --c и --p
+// Colour and share for CSS: --c and --p
 export const color = (c: string, share?: number) =>
   ({
     '--c': c,

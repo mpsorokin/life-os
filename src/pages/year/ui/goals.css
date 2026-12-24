@@ -1,0 +1,133 @@
+.goals {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 390px), 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.goals-empty {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--soft);
+}
+
+.goals-empty .icon {
+  font-size: 24px;
+}
+
+.goal {
+  background: linear-gradient(var(--c-wash), var(--card) 170px);
+}
+
+.goal .hand {
+  color: var(--c-ink);
+  font-size: 24px;
+}
+
+.goal .card-top h2 {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.goal-share {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.goal-share i {
+  flex: 1;
+  height: 7px;
+  border-radius: 99px;
+  background: linear-gradient(var(--c-ink) 0 0) no-repeat 0 / var(--p) 100%
+    var(--c-fill);
+}
+
+.goal li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 52px;
+  border-bottom: 1px solid var(--line);
+}
+
+.goal-step {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 0 6px 10px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.goal-step small {
+  display: block;
+  margin-top: 2px;
+  color: var(--soft);
+  font-size: 13.5px;
+}
+
+.goal [data-done] .goal-step span {
+  color: var(--soft);
+  text-decoration: line-through;
+}
+
+.goal select {
+  height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--c-wash);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+
+.goal li .icon-button {
+  margin-right: -6px;
+}
+
+.goal form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+  color: var(--soft);
+}
+
+.goal form input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+}
+
+.goal form:focus-within {
+  border-radius: 12px;
+  box-shadow: 0 0 0 3px var(--accent-ink);
+  padding-inline: 10px;
+}
+
+/* On a phone the step text gets its own line */
+@media (max-width: 640px) {
+  .goal li {
+    flex-wrap: wrap;
+    padding-bottom: 8px;
+  }
+
+  .goal-step {
+    flex-basis: calc(100% - 60px);
+  }
+
+  .goal select {
+    margin: 0 auto 0 40px;
+  }
+}

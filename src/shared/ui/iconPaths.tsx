@@ -1,4 +1,4 @@
-// Иконки Lucide (ISC), те же, что в прототипе
+// Lucide icons (ISC), the same as in the prototype
 import type { ReactNode } from 'react';
 
 export const ICONS = {
@@ -470,11 +470,35 @@ export const ICONS = {
       <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
     </>
   ),
+  play: (
+    <>
+      <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />
+    </>
+  ),
+  pause: (
+    <>
+      <rect x="14" y="3" width="5" height="18" rx="1" />
+      <rect x="5" y="3" width="5" height="18" rx="1" />
+    </>
+  ),
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 6v6l4 2" />
+    </>
+  ),
+  'triangle-alert': (
+    <>
+      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+      <path d="M12 9v4" />
+      <path d="M12 17h.01" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof ICONS;
 
-// Из них выбирают значок навыка
+// The set a skill icon is picked from
 export const SKILL_ICONS: IconName[] = [
   'code-xml',
   'monitor-smartphone',

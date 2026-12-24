@@ -31,6 +31,13 @@ it('переносит данные версии 0.1', () => {
   expect(next?.weights).toEqual(planner.weights);
 });
 
+it('добавляет цели и фокус к данным версии 0.3', () => {
+  const next = readPlanner({ ...planner, goals: undefined, focus: undefined });
+  expect(next?.goals).toEqual([]);
+  expect(next?.focus).toEqual([]);
+  expect(next?.tasks).toEqual(planner.tasks);
+});
+
 it('не принимает чужое', () => {
   for (const raw of [null, 1, [], {}, { tasks: [], habits: [] }])
     expect(readPlanner(raw)).toBeNull();

@@ -4,7 +4,7 @@ import { toastStore } from './toastStore.ts';
 
 const SHOW_MS = 10_000;
 
-// Сообщение внизу экрана: что произошло и, если можно, «Вернуть».
+// A message at the bottom: what happened and, if possible, an undo button.
 export function Toast() {
   const message = useStoredValue(toastStore);
   useEffect(() => {

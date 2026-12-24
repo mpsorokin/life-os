@@ -4,7 +4,7 @@
   margin: 12px 0 6px;
 }
 
-/* Заливка слева показывает долю сделанного */
+/* The fill from the left shows the share done */
 .habits li {
   display: flex;
   align-items: center;

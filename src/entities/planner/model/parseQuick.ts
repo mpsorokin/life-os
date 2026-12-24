@@ -1,4 +1,4 @@
-// Быстрый ввод: «зал вт 19:00», «созвон завтра в 11»
+// Quick entry: «зал вт 19:00», «созвон завтра в 11»
 import { addDays, weekdayOf } from '@/shared/lib/index.ts';
 import type { Direction } from './types.ts';
 

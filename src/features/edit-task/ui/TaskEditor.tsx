@@ -4,6 +4,8 @@ import {
   changeWithUndo,
   DIRECTION_IDS,
   DIRECTIONS,
+  lengthLabel,
+  minutesOf,
   removeTask,
   saveTask,
 } from '@/entities/planner/index.ts';
@@ -13,10 +15,17 @@ import { editedTask, type TaskDraft } from '../model.ts';
 
 const close = () => editedTask.set(null);
 
+const LENGTHS = [15, 30, 45, 60, 75, 90, 120, 180, 240];
+
 function TaskForm({ draft }: { draft: TaskDraft }) {
   const [task, setTask] = useState(draft);
   const patch = (change: Partial<TaskDraft>) => setTask({ ...task, ...change });
   const title = task.title.trim();
+  const minutes = minutesOf(task);
+  // A length set by dragging may not be in the list.
+  const lengths = LENGTHS.includes(minutes)
+    ? LENGTHS
+    : [...LENGTHS, minutes].sort((a, b) => a - b);
 
   const submit = (event: SubmitEvent) => {
     event.preventDefault();
@@ -41,6 +50,7 @@ function TaskForm({ draft }: { draft: TaskDraft }) {
         />
       </label>
       {task.step && <p className="muted">Закроет шаг навыка.</p>}
+      {task.goal && <p className="muted">Закроет шаг цели.</p>}
       <div className="form-pair">
         <label>
           День
@@ -66,6 +76,20 @@ function TaskForm({ draft }: { draft: TaskDraft }) {
           />
         </label>
       </div>
+      <label>
+        Сколько займёт
+        <select
+          disabled={!task.time}
+          value={minutes}
+          onChange={(event) => patch({ minutes: Number(event.target.value) })}
+        >
+          {lengths.map((length) => (
+            <option key={length} value={length}>
+              {lengthLabel(length)}
+            </option>
+          ))}
+        </select>
+      </label>
       <fieldset>
         <legend>Направление</legend>
         <div className="chips">
@@ -111,7 +135,7 @@ function TaskForm({ draft }: { draft: TaskDraft }) {
   );
 }
 
-// Одно окно на всё приложение: открывается через editTask() и newTask().
+// One dialog for the whole app: opened with editTask() and newTask().
 export function TaskEditor() {
   const draft = useStoredValue(editedTask);
   if (!draft) return null;

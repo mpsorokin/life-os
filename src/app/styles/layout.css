@@ -13,6 +13,10 @@
     max(40px, env(safe-area-inset-left));
 }
 
+[data-accent='violet'][data-theme='light'] .app {
+  --tint: #ece3fd;
+}
+
 .bar {
   position: relative;
   z-index: 5;
@@ -186,7 +190,7 @@
   flex: none;
 }
 
-/* Кружок 20px как в прототипе, область нажатия 44px */
+/* 20px circle as in the prototype, 44px tap target */
 .accents button {
   display: grid;
   place-items: center;
@@ -241,7 +245,7 @@
     gap: 8px;
   }
 
-  /* Подсказка на всю ширину экрана, а не под узким полем */
+  /* The hint spans the whole screen, not just the narrow field */
   .quick {
     position: static;
   }
@@ -265,7 +269,7 @@
     justify-content: space-between;
     padding: 6px;
     border: 1px solid #ffffff14;
-    background: #33231d;
+    background: var(--nav);
   }
 
   .main-nav a {
@@ -275,7 +279,7 @@
     gap: 3px;
     min-height: 54px;
     padding: 0 2px;
-    color: #e0cdc3;
+    color: var(--nav-ink);
     font-size: 12px;
     letter-spacing: -0.01em;
   }

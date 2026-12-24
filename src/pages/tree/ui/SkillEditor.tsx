@@ -14,7 +14,7 @@ import { Dialog, Icon, SKILL_ICONS } from '@/shared/ui/index.ts';
 interface Props {
   tree: Tree;
   skill?: Skill;
-  parent?: string; // из чего вырастет новый навык
+  parent?: string; // what the new skill grows from
   onClose: () => void;
   onSaved: (id: string) => void;
 }
@@ -36,7 +36,7 @@ export default function SkillEditor(props: Props) {
   );
   const patch = (change: Partial<Skill>) => setSkill({ ...skill, ...change });
 
-  // Навык не может требовать себя и то, что из него растёт.
+  // A skill cannot require itself or anything that grows from it.
   const below = descendantsOf(skill.id, tree.skills);
   const parents = tree.skills.filter(
     (s) => s.id !== skill.id && !below.has(s.id),

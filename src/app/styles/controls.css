@@ -25,7 +25,7 @@
   white-space: nowrap;
 }
 
-/* Галочка: кружок 28px, область нажатия 44px */
+/* Checkbox: 28px circle, 44px tap target */
 .check {
   display: grid;
   flex: none;
@@ -79,7 +79,7 @@ input[type='date'] {
   background: var(--c-ink);
 }
 
-/* Дело в списке */
+/* Task in a list */
 .task {
   display: flex;
   align-items: center;
@@ -126,7 +126,7 @@ input[type='date'] {
   text-decoration: line-through;
 }
 
-/* Кнопки */
+/* Buttons */
 .add {
   display: flex;
   align-items: center;
@@ -227,6 +227,76 @@ input[type='date'] {
 
 @media (max-width: 640px) {
   .segment button {
+    padding: 0 12px;
+  }
+}
+
+/* Switch between views of one page */
+.segment a {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 15px;
+  border-radius: 99px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.segment a:hover,
+.segment a[aria-current] {
+  background: var(--card);
+}
+
+/* Dragging */
+[data-drag] {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+[data-dragging],
+[data-dragging] * {
+  cursor: grabbing !important;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* A lifted card under the pointer, thick like a tile */
+.ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  max-width: 260px;
+  padding: 11px 16px;
+  overflow: hidden;
+  border: 1.5px solid var(--c-ink);
+  border-radius: 14px;
+  background: var(--c-fill);
+  box-shadow:
+    0 5px 0 color-mix(in oklab, var(--c) 70%, var(--card)),
+    0 22px 40px color-mix(in oklab, var(--c) 45%, transparent);
+  color: var(--ink);
+  font-weight: 560;
+  line-height: 1.25;
+  pointer-events: none;
+  rotate: -2.5deg;
+}
+
+.ghost small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 450;
+}
+
+@media (max-width: 640px) {
+  .segment a {
     padding: 0 12px;
   }
 }

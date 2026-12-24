@@ -37,6 +37,18 @@
 
 .week-day[data-over] {
   border: 2px solid var(--accent-ink);
+  box-shadow: 0 12px 34px color-mix(in oklab, var(--accent) 28%, transparent);
+  transform: translateY(-3px);
+}
+
+.week-day {
+  transition:
+    transform 0.16s ease-out,
+    box-shadow 0.16s ease-out;
+}
+
+.week-day .task[data-moving] {
+  opacity: 0.35;
 }
 
 .week-day > a,
@@ -73,13 +85,16 @@
 
 .week-day .task {
   border-color: color-mix(in oklab, var(--ink) 10%, transparent);
-  cursor: grab;
 }
 
 .week-day .task-title span,
 .week-day .add,
 .week-day .task[data-done] b {
   color: var(--note-ink);
+}
+
+.page-head h1::first-letter {
+  text-transform: uppercase;
 }
 
 .week-tip {

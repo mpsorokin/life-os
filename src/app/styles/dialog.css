@@ -39,7 +39,7 @@ dialog::backdrop {
   margin-bottom: 7px;
 }
 
-.dialog-body :is(input, textarea):not([type='checkbox']) {
+.dialog-body :is(input, textarea, select):not([type='checkbox']) {
   width: 100%;
   min-width: 0;
   height: 48px;
@@ -52,7 +52,7 @@ dialog::backdrop {
   font-size: 16px;
 }
 
-.dialog-body input:disabled {
+.dialog-body :is(input, select):disabled {
   opacity: 0.45;
 }
 

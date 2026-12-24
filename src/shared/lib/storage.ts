@@ -1,5 +1,5 @@
-// Единственное место, где приложение читает и пишет данные на устройстве.
-// Позже за этим же видом (get, set, subscribe) встанет Supabase.
+// The only place where the app reads and writes data on the device.
+// Later Supabase goes behind the same interface (get, set, subscribe).
 import { useSyncExternalStore } from 'react';
 
 const PREFIX = 'planner:';
@@ -10,7 +10,7 @@ export interface StoredValue<T> {
   subscribe: (listener: () => void) => () => void;
 }
 
-// `parse` проверяет сохранённое: там могут быть данные старой версии или мусор.
+// `parse` validates what is stored: it may be old-version data or garbage.
 export function storedValue<T>(
   key: string,
   parse: (raw: unknown) => T,
@@ -29,7 +29,7 @@ export function storedValue<T>(
   const notify = () => {
     for (const listener of listeners) listener();
   };
-  // Правка в другой вкладке
+  // A change made in another tab
   const onStorage = (event: StorageEvent) => {
     if (event.key !== fullKey && event.key !== null) return;
     current = undefined;
@@ -43,7 +43,7 @@ export function storedValue<T>(
       try {
         localStorage.setItem(fullKey, JSON.stringify(value));
       } catch {
-        // Память закрыта или заполнена: значение живёт до закрытия страницы.
+        // Storage is blocked or full: the value lives until the page is closed.
       }
       notify();
     },
@@ -59,7 +59,7 @@ export function storedValue<T>(
   };
 }
 
-// То же, но до закрытия страницы: открытое окно, сообщение внизу экрана.
+// The same, but only until the page is closed: an open dialog, a toast.
 export function memoryValue<T>(initial: T): StoredValue<T> {
   const listeners = new Set<() => void>();
   let current = initial;

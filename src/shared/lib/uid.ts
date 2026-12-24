@@ -1,5 +1,5 @@
-// randomUUID есть только на https и localhost, а телефон в домашней сети
-// открывает dev-сервер по http.
+// randomUUID exists only on https and localhost, while a phone on the home
+// network opens the dev server over http.
 export const uid = (): string =>
   window.isSecureContext
     ? crypto.randomUUID()

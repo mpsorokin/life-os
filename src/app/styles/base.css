@@ -1,4 +1,4 @@
-/* Значения из reference/prototype/styles.css */
+/* Values from reference/prototype/styles.css */
 :root {
   color-scheme: light;
   --ink: #2b211d;
@@ -17,7 +17,7 @@
   --note-ink: #5d463c;
   --note-hand: #22604f;
   --on-mark: #fff;
-  /* Сколько цвета направления остаётся в тексте, линиях и заливках */
+  /* How much of the direction colour stays in text, lines and fills */
   --keep: 100%;
   --wash: 10%;
   --fill: 26%;
@@ -27,9 +27,12 @@
   --day-b: #fcebcf;
   --day-c: #dcebe2;
   --day-d: #e9e1f0;
+  --life: #75628f;
+  --nav: #33231d;
+  --nav-ink: #e0cdc3;
 }
 
-/* Тёплая тёмная тема: те же оттенки, цвета направлений осветлены ради контраста */
+/* Warm dark theme: same hues, direction colours lightened for contrast */
 [data-theme='dark'] {
   color-scheme: dark;
   --ink: #f3e9e4;
@@ -58,7 +61,54 @@
   --day-d: #302a3a;
 }
 
-/* Элемент с цветом направления или привычки в --c */
+/* Violet recolours the whole planner, not just the accent: lavender by day, plum by night */
+[data-accent='violet'] {
+  --ink: #241a3a;
+  --soft: #675b80;
+  --line: #e9e1f6;
+  --page: #f6f2fd;
+  --page-top: #dfd4f7;
+  --shadow: 0 1px 2px #3a237012, 0 10px 28px #3a237012;
+  --field: #cbbce6;
+  --ring: #b9a7da;
+  --menu-ink: #4b3c70;
+  --note: #eadffb;
+  --note-ink: #4b3c70;
+  --note-hand: #5b3fa6;
+  --empty: #eee7fa;
+  --empty-line: #e3d9f4;
+  --day-a: #f8dcea;
+  --day-b: #fbebd2;
+  --day-c: #d9ebea;
+  --day-d: #e2d8fa;
+  --life: #a83f78;
+  --nav: #2a1b4d;
+  --nav-ink: #d9ccf2;
+}
+
+[data-accent='violet'][data-theme='dark'] {
+  --ink: #f7ebf7;
+  --soft: #c6abc8;
+  --line: #482a4c;
+  --card: #321637;
+  --page: #1c0a21;
+  --page-top: #3b1642;
+  --field: #6d4673;
+  --ring: #906699;
+  --menu-ink: #e6cfe8;
+  --note: #46214c;
+  --note-ink: #e6cfe8;
+  --note-hand: #cdb2f5;
+  --on-mark: #1c0a21;
+  --empty: #45254a;
+  --empty-line: #56325b;
+  --day-a: #4a1c3b;
+  --day-b: #45292c;
+  --day-c: #293046;
+  --day-d: #3b2159;
+}
+
+/* An element with a direction or habit colour in --c */
 .tinted {
   --c-ink: color-mix(in oklab, var(--c) var(--keep), #fff);
   --c-wash: color-mix(in oklab, var(--c) var(--wash), var(--card));

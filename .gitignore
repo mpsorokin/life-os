@@ -6,10 +6,13 @@ playwright-report/
 blob-report/
 *.log
 
-# Локальные ключи; в репозитории только пустой образец
+# Local keys; the repository holds only an empty sample
 .env*
 !.env.example
 
-# Состояние Supabase CLI
+# Supabase CLI state
 supabase/.temp/
 supabase/.branches/
+
+# Reference screenshots, local only
+/screens/

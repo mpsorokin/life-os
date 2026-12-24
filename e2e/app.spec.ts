@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// Любая ошибка на странице проваливает тест.
+// Any error on the page fails the test.
 const errors: string[] = [];
 test.beforeEach(async ({ page }) => {
   errors.length = 0;
@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text());
   });
-  // Поздний вечер в Москве: в UTC ещё другой час, а день должен быть местным.
+  // Late evening in Moscow: UTC is hours behind, but the day must be the local one.
   await page.clock.setFixedTime(new Date('2026-12-31T23:30:00+03:00'));
 });
 test.afterEach(() => expect(errors).toEqual([]));
@@ -65,7 +65,7 @@ test('смахивание листает неделю', async ({ page, isMobile
   await expect(page).toHaveURL(/day=2027-01-07/);
   await swipe(100, 300);
   await expect(heading(page, 'Добрый вечер')).toBeVisible();
-  await swipe(100, 120); // случайное движение пальца
+  await swipe(100, 120); // accidental finger movement
   await expect(heading(page, 'Добрый вечер')).toBeVisible();
 });
 
@@ -73,7 +73,7 @@ test('все разделы открываются и не шире экрана
   await page.goto('/');
   expect(await noSideScroll(page)).toBe(true);
   for (const [name, title] of [
-    ['Неделя', '28 декабря – 3 января'],
+    ['План', '28 декабря – 3 января'],
     ['Привычки', 'Привычки'],
     ['Зал', 'Зал и вес'],
     ['Дерево', 'Дерево'],
@@ -103,9 +103,32 @@ test('цвет сохраняется после перезагрузки', asyn
   );
 });
 
+test('фиолетовый меняет всю палитру, день и ночь', async ({ page }) => {
+  const pageColor = () =>
+    page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue('--page'),
+    );
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Фиалка' }).click();
+  expect(await pageColor()).toBe('#f6f2fd');
+  await page.getByRole('button', { name: 'Тёмная тема' }).click();
+  expect(await pageColor()).toBe('#1c0a21');
+  await page.reload();
+  expect(await pageColor()).toBe('#1c0a21');
+});
+
 test('цели нажатия не меньше 44px на телефоне', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'только телефон');
-  for (const path of ['/', '/week', '/habits', '/gym', '/tree', '/year']) {
+  for (const path of [
+    '/',
+    '/week',
+    '/week/month',
+    '/habits',
+    '/gym',
+    '/tree',
+    '/year',
+    '/year/goals',
+  ]) {
     await page.goto(path);
     await expect(page.locator('h1')).toBeVisible();
     const small = await page
@@ -113,7 +136,8 @@ test('цели нажатия не меньше 44px на телефоне', asy
       .evaluateAll((all) =>
         all
           .map((el) => ({ el, box: el.getBoundingClientRect() }))
-          // Семь дней на экране 390px: ширина дня около 44px.
+          // Seven days on a 390px screen: a day is about 44px wide.
+          .filter(({ box }) => box.width > 0) // hidden ones cannot be tapped
           .filter(({ box }) => box.height < 44 || box.width < 40)
           .map(
             ({ el, box }) =>

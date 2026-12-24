@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react';
+import { accentStore } from '@/app/accent.ts';
 import { storedValue } from '@/shared/lib/index.ts';
 
-// 'auto' — как в системе. Ключ и вид значения читает ещё и скрипт в index.html.
+// 'auto' follows the system. The script in index.html reads the same key and value.
 type Theme = 'auto' | 'light' | 'dark';
 
 const themeStore = storedValue<Theme>('theme', (raw) =>
@@ -25,7 +26,7 @@ function subscribe(listener: () => void): () => void {
 
 export const useIsDark = () => useSyncExternalStore(subscribe, isDark);
 
-// Если выбор совпал с системой, снова следуем за системой.
+// If the choice matches the system, go back to following the system.
 export function toggleTheme(): void {
   const dark = !isDark();
   if (dark === system.matches) themeStore.set('auto');
@@ -34,12 +35,17 @@ export function toggleTheme(): void {
 
 export function startTheme(): void {
   const apply = () => {
-    const dark = isDark();
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    const root = document.documentElement;
+    root.dataset.theme = isDark() ? 'dark' : 'light';
+    root.dataset.accent = accentStore.get();
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', dark ? '#2b211c' : '#eee3dd');
+      ?.setAttribute(
+        'content',
+        getComputedStyle(root).getPropertyValue('--page-top').trim(),
+      );
   };
   apply();
   subscribe(apply);
+  accentStore.subscribe(apply);
 }

@@ -1,7 +1,10 @@
+import type { PointerEvent } from 'react';
 import {
   changePlanner,
   DIRECTIONS,
   findSkill,
+  spanLabel,
+  spanOf,
   toggleTask,
   type Planner,
   type Task,
@@ -12,21 +15,24 @@ import { editTask } from '../model.ts';
 interface Props {
   planner: Planner;
   task: Task;
-  draggable?: boolean;
+  moving?: boolean;
+  onGrab?: (event: PointerEvent) => void;
 }
 
-// Строка списка: галочка закрывает дело, нажатие на название открывает его.
-export function TaskItem({ planner, task, draggable }: Props) {
+// List row: the checkbox closes the task, a tap on the title opens it.
+export function TaskItem({ planner, task, moving, onGrab }: Props) {
   const place =
     (task.step && findSkill(planner, task.step.skill)?.name) ??
     DIRECTIONS[task.dir].name;
+  const span = task.minutes ? spanOf(task) : null;
   return (
     <li
       className="task tinted"
       style={color(DIRECTIONS[task.dir].color)}
       data-done={task.done || undefined}
-      draggable={draggable}
-      onDragStart={(event) => event.dataTransfer.setData('text/plain', task.id)}
+      data-moving={moving || undefined}
+      data-drag={onGrab ? '' : undefined}
+      onPointerDown={onGrab}
     >
       <CheckButton
         checked={task.done}
@@ -41,7 +47,9 @@ export function TaskItem({ planner, task, draggable }: Props) {
         <b>{task.title}</b>
         <span>
           <i className="dot" />
-          {[task.time, place].filter(Boolean).join(', ')}
+          {[span ? spanLabel(span) : task.time, place]
+            .filter(Boolean)
+            .join(', ')}
         </span>
       </button>
     </li>

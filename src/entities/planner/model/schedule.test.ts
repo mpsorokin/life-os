@@ -1,0 +1,98 @@
+import { describe, expect, it } from 'vitest';
+import { examplePlanner } from './example.ts';
+import { tasksOn } from './planner.ts';
+import {
+  laneOut,
+  lengthLabel,
+  overlapsOf,
+  placeTask,
+  snapLength,
+  snapStart,
+  spanOf,
+  toTime,
+} from './schedule.ts';
+
+const TODAY = '2026-12-24';
+const planner = examplePlanner(TODAY);
+const find = (id: string, p = planner) => {
+  const task = p.tasks.find((t) => t.id === id);
+  if (!task) throw new Error(`no task ${id}`);
+  return task;
+};
+
+describe('time', () => {
+  it('snaps to a quarter of an hour and stays inside the day', () => {
+    expect(snapStart(607, 60)).toBe(600);
+    expect(snapStart(608, 60)).toBe(615);
+    expect(snapStart(-30, 60)).toBe(0);
+    expect(toTime(snapStart(2000, 60))).toBe('23:00');
+    expect(snapLength(-50, 600)).toBe(15);
+    expect(snapLength(900, 23 * 60)).toBe(60);
+  });
+
+  it('takes an hour unless a length is set, and ends at midnight', () => {
+    expect(spanOf(find('c'))).toEqual({ start: 960, end: 1020 });
+    expect(spanOf(find('b'))).toEqual({ start: 750, end: 840 });
+    expect(spanOf(find('e'))).toBeNull();
+    expect(spanOf({ ...find('c'), time: '23:30' })?.end).toBe(1440);
+  });
+
+  it('writes lengths in Russian', () => {
+    expect([15, 60, 75].map(lengthLabel)).toEqual([
+      '15 мин',
+      '1 ч',
+      '1 ч 15 мин',
+    ]);
+  });
+});
+
+describe('placeTask', () => {
+  it('moves to a day and time and keeps the rest', () => {
+    const next = placeTask(planner, 'd', { date: '2026-12-26', time: '10:15' });
+    expect(find('d', next)).toEqual({
+      ...find('d'),
+      date: '2026-12-26',
+      time: '10:15',
+    });
+  });
+
+  it('without a date drops the time and the main mark', () => {
+    const next = placeTask(planner, 'b', { date: null, time: '10:00' });
+    expect(find('b', next)).toMatchObject({
+      date: null,
+      time: null,
+      main: false,
+      minutes: 90,
+    });
+  });
+});
+
+it('finds overlaps of open tasks only', () => {
+  expect(overlapsOf(tasksOn(planner, TODAY))).toEqual([]);
+  const moved = placeTask(planner, 'd', { date: TODAY, time: '16:25' });
+  expect(
+    overlapsOf(tasksOn(moved, TODAY)).map((o) => [
+      o.first.id,
+      o.second.id,
+      o.end - o.start,
+    ]),
+  ).toEqual([['c', 'd', 35]]);
+  // The task at 09:00 is done and does not count.
+  const onDone = placeTask(planner, 'd', { date: TODAY, time: '09:00' });
+  expect(overlapsOf(tasksOn(onDone, TODAY))).toEqual([]);
+});
+
+it('puts touching tasks side by side', () => {
+  const lanes = laneOut([
+    { id: 'a', start: 0, end: 60 },
+    { id: 'b', start: 30, end: 90 },
+    { id: 'c', start: 60, end: 120 },
+    { id: 'd', start: 120, end: 180 },
+  ]).map(({ id, lane, lanes: all }) => [id, lane, all]);
+  expect(lanes).toEqual([
+    ['a', 0, 2],
+    ['b', 1, 2],
+    ['c', 0, 2],
+    ['d', 0, 1],
+  ]);
+});

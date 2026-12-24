@@ -1,5 +1,5 @@
-// Раскладка дерева из прототипа. Ярус — длина самой длинной цепочки требований
-// под навыком. Родитель стоит по центру над теми, для кого он основной.
+// Tree layout from the prototype. A tier is the longest chain of requirements
+// below a skill. A parent is centred over the skills it is the main one for.
 import type { Skill } from '@/entities/planner/index.ts';
 
 const STEP_X = 162;
@@ -10,7 +10,7 @@ const LABEL_HEIGHT = 124;
 export interface TreeLayout {
   width: number;
   height: number;
-  at: (id: string) => { x: number; y: number }; // центр по x, верх по y
+  at: (id: string) => { x: number; y: number }; // centre on x, top on y
 }
 
 export function layoutTree(skills: Skill[]): TreeLayout {
@@ -20,7 +20,7 @@ export function layoutTree(skills: Skill[]): TreeLayout {
   const tierOf = (skill: Skill, path: Set<string>): number => {
     const known = tiers.get(skill.id);
     if (known !== undefined) return known;
-    if (path.has(skill.id)) return -1; // защита от цикла в данных
+    if (path.has(skill.id)) return -1; // guards against a cycle in the data
     const inner = new Set(path).add(skill.id);
     const above = skill.requires.flatMap((id) => {
       const parent = byId.get(id);

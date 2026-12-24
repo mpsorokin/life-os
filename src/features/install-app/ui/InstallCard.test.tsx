@@ -90,7 +90,7 @@ it('в установленном приложении карточки нет, 
     configurable: true,
   });
   keepDataWhenInstalled();
-  expect(persist).not.toHaveBeenCalled(); // обычная вкладка
+  expect(persist).not.toHaveBeenCalled(); // a regular tab
 
   setInstalled(true);
   onIphone();

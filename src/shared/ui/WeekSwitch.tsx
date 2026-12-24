@@ -6,16 +6,17 @@ interface Props {
   onNext: () => void;
   onReset: () => void;
   nextDisabled?: boolean;
+  names?: [previous: string, next: string];
 }
 
 export function WeekSwitch(props: Props) {
+  const [previous, next] = props.names ?? [
+    'Прошлая неделя',
+    'Следующая неделя',
+  ];
   return (
     <div className="segment">
-      <button
-        type="button"
-        aria-label="Прошлая неделя"
-        onClick={props.onPrevious}
-      >
+      <button type="button" aria-label={previous} onClick={props.onPrevious}>
         <Icon name="chevron-left" />
       </button>
       <button type="button" onClick={props.onReset}>
@@ -23,7 +24,7 @@ export function WeekSwitch(props: Props) {
       </button>
       <button
         type="button"
-        aria-label="Следующая неделя"
+        aria-label={next}
         disabled={props.nextDisabled}
         onClick={props.onNext}
       >

@@ -1,5 +1,5 @@
-// Деревья навыков. Навык выучен, когда закрыты все шаги, и открыт, когда выучены
-// все навыки из requires.
+// Skill trees. A skill is learned when all its steps are done, and open when all
+// skills in `requires` are learned.
 import type { Planner, Skill, Task, Tree } from './types.ts';
 
 export type SkillStatus = 'locked' | 'open' | 'started' | 'learned';
@@ -12,7 +12,7 @@ export const findSkill = (planner: Planner, id: string) =>
 export const isLearned = (skill: Skill) =>
   skill.steps.length > 0 && skill.steps.every((step) => step.done);
 
-// Чего не хватает, чтобы навык открылся
+// What is still missing for the skill to open
 export const missingFor = (skill: Skill, skills: Skill[]) =>
   skills.filter((s) => skill.requires.includes(s.id) && !isLearned(s));
 
@@ -22,7 +22,7 @@ export function statusOf(skill: Skill, skills: Skill[]): SkillStatus {
   return missingFor(skill, skills).length > 0 ? 'locked' : 'open';
 }
 
-// Все навыки, которые прямо или косвенно растут из этого
+// All skills that grow from this one, directly or not
 export function descendantsOf(id: string, skills: Skill[]): Set<string> {
   const found = new Set<string>();
   const queue = [id];
@@ -46,7 +46,7 @@ const mapSkills = (
   })),
 });
 
-// Шаг и дела, которые на него ссылаются, закрываются вместе.
+// A step and the tasks that point to it are closed together.
 export const setStep = (
   planner: Planner,
   skillId: string,
@@ -68,7 +68,7 @@ export const setStep = (
   ),
 });
 
-// Дело остаётся, даже если шага, на который оно ссылалось, больше нет.
+// A task stays even if the step it pointed to is gone.
 function dropLostSteps(planner: Planner): Planner {
   const known = new Set(
     allSkills(planner).flatMap((s) => s.steps.map((x) => `${s.id}/${x.id}`)),
@@ -110,7 +110,7 @@ export const saveSkill = (
   return saveTree(planner, { ...tree, skills });
 };
 
-// Навыки, которые росли из удалённого, переходят к его родителям.
+// Skills that grew from the removed one move to its parents.
 export function removeSkill(
   planner: Planner,
   treeId: string,
@@ -146,7 +146,7 @@ const openIds = (planner: Planner) =>
     ),
   );
 
-// Названия навыков, которые были закрыты до правки и открылись после
+// Names of skills that were locked before the change and are open after it
 export function openedBetween(before: Planner, after: Planner): string[] {
   const was = openIds(before);
   const existed = new Set(allSkills(before).map((s) => s.id));
@@ -161,7 +161,7 @@ export interface Unlock {
   opens: string[];
 }
 
-// Какие навыки будут выучены и что они откроют, если закрыть эти дела
+// Which skills these tasks would complete, and what those would open
 export function unlocksBy(planner: Planner, tasks: Task[]): Unlock[] {
   const steps = tasks.flatMap((t) => (t.step && !t.done ? [t.step] : []));
   const after = steps.reduce(

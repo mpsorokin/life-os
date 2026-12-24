@@ -46,7 +46,7 @@ export default function DayHero({
   const previous = () => onOpen(addDays(day, -7));
   const next = () => onOpen(addDays(day, 7));
 
-  // На телефоне стрелок нет, как в прототипе: неделя листается смахиванием.
+  // No arrows on a phone, as in the prototype: swipe to change the week.
   const onTouchStart = (event: TouchEvent) => {
     const t = event.touches[0];
     touch.current =

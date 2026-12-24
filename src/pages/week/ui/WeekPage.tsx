@@ -1,119 +1,92 @@
-import { useState, type DragEvent } from 'react';
-import { Link } from 'react-router';
-import {
-  byTime,
-  changePlanner,
-  saveTask,
-  usePlanner,
-} from '@/entities/planner/index.ts';
-import { newTask, TaskItem } from '@/features/edit-task/index.ts';
+import { Navigate, NavLink, useLocation, useParams } from 'react-router';
+import { usePlanner } from '@/entities/planner/index.ts';
 import {
   addDays,
   dayAndMonth,
   fromDay,
+  monthName,
+  monthStart,
+  plural,
   useDayParam,
-  weekdayName,
   weekOf,
 } from '@/shared/lib/index.ts';
-import { Icon, WeekSwitch } from '@/shared/ui/index.ts';
+import { WeekSwitch } from '@/shared/ui/index.ts';
+import DaysView from './DaysView.tsx';
+import HoursView from './HoursView.tsx';
+import MonthView from './MonthView.tsx';
 import './week.css';
 
+const VIEWS = [
+  { path: '', label: 'Дни' },
+  { path: '/hours', label: 'Часы' },
+  { path: '/month', label: 'Месяц' },
+];
+
 export default function WeekPage() {
-  const { today, day, openDay } = useDayParam();
+  const { view } = useParams();
+  const { search } = useLocation();
+  const { now, today, day, openDay } = useDayParam();
   const planner = usePlanner(today);
-  const [over, setOver] = useState<string | null>(null);
   const days = weekOf(day);
+  const month = view === 'month';
+  if (view && !VIEWS.some(({ path }) => path === `/${view}`))
+    return <Navigate to="/week" replace />;
 
-  // Дело без даты теряет время и отметку «главное».
-  const move = (id: string, date: string | null) =>
-    changePlanner((p) => {
-      const task = p.tasks.find((t) => t.id === id);
-      if (!task || task.date === date) return p;
-      return saveTask(p, {
-        ...task,
-        date,
-        ...(date ? {} : { time: null, main: false }),
-      });
-    });
-
-  const column = (date: string | null) => {
-    const key = date ?? 'inbox';
-    return {
-      'data-over': over === key || undefined,
-      onDragOver: (event: DragEvent) => {
-        event.preventDefault();
-        setOver(key);
-      },
-      onDragLeave: () => setOver(null),
-      onDrop: (event: DragEvent) => {
-        event.preventDefault();
-        setOver(null);
-        move(event.dataTransfer.getData('text/plain'), date);
-      },
-    };
-  };
-
-  const content = (date: string | null) => (
-    <>
-      <ul>
-        {planner.tasks
-          .filter((task) => task.date === date)
-          .sort(byTime)
-          .map((task) => (
-            <TaskItem key={task.id} planner={planner} task={task} draggable />
-          ))}
-      </ul>
-      <button type="button" className="add" onClick={() => newTask(date)}>
-        <Icon name="plus" />
-        Добавить
-      </button>
-    </>
+  const shown = planner.tasks.filter(({ date }) =>
+    month
+      ? date?.slice(0, 7) === day.slice(0, 7)
+      : date !== null && days.includes(date),
   );
+  const done = shown.filter((task) => task.done).length;
+  const props = { planner, day, today, now };
 
   return (
     <>
       <div className="page-head">
-        <h1>
-          {dayAndMonth(days[0] ?? day)} – {dayAndMonth(days[6] ?? day)}
-        </h1>
-        <WeekSwitch
-          label="Эта неделя"
-          onPrevious={() => openDay(addDays(day, -7))}
-          onReset={() => openDay(today)}
-          onNext={() => openDay(addDays(day, 7))}
-        />
+        <div>
+          <h1>
+            {month
+              ? `${monthName(day)} ${fromDay(day).getFullYear()}`
+              : `${dayAndMonth(days[0] ?? day)} – ${dayAndMonth(days[6] ?? day)}`}
+          </h1>
+          <p className="muted">
+            {shown.length} {plural(shown.length, 'дело', 'дела', 'дел')},
+            сделано {done}
+          </p>
+        </div>
+        <div className="head-actions">
+          <nav className="segment" aria-label="Вид плана">
+            {VIEWS.map(({ path, label }) => (
+              <NavLink key={path} end to={{ pathname: `/week${path}`, search }}>
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+          {month ? (
+            <WeekSwitch
+              label="Этот месяц"
+              names={['Прошлый месяц', 'Следующий месяц']}
+              onPrevious={() => openDay(monthStart(day, -1))}
+              onReset={() => openDay(today)}
+              onNext={() => openDay(monthStart(day, 1))}
+            />
+          ) : (
+            <WeekSwitch
+              label="Эта неделя"
+              onPrevious={() => openDay(addDays(day, -7))}
+              onReset={() => openDay(today)}
+              onNext={() => openDay(addDays(day, 7))}
+            />
+          )}
+        </div>
       </div>
-      <div className="week">
-        {days.map((d) => (
-          <section
-            key={d}
-            className="week-day"
-            aria-label={`${weekdayName(d)}, ${dayAndMonth(d)}`}
-            data-today={d === today || undefined}
-            {...column(d)}
-          >
-            <Link to={d === today ? '/' : `/?day=${d}`}>
-              <b>{fromDay(d).getDate()}</b>
-              {weekdayName(d)}
-            </Link>
-            {content(d)}
-          </section>
-        ))}
-        <section
-          className="week-day week-inbox"
-          aria-label="Без даты"
-          {...column(null)}
-        >
-          <h2>
-            <Icon name="inbox" />
-            Без даты
-          </h2>
-          {content(null)}
-        </section>
-      </div>
-      <p className="muted week-tip">
-        Перетащите дело на другой день или нажмите на него, чтобы изменить дату.
-      </p>
+      {month ? (
+        <MonthView {...props} />
+      ) : view === 'hours' ? (
+        <HoursView {...props} />
+      ) : (
+        <DaysView {...props} />
+      )}
     </>
   );
 }

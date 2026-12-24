@@ -15,7 +15,7 @@ import './gym.css';
 export default function GymPage() {
   const today = toDay(useNow());
   const planner = usePlanner(today);
-  // Открытая тренировка: выбранная из списка или сегодняшняя
+  // The open workout: picked from the list or today's
   const [openId, setOpenId] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
   const current =

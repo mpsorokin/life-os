@@ -1,10 +1,10 @@
-// Тренировки и вес
+// Workouts and weight
 import { addDays, weekOf } from '@/shared/lib/index.ts';
 import { findSkill, setStep } from './skills.ts';
 import type { Exercise, Planner, Workout } from './types.ts';
 import { setMark, upsert } from './planner.ts';
 
-// Результат, который закрывает шаг навыка (GYM_GOALS прототипа)
+// The result that closes a skill step (GYM_GOALS in the prototype)
 const GOALS = [
   { exercise: 'Подтягивания', reps: 5, skill: 'pullups', step: 'pullups-0' },
   { exercise: 'Подтягивания', reps: 10, skill: 'pullups', step: 'pullups-1' },
@@ -32,13 +32,13 @@ export const workoutsInWeek = (planner: Planner, day: string) =>
     planner.workouts.some((w) => w.done && w.date === d),
   ).length;
 
-// Законченные, новые сверху
+// Finished ones, newest first
 export const pastWorkouts = (planner: Planner) =>
   planner.workouts
     .filter((w) => w.done)
     .sort((a, b) => b.date.localeCompare(a.date));
 
-// Это же упражнение в последней тренировке до указанной
+// The same exercise in the last workout before the given one
 export const previousOf = (
   planner: Planner,
   workout: Workout,
@@ -49,7 +49,7 @@ export const previousOf = (
     .flatMap((w) => w.items)
     .find((item) => item.exercise === exercise);
 
-// Новая тренировка берёт упражнения из прошлой, повторения пустые.
+// A new workout copies the last one's exercises with empty reps.
 export const newWorkout = (
   planner: Planner,
   id: string,
@@ -75,8 +75,8 @@ export const removeWorkout = (planner: Planner, id: string): Planner => ({
   workouts: planner.workouts.filter((w) => w.id !== id),
 });
 
-// Записали тренировку — отметилась привычка «Зал», закрылись шаги навыков
-// и дела дня. Дело со шагом закрывает только результат.
+// Finishing a workout marks the gym habit and closes skill steps
+// and the day's tasks. A task with a step is closed only by the result.
 export function finishWorkout(planner: Planner, workout: Workout): Planner {
   const items = workout.items
     .map((item) => ({ ...item, sets: item.sets.filter((reps) => reps) }))
@@ -116,7 +116,7 @@ export function setWeight(
   return { ...planner, weights };
 }
 
-// Среднее за 7 дней до указанного включительно
+// Average over the 7 days up to and including the given one
 export function weightAverage(planner: Planner, day: string): number | null {
   const values = Array.from(
     { length: 7 },

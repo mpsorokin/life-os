@@ -1,0 +1,157 @@
+.plan-month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.plan-month > small {
+  padding-left: 12px;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.plan-day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 134px;
+  padding: 7px 7px 9px;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.plan-day[data-other] {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.plan-day a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.plan-day a::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  content: '';
+}
+
+.plan-day a:hover::after {
+  box-shadow: inset 0 0 0 2px var(--field);
+}
+
+.plan-day a b {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 15px;
+  font-weight: 560;
+}
+
+.plan-day[data-other] a b {
+  color: var(--soft);
+  font-weight: 400;
+}
+
+.plan-day[data-today] a b {
+  background: var(--accent);
+  color: #fff;
+}
+
+.plan-day[data-over] {
+  border-color: var(--accent-ink);
+  background: var(--tint);
+}
+
+.plan-task {
+  z-index: 1;
+  min-height: 27px;
+  padding: 2px 9px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--c-fill);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-task:hover {
+  box-shadow: inset 0 0 0 1.5px var(--c-ink);
+}
+
+.plan-task small {
+  margin-right: 6px;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-task[data-done] {
+  background: var(--c-wash);
+  color: var(--soft);
+  text-decoration: line-through;
+}
+
+.plan-task[data-moving] {
+  opacity: 0.35;
+}
+
+.plan-more {
+  padding-left: 9px;
+  color: var(--soft);
+  font-size: 13px;
+}
+
+.plan-bars {
+  display: none;
+}
+
+/* On a phone tasks turn into coloured bars, the day itself opens on tap */
+@media (max-width: 1000px) {
+  .plan-month {
+    gap: 4px;
+  }
+
+  .plan-month > small {
+    padding: 0;
+    text-align: center;
+  }
+
+  .plan-day {
+    align-items: center;
+    min-height: 76px;
+    padding: 5px 4px;
+    border-radius: 14px;
+  }
+
+  .plan-day a {
+    display: grid;
+    place-items: center;
+    min-width: 40px;
+    min-height: 44px;
+  }
+
+  .plan-task,
+  .plan-more {
+    display: none;
+  }
+
+  .plan-bars {
+    display: grid;
+    gap: 3px;
+    width: 70%;
+  }
+
+  .plan-bars i {
+    height: 5px;
+    border-radius: 9px;
+    background: var(--c-ink);
+  }
+}

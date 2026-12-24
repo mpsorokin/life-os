@@ -13,7 +13,7 @@ import {
 import { findSkill, startedSkills, unlocksBy } from './skills.ts';
 import type { Planner } from './types.ts';
 
-const TODAY = '2026-12-24'; // четверг, как на снимках прототипа
+const TODAY = '2026-12-24'; // a Thursday, as in the prototype screenshots
 const planner = examplePlanner(TODAY);
 const unlocksOn = (p: Planner, day: string) => unlocksBy(p, tasksOn(p, day));
 

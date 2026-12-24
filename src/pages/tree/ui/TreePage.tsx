@@ -8,7 +8,7 @@ import TreeEditor from './TreeEditor.tsx';
 import TreeMap from './TreeMap.tsx';
 import './tree.css';
 
-// Какое окно открыто: дерево или навык, новое (new) или выбранное (edit)
+// Which dialog is open: tree or skill, a new one or the selected one (edit)
 type Editing = 'new-tree' | 'edit-tree' | 'new-skill' | 'edit-skill' | null;
 
 export default function TreePage() {

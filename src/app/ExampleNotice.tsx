@@ -5,7 +5,7 @@ import {
 } from '@/entities/planner/index.ts';
 import { toDay, useNow } from '@/shared/lib/index.ts';
 
-// Вымышленные данные всегда подписаны, пока их не убрали.
+// Made-up data is always labelled until it is removed.
 export default function ExampleNotice() {
   const today = toDay(useNow());
   if (!usePlanner(today).example) return null;

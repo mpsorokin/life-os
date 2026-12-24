@@ -4,6 +4,7 @@ export const ACCENTS = {
   brick: { name: 'Терракота', color: '#b8432b' },
   berry: { name: 'Малина', color: '#a3263f' },
   pine: { name: 'Хвоя', color: '#2f6655' },
+  violet: { name: 'Фиалка', color: '#5b3fa6' },
 } as const;
 
 export type Accent = keyof typeof ACCENTS;

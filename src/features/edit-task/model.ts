@@ -1,7 +1,15 @@
-import type { Task } from '@/entities/planner/index.ts';
-import { memoryValue } from '@/shared/lib/index.ts';
+import {
+  changeWithUndo,
+  minutesOf,
+  placeTask,
+  spanLabel,
+  spanOf,
+  type Place,
+  type Task,
+} from '@/entities/planner/index.ts';
+import { memoryValue, shortDate } from '@/shared/lib/index.ts';
 
-// Дело без id ещё не сохранено.
+// A task without an id is not saved yet.
 export type TaskDraft = Omit<Task, 'id'> & { id?: string };
 
 export const editedTask = memoryValue<TaskDraft | null>(null);
@@ -17,3 +25,33 @@ export const newTask = (date: string | null, extra: Partial<TaskDraft> = {}) =>
     done: false,
     ...extra,
   });
+
+// «Пт, 25 декабря, 19:00–20:15»
+export function whenLabel(place: Place): string {
+  if (!place.date) return 'без даты';
+  const span = spanOf({
+    ...place,
+    id: '',
+    title: '',
+    dir: 'life',
+    done: false,
+  });
+  return [shortDate(place.date), span && spanLabel(span)]
+    .filter(Boolean)
+    .join(', ');
+}
+
+// Puts a dragged task in its new place. The toast offers to undo it.
+export function moveTask(task: Task, place: Place): void {
+  const minutes = place.minutes ?? minutesOf(task);
+  if (
+    task.date === place.date &&
+    task.time === place.time &&
+    minutesOf(task) === minutes
+  )
+    return;
+  changeWithUndo(
+    (planner) => placeTask(planner, task.id, place),
+    `${task.title}: ${whenLabel({ ...place, minutes })}`,
+  );
+}

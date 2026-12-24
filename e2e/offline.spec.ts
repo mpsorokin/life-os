@@ -16,7 +16,7 @@ test('после первого захода работает без сети', 
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
   await context.setOffline(true);
 
-  // Полная загрузка раздела, который с сетью не открывали
+  // Full load of a section never opened while online
   await page.goto('/tree');
   await expect(
     page.getByRole('heading', { level: 1, name: 'Дерево' }),
@@ -42,7 +42,7 @@ test('манифест: все картинки и разделы на мест�
     screenshots: { src: string }[];
     shortcuts: { url: string; icons: { src: string }[] }[];
   };
-  // Общий для домена id склеил бы планер с другими приложениями на github.io
+  // A domain-wide id would merge the planner with other apps on github.io
   expect(manifest.id).toBeUndefined();
   const images = [
     ...manifest.icons,

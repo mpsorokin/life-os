@@ -2,8 +2,8 @@ import { useSearchParams } from 'react-router';
 import { isDay, toDay } from './dates.ts';
 import { useNow } from './useNow.ts';
 
-// Выбранный день живёт в адресе (?day=2027-01-05), сегодняшний — без параметра,
-// чтобы после полуночи страница сама перешла на новый день.
+// The selected day lives in the URL (?day=2027-01-05), today has no parameter,
+// so after midnight the page moves to the new day by itself.
 export function useDayParam() {
   const now = useNow();
   const [params, setParams] = useSearchParams();
@@ -14,8 +14,8 @@ export function useDayParam() {
     void setParams(next === today ? {} : { day: next }, {
       replace: true,
       preventScrollReset: true,
-      // Экран меняется вместе с адресом: иначе второе быстрое нажатие
-      // отсчитает неделю от прежнего дня.
+      // The screen changes together with the URL: otherwise a quick second tap
+      // would count the week from the previous day.
       flushSync: true,
     });
   };

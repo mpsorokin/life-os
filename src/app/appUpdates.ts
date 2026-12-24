@@ -1,8 +1,8 @@
-// Держит установленное приложение на последней версии.
+// Keeps the installed app on the latest version.
 //
-// iOS не ищет обновление, когда приложение возвращается из фона, поэтому проверяем сами:
-// при каждом возврате и раз в час. Новая версия открывается со следующей страницей,
-// чтобы не перезагружать экран под руками.
+// iOS does not look for updates when the app returns from the background, so we check
+// on every return and once an hour. The new version opens with the next page,
+// so the screen never reloads while in use.
 import type { router as appRouter } from '@/app/router.tsx';
 
 const CHECK_EVERY_MS = 60 * 60 * 1000;
@@ -14,7 +14,7 @@ export function checkForUpdates(
 ): void {
   const check = () => {
     if (document.visibilityState !== 'visible' || !navigator.onLine) return;
-    registration.update().catch(() => {}); // нет сети: попробуем в следующий раз
+    registration.update().catch(() => {}); // offline: try again next time
   };
   document.addEventListener('visibilitychange', check);
   setInterval(check, CHECK_EVERY_MS);

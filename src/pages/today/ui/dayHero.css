@@ -10,7 +10,7 @@
   color: #fff;
 }
 
-/* Темнее, чтобы белый текст на плашках дней читался */
+/* Darker, so the white text on the day tiles stays readable */
 [data-theme='dark'] .hero {
   background: color-mix(in oklab, var(--accent) 88%, #000);
 }
@@ -136,7 +136,7 @@
   text-underline-offset: 3px;
 }
 
-/* Доля сделанного за день */
+/* Share done that day */
 .hero-day i {
   width: 28px;
   height: 5px;
@@ -155,7 +155,11 @@
 }
 
 .hero-day[aria-current] i {
-  background: linear-gradient(90deg, var(--accent) var(--p), #f3dcd4 0);
+  background: linear-gradient(
+    90deg,
+    var(--accent) var(--p),
+    color-mix(in oklab, var(--accent) 20%, #fff) 0
+  );
 }
 
 @media (max-width: 1240px) {
@@ -220,7 +224,7 @@
     gap: 5px;
   }
 
-  /* Стрелки не видны, но остаются для экранного диктора и клавиатуры. */
+  /* Arrows are hidden but stay for screen readers and the keyboard. */
   .hero-arrow {
     position: absolute;
     top: 0;

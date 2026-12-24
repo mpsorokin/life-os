@@ -22,10 +22,10 @@ const STATUS: Record<SkillStatus, string> = {
 };
 
 const CIRCLE = 68;
-const TURN = 24; // высота, на которой линия поворачивает к навыку
+const TURN = 24; // the height at which the line turns towards the skill
 const RADIUS = 16;
 
-// Линия от навыка вниз, вбок и к тому, что он открывает
+// A line down from the skill, sideways and to what it opens
 function linePath(
   a: { x: number; y: number },
   b: { x: number; y: number },
@@ -42,7 +42,7 @@ export default function TreeMap({ skills, selected, onSelect }: Props) {
   const scroller = useRef<HTMLDivElement>(null);
   const { width, height, at } = layoutTree(skills);
 
-  // Выбранный навык сразу на виду: на телефоне дерево шире экрана.
+  // Keep the selected skill in view: on a phone the tree is wider than the screen.
   useEffect(() => {
     const node = scroller.current?.querySelector<HTMLElement>(
       '[aria-pressed="true"]',

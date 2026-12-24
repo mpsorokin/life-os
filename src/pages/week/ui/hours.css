@@ -1,0 +1,325 @@
+.hours {
+  max-height: max(460px, calc(100dvh - 270px));
+  padding: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--field) transparent;
+}
+
+.hours-grid {
+  display: grid;
+  grid-template-columns: 58px repeat(7, minmax(122px, 1fr));
+}
+
+.hours-corner,
+.hours-head {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+}
+
+.hours-corner {
+  left: 0;
+  z-index: 6;
+}
+
+.hours-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 6px 5px 8px;
+  border-left: 1px solid var(--line);
+}
+
+.hours-head a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 7px;
+  border-radius: 12px;
+  color: var(--soft);
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.hours-head a:hover {
+  background: var(--tint);
+}
+
+.hours-head b {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--ink);
+  font-size: 21px;
+  font-weight: 400;
+}
+
+.hours-head[data-today] b {
+  background: var(--accent);
+  color: #fff;
+}
+
+.hours-head[data-over] {
+  background: var(--tint);
+  box-shadow: inset 0 0 0 2px var(--accent-ink);
+}
+
+.hours-chip {
+  min-height: 30px;
+  padding: 4px 10px;
+  overflow: hidden;
+  border: 1.5px dashed var(--c-ink);
+  border-radius: 10px;
+  background: var(--c-wash);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hours-chip:hover {
+  border-style: solid;
+}
+
+.hours-chip[data-done] {
+  color: var(--soft);
+  text-decoration: line-through;
+}
+
+.hours-chip[data-moving] {
+  opacity: 0.35;
+}
+
+.hours-scale {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  background: var(--card);
+}
+
+.hours-scale span {
+  display: block;
+  height: 62px;
+  padding: 3px 9px 0 0;
+  color: var(--soft);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.hours-field {
+  position: relative;
+  grid-column: 2 / -1;
+  height: calc(var(--hours) * 62px);
+  background:
+    repeating-linear-gradient(var(--line) 0 1px, transparent 1px 62px),
+    repeating-linear-gradient(
+      90deg,
+      var(--line) 0 1px,
+      transparent 1px calc(100% / 7)
+    );
+}
+
+.hours-today {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--column) * 100% / 7);
+  width: calc(100% / 7);
+  background: color-mix(in oklab, var(--accent) 9%, transparent);
+  pointer-events: none;
+}
+
+.hours-today i {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  height: 2px;
+  background: var(--accent-ink);
+  box-shadow: 0 0 10px var(--accent-ink);
+}
+
+.hours-today i::before {
+  position: absolute;
+  top: -4px;
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent-ink);
+  content: '';
+}
+
+.hours-task {
+  --step: calc((100% / 7 - 8px) / var(--lanes));
+
+  position: absolute;
+  left: calc(var(--column) * 100% / 7 + 4px + var(--lane) * var(--step));
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: calc(var(--step) - 2px);
+  min-height: 24px;
+  padding: 6px 10px;
+  overflow: hidden;
+  border: 1.5px solid var(--c-ink);
+  border-radius: 13px;
+  background: var(--c-fill);
+  box-shadow: 0 3px 14px color-mix(in oklab, var(--c) 24%, transparent);
+  font-size: 14px;
+  line-height: 1.2;
+  text-align: left;
+  transition:
+    top 0.14s cubic-bezier(0.2, 1.3, 0.4, 1),
+    left 0.18s cubic-bezier(0.2, 1.3, 0.4, 1),
+    width 0.18s ease-out,
+    height 0.14s ease-out;
+}
+
+.hours-task b {
+  display: -webkit-box;
+  flex: none;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.hours-task small {
+  flex: none;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hours-task[data-short] {
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+  padding-block: 0;
+}
+
+.hours-task[data-short] b {
+  display: block;
+  flex: 0 1 auto;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hours-task[data-done] {
+  background: var(--c-wash);
+  color: var(--soft);
+}
+
+.hours-task[data-done] b {
+  text-decoration: line-through;
+}
+
+.hours-task [data-edge] {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 11px;
+  cursor: ns-resize;
+}
+
+.hours-task [data-edge]::after {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  width: 26px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--c-ink);
+  content: '';
+  opacity: 0;
+  translate: -50% 0;
+}
+
+.hours-task:is(:hover, :focus-visible, [data-moving]) [data-edge]::after {
+  opacity: 1;
+}
+
+/* The lifted task: a thick glowing tile, everything under it stays readable */
+.hours-task[data-moving] {
+  z-index: 3;
+  overflow: visible;
+  background: color-mix(in oklab, var(--c-fill) 88%, transparent);
+  box-shadow:
+    0 5px 0 color-mix(in oklab, var(--c) 65%, var(--card)),
+    0 0 0 4px color-mix(in oklab, var(--c-ink) 22%, transparent),
+    0 0 34px color-mix(in oklab, var(--c-ink) 60%, transparent),
+    0 22px 30px #0003;
+  pointer-events: none;
+  transform: translateY(-4px) scale(1.03);
+}
+
+.hours-task em {
+  position: absolute;
+  top: -13px;
+  right: -8px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 11px;
+  border-radius: 99px;
+  background: #ffd166;
+  color: #3a2600;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.hours-inbox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 10px 18px;
+  border: 2px dashed var(--field);
+  border-radius: 22px;
+}
+
+.hours-inbox[data-over] {
+  border: 2px solid var(--accent-ink);
+  background: var(--tint);
+}
+
+.hours-inbox h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-right: 8px;
+  color: var(--note-ink);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.hours-inbox .hours-chip {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 15px;
+  font-size: 15px;
+}
+
+@media (max-width: 1000px) {
+  .hours {
+    max-height: calc(100dvh - 300px);
+  }
+
+  .hours-chip {
+    min-height: 44px;
+  }
+}

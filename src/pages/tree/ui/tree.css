@@ -103,7 +103,7 @@
   color: var(--card);
 }
 
-/* Выбранный навык */
+/* Selected skill */
 .skill-lock {
   display: flex;
   align-items: center;
@@ -179,7 +179,7 @@
   font: inherit;
 }
 
-/* Окно навыка */
+/* Skill dialog */
 .step-fields {
   display: grid;
   gap: 7px;

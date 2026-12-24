@@ -91,7 +91,7 @@ export default function WorkoutCard(props: Props) {
                 <div className="sets">
                   {item.sets.map((reps, i) => (
                     <input
-                      // Подходы различаются только местом в списке
+                      // Sets differ only by their place in the list
                       key={i}
                       inputMode="numeric"
                       aria-label={`${item.exercise}, подход ${i + 1}`}

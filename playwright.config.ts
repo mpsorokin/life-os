@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 const PORT = 4173;
 const CI = Boolean(process.env.CI);
 
-// Проверяем готовую сборку на трёх устройствах: компьютер, Android, iPhone.
+// Tests the production build on three devices: desktop, Android, iPhone.
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -28,7 +28,7 @@ export default defineConfig({
     { name: 'android', use: { ...devices['Pixel 7'] } },
     {
       name: 'iphone',
-      use: { ...devices['iPhone 14'] }, // ширина 390
+      use: { ...devices['iPhone 14'] }, // 390px wide
     },
   ],
   webServer: {
