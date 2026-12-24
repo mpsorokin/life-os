@@ -1,0 +1,41 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { RouterProvider } from 'react-router/dom';
+import { registerSW } from 'virtual:pwa-register';
+import '@fontsource-variable/onest/index.css';
+import '@fontsource/caveat/600.css';
+import '@/app/styles/base.css';
+import '@/app/styles/layout.css';
+import { checkForUpdates, loadNextPageInFull } from '@/app/appUpdates.ts';
+import { router } from '@/app/router.tsx';
+import { startTheme } from '@/app/theme.ts';
+import { reloadOnce } from '@/shared/lib/index.ts';
+
+// Файл старой версии уже удалён: открываем нужную страницу заново, в новой версии.
+window.addEventListener('vite:preloadError', (event) => {
+  const next = router.state.navigation.location;
+  if (reloadOnce(next && router.createHref(next))) event.preventDefault();
+});
+
+startTheme();
+
+let updated = false;
+registerSW({
+  onRegisteredSW: (_url, registration) => {
+    if (registration) checkForUpdates(registration);
+  },
+  onNeedReload: () => {
+    if (updated) return;
+    updated = true;
+    loadNextPageInFull(router);
+  },
+});
+
+const root = document.getElementById('root');
+if (!root) throw new Error('Нет элемента #root');
+
+createRoot(root).render(
+  <StrictMode>
+    <RouterProvider router={router} />
+  </StrictMode>,
+);

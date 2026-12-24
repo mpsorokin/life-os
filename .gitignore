@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+blob-report/
+*.log
+
+# Локальные ключи; в репозитории только пустой образец
+.env*
+!.env.example
+
+# Состояние Supabase CLI
+supabase/.temp/
+supabase/.branches/

@@ -1,0 +1,77 @@
+name: CI
+
+# Checks every push and pull request, builds the site once, and publishes that build to
+# GitHub Pages from main (or by hand: "Run workflow" on main).
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Actions are pinned to commits: a tag can be moved to other code. To update one, take the
+# commit of its new release and change the version in the comment.
+jobs:
+  # Runs the packages' code, so it gets no right to publish.
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read # configure-pages reads the site's address
+    env:
+      PUBLISH: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: package.json # engines.node
+          cache: npm
+      - run: npm ci
+      # The checks of `npm run check` without the tests: run those locally (`npm test`).
+      - run: npm run lint
+      - run: npm run lint:fsd
+      - run: npm run format:check
+      - run: npm run typecheck
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+        id: pages
+        if: env.PUBLISH == 'true'
+      - name: Build
+        env:
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: |
+          # configure-pages returns "/life-os" (no trailing slash), nothing off main.
+          # Vite preserves that exact base in import.meta.env.BASE_URL.
+          base_path="${PAGES_BASE_PATH:-/}"
+          base_path="${base_path%/}/"
+          npm run build -- --base "$base_path"
+      - name: Add the browser router fallback
+        run: cp dist/index.html dist/404.html
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: env.PUBLISH == 'true'
+        with:
+          path: dist
+
+  # Publishes the checked build. Runs no code of the repository or its packages.
+  deploy:
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # The artifact API can lag behind a finished upload, making deploy-pages
+      # report "No artifacts named github-pages". Give it a moment to catch up.
+      - name: Wait for the artifact to become visible
+        run: sleep 10
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        id: deployment

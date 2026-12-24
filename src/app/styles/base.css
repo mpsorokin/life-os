@@ -1,0 +1,145 @@
+/* Значения из reference/prototype/styles.css */
+:root {
+  color-scheme: light;
+  --ink: #2b211d;
+  --soft: #74665f;
+  --line: #eee3dc;
+  --accent: #b8432b;
+  --card: #fff;
+  --page: #f8f3f0;
+  --page-top: #eee3dd;
+  --shadow: 0 1px 2px #6b3a2312, 0 10px 28px #6b3a230d;
+  --field: #dcc7bb;
+  --ring: #cdb8ad;
+  --menu-ink: #5d463c;
+  --menu-hover: #ffffff80;
+  --note: #fbe6db;
+  --note-ink: #5d463c;
+  --note-hand: #22604f;
+  --on-mark: #fff;
+  /* Сколько цвета направления остаётся в тексте, линиях и заливках */
+  --keep: 100%;
+  --wash: 10%;
+  --fill: 26%;
+}
+
+/* Тёплая тёмная тема: те же оттенки, цвета направлений осветлены ради контраста */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --ink: #f3e9e4;
+  --soft: #b9a89f;
+  --line: #3d312b;
+  --card: #29211d;
+  --page: #1a1411;
+  --page-top: #2b211c;
+  --shadow: 0 1px 2px #0004, 0 10px 28px #0003;
+  --field: #5a473e;
+  --ring: #7d685d;
+  --menu-ink: #e0cdc3;
+  --menu-hover: #ffffff14;
+  --note: #3b2b23;
+  --note-ink: #d9c6bb;
+  --note-hand: #8fcab7;
+  --on-mark: #1a1411;
+  --keep: 58%;
+  --wash: 20%;
+  --fill: 42%;
+}
+
+/* Элемент с цветом направления или привычки в --c */
+.tinted {
+  --c-ink: color-mix(in oklab, var(--c) var(--keep), #fff);
+  --c-wash: color-mix(in oklab, var(--c) var(--wash), var(--card));
+  --c-fill: color-mix(in oklab, var(--c) var(--fill), var(--card));
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  background: linear-gradient(var(--page-top), var(--page) 420px) no-repeat
+    var(--page);
+  color: var(--ink);
+  font:
+    400 16px/1.4 'Onest Variable',
+    system-ui,
+    sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+:where(h1, h2, p, ul) {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:where(button) {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent-ink, var(--accent));
+  outline-offset: 2px;
+}
+
+h1 {
+  font-size: 40px;
+  font-weight: 350;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+h2 {
+  font-size: 18px;
+  font-weight: 620;
+  letter-spacing: -0.01em;
+}
+
+.hand {
+  font-family: Caveat, cursive;
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+.card {
+  min-width: 0;
+  padding: 20px 22px;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.btn {
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 99px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  h1 {
+    font-size: 32px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

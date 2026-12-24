@@ -1,0 +1,16 @@
+import { storedValue } from '@/shared/lib/index.ts';
+
+export const ACCENTS = {
+  brick: { name: 'Терракота', color: '#b8432b' },
+  berry: { name: 'Малина', color: '#a3263f' },
+  pine: { name: 'Хвоя', color: '#2f6655' },
+} as const;
+
+export type Accent = keyof typeof ACCENTS;
+
+const isAccent = (raw: unknown): raw is Accent =>
+  typeof raw === 'string' && Object.hasOwn(ACCENTS, raw);
+
+export const accentStore = storedValue<Accent>('accent', (raw) =>
+  isAccent(raw) ? raw : 'brick',
+);

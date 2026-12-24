@@ -1,0 +1,249 @@
+.hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 26px;
+  min-width: 0;
+  padding: 28px 30px 24px;
+  border-radius: 28px;
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Темнее, чтобы белый текст на плашках дней читался */
+[data-theme='dark'] .hero {
+  background: color-mix(in oklab, var(--accent) 88%, #000);
+}
+
+.hero :focus-visible {
+  outline-color: #fff;
+}
+
+.hero-top {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+}
+
+.hero-number {
+  padding-right: 10px;
+  font-size: 144px;
+  font-weight: 200;
+  line-height: 0.82;
+  letter-spacing: -0.075em;
+}
+
+.hero-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.hero-text p {
+  color: #ffffffd9;
+}
+
+.hero-text h1 {
+  margin: 2px 0 8px;
+  font-size: 33px;
+  font-weight: 400;
+}
+
+.hero-text .hand {
+  color: #fff;
+  font-size: 29px;
+}
+
+.hero-main {
+  width: 270px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: #0000002b;
+}
+
+.hero-main span {
+  color: #ffffffd9;
+  font-size: 14.5px;
+}
+
+.hero-main b {
+  display: block;
+  margin: 3px 0 11px;
+  font-weight: 560;
+  line-height: 1.25;
+}
+
+.hero-main[data-done] b {
+  text-decoration: line-through;
+  opacity: 0.75;
+}
+
+.hero-main button {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 99px;
+  background: #fff;
+  color: #2b211d;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.hero-week {
+  display: grid;
+  grid-template-columns: 30px repeat(7, minmax(0, 1fr)) 30px;
+  align-items: center;
+  gap: 7px;
+  touch-action: pan-y;
+}
+
+.hero-arrow {
+  display: grid;
+  place-items: center;
+  height: 60px;
+  border-radius: 12px;
+}
+
+.hero-arrow:hover {
+  background: #ffffff24;
+}
+
+.hero-day {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: 10px 0 9px;
+  border-radius: 15px;
+  background: #ffffff24;
+  font-size: 14px;
+}
+
+.hero-day:hover {
+  background: #ffffff3b;
+}
+
+.hero-day b {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.hero-day b[data-today] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+/* Доля сделанного за день */
+.hero-day i {
+  width: 28px;
+  height: 5px;
+  margin-top: 4px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #fff var(--p), #ffffff45 0);
+}
+
+.hero-day[aria-current] {
+  background: #fff;
+  color: var(--accent);
+}
+
+.hero-day[aria-current] b {
+  color: #2b211d;
+}
+
+.hero-day[aria-current] i {
+  background: linear-gradient(90deg, var(--accent) var(--p), #f3dcd4 0);
+}
+
+@media (max-width: 1240px) {
+  .hero-main {
+    width: 230px;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero {
+    gap: 18px;
+    padding: 20px 14px 16px;
+    border-radius: 26px;
+  }
+
+  .hero-top {
+    flex-wrap: wrap;
+    gap: 12px 14px;
+    padding: 0 4px;
+  }
+
+  .hero-number {
+    padding-right: 4px;
+    font-size: 92px;
+  }
+
+  .hero-text p {
+    font-size: 15px;
+  }
+
+  .hero-text h1 {
+    margin-bottom: 5px;
+    font-size: 23px;
+  }
+
+  .hero-text .hand {
+    font-size: 24px;
+  }
+
+  .hero-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 12px;
+    width: 100%;
+    padding: 12px 14px;
+  }
+
+  .hero-main span {
+    grid-column: 1 / -1;
+  }
+
+  .hero-main b {
+    margin: 2px 0 0;
+    font-size: 15.5px;
+  }
+
+  .hero-week {
+    position: relative;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  /* Стрелки не видны, но остаются для экранного диктора и клавиатуры. */
+  .hero-arrow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 44px;
+    height: 44px;
+    background: var(--deep);
+  }
+
+  .hero-arrow:last-child {
+    right: 0;
+    left: auto;
+  }
+
+  .hero-arrow:not(:focus-visible) {
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+
+  .hero-day {
+    border-radius: 13px;
+    font-size: 13px;
+  }
+
+  .hero-day b {
+    font-size: 18px;
+  }
+
+  .hero-day i {
+    width: 22px;
+  }
+}

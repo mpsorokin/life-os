@@ -1,0 +1,45 @@
+.habits {
+  display: grid;
+  gap: 7px;
+  margin-top: 12px;
+}
+
+/* Заливка слева показывает долю сделанного */
+.habits li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 54px;
+  padding: 5px 14px 5px 16px;
+  border-radius: 16px;
+  background: linear-gradient(90deg, var(--c-fill) var(--p), var(--c-wash) 0);
+}
+
+.habits li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.habits b {
+  display: block;
+  font-weight: 540;
+}
+
+.habits div > span {
+  color: color-mix(in oklab, var(--ink) 78%, var(--card));
+  font-size: 14.5px;
+}
+
+.step {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--card);
+  font-size: 21px;
+  line-height: 1;
+}
+
+.step:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

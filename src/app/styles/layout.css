@@ -1,0 +1,184 @@
+.app {
+  --deep: color-mix(in oklab, var(--accent) 88%, #000);
+  --tint: color-mix(
+    in oklab,
+    var(--accent) calc(var(--wash) + 3%),
+    var(--card)
+  );
+  --accent-ink: color-mix(in oklab, var(--accent) var(--keep), #fff);
+
+  max-width: 1440px;
+  margin: auto;
+  padding: 22px max(40px, env(safe-area-inset-right)) 60px
+    max(40px, env(safe-area-inset-left));
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.main-nav {
+  display: flex;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 99px;
+  background: var(--tint);
+}
+
+.main-nav a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 99px;
+  color: var(--menu-ink);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.main-nav a:hover {
+  background: var(--menu-hover);
+}
+
+.main-nav a[aria-current] {
+  background: var(--accent);
+  color: #fff;
+}
+
+.looks {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.theme-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--menu-ink);
+  font-size: 18px;
+}
+
+.theme-button:hover {
+  background: var(--menu-hover);
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 18px;
+  margin: -8px 4px 8px;
+  color: var(--soft);
+  font-size: 15px;
+}
+
+.notice button {
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.accents {
+  display: flex;
+  flex: none;
+}
+
+/* Кружок 20px как в прототипе, область нажатия 44px */
+.accents button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.accents i {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+
+.accents [aria-pressed='true'] i {
+  width: 24px;
+  height: 24px;
+  box-shadow:
+    0 0 0 4px var(--page-top),
+    0 0 0 6px var(--ink);
+}
+
+.app-message {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  min-height: 100dvh;
+  padding: 24px;
+  text-align: center;
+}
+
+.app-message .hand {
+  color: var(--accent);
+  font-size: 40px;
+}
+
+@media (max-width: 1000px) {
+  .app {
+    padding: 16px max(16px, env(safe-area-inset-right))
+      calc(104px + max(12px, env(safe-area-inset-bottom)))
+      max(16px, env(safe-area-inset-left));
+  }
+
+  .main-nav {
+    position: fixed;
+    z-index: 10;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: max(12px, env(safe-area-inset-left));
+    justify-content: space-between;
+    padding: 6px;
+    border: 1px solid #ffffff14;
+    background: #33231d;
+  }
+
+  .main-nav a {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-height: 54px;
+    padding: 0 2px;
+    color: #e0cdc3;
+    font-size: 12px;
+    letter-spacing: -0.01em;
+  }
+
+  .main-nav a:hover {
+    background: #ffffff14;
+  }
+
+  .main-nav a[aria-current] {
+    background: #fff;
+    color: var(--accent);
+  }
+
+  .main-nav .icon {
+    font-size: 17px;
+  }
+}
+
+@media (max-width: 640px) {
+  .app {
+    padding-inline: max(12px, env(safe-area-inset-left))
+      max(12px, env(safe-area-inset-right));
+  }
+}

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Bumps package.json "version" from the commit type (scripts/bump-version.ts).
+exec node scripts/bump-version.ts
