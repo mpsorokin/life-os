@@ -1,5 +1,6 @@
 import { useState, type SubmitEvent } from 'react';
 import {
+  activeProjects,
   changePlanner,
   changeWithUndo,
   DIRECTION_IDS,
@@ -8,8 +9,9 @@ import {
   minutesOf,
   removeTask,
   saveTask,
+  usePlanner,
 } from '@/entities/planner/index.ts';
-import { uid, useStoredValue } from '@/shared/lib/index.ts';
+import { toDay, uid, useNow, useStoredValue } from '@/shared/lib/index.ts';
 import { color, Dialog } from '@/shared/ui/index.ts';
 import { editedTask, type TaskDraft } from '../model.ts';
 
@@ -21,6 +23,11 @@ function TaskForm({ draft }: { draft: TaskDraft }) {
   const [task, setTask] = useState(draft);
   const patch = (change: Partial<TaskDraft>) => setTask({ ...task, ...change });
   const title = task.title.trim();
+  const planner = usePlanner(toDay(useNow()));
+  const projects = planner.projects.filter(
+    (project) =>
+      activeProjects(planner).includes(project) || project.id === task.project,
+  );
   const minutes = minutesOf(task);
   // A length set by dragging may not be in the list.
   const lengths = LENGTHS.includes(minutes)
@@ -31,7 +38,7 @@ function TaskForm({ draft }: { draft: TaskDraft }) {
     event.preventDefault();
     if (!title) return;
     const saved = { ...task, title, id: task.id ?? uid() };
-    changePlanner((planner) => saveTask(planner, saved));
+    changePlanner((p) => saveTask(p, saved));
     close();
   };
   const remove = (id: string) => {
@@ -108,6 +115,24 @@ function TaskForm({ draft }: { draft: TaskDraft }) {
           ))}
         </div>
       </fieldset>
+      {projects.length > 0 && (
+        <label>
+          Проект
+          <select
+            value={task.project ?? ''}
+            onChange={(event) =>
+              patch({ project: event.target.value || undefined })
+            }
+          >
+            <option value="">Без проекта</option>
+            {projects.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <label className="form-check">
         <input
           type="checkbox"

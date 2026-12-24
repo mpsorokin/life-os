@@ -323,3 +323,29 @@
     min-height: 44px;
   }
 }
+
+/* The whole day fits on one page. */
+@media print {
+  .hours {
+    max-height: none;
+    overflow: visible;
+    zoom: 0.78;
+  }
+
+  .hours-grid {
+    grid-template-columns: 50px repeat(7, minmax(0, 1fr));
+  }
+
+  .hours :is(.hours-corner, .hours-head, .hours-scale) {
+    position: static;
+  }
+
+  /* The place on the grid already shows the time of a short task. */
+  .hours-task[data-short] small {
+    display: none;
+  }
+
+  .hours-inbox {
+    break-inside: avoid;
+  }
+}

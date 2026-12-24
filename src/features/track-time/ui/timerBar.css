@@ -1,0 +1,94 @@
+.timer-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding: 7px 8px 7px 20px;
+  border: 1.5px solid var(--c-ink);
+  border-radius: 99px;
+  background: var(--c-wash);
+}
+
+.timer-bar > i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c-ink);
+  animation: timer-pulse 2s ease-in-out infinite;
+}
+
+@keyframes timer-pulse {
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in oklab, var(--c-ink) 25%, transparent);
+  }
+}
+
+.timer-bar a {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 4px 12px;
+  min-width: 0;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.timer-bar a > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.timer-bar b {
+  font-weight: 600;
+}
+
+.timer-bar span {
+  color: var(--soft);
+  font-size: 15px;
+}
+
+.timer-bar time {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.timer-bar button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+}
+
+.timer-bar button:hover {
+  background: var(--deep);
+}
+
+.timer-bar button .icon {
+  fill: currentcolor;
+}
+
+@media (max-width: 640px) {
+  .timer-bar a {
+    flex-direction: column;
+    align-items: start;
+    justify-content: center;
+    gap: 0;
+    line-height: 1.2;
+  }
+
+  .timer-bar a > * {
+    max-width: 100%;
+  }
+
+  .timer-bar span {
+    font-size: 13.5px;
+  }
+}

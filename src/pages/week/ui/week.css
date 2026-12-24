@@ -101,18 +101,39 @@
   margin: 14px 4px;
 }
 
-@media (max-width: 1000px) {
+@media screen and (max-width: 1000px) {
   .week {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 640px) {
+@media screen and (max-width: 640px) {
   .week {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .week-day {
     min-height: 0;
+  }
+}
+
+/* Days and months print on a sheet turned sideways. */
+@media print {
+  main:has(.week, .plan-month) {
+    page: wide;
+  }
+
+  .week-tip {
+    display: none;
+  }
+
+  .week {
+    gap: 8px;
+  }
+
+  .week-day {
+    min-height: 0;
+    padding: 6px 12px;
+    break-inside: avoid;
   }
 }

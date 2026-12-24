@@ -4,6 +4,7 @@ import { Icon, type IconName } from '@/shared/ui/index.ts';
 const SECTIONS: { to: string; icon: IconName; label: string }[] = [
   { to: '/', icon: 'sun', label: 'Сегодня' },
   { to: '/week', icon: 'calendar-days', label: 'План' },
+  { to: '/work', icon: 'briefcase', label: 'Работа' },
   { to: '/habits', icon: 'repeat', label: 'Привычки' },
   { to: '/gym', icon: 'dumbbell', label: 'Зал' },
   { to: '/tree', icon: 'network', label: 'Дерево' },

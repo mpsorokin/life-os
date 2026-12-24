@@ -10,6 +10,7 @@ Data is stored only on the device, in this browser. Clearing the browser data de
 
 - **Сегодня** (Today): the day at a glance, a day ribbon with draggable tasks, habits and a focus timer.
 - **План** (Plan): the week by days, the week by hours, and the month.
+- **Работа** (Work): a kanban board, projects, time tracking and invoices.
 - **Привычки** (Habits), **Зал** (Gym and weight), **Дерево** (Skill trees).
 - **Год** (Year): every day by share done, and goals split into steps.
 
@@ -20,6 +21,17 @@ Data is stored only on the device, in this browser. Clearing the browser data de
 - **Keyboard** (day ribbon and week by hours): arrows move the focused task, Shift with arrows changes its length.
 
 Overlapping tasks are highlighted while you drag, and every move can be undone from the message at the bottom.
+
+## Work
+
+- **Board:** three columns, «Сделать», «В работе» and «Готово». Drag cards or move them with the arrows. It shows the same tasks as the plan and can be narrowed to one project.
+- **Projects:** a client, a colour and an hourly rate, all optional but the name.
+- **Time:** start a timer from a card, a project or the Time tab. One timer runs at a time and stays visible on every page. Entries can also be added by hand. The week and the month are summed up by project.
+- **Invoices:** made from the tracked time of a project that is not billed yet, or from scratch. Time goes into an invoice only once; deleting the invoice frees it. There is no tax calculation.
+
+## Printing and PDF
+
+The plan, the time report and invoices have a print button. Choose "Save as PDF" in the browser's dialog. Printing always uses the light theme.
 
 ## Colours
 
@@ -56,7 +68,7 @@ A push to `main` runs the checks and publishes the site to GitHub Pages (`.githu
 
 - `src/app`: startup, routes, menu, colours, shared styles
 - `src/pages`: one folder per section
-- `src/features`: task and habit dialogs, the focus timer, the install card
+- `src/features`: task and habit dialogs, the focus timer, time tracking, the install card
 - `src/entities/planner`: planner data, rules and the example
 - `src/shared`: dates, dragging, on-device storage, icons
 - `docs`: vision, plan, design, prototype screenshots (in Russian)

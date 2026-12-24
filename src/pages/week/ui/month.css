@@ -114,7 +114,7 @@
 }
 
 /* On a phone tasks turn into coloured bars, the day itself opens on tap */
-@media (max-width: 1000px) {
+@media screen and (max-width: 1000px) {
   .plan-month {
     gap: 4px;
   }
@@ -153,5 +153,14 @@
     height: 5px;
     border-radius: 9px;
     background: var(--c-ink);
+  }
+}
+
+@media print {
+  .plan-day {
+    min-height: 100px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    break-inside: avoid;
   }
 }

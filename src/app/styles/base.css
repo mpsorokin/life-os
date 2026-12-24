@@ -33,32 +33,34 @@
 }
 
 /* Warm dark theme: same hues, direction colours lightened for contrast */
-[data-theme='dark'] {
-  color-scheme: dark;
-  --ink: #f3e9e4;
-  --soft: #b9a89f;
-  --line: #3d312b;
-  --card: #29211d;
-  --page: #1a1411;
-  --page-top: #2b211c;
-  --shadow: 0 1px 2px #0004, 0 10px 28px #0003;
-  --field: #5a473e;
-  --ring: #7d685d;
-  --menu-ink: #e0cdc3;
-  --menu-hover: #ffffff14;
-  --note: #3b2b23;
-  --note-ink: #d9c6bb;
-  --note-hand: #8fcab7;
-  --on-mark: #1a1411;
-  --keep: 58%;
-  --wash: 20%;
-  --fill: 42%;
-  --empty: #3b302a;
-  --empty-line: #4a3c35;
-  --day-a: #3f2822;
-  --day-b: #3a2e1d;
-  --day-c: #22332b;
-  --day-d: #302a3a;
+@media screen {
+  [data-theme='dark'] {
+    color-scheme: dark;
+    --ink: #f3e9e4;
+    --soft: #b9a89f;
+    --line: #3d312b;
+    --card: #29211d;
+    --page: #1a1411;
+    --page-top: #2b211c;
+    --shadow: 0 1px 2px #0004, 0 10px 28px #0003;
+    --field: #5a473e;
+    --ring: #7d685d;
+    --menu-ink: #e0cdc3;
+    --menu-hover: #ffffff14;
+    --note: #3b2b23;
+    --note-ink: #d9c6bb;
+    --note-hand: #8fcab7;
+    --on-mark: #1a1411;
+    --keep: 58%;
+    --wash: 20%;
+    --fill: 42%;
+    --empty: #3b302a;
+    --empty-line: #4a3c35;
+    --day-a: #3f2822;
+    --day-b: #3a2e1d;
+    --day-c: #22332b;
+    --day-d: #302a3a;
+  }
 }
 
 /* Violet recolours the whole planner, not just the accent: lavender by day, plum by night */
@@ -86,26 +88,28 @@
   --nav-ink: #d9ccf2;
 }
 
-[data-accent='violet'][data-theme='dark'] {
-  --ink: #f7ebf7;
-  --soft: #c6abc8;
-  --line: #482a4c;
-  --card: #321637;
-  --page: #1c0a21;
-  --page-top: #3b1642;
-  --field: #6d4673;
-  --ring: #906699;
-  --menu-ink: #e6cfe8;
-  --note: #46214c;
-  --note-ink: #e6cfe8;
-  --note-hand: #cdb2f5;
-  --on-mark: #1c0a21;
-  --empty: #45254a;
-  --empty-line: #56325b;
-  --day-a: #4a1c3b;
-  --day-b: #45292c;
-  --day-c: #293046;
-  --day-d: #3b2159;
+@media screen {
+  [data-accent='violet'][data-theme='dark'] {
+    --ink: #f7ebf7;
+    --soft: #c6abc8;
+    --line: #482a4c;
+    --card: #321637;
+    --page: #1c0a21;
+    --page-top: #3b1642;
+    --field: #6d4673;
+    --ring: #906699;
+    --menu-ink: #e6cfe8;
+    --note: #46214c;
+    --note-ink: #e6cfe8;
+    --note-hand: #cdb2f5;
+    --on-mark: #1c0a21;
+    --empty: #45254a;
+    --empty-line: #56325b;
+    --day-a: #4a1c3b;
+    --day-b: #45292c;
+    --day-c: #293046;
+    --day-d: #3b2159;
+  }
 }
 
 /* An element with a direction or habit colour in --c */

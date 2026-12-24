@@ -38,6 +38,19 @@ it('добавляет цели и фокус к данным версии 0.3',
   expect(next?.tasks).toEqual(planner.tasks);
 });
 
+it('добавляет проекты, время и счета к данным версии 0.4', () => {
+  const next = readPlanner({
+    ...planner,
+    projects: undefined,
+    time: undefined,
+    invoices: undefined,
+  });
+  expect(next?.projects).toEqual([]);
+  expect(next?.time).toEqual([]);
+  expect(next?.invoices).toEqual([]);
+  expect(next?.goals).toEqual(planner.goals);
+});
+
 it('не принимает чужое', () => {
   for (const raw of [null, 1, [], {}, { tasks: [], habits: [] }])
     expect(readPlanner(raw)).toBeNull();

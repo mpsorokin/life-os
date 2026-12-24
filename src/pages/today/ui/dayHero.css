@@ -11,8 +11,10 @@
 }
 
 /* Darker, so the white text on the day tiles stays readable */
-[data-theme='dark'] .hero {
-  background: color-mix(in oklab, var(--accent) 88%, #000);
+@media screen {
+  [data-theme='dark'] .hero {
+    background: color-mix(in oklab, var(--accent) 88%, #000);
+  }
 }
 
 .hero :focus-visible {

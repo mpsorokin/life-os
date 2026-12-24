@@ -21,6 +21,10 @@ export const router = createBrowserRouter(
           path: 'week/:view?',
           lazy: page(() => import('@/pages/week/index.ts')),
         },
+        {
+          path: 'work/:view?/:id?',
+          lazy: page(() => import('@/pages/work/index.ts')),
+        },
         { path: 'habits', lazy: page(() => import('@/pages/habits/index.ts')) },
         { path: 'gym', lazy: page(() => import('@/pages/gym/index.ts')) },
         { path: 'tree', lazy: page(() => import('@/pages/tree/index.ts')) },

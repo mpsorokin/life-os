@@ -74,6 +74,7 @@ test('все разделы открываются и не шире экрана
   expect(await noSideScroll(page)).toBe(true);
   for (const [name, title] of [
     ['План', '28 декабря – 3 января'],
+    ['Работа', 'Доска'],
     ['Привычки', 'Привычки'],
     ['Зал', 'Зал и вес'],
     ['Дерево', 'Дерево'],
@@ -123,6 +124,11 @@ test('цели нажатия не меньше 44px на телефоне', asy
     '/',
     '/week',
     '/week/month',
+    '/work',
+    '/work/projects',
+    '/work/time',
+    '/work/invoices',
+    '/work/invoices/v1',
     '/habits',
     '/gym',
     '/tree',

@@ -1,5 +1,7 @@
 export * from './dates.ts';
+export { groupBy } from './groupBy.ts';
 export { plural } from './plural.ts';
+export { printPage } from './printPage.ts';
 export * from './staleBuild.ts';
 export { startDrag, type DragPoint } from './startDrag.ts';
 export { memoryValue, storedValue, useStoredValue } from './storage.ts';

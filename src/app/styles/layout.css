@@ -78,8 +78,10 @@
   color: var(--soft);
 }
 
-[data-theme='dark'] .quick {
-  box-shadow: inset 0 0 0 1.5px var(--field);
+@media screen {
+  [data-theme='dark'] .quick {
+    box-shadow: inset 0 0 0 1.5px var(--field);
+  }
 }
 
 .quick:focus-within {

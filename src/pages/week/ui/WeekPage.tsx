@@ -10,7 +10,7 @@ import {
   useDayParam,
   weekOf,
 } from '@/shared/lib/index.ts';
-import { WeekSwitch } from '@/shared/ui/index.ts';
+import { PrintButton, WeekSwitch } from '@/shared/ui/index.ts';
 import DaysView from './DaysView.tsx';
 import HoursView from './HoursView.tsx';
 import MonthView from './MonthView.tsx';
@@ -39,16 +39,15 @@ export default function WeekPage() {
   );
   const done = shown.filter((task) => task.done).length;
   const props = { planner, day, today, now };
+  const title = month
+    ? `${monthName(day)} ${fromDay(day).getFullYear()}`
+    : `${dayAndMonth(days[0] ?? day)} – ${dayAndMonth(days[6] ?? day)}`;
 
   return (
     <>
       <div className="page-head">
         <div>
-          <h1>
-            {month
-              ? `${monthName(day)} ${fromDay(day).getFullYear()}`
-              : `${dayAndMonth(days[0] ?? day)} – ${dayAndMonth(days[6] ?? day)}`}
-          </h1>
+          <h1>{title}</h1>
           <p className="muted">
             {shown.length} {plural(shown.length, 'дело', 'дела', 'дел')},
             сделано {done}
@@ -78,6 +77,7 @@ export default function WeekPage() {
               onNext={() => openDay(addDays(day, 7))}
             />
           )}
+          <PrintButton name={`План, ${title}`} />
         </div>
       </div>
       {month ? (

@@ -2,6 +2,7 @@ import type { PointerEvent } from 'react';
 import {
   changePlanner,
   DIRECTIONS,
+  findProject,
   findSkill,
   spanLabel,
   spanOf,
@@ -23,6 +24,7 @@ interface Props {
 export function TaskItem({ planner, task, moving, onGrab }: Props) {
   const place =
     (task.step && findSkill(planner, task.step.skill)?.name) ??
+    findProject(planner, task.project)?.name ??
     DIRECTIONS[task.dir].name;
   const span = task.minutes ? spanOf(task) : null;
   return (

@@ -9,6 +9,7 @@ import ThemeButton from '@/app/ThemeButton.tsx';
 import { HabitEditor } from '@/features/edit-habit/index.ts';
 import { TaskEditor } from '@/features/edit-task/index.ts';
 import { FocusWatcher } from '@/features/focus-timer/index.ts';
+import { TimerBar } from '@/features/track-time/index.ts';
 import { useStoredValue } from '@/shared/lib/index.ts';
 import { Toast } from '@/shared/ui/index.ts';
 
@@ -26,6 +27,7 @@ export default function RootLayout() {
       </header>
       <main>
         <ExampleNotice />
+        <TimerBar />
         <Outlet />
       </main>
       <TaskEditor />

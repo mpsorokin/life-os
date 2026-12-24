@@ -13,6 +13,8 @@ export interface Task {
   main?: boolean; // the main task of the day
   step?: { skill: string; step: string }; // the skill step this task closes
   goal?: { goal: string; step: string }; // the goal step this task closes
+  project?: string;
+  doing?: boolean; // in progress on the board
 }
 
 export interface Habit {
@@ -82,6 +84,50 @@ export interface FocusSession {
   minutes: number;
 }
 
+export type Currency = 'RUB' | 'EUR' | 'USD';
+
+export interface Project {
+  id: string;
+  name: string;
+  client: string;
+  color: string;
+  rate: number | null; // per hour, in cents
+  currency: Currency;
+  archived: boolean;
+}
+
+export interface TimeEntry {
+  id: string;
+  project: string | null;
+  task?: string;
+  note: string;
+  date: string; // local day of the start
+  start: number; // milliseconds since the epoch
+  end: number | null; // null: still running
+  invoice?: string; // the invoice this time went into
+}
+
+export interface InvoiceLine {
+  id: string;
+  title: string;
+  quantity: number;
+  unit: 'ч' | 'шт';
+  price: number; // in cents
+}
+
+export interface Invoice {
+  id: string;
+  number: string;
+  date: string;
+  due: string | null;
+  from: string;
+  to: string;
+  currency: Currency;
+  lines: InvoiceLine[];
+  note: string;
+  paid: boolean;
+}
+
 export interface Planner {
   example: boolean; // made-up data from the prototype
   workoutGoal: number; // workouts per week
@@ -94,4 +140,7 @@ export interface Planner {
   trees: Tree[];
   goals: Goal[];
   focus: FocusSession[];
+  projects: Project[];
+  time: TimeEntry[];
+  invoices: Invoice[];
 }

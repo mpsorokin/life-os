@@ -1,0 +1,176 @@
+.time-start {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 10px 10px 10px 22px;
+}
+
+.time-start input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 17px;
+}
+
+.time-start:has(input:focus-visible) {
+  box-shadow: 0 0 0 3px var(--accent-ink);
+}
+
+.time-start .btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.time-start select {
+  max-width: 200px;
+  height: 46px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--tint);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+}
+
+.time {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  align-items: start;
+  gap: 16px;
+}
+
+.time-list:last-child {
+  grid-column: 1 / -1;
+}
+
+.time-day h3 {
+  display: flex;
+  justify-content: space-between;
+  margin: 14px 0 2px;
+  color: var(--soft);
+  font-size: 15px;
+  font-weight: 540;
+}
+
+.time-day li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  break-inside: avoid;
+}
+
+.time-entry {
+  flex: 1;
+  min-width: 0;
+  min-height: 56px;
+  padding: 8px 0;
+  text-align: left;
+}
+
+.time-entry b {
+  display: block;
+  font-weight: 540;
+  overflow-wrap: anywhere;
+}
+
+.time-entry:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.time-entry span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--soft);
+  font-size: 14.5px;
+}
+
+.time-span {
+  flex: none;
+  color: var(--soft);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.time-span b {
+  display: block;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 560;
+}
+
+.time-report li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.time-report li:last-child {
+  border: 0;
+}
+
+.time-report li b {
+  font-weight: 540;
+  overflow-wrap: anywhere;
+}
+
+.time-report i {
+  grid-column: 1 / -1;
+  height: 7px;
+  border-radius: 99px;
+  background: linear-gradient(var(--c-ink) 0 0) no-repeat 0 / var(--p) 100%
+    var(--c-fill);
+}
+
+.time-report small {
+  grid-column: 1 / -1;
+  color: var(--soft);
+  font-size: 14.5px;
+}
+
+@media (max-width: 1000px) {
+  .time {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .time-start {
+    flex-wrap: wrap;
+    padding: 10px 14px 14px;
+  }
+
+  .time-start input {
+    flex-basis: 100%;
+  }
+
+  .time-start select {
+    flex: 1;
+    max-width: none;
+    min-width: 0;
+  }
+}
+
+/* The printed report starts with the totals. */
+@media print {
+  .time-report {
+    order: -1;
+  }
+
+  .time .card {
+    padding: 0;
+  }
+}

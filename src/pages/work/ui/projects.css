@@ -1,0 +1,62 @@
+.projects {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  gap: 16px;
+}
+
+.project {
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(var(--c-wash), var(--card) 150px);
+}
+
+.project .card-top h2 {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.project .muted {
+  margin-top: 0;
+}
+
+.project[data-archived] {
+  opacity: 0.7;
+}
+
+.project dl {
+  margin: 14px 0 18px;
+}
+
+.project dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.project dt {
+  flex: none;
+  color: var(--soft);
+}
+
+.project dd {
+  margin: 0;
+  font-weight: 540;
+  text-align: right;
+}
+
+.project-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.project-actions .btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px;
+  text-decoration: none;
+}

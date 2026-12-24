@@ -1,0 +1,127 @@
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.board-column {
+  display: flex;
+  flex-direction: column;
+  min-height: 420px;
+  padding: 16px 14px 10px;
+  border: 2px solid transparent;
+  border-radius: 26px;
+  background: var(--day-b);
+}
+
+.board-column[data-stage='doing'] {
+  background: var(--day-d);
+}
+
+.board-column[data-stage='done'] {
+  background: var(--day-c);
+}
+
+.board-column[data-over] {
+  border-color: var(--accent-ink);
+}
+
+.board-column .card-top {
+  padding: 0 6px;
+}
+
+.board-column ul {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 4px;
+}
+
+.board-column .add {
+  padding: 0 8px;
+}
+
+.board-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding-right: 4px;
+  border-radius: 16px;
+  background: linear-gradient(90deg, var(--c-ink) 5px, var(--card) 0);
+  box-shadow: var(--shadow);
+}
+
+.board-card[data-moving] {
+  opacity: 0.35;
+}
+
+/* Where the card lands */
+.board-card[data-landing]::before {
+  position: absolute;
+  top: -7px;
+  right: 0;
+  left: 0;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--accent-ink);
+  content: '';
+}
+
+.board-line {
+  height: 4px;
+  border-radius: 99px;
+  background: var(--accent-ink);
+}
+
+.board-title {
+  flex: 1;
+  min-width: 0;
+  min-height: 60px;
+  padding: 10px 6px 10px 18px;
+  border-radius: 16px;
+  text-align: left;
+}
+
+.board-title b {
+  display: block;
+  font-weight: 540;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.board-title span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 7px;
+  margin-top: 4px;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.board-title em {
+  margin-left: 5px;
+  font-style: normal;
+}
+
+.board-title em[data-late] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.board-card[data-done] b {
+  color: var(--soft);
+  font-weight: 450;
+  text-decoration: line-through;
+}
+
+/* On a phone the columns stand side by side and scroll */
+@media (max-width: 800px) {
+  .board {
+    grid-template-columns: repeat(3, min(82vw, 330px));
+    margin-inline: -12px;
+    padding: 0 12px 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}

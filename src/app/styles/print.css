@@ -1,0 +1,80 @@
+/* Printing and saving as PDF: without menus and buttons, always light.
+   The rules of the dark theme are all inside @media screen. */
+@page {
+  margin: 14mm;
+}
+
+@page wide {
+  size: A4 landscape;
+  margin: 10mm;
+}
+
+@media print {
+  html[data-theme][data-accent] {
+    color-scheme: light;
+    --ink: #1f1a24;
+    --soft: #655e6c;
+    --line: #e2dce6;
+    --card: #fff;
+    --page: #fff;
+    --page-top: #fff;
+    --field: #cfc6d4;
+    --ring: #b5aabd;
+    --on-mark: #fff;
+    --menu-ink: #4c4354;
+    --note-ink: #4c4354;
+    --keep: 100%;
+    --wash: 10%;
+    --fill: 26%;
+    --empty: #f1edf3;
+    --day-a: #fbe6e6;
+    --day-b: #fcf0db;
+    --day-c: #e2efe9;
+    --day-d: #ebe5f6;
+  }
+
+  [data-accent='violet'] .app {
+    --tint: #ece3fd;
+  }
+
+  * {
+    box-shadow: none !important;
+    animation: none !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  body {
+    background: none;
+    font-size: 14px;
+  }
+
+  .app {
+    max-width: none;
+    padding: 0 !important;
+  }
+
+  .bar,
+  .notice,
+  .toast,
+  .timer-bar,
+  .head-actions,
+  .add,
+  .icon-button,
+  dialog,
+  [data-noprint] {
+    display: none !important;
+  }
+
+  .page-head {
+    margin: 0 0 12px;
+  }
+
+  h1 {
+    font-size: 26px;
+  }
+
+  .task {
+    break-inside: avoid;
+  }
+}

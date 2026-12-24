@@ -12,9 +12,11 @@
   color: #fff;
 }
 
-[data-theme='dark'] .ribbon {
-  --panel: color-mix(in oklab, var(--accent) 40%, var(--card));
-  --floor: color-mix(in oklab, var(--accent) 18%, var(--page));
+@media screen {
+  [data-theme='dark'] .ribbon {
+    --panel: color-mix(in oklab, var(--accent) 40%, var(--card));
+    --floor: color-mix(in oklab, var(--accent) 18%, var(--page));
+  }
 }
 
 .ribbon :focus-visible {

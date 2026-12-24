@@ -40,11 +40,18 @@ function fromV1({ steps, tasks, ...rest }: PlannerV1): Planner {
   };
 }
 
-// Goals and focus sessions appeared after 0.3: older data does not have them.
+const listOf = <T>(list: T[] | undefined): T[] =>
+  Array.isArray(list) ? list : [];
+
+// Older data lacks goals and focus sessions (added in 0.4),
+// projects, tracked time and invoices (added in 0.5).
 const withNewParts = (planner: Planner): Planner => ({
   ...planner,
-  goals: Array.isArray(planner.goals) ? planner.goals : [],
-  focus: Array.isArray(planner.focus) ? planner.focus : [],
+  goals: listOf(planner.goals),
+  focus: listOf(planner.focus),
+  projects: listOf(planner.projects),
+  time: listOf(planner.time),
+  invoices: listOf(planner.invoices),
 });
 
 const LISTS = ['tasks', 'habits', 'workouts'];

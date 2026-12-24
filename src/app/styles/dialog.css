@@ -23,23 +23,23 @@ dialog::backdrop {
   margin-top: 8px;
 }
 
-.dialog-body label {
+:is(.dialog-body, .form) label {
   display: grid;
   gap: 6px;
   min-width: 0;
 }
 
-.dialog-body label,
-.dialog-body legend {
+:is(.dialog-body, .form) label,
+:is(.dialog-body, .form) legend {
   color: var(--soft);
   font-size: 14.5px;
 }
 
-.dialog-body legend {
+:is(.dialog-body, .form) legend {
   margin-bottom: 7px;
 }
 
-.dialog-body :is(input, textarea, select):not([type='checkbox']) {
+:is(.dialog-body, .form) :is(input, textarea, select):not([type='checkbox']) {
   width: 100%;
   min-width: 0;
   height: 48px;
@@ -52,8 +52,16 @@ dialog::backdrop {
   font-size: 16px;
 }
 
-.dialog-body :is(input, select):disabled {
+:is(.dialog-body, .form) :is(input, select):disabled {
   opacity: 0.45;
+}
+
+:is(.dialog-body, .form) textarea:not([type]) {
+  height: auto;
+  min-height: 84px;
+  padding: 10px 12px;
+  line-height: 1.35;
+  resize: vertical;
 }
 
 .form-pair {
@@ -62,7 +70,7 @@ dialog::backdrop {
   gap: 12px;
 }
 
-.dialog-body .form-check {
+:is(.dialog-body, .form) .form-check {
   display: flex;
   align-items: center;
   gap: 11px;

@@ -3,7 +3,17 @@
 import { addDays, weekdayOf } from '@/shared/lib/index.ts';
 import { EXAMPLE_TREES } from './exampleTrees.ts';
 import { goalYear } from './goals.ts';
-import type { Direction, Goal, Habit, Planner, Task } from './types.ts';
+import { momentOf } from './time.ts';
+import type {
+  Direction,
+  Goal,
+  Habit,
+  Invoice,
+  Planner,
+  Project,
+  Task,
+  TimeEntry,
+} from './types.ts';
 
 const DAYS = 80;
 const EVERY_DAY = [1, 2, 3, 4, 5, 6, 7];
@@ -100,8 +110,95 @@ function exampleTasks(today: string): Task[] {
     task('m', -3, null, 'Составить план на неделю', 'life', done),
     task('n', null, null, 'Обновить резюме', 'life'),
     task('o', null, null, 'Записаться к стоматологу', 'life'),
+    task('k1', null, null, 'Сверстать страницу меню', 'front', {
+      project: 'p1',
+      doing: true,
+    }),
+    task('k2', null, null, 'Форма заказа столика', 'front', { project: 'p1' }),
   ];
 }
+
+const EXAMPLE_PROJECTS: Project[] = [
+  {
+    id: 'p1',
+    name: 'Сайт кофейни',
+    client: 'Кофейня «Утро»',
+    color: '#a8701a',
+    rate: 2_000_00,
+    currency: 'RUB',
+    archived: false,
+  },
+  {
+    id: 'p2',
+    name: 'Свой планер',
+    client: '',
+    color: '#3f7fb5',
+    rate: null,
+    currency: 'RUB',
+    archived: false,
+  },
+];
+
+function exampleTime(today: string): TimeEntry[] {
+  const entry = (
+    id: string,
+    ago: number,
+    from: string,
+    to: string,
+    project: string,
+    note: string,
+    extra: Partial<TimeEntry> = {},
+  ): TimeEntry => {
+    const date = addDays(today, -ago);
+    return {
+      id,
+      project,
+      note,
+      date,
+      start: momentOf(date, from),
+      end: momentOf(date, to),
+      ...extra,
+    };
+  };
+  return [
+    entry('t1', 16, '10:00', '14:00', 'p1', 'Макет главной', { invoice: 'v1' }),
+    entry('t2', 15, '11:00', '14:30', 'p1', 'Вёрстка главной', {
+      invoice: 'v1',
+    }),
+    entry('t3', 3, '10:00', '12:15', 'p1', 'Страница меню'),
+    entry('t4', 2, '15:00', '16:30', 'p2', 'Перетаскивание дел'),
+    entry('t5', 2, '10:30', '12:00', 'p1', 'Созвон и правки'),
+    entry('t6', 1, '11:15', '13:00', 'p1', 'Страница меню'),
+  ];
+}
+
+const exampleInvoice = (today: string): Invoice => ({
+  id: 'v1',
+  number: `${addDays(today, -14).slice(0, 4)}-001`,
+  date: addDays(today, -14),
+  due: today,
+  from: 'Имя Фамилия\nРеквизиты для оплаты',
+  to: 'Кофейня «Утро»',
+  currency: 'RUB',
+  lines: [
+    {
+      id: 'v1-0',
+      title: 'Макет главной',
+      quantity: 4,
+      unit: 'ч',
+      price: 2_000_00,
+    },
+    {
+      id: 'v1-1',
+      title: 'Вёрстка главной',
+      quantity: 3.5,
+      unit: 'ч',
+      price: 2_000_00,
+    },
+  ],
+  note: 'Спасибо за работу!',
+  paid: true,
+});
 
 function exampleGoals(today: string): Goal[] {
   const goal = (
@@ -156,6 +253,9 @@ export function examplePlanner(today: string): Planner {
     trees: EXAMPLE_TREES,
     goals: exampleGoals(today),
     focus: [{ id: 'f1', date: today, minutes: 25 }],
+    projects: EXAMPLE_PROJECTS,
+    time: exampleTime(today),
+    invoices: [exampleInvoice(today)],
   };
 
   for (let ago = DAYS; ago >= 0; ago--) {
@@ -195,7 +295,7 @@ export function examplePlanner(today: string): Planner {
 }
 
 // Example entries have short ids, the user's own entries have long ones.
-const isExampleId = (id: string) => /^([a-o]|[dfg]\d+)$/.test(id);
+const isExampleId = (id: string) => /^([a-o]|[dfgkptv]\d+)$/.test(id);
 
 const EXAMPLE_STEPS = new Set(
   EXAMPLE_TREES.flatMap((t) =>
@@ -209,13 +309,28 @@ export const cleanStart = (planner: Planner, today: string): Planner => ({
   example: false,
   workoutGoal: planner.workoutGoal,
   interview: null,
-  tasks: planner.tasks.filter((task) => !isExampleId(task.id)),
+  tasks: planner.tasks
+    .filter((task) => !isExampleId(task.id))
+    .map((task) =>
+      task.project && isExampleId(task.project)
+        ? { ...task, project: undefined }
+        : task,
+    ),
   habits: planner.habits.map((habit) => ({ ...habit, since: today })),
   marks: {},
   weights: {},
   workouts: planner.workouts.filter((w) => !isExampleId(w.id)),
   goals: planner.goals.filter((g) => !isExampleId(g.id)),
   focus: planner.focus.filter((f) => !isExampleId(f.id)),
+  projects: planner.projects.filter((p) => !isExampleId(p.id)),
+  time: planner.time
+    .filter((entry) => !isExampleId(entry.id))
+    .map((entry) =>
+      entry.project && isExampleId(entry.project)
+        ? { ...entry, project: null }
+        : entry,
+    ),
+  invoices: planner.invoices.filter((invoice) => !isExampleId(invoice.id)),
   trees: planner.trees.map((tree) => ({
     ...tree,
     skills: tree.skills.map((skill) => ({
