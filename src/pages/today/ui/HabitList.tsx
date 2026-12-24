@@ -1,21 +1,26 @@
 import {
+  changePlanner,
+  habitShare,
   habitsOn,
   isHabitDone,
   markOf,
+  setMark,
   type Habit,
   type Planner,
 } from '@/entities/planner/index.ts';
-import CheckButton from './CheckButton.tsx';
-import { color } from './color.ts';
+import { newHabit } from '@/features/edit-habit/index.ts';
+import { CheckButton, color, Icon } from '@/shared/ui/index.ts';
 import './habitList.css';
 
 interface Props {
   planner: Planner;
   day: string;
-  onMark: (habit: Habit, value: number) => void;
+  today: string;
 }
 
-export default function HabitList({ planner, day, onMark }: Props) {
+export default function HabitList({ planner, day, today }: Props) {
+  const onMark = (habit: Habit, value: number) =>
+    changePlanner((p) => setMark(p, habit, day, value));
   const habits = habitsOn(planner, day);
   const done = habits.filter((h) => isHabitDone(planner, h, day)).length;
   return (
@@ -37,7 +42,7 @@ export default function HabitList({ planner, day, onMark }: Props) {
             <li
               key={habit.id}
               className="tinted"
-              style={color(habit.color, Math.min(value / habit.target, 1))}
+              style={color(habit.color, habitShare(planner, habit, day))}
               data-done={isDone || undefined}
             >
               <div>
@@ -79,6 +84,14 @@ export default function HabitList({ planner, day, onMark }: Props) {
           );
         })}
       </ul>
+      <button
+        type="button"
+        className="add"
+        onClick={() => newHabit(today, planner.habits.length)}
+      >
+        <Icon name="plus" />
+        Добавить привычку
+      </button>
     </section>
   );
 }

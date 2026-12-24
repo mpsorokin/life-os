@@ -1,0 +1,226 @@
+.tree {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  align-items: start;
+  gap: 16px;
+}
+
+.tree-tabs {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tree-tabs button {
+  flex: none;
+}
+
+.tree-scroll {
+  position: relative;
+  overflow-x: auto;
+  padding: 6px 0 14px;
+}
+
+.tree-map {
+  position: relative;
+  margin: auto;
+}
+
+.tree-map > svg {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke: var(--field);
+  stroke-dasharray: 6 4;
+  stroke-width: 2;
+}
+
+.tree-map > svg [data-lit] {
+  stroke: var(--c-ink);
+  stroke-dasharray: none;
+}
+
+.skill-node {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  font-size: 15px;
+  font-weight: 540;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.skill-node i {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      var(--c-wash) 27px,
+      var(--card) 27.6px 28px,
+      transparent 28.6px
+    ),
+    conic-gradient(var(--c-ink) var(--p), var(--empty) 0);
+  color: var(--c-ink);
+  font-size: 22px;
+}
+
+.skill-node span {
+  max-width: 154px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--card);
+  overflow-wrap: anywhere;
+}
+
+.skill-node[data-status='learned'] i {
+  background: var(--c-ink);
+  color: var(--on-mark);
+}
+
+.skill-node[data-status='locked'] i {
+  border: 2px dashed var(--ring);
+  background: color-mix(in oklab, var(--empty) 55%, var(--card));
+  color: var(--soft);
+  font-size: 17px;
+}
+
+.skill-node[data-status='locked'] span {
+  color: var(--soft);
+  font-weight: 450;
+}
+
+.skill-node[data-status='open'] i {
+  border: 3px solid var(--c-ink);
+  background: var(--card);
+}
+
+.skill-node[aria-pressed='true'] span {
+  background: var(--ink);
+  color: var(--card);
+}
+
+/* Выбранный навык */
+.skill-lock {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 12px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: var(--tint);
+  font-size: 15px;
+}
+
+.skill ul {
+  margin-top: 10px;
+}
+
+.skill li {
+  display: flex;
+  gap: 13px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.skill li > div {
+  flex: 1;
+  min-width: 0;
+  padding-top: 11px;
+}
+
+.skill li b {
+  display: block;
+  overflow-wrap: anywhere;
+  font-weight: 520;
+  line-height: 1.3;
+}
+
+.skill li[data-done] b {
+  color: var(--soft);
+  font-weight: 450;
+  text-decoration: line-through;
+}
+
+.skill li div > span {
+  color: var(--soft);
+  font-size: 14.5px;
+}
+
+.skill li div > button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  color: color-mix(in oklab, var(--c-ink) 82%, var(--ink));
+  font-size: 15px;
+  font-weight: 560;
+}
+
+.step-new {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+}
+
+.step-new input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid var(--field);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+}
+
+/* Окно навыка */
+.step-fields {
+  display: grid;
+  gap: 7px;
+}
+
+.step-fields li {
+  display: flex;
+  gap: 4px;
+}
+
+.skill-parents {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+}
+
+.icon-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 4px;
+}
+
+.icon-picker button {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border-radius: 12px;
+  font-size: 18px;
+}
+
+.icon-picker button:hover {
+  background: var(--tint);
+}
+
+.icon-picker [aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--card);
+}
+
+@media (max-width: 1000px) {
+  .tree {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

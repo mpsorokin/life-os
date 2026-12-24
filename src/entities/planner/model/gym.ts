@@ -1,0 +1,128 @@
+// Тренировки и вес
+import { addDays, weekOf } from '@/shared/lib/index.ts';
+import { findSkill, setStep } from './skills.ts';
+import type { Exercise, Planner, Workout } from './types.ts';
+import { setMark, upsert } from './planner.ts';
+
+// Результат, который закрывает шаг навыка (GYM_GOALS прототипа)
+const GOALS = [
+  { exercise: 'Подтягивания', reps: 5, skill: 'pullups', step: 'pullups-0' },
+  { exercise: 'Подтягивания', reps: 10, skill: 'pullups', step: 'pullups-1' },
+  { exercise: 'Брусья', reps: 8, skill: 'dips', step: 'dips-0' },
+  { exercise: 'Брусья', reps: 15, skill: 'dips', step: 'dips-1' },
+  { exercise: 'Отжимания', reps: 20, skill: 'pushups', step: 'pushups-0' },
+  { exercise: 'Отжимания', reps: 30, skill: 'pushups', step: 'pushups-1' },
+  { exercise: 'Приседания', reps: 30, skill: 'squats', step: 'squats-0' },
+  { exercise: 'Приседания', reps: 50, skill: 'squats', step: 'squats-1' },
+];
+
+const isOpenGoal = (planner: Planner, goal: (typeof GOALS)[number]) =>
+  findSkill(planner, goal.skill)?.steps.some(
+    (step) => step.id === goal.step && !step.done,
+  ) ?? false;
+
+export const goalFor = (planner: Planner, exercise: string) =>
+  GOALS.find((g) => g.exercise === exercise && isOpenGoal(planner, g))?.reps;
+
+export const bestSet = (item: Exercise | undefined) =>
+  Math.max(0, ...(item?.sets ?? []).map((reps) => reps ?? 0));
+
+export const workoutsInWeek = (planner: Planner, day: string) =>
+  weekOf(day).filter((d) =>
+    planner.workouts.some((w) => w.done && w.date === d),
+  ).length;
+
+// Законченные, новые сверху
+export const pastWorkouts = (planner: Planner) =>
+  planner.workouts
+    .filter((w) => w.done)
+    .sort((a, b) => b.date.localeCompare(a.date));
+
+// Это же упражнение в последней тренировке до указанной
+export const previousOf = (
+  planner: Planner,
+  workout: Workout,
+  exercise: string,
+) =>
+  pastWorkouts(planner)
+    .filter((w) => w.id !== workout.id && w.date <= workout.date)
+    .flatMap((w) => w.items)
+    .find((item) => item.exercise === exercise);
+
+// Новая тренировка берёт упражнения из прошлой, повторения пустые.
+export const newWorkout = (
+  planner: Planner,
+  id: string,
+  date: string,
+): Workout => ({
+  id,
+  date,
+  name: 'Тренировка',
+  done: false,
+  items: (pastWorkouts(planner)[0]?.items ?? []).map(({ exercise }) => ({
+    exercise,
+    sets: [null, null, null],
+  })),
+});
+
+export const saveWorkout = (planner: Planner, workout: Workout): Planner => ({
+  ...planner,
+  workouts: upsert(planner.workouts, workout),
+});
+
+export const removeWorkout = (planner: Planner, id: string): Planner => ({
+  ...planner,
+  workouts: planner.workouts.filter((w) => w.id !== id),
+});
+
+// Записали тренировку — отметилась привычка «Зал», закрылись шаги навыков
+// и дела дня. Дело со шагом закрывает только результат.
+export function finishWorkout(planner: Planner, workout: Workout): Planner {
+  const items = workout.items
+    .map((item) => ({ ...item, sets: item.sets.filter((reps) => reps) }))
+    .filter((item) => item.sets.length > 0);
+  let next = saveWorkout(planner, { ...workout, items, done: true });
+
+  const habit = next.habits.find((h) => h.name.trim().toLowerCase() === 'зал');
+  if (habit) next = setMark(next, habit, workout.date, habit.target);
+
+  for (const item of items)
+    for (const goal of GOALS)
+      if (
+        goal.exercise === item.exercise &&
+        bestSet(item) >= goal.reps &&
+        isOpenGoal(next, goal)
+      )
+        next = setStep(next, goal.skill, goal.step, true);
+
+  return {
+    ...next,
+    tasks: next.tasks.map((task) =>
+      task.dir === 'gym' && !task.step && task.date === workout.date
+        ? { ...task, done: true }
+        : task,
+    ),
+  };
+}
+
+export function setWeight(
+  planner: Planner,
+  day: string,
+  kg: number | null,
+): Planner {
+  const weights = { ...planner.weights };
+  if (kg === null) delete weights[day];
+  else weights[day] = kg;
+  return { ...planner, weights };
+}
+
+// Среднее за 7 дней до указанного включительно
+export function weightAverage(planner: Planner, day: string): number | null {
+  const values = Array.from(
+    { length: 7 },
+    (_, i) => planner.weights[addDays(day, -i)],
+  ).filter((kg) => kg !== undefined);
+  return values.length > 0
+    ? values.reduce((sum, kg) => sum + kg, 0) / values.length
+    : null;
+}

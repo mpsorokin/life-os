@@ -45,6 +45,8 @@ export const weekdayShort = (day: string) =>
 export const weekdayName = (day: string) =>
   WEEKDAYS[weekdayOf(day) - 1]?.[1] ?? '';
 
+export const WEEKDAY_LABELS = WEEKDAYS.map(([short]) => short);
+
 const MONTHS = [
   ['январь', 'января'],
   ['февраль', 'февраля'],
@@ -68,3 +70,7 @@ export const dayAndMonth = (day: string) => {
   const d = fromDay(day);
   return `${d.getDate()} ${MONTHS[d.getMonth()]?.[1] ?? ''}`;
 };
+
+// «Чт, 24 декабря»
+export const shortDate = (day: string) =>
+  `${weekdayShort(day)}, ${dayAndMonth(day)}`;

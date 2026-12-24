@@ -77,6 +77,11 @@
   opacity: 0.75;
 }
 
+.hero-main p {
+  margin-top: 3px;
+  font-size: 15px;
+}
+
 .hero-main button {
   min-height: 44px;
   padding: 0 18px;
@@ -199,6 +204,7 @@
     padding: 12px 14px;
   }
 
+  .hero-main p,
   .hero-main span {
     grid-column: 1 / -1;
   }

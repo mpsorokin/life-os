@@ -14,6 +14,8 @@
 }
 
 .bar {
+  position: relative;
+  z-index: 5;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -52,9 +54,100 @@
 
 .looks {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 8px;
+}
+
+.quick {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 340px;
   margin-left: auto;
+  padding: 0 18px;
+  border-radius: 99px;
+  background: var(--card);
+  color: var(--soft);
+}
+
+[data-theme='dark'] .quick {
+  box-shadow: inset 0 0 0 1.5px var(--field);
+}
+
+.quick:focus-within {
+  box-shadow: 0 0 0 3px var(--accent-ink);
+}
+
+.quick input {
+  flex: 1;
+  min-width: 0;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+}
+
+.quick input::placeholder {
+  color: var(--soft);
+}
+
+.quick-hint {
+  position: absolute;
+  top: 58px;
+  right: 0;
+  left: 0;
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: 0 14px 40px #6b3a2333;
+  color: var(--ink);
+}
+
+.quick-hint span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: var(--soft);
+  font-size: 15px;
+}
+
+.toast {
+  position: fixed;
+  bottom: 26px;
+  left: 50%;
+  z-index: 20;
+  width: max-content;
+  max-width: calc(100vw - 28px);
+  translate: -50% 0;
+}
+
+.toast p {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 20px;
+  min-height: 50px;
+  border-radius: 18px;
+  background: var(--ink);
+  color: var(--card);
+  font-weight: 500;
+}
+
+.toast button {
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .theme-button {
@@ -131,7 +224,32 @@
   font-size: 40px;
 }
 
+@media (max-width: 1240px) {
+  .bar {
+    flex-wrap: wrap;
+  }
+
+  .quick {
+    max-width: none;
+    margin: 0;
+  }
+}
+
 @media (max-width: 1000px) {
+  .bar {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  /* Подсказка на всю ширину экрана, а не под узким полем */
+  .quick {
+    position: static;
+  }
+
+  .toast {
+    bottom: calc(80px + max(12px, env(safe-area-inset-bottom)));
+  }
+
   .app {
     padding: 16px max(16px, env(safe-area-inset-right))
       calc(104px + max(12px, env(safe-area-inset-bottom)))
@@ -177,6 +295,14 @@
 }
 
 @media (max-width: 640px) {
+  .looks {
+    gap: 0;
+  }
+
+  .quick {
+    padding: 0 12px 0 14px;
+  }
+
   .app {
     padding-inline: max(12px, env(safe-area-inset-left))
       max(12px, env(safe-area-inset-right));

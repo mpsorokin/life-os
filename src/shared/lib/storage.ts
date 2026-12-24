@@ -59,5 +59,22 @@ export function storedValue<T>(
   };
 }
 
+// То же, но до закрытия страницы: открытое окно, сообщение внизу экрана.
+export function memoryValue<T>(initial: T): StoredValue<T> {
+  const listeners = new Set<() => void>();
+  let current = initial;
+  return {
+    get: () => current,
+    set: (value) => {
+      current = value;
+      for (const listener of listeners) listener();
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
+}
+
 export const useStoredValue = <T>(stored: StoredValue<T>): T =>
   useSyncExternalStore(stored.subscribe, stored.get);

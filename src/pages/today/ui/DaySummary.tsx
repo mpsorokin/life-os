@@ -6,7 +6,7 @@ import {
   workoutsInWeek,
   type Planner,
 } from '@/entities/planner/index.ts';
-import { shareStyle } from './color.ts';
+import { shareStyle } from '@/shared/ui/index.ts';
 
 interface Props {
   planner: Planner;

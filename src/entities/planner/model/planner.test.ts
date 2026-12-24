@@ -1,20 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { emptyPlanner, examplePlanner } from './example.ts';
+import { cleanStart, examplePlanner } from './example.ts';
+import { workoutsInWeek } from './gym.ts';
 import {
   habitsOn,
-  isEmpty,
   markOf,
+  saveTask,
   setMark,
   shareOf,
-  startedSkills,
   tasksOn,
   toggleTask,
-  unlocksOn,
-  workoutsInWeek,
 } from './planner.ts';
+import { findSkill, startedSkills, unlocksBy } from './skills.ts';
+import type { Planner } from './types.ts';
 
 const TODAY = '2026-12-24'; // четверг, как на снимках прототипа
 const planner = examplePlanner(TODAY);
+const unlocksOn = (p: Planner, day: string) => unlocksBy(p, tasksOn(p, day));
 
 describe('пример', () => {
   it('совпадает со снимком прототипа', () => {
@@ -45,7 +46,7 @@ describe('пример', () => {
 describe('правки', () => {
   it('дело закрывает шаг навыка и возвращает его обратно', () => {
     const closed = toggleTask(planner, 'b');
-    expect(closed.steps.arrays?.[1]).toBe(true);
+    expect(findSkill(closed, 'arrays')?.steps[1]?.done).toBe(true);
     expect(unlocksOn(closed, TODAY).map((u) => u.skill.id)).toEqual([
       'pullups',
     ]);
@@ -61,9 +62,35 @@ describe('правки', () => {
     expect(markOf(setMark(planner, water, TODAY, -1), water, TODAY)).toBe(0);
   });
 
-  it('пустой планер ничего не считает', () => {
-    expect(isEmpty(emptyPlanner())).toBe(true);
-    expect(shareOf(emptyPlanner(), TODAY)).toBeNull();
-    expect(unlocksOn(emptyPlanner(), TODAY)).toEqual([]);
+  it('главное дело на день одно', () => {
+    const task = { id: 'new', title: 'Новое', time: null, done: false };
+    const next = saveTask(planner, {
+      ...task,
+      date: TODAY,
+      dir: 'life',
+      main: true,
+    });
+    expect(
+      tasksOn(next, TODAY)
+        .filter((t) => t.main)
+        .map((t) => t.id),
+    ).toEqual(['new']);
+  });
+
+  it('чистый старт убирает вымысел, но не своё', () => {
+    const own = saveTask(planner, {
+      id: '0b7e1c52-6a0f-4d1c-9a55-1f7f7c0c2f11',
+      title: 'Моё',
+      date: TODAY,
+      time: null,
+      dir: 'life',
+      done: false,
+    });
+    const clean = cleanStart(own, TODAY);
+    expect(clean.tasks.map((t) => t.title)).toEqual(['Моё']);
+    expect(clean.habits).toHaveLength(5);
+    expect(clean.workouts).toEqual([]);
+    expect(startedSkills(clean)).toEqual([]);
+    expect(clean.example).toBe(false);
   });
 });

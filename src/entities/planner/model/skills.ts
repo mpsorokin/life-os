@@ -1,373 +1,190 @@
-// Деревья навыков из reference/prototype/skills.js.
-// \u00AD — мягкий перенос в длинных названиях.
-import type { SkillTree } from './types.ts';
+// Деревья навыков. Навык выучен, когда закрыты все шаги, и открыт, когда выучены
+// все навыки из requires.
+import type { Planner, Skill, Task, Tree } from './types.ts';
 
-export const TREES: SkillTree[] = [
-  {
-    id: 'frontend',
-    name: 'Фронтенд',
-    skills: [
-      {
-        id: 'html',
-        icon: 'code-xml',
-        name: 'HTML и CSS',
-        requires: [],
-        note: 'Основа: разметка, каскад, блочная модель.',
-        steps: [
-          'Сверстать страницу на семантических тегах',
-          'Объяснить, как считается специфичность',
-          'Собрать сетку на Grid и ряд на Flexbox',
-        ],
-        doneInExample: [true, true, true],
-      },
-      {
-        id: 'adaptive',
-        icon: 'monitor-smartphone',
-        name: 'Адаптив',
-        requires: ['html'],
-        note: 'Один интерфейс для телефона и большого экрана.',
-        steps: [
-          'Сверстать макет от мобильного к десктопу',
-          'Применить контейнерные запросы',
-        ],
-        doneInExample: [true, true],
-      },
-      {
-        id: 'js',
-        icon: 'braces',
-        name: 'JavaScript',
-        requires: ['html'],
-        note: 'Язык без фреймворков.',
-        steps: [
-          'Объяснить замыкания на своём примере',
-          'Разобрать this и прототипы',
-          'Написать debounce и throttle с нуля',
-        ],
-        doneInExample: [true, true, true],
-      },
-      {
-        id: 'a11y',
-        icon: 'accessibility',
-        name: 'Доступность',
-        requires: ['adaptive'],
-        note: 'Интерфейс, которым можно пользоваться с клавиатуры и скринридером.',
-        steps: [
-          'Пройти свой проект только с клавиатуры',
-          'Проверить контраст всех текстов',
-          'Сделать модальное окно с ловушкой фокуса',
-        ],
-        doneInExample: [false, false, false],
-      },
-      {
-        id: 'async',
-        icon: 'timer',
-        name: 'Асинхронность',
-        requires: ['js'],
-        note: 'Промисы, очередь задач, отмена запросов.',
-        steps: [
-          'Предсказать порядок вывода в задаче на event loop',
-          'Написать свой Promise.all',
-        ],
-        doneInExample: [true, true],
-      },
-      {
-        id: 'react',
-        icon: 'atom',
-        name: 'React',
-        requires: ['js'],
-        note: 'Компоненты, хуки и модель рендера.',
-        steps: [
-          'Объяснить, что вызывает повторный рендер',
-          'Написать собственный хук',
-          'Убрать лишние useEffect из старого проекта',
-          'Найти медленный компонент через Profiler',
-        ],
-        doneInExample: [true, true, false, false],
-      },
-      {
-        id: 'ts',
-        icon: 'type',
-        name: 'TypeScript',
-        requires: ['js'],
-        note: 'Типы, которые ловят ошибки до запуска.',
-        steps: [
-          'Типизировать пропсы и события',
-          'Написать обобщённую функцию с ограничением',
-          'Включить strict в рабочем проекте',
-        ],
-        doneInExample: [true, false, false],
-      },
-      {
-        id: 'api',
-        icon: 'globe',
-        name: 'Сеть и API',
-        requires: ['async'],
-        note: 'Запросы, кеш, ошибки и состояния загрузки.',
-        steps: [
-          'Обработать ошибку, пустой ответ и загрузку',
-          'Отменить устаревший запрос через AbortController',
-          'Объяснить заголовки кеширования',
-        ],
-        doneInExample: [true, false, false],
-      },
-      {
-        id: 'state',
-        icon: 'database',
-        name: 'Состояние',
-        requires: ['react'],
-        note: 'Где хранить данные и как не хранить лишнего.',
-        steps: [
-          'Разделить серверное и клиентское состояние',
-          'Сравнить контекст и внешний стор на одной задаче',
-        ],
-        doneInExample: [false, false],
-      },
-      {
-        id: 'tests',
-        icon: 'flask-conical',
-        name: 'Тесты',
-        requires: ['ts', 'react'],
-        note: 'Проверка поведения, а не реализации.',
-        steps: [
-          'Покрыть форму тестами через Testing Library',
-          'Написать один сквозной сценарий',
-        ],
-        doneInExample: [false, false],
-      },
-      {
-        id: 'next',
-        icon: 'server',
-        name: 'Next.js',
-        requires: ['state', 'api'],
-        note: 'Серверный рендер и маршрутизация.',
-        steps: [
-          'Объяснить границу серверных и клиентских компонентов',
-          'Выложить небольшой проект',
-        ],
-        doneInExample: [false, false],
-      },
-    ],
-  },
-  {
-    id: 'algorithms',
-    name: 'Алгоритмы',
-    skills: [
-      {
-        id: 'bigo',
-        icon: 'gauge',
-        name: 'Сложность',
-        requires: [],
-        note: 'Оценка времени и памяти.',
-        steps: [
-          'Оценить сложность пяти чужих решений',
-          'Объяснить амортизированную оценку',
-        ],
-        doneInExample: [true, true],
-      },
-      {
-        id: 'arrays',
-        icon: 'brackets',
-        name: 'Массивы',
-        requires: ['bigo'],
-        note: 'Проходы, префиксные суммы, сортировка.',
-        steps: [
-          'Решить 5 задач на проход',
-          'Решить 3 задачи на префиксные суммы',
-        ],
-        doneInExample: [true, false],
-      },
-      {
-        id: 'recursion',
-        icon: 'repeat',
-        name: 'Рекурсия',
-        requires: ['bigo'],
-        note: 'Базовый случай, переход, стек вызовов.',
-        steps: [
-          'Нарисовать дерево вызовов для Фибоначчи',
-          'Переписать рекурсию через свой стек',
-        ],
-        doneInExample: [false, false],
-      },
-      {
-        id: 'hash',
-        icon: 'hash',
-        name: 'Хеш-таблицы',
-        requires: ['arrays'],
-        note: 'Поиск за константу ценой памяти.',
-        steps: [
-          'Решить Two Sum и группировку анаграмм',
-          'Объяснить, что такое коллизия',
-        ],
-        doneInExample: [false, false],
-      },
-      {
-        id: 'pointers',
-        icon: 'move-horizontal',
-        name: 'Два указателя',
-        requires: ['arrays'],
-        note: 'Встречные и попутные указатели.',
-        steps: [
-          'Решить 3 задачи со встречными',
-          'Решить 2 задачи с быстрым и медленным',
-        ],
-        doneInExample: [false, false],
-      },
-      {
-        id: 'trees',
-        icon: 'network',
-        name: 'Деревья',
-        requires: ['recursion'],
-        note: 'Обходы в глубину и ширину.',
-        steps: [
-          'Написать все обходы без подсказок',
-          'Решить 5 задач на бинарные деревья',
-        ],
-        doneInExample: [false, false],
-      },
-      {
-        id: 'backtrack',
-        icon: 'undo-2',
-        name: 'Перебор',
-        requires: ['recursion'],
-        note: 'Перебор с возвратом и отсечениями.',
-        steps: [
-          'Сгенерировать подмножества и перестановки',
-          'Решить задачу о ферзях',
-        ],
-        doneInExample: [false, false],
-      },
-      {
-        id: 'window',
-        icon: 'app-window',
-        name: 'Скользящее окно',
-        requires: ['pointers', 'hash'],
-        note: 'Подстроки и подмассивы за один проход.',
-        steps: [
-          'Решить 2 задачи с фиксированным окном',
-          'Решить 3 задачи с переменным',
-        ],
-        doneInExample: [false, false],
-      },
-      {
-        id: 'graphs',
-        icon: 'waypoints',
-        name: 'Графы',
-        requires: ['trees'],
-        note: 'Обходы, компоненты, порядок зависимостей.',
-        steps: [
-          'Посчитать острова двумя способами',
-          'Написать топологическую сортировку',
-        ],
-        doneInExample: [false, false],
-      },
-      {
-        id: 'dp',
-        icon: 'layers',
-        name: 'Динамика',
-        requires: ['backtrack'],
-        note: 'Перебор, который запоминает ответы.',
-        steps: [
-          'Решить лестницу и рюкзак',
-          'Свести память с двух измерений к одному',
-        ],
-        doneInExample: [false, false],
-      },
-    ],
-  },
-  {
-    id: 'strength',
-    name: 'Сила',
-    skills: [
-      {
-        id: 'base',
-        icon: 'anchor',
-        name: 'Планка и вис',
-        requires: [],
-        note: 'Корпус и хват для всего остального.',
-        steps: ['Планка 60 секунд', 'Вис на турнике 45 секунд'],
-        doneInExample: [true, true],
-      },
-      {
-        id: 'pullups',
-        icon: 'arrow-up-to-line',
-        name: 'Подтягивания',
-        requires: ['base'],
-        note: 'Полная амплитуда, без рывков.',
-        steps: ['5 чистых повторений', '10 чистых повторений'],
-        doneInExample: [true, false],
-      },
-      {
-        id: 'pushups',
-        icon: 'arrow-down-to-line',
-        name: 'Отжимания',
-        requires: ['base'],
-        note: 'Прямой корпус, грудь до пола.',
-        steps: ['20 повторений подряд', '30 повторений подряд'],
-        doneInExample: [true, true],
-      },
-      {
-        id: 'squats',
-        icon: 'chevrons-down',
-        name: 'Приседания',
-        requires: ['base'],
-        note: 'Глубина ниже параллели, пятки на полу.',
-        steps: ['30 повторений подряд', '50 повторений подряд'],
-        doneInExample: [true, false],
-      },
-      {
-        id: 'weighted',
-        icon: 'weight',
-        name: 'С весом',
-        requires: ['pullups'],
-        note: 'Подтягивания с дополнительным весом.',
-        steps: ['5 повторений с 5 кг', '5 повторений с 15 кг'],
-        doneInExample: [false, false],
-      },
-      {
-        id: 'dips',
-        icon: 'grip-vertical',
-        name: 'Брусья',
-        requires: ['pushups'],
-        note: 'Отжимания на брусьях до прямого угла в локте.',
-        steps: ['8 повторений', '15 повторений'],
-        doneInExample: [true, false],
-      },
-      {
-        id: 'wall',
-        icon: 'brick-wall',
-        name: 'Стойка у стены',
-        requires: ['pushups'],
-        note: 'Стойка на руках лицом к стене.',
-        steps: ['Удержать 30 секунд', 'Удержать 60 секунд'],
-        doneInExample: [false, false],
-      },
-      {
-        id: 'pistol',
-        icon: 'footprints',
-        name: 'Пистолет',
-        requires: ['squats'],
-        note: 'Приседание на одной ноге.',
-        steps: ['3 повторения с опорой', '5 повторений на каждую ногу'],
-        doneInExample: [false, false],
-      },
-      {
-        id: 'muscleup',
-        icon: 'biceps-flexed',
-        name: 'Выход силой',
-        requires: ['weighted', 'dips'],
-        note: 'Подтягивание с переходом в упор.',
-        steps: ['Переход с резинкой', '1 чистое повторение'],
-        doneInExample: [false, false],
-      },
-      {
-        id: 'handstand',
-        icon: 'hand',
-        name: 'Стойка на руках',
-        requires: ['wall'],
-        note: 'Свободный баланс.',
-        steps: ['Удержать 5 секунд', 'Удержать 20 секунд'],
-        doneInExample: [false, false],
-      },
-    ],
-  },
-];
+export type SkillStatus = 'locked' | 'open' | 'started' | 'learned';
+
+const allSkills = (planner: Planner) => planner.trees.flatMap((t) => t.skills);
+
+export const findSkill = (planner: Planner, id: string) =>
+  allSkills(planner).find((skill) => skill.id === id);
+
+export const isLearned = (skill: Skill) =>
+  skill.steps.length > 0 && skill.steps.every((step) => step.done);
+
+// Чего не хватает, чтобы навык открылся
+export const missingFor = (skill: Skill, skills: Skill[]) =>
+  skills.filter((s) => skill.requires.includes(s.id) && !isLearned(s));
+
+export function statusOf(skill: Skill, skills: Skill[]): SkillStatus {
+  if (isLearned(skill)) return 'learned';
+  if (skill.steps.some((step) => step.done)) return 'started';
+  return missingFor(skill, skills).length > 0 ? 'locked' : 'open';
+}
+
+// Все навыки, которые прямо или косвенно растут из этого
+export function descendantsOf(id: string, skills: Skill[]): Set<string> {
+  const found = new Set<string>();
+  const queue = [id];
+  for (let current = queue.pop(); current; current = queue.pop())
+    for (const skill of skills)
+      if (skill.requires.includes(current) && !found.has(skill.id)) {
+        found.add(skill.id);
+        queue.push(skill.id);
+      }
+  return found;
+}
+
+const mapSkills = (
+  planner: Planner,
+  change: (skill: Skill) => Skill,
+): Planner => ({
+  ...planner,
+  trees: planner.trees.map((tree) => ({
+    ...tree,
+    skills: tree.skills.map(change),
+  })),
+});
+
+// Шаг и дела, которые на него ссылаются, закрываются вместе.
+export const setStep = (
+  planner: Planner,
+  skillId: string,
+  stepId: string,
+  done: boolean,
+): Planner => ({
+  ...mapSkills(planner, (skill) =>
+    skill.id === skillId
+      ? {
+          ...skill,
+          steps: skill.steps.map((s) => (s.id === stepId ? { ...s, done } : s)),
+        }
+      : skill,
+  ),
+  tasks: planner.tasks.map((task) =>
+    task.step?.skill === skillId && task.step.step === stepId
+      ? { ...task, done }
+      : task,
+  ),
+});
+
+// Дело остаётся, даже если шага, на который оно ссылалось, больше нет.
+function dropLostSteps(planner: Planner): Planner {
+  const known = new Set(
+    allSkills(planner).flatMap((s) => s.steps.map((x) => `${s.id}/${x.id}`)),
+  );
+  return {
+    ...planner,
+    tasks: planner.tasks.map((task) =>
+      !task.step || known.has(`${task.step.skill}/${task.step.step}`)
+        ? task
+        : { ...task, step: undefined },
+    ),
+  };
+}
+
+export const saveTree = (planner: Planner, tree: Tree): Planner =>
+  dropLostSteps({
+    ...planner,
+    trees: planner.trees.some((t) => t.id === tree.id)
+      ? planner.trees.map((t) => (t.id === tree.id ? tree : t))
+      : [...planner.trees, tree],
+  });
+
+export const removeTree = (planner: Planner, id: string): Planner =>
+  dropLostSteps({
+    ...planner,
+    trees: planner.trees.filter((tree) => tree.id !== id),
+  });
+
+export const saveSkill = (
+  planner: Planner,
+  treeId: string,
+  skill: Skill,
+): Planner => {
+  const tree = planner.trees.find((t) => t.id === treeId);
+  if (!tree) return planner;
+  const skills = tree.skills.some((s) => s.id === skill.id)
+    ? tree.skills.map((s) => (s.id === skill.id ? skill : s))
+    : [...tree.skills, skill];
+  return saveTree(planner, { ...tree, skills });
+};
+
+// Навыки, которые росли из удалённого, переходят к его родителям.
+export function removeSkill(
+  planner: Planner,
+  treeId: string,
+  id: string,
+): Planner {
+  const tree = planner.trees.find((t) => t.id === treeId);
+  const removed = tree?.skills.find((s) => s.id === id);
+  if (!tree || !removed) return planner;
+  const skills = tree.skills
+    .filter((s) => s.id !== id)
+    .map((s) =>
+      s.requires.includes(id)
+        ? {
+            ...s,
+            requires: [
+              ...new Set([
+                ...s.requires.filter((r) => r !== id),
+                ...removed.requires,
+              ]),
+            ],
+          }
+        : s,
+    );
+  return saveTree(planner, { ...tree, skills });
+}
+
+const openIds = (planner: Planner) =>
+  new Map(
+    planner.trees.flatMap((tree) =>
+      tree.skills
+        .filter((s) => statusOf(s, tree.skills) !== 'locked')
+        .map((s) => [s.id, s.name] as const),
+    ),
+  );
+
+// Названия навыков, которые были закрыты до правки и открылись после
+export function openedBetween(before: Planner, after: Planner): string[] {
+  const was = openIds(before);
+  const existed = new Set(allSkills(before).map((s) => s.id));
+  return [...openIds(after)]
+    .filter(([id]) => existed.has(id) && !was.has(id))
+    .map(([, name]) => name);
+}
+
+export interface Unlock {
+  skill: Skill;
+  tree: Tree;
+  opens: string[];
+}
+
+// Какие навыки будут выучены и что они откроют, если закрыть эти дела
+export function unlocksBy(planner: Planner, tasks: Task[]): Unlock[] {
+  const steps = tasks.flatMap((t) => (t.step && !t.done ? [t.step] : []));
+  const after = steps.reduce(
+    (p, { skill, step }) => setStep(p, skill, step, true),
+    planner,
+  );
+  const opened = new Set(openedBetween(planner, after));
+  return after.trees.flatMap((tree) =>
+    tree.skills
+      .filter((s) => steps.some((x) => x.skill === s.id) && isLearned(s))
+      .map((skill) => ({
+        skill,
+        tree,
+        opens: tree.skills
+          .filter((s) => s.requires.includes(skill.id) && opened.has(s.name))
+          .map((s) => s.name),
+      })),
+  );
+}
+
+export const startedSkills = (planner: Planner): string[] =>
+  planner.trees
+    .filter((tree) => tree.dir !== 'gym')
+    .flatMap((tree) => tree.skills)
+    .filter((s) => s.steps.some((x) => x.done) && !isLearned(s))
+    .map((s) => s.name);

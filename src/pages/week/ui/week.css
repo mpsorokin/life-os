@@ -1,0 +1,103 @@
+.week {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.week-day {
+  display: flex;
+  flex-direction: column;
+  min-height: 270px;
+  padding: 13px 18px 8px;
+  border: 2px solid transparent;
+  border-radius: 22px;
+  background: var(--day-a);
+}
+
+.week-day:nth-child(4n + 2) {
+  background: var(--day-b);
+}
+
+.week-day:nth-child(4n + 3) {
+  background: var(--day-c);
+}
+
+.week-day:nth-child(4n + 4) {
+  background: var(--day-d);
+}
+
+.week-day[data-today] {
+  border-color: var(--ink);
+}
+
+.week-day.week-inbox {
+  border: 2px dashed var(--field);
+  background: none;
+}
+
+.week-day[data-over] {
+  border: 2px solid var(--accent-ink);
+}
+
+.week-day > a,
+.week-day > h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  min-height: 44px;
+  color: var(--note-ink);
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.week-day > h2 {
+  align-items: center;
+}
+
+.week-day > a:hover {
+  color: var(--ink);
+}
+
+.week-day > a b {
+  color: var(--ink);
+  font-size: 32px;
+  font-weight: 300;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}
+
+.week-day ul {
+  flex: 1;
+}
+
+.week-day .task {
+  border-color: color-mix(in oklab, var(--ink) 10%, transparent);
+  cursor: grab;
+}
+
+.week-day .task-title span,
+.week-day .add,
+.week-day .task[data-done] b {
+  color: var(--note-ink);
+}
+
+.week-tip {
+  margin: 14px 4px;
+}
+
+@media (max-width: 1000px) {
+  .week {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .week {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .week-day {
+    min-height: 0;
+  }
+}

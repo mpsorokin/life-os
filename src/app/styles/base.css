@@ -21,6 +21,12 @@
   --keep: 100%;
   --wash: 10%;
   --fill: 26%;
+  --empty: #f4e9e3;
+  --empty-line: #eee0d8;
+  --day-a: #fbdfd6;
+  --day-b: #fcebcf;
+  --day-c: #dcebe2;
+  --day-d: #e9e1f0;
 }
 
 /* Тёплая тёмная тема: те же оттенки, цвета направлений осветлены ради контраста */
@@ -44,6 +50,12 @@
   --keep: 58%;
   --wash: 20%;
   --fill: 42%;
+  --empty: #3b302a;
+  --empty-line: #4a3c35;
+  --day-a: #3f2822;
+  --day-b: #3a2e1d;
+  --day-c: #22332b;
+  --day-d: #302a3a;
 }
 
 /* Элемент с цветом направления или привычки в --c */
@@ -70,10 +82,11 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 
-:where(h1, h2, p, ul) {
+:where(h1, h2, p, ul, fieldset, legend) {
   min-width: 0;
   margin: 0;
   padding: 0;
+  border: 0;
   list-style: none;
 }
 
@@ -118,6 +131,10 @@ h2 {
   box-shadow: var(--shadow);
 }
 
+button:disabled {
+  cursor: default;
+}
+
 .btn {
   min-height: 46px;
   padding: 0 22px;
@@ -125,6 +142,24 @@ h2 {
   background: var(--accent);
   color: #fff;
   font-weight: 600;
+}
+
+.btn:hover {
+  background: var(--deep);
+}
+
+.btn.dark {
+  background: var(--ink);
+  color: var(--card);
+}
+
+.btn.soft {
+  background: var(--tint);
+  color: var(--ink);
+}
+
+.btn:disabled {
+  opacity: 0.4;
 }
 
 @media (max-width: 640px) {

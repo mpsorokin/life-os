@@ -1,7 +1,7 @@
 // Вымышленные данные из прототипа (demo() в reference/prototype/lib.js).
 // Даты считаются от сегодняшнего дня, поэтому пример всегда свежий.
 import { addDays, weekdayOf } from '@/shared/lib/index.ts';
-import { TREES } from './skills.ts';
+import { EXAMPLE_TREES } from './exampleTrees.ts';
 import type { Direction, Habit, Planner, Task } from './types.ts';
 
 const DAYS = 80;
@@ -51,7 +51,9 @@ function exampleTasks(today: string): Task[] {
     done: false,
     ...extra,
   });
-  const step = (skill: string, index: number) => ({ step: { skill, index } });
+  const step = (skill: string, index: number) => ({
+    step: { skill, step: `${skill}-${index}` },
+  });
   const done = { done: true };
   return [
     task('a', 0, '09:00', 'Повторить замыкания и this', 'front', done),
@@ -107,9 +109,7 @@ export function examplePlanner(today: string): Planner {
     marks: {},
     weights: {},
     workouts: [],
-    steps: Object.fromEntries(
-      TREES.flatMap((tree) => tree.skills).map((s) => [s.id, s.doneInExample]),
-    ),
+    trees: EXAMPLE_TREES,
   };
 
   for (let ago = DAYS; ago >= 0; ago--) {
@@ -148,14 +148,33 @@ export function examplePlanner(today: string): Planner {
   return planner;
 }
 
-export const emptyPlanner = (): Planner => ({
+// Записи примера узнаём по коротким id, у своих записей они длинные.
+const isExampleId = (id: string) => /^([a-o]|d\d+)$/.test(id);
+
+const EXAMPLE_STEPS = new Set(
+  EXAMPLE_TREES.flatMap((t) =>
+    t.skills.flatMap((s) => s.steps.map((x) => x.id)),
+  ),
+);
+
+// Чистый старт: вымышленные дела, тренировки и отметки уходят, свои дела
+// и тренировки остаются. Привычки и дерево тоже остаются, как заготовка.
+export const cleanStart = (planner: Planner, today: string): Planner => ({
   example: false,
-  workoutGoal: 3,
+  workoutGoal: planner.workoutGoal,
   interview: null,
-  tasks: [],
-  habits: [],
+  tasks: planner.tasks.filter((task) => !isExampleId(task.id)),
+  habits: planner.habits.map((habit) => ({ ...habit, since: today })),
   marks: {},
   weights: {},
-  workouts: [],
-  steps: {},
+  workouts: planner.workouts.filter((w) => !isExampleId(w.id)),
+  trees: planner.trees.map((tree) => ({
+    ...tree,
+    skills: tree.skills.map((skill) => ({
+      ...skill,
+      steps: skill.steps.map((step) =>
+        EXAMPLE_STEPS.has(step.id) ? { ...step, done: false } : step,
+      ),
+    })),
+  })),
 });

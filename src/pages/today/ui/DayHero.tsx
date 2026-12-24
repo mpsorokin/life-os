@@ -10,9 +10,8 @@ import {
   weekdayName,
   weekdayShort,
 } from '@/shared/lib/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
+import { Icon, shareStyle } from '@/shared/ui/index.ts';
 import { titleFor } from '../model/titleFor.ts';
-import { shareStyle } from './color.ts';
 import './dayHero.css';
 
 const SWIPE_PX = 50;
@@ -79,6 +78,12 @@ export default function DayHero({
           <h1>{titleFor(day, today, hour)}</h1>
           <p className="hand">{noteFor(left, tasks.length)}</p>
         </div>
+        {!main && tasks.length > 0 && (
+          <div className="hero-main">
+            <span>Если только одно</span>
+            <p>Откройте дело и отметьте его главным</p>
+          </div>
+        )}
         {main && (
           <div className="hero-main" data-done={main.done || undefined}>
             <span>Если только одно</span>

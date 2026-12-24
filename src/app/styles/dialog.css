@@ -1,0 +1,118 @@
+dialog {
+  width: min(460px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 0;
+  border-radius: 26px;
+  background: var(--card);
+  box-shadow: 0 30px 80px #0005;
+  color: var(--ink);
+}
+
+dialog::backdrop {
+  background: #1a141199;
+}
+
+.dialog-body {
+  padding: 20px 24px 24px;
+}
+
+.dialog-body form {
+  display: grid;
+  gap: 15px;
+  margin-top: 8px;
+}
+
+.dialog-body label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dialog-body label,
+.dialog-body legend {
+  color: var(--soft);
+  font-size: 14.5px;
+}
+
+.dialog-body legend {
+  margin-bottom: 7px;
+}
+
+.dialog-body :is(input, textarea):not([type='checkbox']) {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0 12px;
+  border: 1.5px solid var(--field);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+.dialog-body input:disabled {
+  opacity: 0.45;
+}
+
+.form-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.dialog-body .form-check {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 44px;
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.form-check input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--accent-ink);
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.weekday-picker {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.weekday-picker button {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--empty);
+  font-size: 14px;
+}
+
+.weekday-picker [aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--card);
+}
+
+.dialog-body .accents [aria-pressed='true'] i {
+  box-shadow:
+    0 0 0 4px var(--card),
+    0 0 0 6px var(--ink);
+}
+
+@media (max-width: 640px) {
+  .dialog-body {
+    padding: 16px 16px 20px;
+  }
+}

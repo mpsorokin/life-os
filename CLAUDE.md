@@ -9,10 +9,10 @@
 - Vite, React с React Compiler, TypeScript (strict), React Router
 - vite-plugin-pwa: service worker собирает Workbox (`generateSW`), push позже подключить через `importScripts`
 - oxlint, oxfmt, steiger (слои FSD), vitest, Playwright. Prettier и ESLint не использовать
-- React Flow 12 (`@xyflow/react`) для дерева, когда до него дойдёт этап
+- Дерево рисуем сами, как в прототипе (`src/pages/tree/model/layoutTree.ts`). React Flow 12 (`@xyflow/react`) понадобится, если навыки захочется перетаскивать
 - Публикация: GitHub Pages из `main` (`.github/workflows/ci.yml`)
 
-**Пока без Supabase.** Данные хранятся на устройстве, читать и писать их только через `src/shared/lib/storage.ts`. Supabase (Postgres, Auth, RLS, Cron, Edge Functions) и TanStack Query подключаются отдельным шагом, см. `docs/PLAN.md`. До первой правки приложение показывает пример из прототипа (`src/entities/planner/model/example.ts`), и он всегда подписан как вымышленный. Правила ниже про базу и ключи начнут действовать тогда.
+**Пока без Supabase.** Данные хранятся на устройстве, читать и писать их только через `src/shared/lib/storage.ts`. Supabase (Postgres, Auth, RLS, Cron, Edge Functions) и TanStack Query подключаются отдельным шагом, см. `docs/PLAN.md`. До первой правки приложение показывает пример из прототипа (`src/entities/planner/model/example.ts`), и он всегда подписан как вымышленный. Если меняется вид данных, старые сохранённые нужно переводить в `src/entities/planner/model/migrate.ts`. Правила ниже про базу и ключи начнут действовать тогда.
 
 Не добавлять без согласования: Next.js, отдельный сервер, UI-кит, Redux.
 

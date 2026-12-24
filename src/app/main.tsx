@@ -6,6 +6,8 @@ import '@fontsource-variable/onest/index.css';
 import '@fontsource/caveat/600.css';
 import '@/app/styles/base.css';
 import '@/app/styles/layout.css';
+import '@/app/styles/controls.css';
+import '@/app/styles/dialog.css';
 import { checkForUpdates, loadNextPageInFull } from '@/app/appUpdates.ts';
 import { router } from '@/app/router.tsx';
 import { startTheme } from '@/app/theme.ts';

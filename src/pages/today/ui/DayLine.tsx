@@ -1,6 +1,6 @@
 import { DIRECTIONS, type Task } from '@/entities/planner/index.ts';
+import { color } from '@/shared/ui/index.ts';
 import { layoutDayLine } from '../model/dayLine.ts';
-import { color } from './color.ts';
 import './dayLine.css';
 
 interface Props {

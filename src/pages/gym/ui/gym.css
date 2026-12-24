@@ -1,0 +1,321 @@
+.gym-top {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 16px;
+}
+
+.gym-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.gym-goal {
+  display: flex;
+  flex-direction: column;
+  background: #22604f;
+  color: #fff;
+}
+
+.gym-goal :focus-visible {
+  outline-color: #fff;
+}
+
+.gym-goal label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #cfe5dc;
+  font-size: 15px;
+}
+
+.gym-goal select {
+  width: 60px;
+  height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 12px;
+  background: #ffffff26;
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+}
+
+.gym-goal option {
+  background: #22604f;
+}
+
+.gym-goal p {
+  flex: 1;
+  margin: 8px 0 16px;
+  color: #cfe5dc;
+  font-size: 19px;
+}
+
+.gym-goal p b {
+  margin-right: 6px;
+  color: #fff;
+  font-size: 104px;
+  font-weight: 200;
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+}
+
+.gym-days {
+  display: flex;
+  gap: 5px;
+}
+
+.gym-days span {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  max-width: 46px;
+  height: 38px;
+  border-radius: 12px;
+  background: #ffffff1f;
+  font-size: 14px;
+}
+
+.gym-days [data-today] {
+  box-shadow: inset 0 0 0 2px #fff;
+}
+
+.gym-days [data-on] {
+  background: #fff;
+  color: #22604f;
+  font-weight: 650;
+}
+
+/* Вес */
+.weight {
+  display: flex;
+  gap: 26px;
+}
+
+.weight-now {
+  flex: none;
+  width: 290px;
+}
+
+.weight-value {
+  margin: 4px 0;
+  color: var(--soft);
+}
+
+.weight-value b {
+  color: var(--ink);
+  font-size: 66px;
+  font-weight: 220;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.weight-now > input {
+  width: 100%;
+  margin-top: 14px;
+}
+
+.weight form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 7px;
+}
+
+.weight form input,
+.sets input,
+.exercise-new input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid var(--field);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+.weight-chart {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 190px;
+  padding-left: 44px;
+}
+
+.weight-chart span {
+  position: absolute;
+  left: 0;
+  color: var(--soft);
+  font-size: 13.5px;
+  translate: 0 50%;
+}
+
+.weight-chart > div {
+  position: relative;
+  height: 100%;
+  margin-right: 8px;
+  border-bottom: 1.5px solid var(--line);
+}
+
+.weight-chart i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.weight-chart em,
+.weight-chart u {
+  position: absolute;
+  border-radius: 50%;
+  translate: -50% 50%;
+}
+
+.weight-chart em {
+  width: 8px;
+  height: 8px;
+  background: var(--ring);
+  opacity: 0.7;
+}
+
+.weight-chart u {
+  width: 7px;
+  height: 7px;
+  background: var(--accent-ink);
+}
+
+/* Тренировка */
+.gym-start {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.gym-start .btn {
+  margin-top: 10px;
+}
+
+.exercises li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.exercises b,
+.gym-log b {
+  display: block;
+  overflow-wrap: anywhere;
+  font-weight: 560;
+}
+
+.exercises span,
+.gym-log span {
+  color: var(--soft);
+  font-size: 14.5px;
+}
+
+.exercises p {
+  font-size: 19px;
+  font-weight: 560;
+}
+
+.sets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.sets input {
+  flex: none;
+  width: 56px;
+  padding: 0;
+  font-size: 19px;
+  font-weight: 560;
+  text-align: center;
+}
+
+.sets input::placeholder {
+  color: var(--soft);
+  font-weight: 400;
+}
+
+.sets [data-up] {
+  border-color: var(--note-hand);
+  background: var(--day-c);
+}
+
+.exercise-new {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 16px;
+}
+
+.exercises + .form-actions {
+  margin-top: 16px;
+}
+
+.gym-log {
+  margin-top: 4px;
+}
+
+.gym-log li {
+  border-bottom: 1px solid var(--line);
+}
+
+.gym-log li:last-child {
+  border: 0;
+}
+
+.gym-log button {
+  text-align: left;
+  width: 100%;
+  padding: 11px 0;
+}
+
+.gym-log button:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 1000px) {
+  .gym-top,
+  .gym-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .weight {
+    flex-direction: column;
+  }
+
+  .weight-now {
+    width: auto;
+  }
+
+  .weight-chart {
+    flex: none;
+    height: 150px;
+    min-height: 150px;
+  }
+
+  .sets {
+    width: 100%;
+  }
+
+  .sets input {
+    flex: 1;
+    width: 0;
+    min-width: 44px;
+  }
+}

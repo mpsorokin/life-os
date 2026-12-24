@@ -1,4 +1,4 @@
-import { Icon } from '@/shared/ui/index.ts';
+import { Icon } from './Icon.tsx';
 
 interface Props {
   checked: boolean;
@@ -6,8 +6,8 @@ interface Props {
   onToggle: () => void;
 }
 
-// Цвет берёт из --c родителя с классом tinted.
-export default function CheckButton({ checked, label, onToggle }: Props) {
+// Кружок 28px, область нажатия 44px. Цвет берёт у родителя с классом tinted.
+export function CheckButton({ checked, label, onToggle }: Props) {
   return (
     <button
       type="button"

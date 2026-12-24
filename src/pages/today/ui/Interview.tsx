@@ -1,14 +1,17 @@
-import { startedSkills, type Planner } from '@/entities/planner/index.ts';
+import {
+  changePlanner,
+  startedSkills,
+  type Planner,
+} from '@/entities/planner/index.ts';
 import { dayAndMonth, daysBetween, isDay, plural } from '@/shared/lib/index.ts';
 
 interface Props {
+  interview: string | null;
   planner: Planner;
   today: string;
-  onChange: (day: string | null) => void;
 }
 
-export default function Interview({ planner, today, onChange }: Props) {
-  const { interview } = planner;
+export default function Interview({ interview, planner, today }: Props) {
   const input = (
     <input
       type="date"
@@ -17,7 +20,10 @@ export default function Interview({ planner, today, onChange }: Props) {
       value={interview ?? ''}
       onChange={(event) => {
         const { value } = event.target;
-        onChange(isDay(value) ? value : null);
+        changePlanner((p) => ({
+          ...p,
+          interview: isDay(value) ? value : null,
+        }));
       }}
     />
   );

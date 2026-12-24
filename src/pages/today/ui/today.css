@@ -4,10 +4,6 @@
   gap: 16px;
 }
 
-.today-top[data-empty] {
-  grid-template-columns: minmax(0, 1fr);
-}
-
 .today-cards {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 0.95fr);
@@ -21,48 +17,10 @@
   gap: 16px;
 }
 
-.today-start {
-  display: grid;
-  justify-items: start;
-  gap: 8px;
-  margin-top: 16px;
-}
-
-.today-start .btn {
-  margin-top: 6px;
-}
-
 .today-version {
   margin: 18px 4px 0;
   color: var(--soft);
   font-size: 13px;
-}
-
-.muted {
-  max-width: 62ch;
-  margin-top: 6px;
-  color: var(--soft);
-  font-size: 15px;
-}
-
-.card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  min-height: 28px;
-}
-
-.card-top h2 {
-  flex: none;
-}
-
-.card-top > span {
-  overflow: hidden;
-  color: var(--soft);
-  font-size: 15px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* Итог дня */
@@ -113,90 +71,8 @@
   line-height: 1.25;
 }
 
-/* Галочка: кружок 28px, область нажатия 44px */
-.check {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin: 0 -8px;
-}
-
-.check span {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 2px solid var(--ring);
-  border-radius: 50%;
-  color: var(--on-mark);
-  font-size: 14px;
-}
-
-.check:hover span {
-  border-color: var(--c-ink);
-}
-
-.check[aria-checked='true'] span {
-  border-color: var(--c-ink);
-  background: var(--c-ink);
-}
-
-.check .icon {
-  stroke-width: 3.5;
-}
-
-/* Дела */
-.tasks {
+.today-tasks {
   margin-top: 6px;
-}
-
-.tasks li {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  border-bottom: 1px solid var(--line);
-}
-
-.tasks li:last-child {
-  border: 0;
-}
-
-.tasks li > div {
-  flex: 1;
-  min-width: 0;
-  padding: 10px 0;
-}
-
-.tasks b {
-  display: block;
-  overflow-wrap: anywhere;
-  font-weight: 540;
-  line-height: 1.25;
-}
-
-.tasks div > span {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin-top: 2px;
-  color: var(--soft);
-  font-size: 14.5px;
-}
-
-.tasks .dot {
-  flex: none;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--c-ink);
-}
-
-.tasks [data-done] b {
-  color: var(--soft);
-  font-weight: 450;
-  text-decoration: line-through;
 }
 
 /* Может открыться */
@@ -232,22 +108,6 @@
   border-radius: 99px;
   font-size: 15px;
   font-weight: 530;
-}
-
-.more {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: fit-content;
-  min-height: 44px;
-  margin-top: 6px;
-  color: var(--soft);
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.more:hover {
-  color: var(--ink);
 }
 
 /* Записка о собеседовании */
@@ -298,17 +158,6 @@
   padding: 0 6px;
   color: var(--soft);
   font-weight: 500;
-}
-
-input[type='date'] {
-  height: 44px;
-  padding: 0 12px;
-  border: 1.5px solid var(--field);
-  border-radius: 12px;
-  background: var(--card);
-  color: var(--ink);
-  font: inherit;
-  font-size: 16px;
 }
 
 @media (max-width: 1240px) {

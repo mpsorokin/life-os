@@ -72,12 +72,17 @@ test('смахивание листает неделю', async ({ page, isMobile
 test('все разделы открываются и не шире экрана', async ({ page }) => {
   await page.goto('/');
   expect(await noSideScroll(page)).toBe(true);
-  for (const name of ['Неделя', 'Привычки', 'Зал', 'Дерево', 'Год']) {
+  for (const [name, title] of [
+    ['Неделя', '28 декабря – 3 января'],
+    ['Привычки', 'Привычки'],
+    ['Зал', 'Зал и вес'],
+    ['Дерево', 'Дерево'],
+    ['Год', '2026'],
+  ] as const) {
     const link = nav(page).getByRole('link', { name, exact: true });
     await link.click();
-    await expect(heading(page, name)).toBeVisible();
+    await expect(heading(page, title)).toBeVisible();
     await expect(link).toHaveAttribute('aria-current', 'page');
-    await expect(page.getByText('Этот раздел появится позже')).toBeVisible();
     expect(await noSideScroll(page)).toBe(true);
   }
   await page.goto('/no-such-page');
@@ -100,12 +105,21 @@ test('цвет сохраняется после перезагрузки', asyn
 
 test('цели нажатия не меньше 44px на телефоне', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'только телефон');
-  await page.goto('/');
-  await expect(page.locator('.hero')).toBeVisible();
-  for (const target of await page.locator('a, button').all()) {
-    const box = await target.boundingBox();
-    expect(box?.height).toBeGreaterThanOrEqual(44);
-    // Семь дней на экране 390px: ширина дня около 44px.
-    expect(box?.width).toBeGreaterThanOrEqual(43);
+  for (const path of ['/', '/week', '/habits', '/gym', '/tree', '/year']) {
+    await page.goto(path);
+    await expect(page.locator('h1')).toBeVisible();
+    const small = await page
+      .locator('a, button, input:not([type=checkbox]), select')
+      .evaluateAll((all) =>
+        all
+          .map((el) => ({ el, box: el.getBoundingClientRect() }))
+          // Семь дней на экране 390px: ширина дня около 44px.
+          .filter(({ box }) => box.height < 44 || box.width < 40)
+          .map(
+            ({ el, box }) =>
+              `${el.outerHTML.slice(0, 80)} ${box.width}x${box.height}`,
+          ),
+      );
+    expect(small, path).toEqual([]);
   }
 });

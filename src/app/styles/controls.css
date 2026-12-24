@@ -1,0 +1,232 @@
+.muted {
+  max-width: 62ch;
+  margin-top: 6px;
+  color: var(--soft);
+  font-size: 15px;
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 28px;
+}
+
+.card-top h2 {
+  flex: none;
+}
+
+.card-top > span {
+  overflow: hidden;
+  color: var(--soft);
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Галочка: кружок 28px, область нажатия 44px */
+.check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 -8px;
+}
+
+.check span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--ring);
+  border-radius: 50%;
+  color: var(--on-mark);
+  font-size: 14px;
+}
+
+.check:hover span {
+  border-color: var(--c-ink);
+}
+
+.check[aria-checked='true'] span {
+  border-color: var(--c-ink);
+  background: var(--c-ink);
+}
+
+.check .icon {
+  stroke-width: 3.5;
+}
+
+input[type='date'] {
+  height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid var(--field);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--c-ink);
+}
+
+/* Дело в списке */
+.task {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  border-bottom: 1px solid var(--line);
+}
+
+.task:last-child {
+  border: 0;
+}
+
+.task-title {
+  text-align: left;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 0;
+}
+
+.task-title b {
+  display: block;
+  overflow-wrap: anywhere;
+  font-weight: 540;
+  line-height: 1.25;
+}
+
+.task-title:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.task-title span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 2px;
+  color: var(--soft);
+  font-size: 14.5px;
+}
+
+.task[data-done] b {
+  color: var(--soft);
+  font-weight: 450;
+  text-decoration: line-through;
+}
+
+/* Кнопки */
+.add {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  min-height: 44px;
+  color: var(--soft);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.add:hover {
+  color: var(--ink);
+}
+
+.icon-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--soft);
+}
+
+.icon-button:hover {
+  background: var(--tint);
+  color: var(--ink);
+}
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 10px 4px 20px;
+}
+
+.head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.segment {
+  display: flex;
+  padding: 4px;
+  border-radius: 99px;
+  background: var(--tint);
+}
+
+.segment button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 15px;
+  border-radius: 99px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.segment button:hover,
+.segment [aria-pressed='true'] {
+  background: var(--card);
+}
+
+.segment button:disabled {
+  background: none;
+  opacity: 0.35;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.chips button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 15px;
+  border: 1.5px solid var(--line);
+  border-radius: 99px;
+  background: var(--card);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.chips [aria-pressed='true'] {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+@media (max-width: 640px) {
+  .segment button {
+    padding: 0 12px;
+  }
+}

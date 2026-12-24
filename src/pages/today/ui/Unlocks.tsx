@@ -1,41 +1,37 @@
 import { Link } from 'react-router';
 import {
   DIRECTIONS,
-  skillName,
-  unlocksOn,
+  unlocksBy,
   type Planner,
+  type Task,
 } from '@/entities/planner/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
-import { color } from './color.ts';
+import { color, Icon } from '@/shared/ui/index.ts';
 
 interface Props {
   planner: Planner;
-  day: string;
-  isToday: boolean;
+  tasks: Task[];
+  title: string;
 }
 
-export default function Unlocks({ planner, day, isToday }: Props) {
-  const unlocks = unlocksOn(planner, day);
+export default function Unlocks({ planner, tasks, title }: Props) {
+  const unlocks = unlocksBy(planner, tasks);
   return (
     <section className="card">
-      <h2>{isToday ? 'Сегодня может открыться' : 'Может открыться'}</h2>
+      <h2>{title}</h2>
       {unlocks.length === 0 && (
         <p className="muted">
-          Здесь видно, какие навыки откроются, если закрыть дела этого дня.
+          Запланируйте последний шаг любого навыка, и здесь появится, что он
+          откроет.
         </p>
       )}
       <ul className="unlocks">
-        {unlocks.map(({ skill, opens }) => (
+        {unlocks.map(({ skill, tree, opens }) => (
           <li
             key={skill.id}
             className="tinted"
-            style={color(DIRECTIONS[skill.dir].color)}
+            style={color(DIRECTIONS[tree.dir].color)}
           >
-            <span
-              className="unlock-skill"
-              role="img"
-              aria-label={skillName(skill.id)}
-            >
+            <span className="unlock-skill" role="img" aria-label={skill.name}>
               <Icon name={skill.icon} />
             </span>
             <Icon name="arrow-right" />
@@ -43,15 +39,15 @@ export default function Unlocks({ planner, day, isToday }: Props) {
               {opens.length > 0 ? (
                 opens.map((name) => <b key={name}>{name}</b>)
               ) : (
-                <b>{skillName(skill.id)} будет выучен</b>
+                <b>{skill.name} будет выучен</b>
               )}
             </p>
           </li>
         ))}
       </ul>
-      <Link className="more" to="/tree">
+      <Link className="add" to="/tree">
         <Icon name="network" />
-        Дерево навыков
+        Выбрать шаг в дереве
       </Link>
     </section>
   );

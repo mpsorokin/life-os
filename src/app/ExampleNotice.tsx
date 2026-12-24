@@ -1,6 +1,6 @@
 import {
-  changePlanner,
-  emptyPlanner,
+  changeWithUndo,
+  cleanStart,
   usePlanner,
 } from '@/entities/planner/index.ts';
 import { toDay, useNow } from '@/shared/lib/index.ts';
@@ -12,7 +12,15 @@ export default function ExampleNotice() {
   return (
     <div className="notice">
       Это пример, данные вымышлены.
-      <button type="button" onClick={() => changePlanner(today, emptyPlanner)}>
+      <button
+        type="button"
+        onClick={() =>
+          changeWithUndo(
+            (planner) => cleanStart(planner, today),
+            'Пример убран, привычки и дерево остались',
+          )
+        }
+      >
         Начать с чистого
       </button>
     </div>

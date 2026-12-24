@@ -10,7 +10,7 @@ export interface Task {
   dir: Direction;
   done: boolean;
   main?: boolean; // главное дело дня
-  step?: { skill: string; index: number }; // шаг навыка, который закроет дело
+  step?: { skill: string; step: string }; // шаг навыка, который закроет дело
 }
 
 export interface Habit {
@@ -23,12 +23,23 @@ export interface Habit {
   since: string;
 }
 
+export interface Exercise {
+  exercise: string;
+  sets: (number | null)[]; // null — подход ещё не записан
+}
+
 export interface Workout {
   id: string;
   date: string;
   name: string;
   done: boolean;
-  items: { exercise: string; sets: number[] }[];
+  items: Exercise[];
+}
+
+export interface Step {
+  id: string;
+  text: string;
+  done: boolean;
 }
 
 export interface Skill {
@@ -37,13 +48,13 @@ export interface Skill {
   icon: IconName;
   note: string;
   requires: string[];
-  steps: string[];
-  doneInExample: boolean[];
+  steps: Step[];
 }
 
-export interface SkillTree {
+export interface Tree {
   id: string;
   name: string;
+  dir: Direction;
   skills: Skill[];
 }
 
@@ -56,5 +67,5 @@ export interface Planner {
   marks: Record<string, Record<string, number>>; // день → привычка → сколько
   weights: Record<string, number>;
   workouts: Workout[];
-  steps: Record<string, boolean[]>; // навык → сделанные шаги
+  trees: Tree[];
 }

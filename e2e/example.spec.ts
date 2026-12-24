@@ -27,10 +27,10 @@ test('пример подписан, отметки сохраняются', asy
 test('пример можно убрать и вернуть', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Начать с чистого' }).click();
-  await expect(page.getByText('Пока пусто. Это нормально.')).toBeVisible();
   await expect(page.getByText('Это пример')).toHaveCount(0);
-  await page.reload();
-  await page.getByRole('button', { name: 'Показать пример' }).click();
+  await expect(page.getByText('Повторить замыкания и this')).toHaveCount(0);
+  await expect(page.getByText('0 из 8 стаканов')).toBeVisible();
+  await page.getByRole('button', { name: 'Вернуть' }).click();
   await expect(page.getByText('Осталось 4 дела. По одному.')).toBeVisible();
 });
 

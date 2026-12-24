@@ -1,7 +1,7 @@
 .habits {
   display: grid;
   gap: 7px;
-  margin-top: 12px;
+  margin: 12px 0 6px;
 }
 
 /* Заливка слева показывает долю сделанного */
