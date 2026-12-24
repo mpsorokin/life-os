@@ -5,6 +5,7 @@ import {
   usePlanner,
 } from '@/entities/planner/index.ts';
 import { newTask, TaskItem } from '@/features/edit-task/index.ts';
+import { InstallCard } from '@/features/install-app/index.ts';
 import { appVersion } from '@/shared/config/index.ts';
 import { useDayParam } from '@/shared/lib/index.ts';
 import { Icon } from '@/shared/ui/index.ts';
@@ -69,6 +70,7 @@ export default function TodayPage() {
           />
         </div>
       </div>
+      <InstallCard />
       <p className="today-version">Версия {appVersion}</p>
     </>
   );

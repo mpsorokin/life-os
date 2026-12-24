@@ -11,6 +11,10 @@ import '@/app/styles/dialog.css';
 import { checkForUpdates, loadNextPageInFull } from '@/app/appUpdates.ts';
 import { router } from '@/app/router.tsx';
 import { startTheme } from '@/app/theme.ts';
+import {
+  keepDataWhenInstalled,
+  listenForInstallOffer,
+} from '@/features/install-app/index.ts';
 import { reloadOnce } from '@/shared/lib/index.ts';
 
 // Файл старой версии уже удалён: открываем нужную страницу заново, в новой версии.
@@ -20,6 +24,8 @@ window.addEventListener('vite:preloadError', (event) => {
 });
 
 startTheme();
+listenForInstallOffer();
+keepDataWhenInstalled();
 
 let updated = false;
 registerSW({

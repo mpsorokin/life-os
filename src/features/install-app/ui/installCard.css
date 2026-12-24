@@ -1,0 +1,36 @@
+.install {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 16px;
+}
+
+.install > .icon {
+  color: var(--accent-ink);
+  font-size: 24px;
+}
+
+.install p .icon {
+  display: inline-block;
+  color: var(--accent-ink);
+  vertical-align: -0.15em;
+}
+
+/* Кнопка под текстом, крестик остаётся справа сверху */
+@media (max-width: 640px) {
+  .install {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .install .btn {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  .install .icon-button {
+    align-self: start;
+    margin: -8px -8px 0 0;
+  }
+}

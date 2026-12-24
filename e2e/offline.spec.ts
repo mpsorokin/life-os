@@ -31,3 +31,31 @@ test('после первого захода работает без сети', 
   });
   expect(fonts).toEqual([true, true]);
 });
+
+test('манифест: все картинки и разделы на месте', async ({ page }) => {
+  await page.goto('/');
+  const href = await page.locator('link[rel=manifest]').getAttribute('href');
+  const url = new URL(href ?? '', page.url());
+  const manifest = (await (await page.request.get(url.href)).json()) as {
+    id?: string;
+    icons: { src: string }[];
+    screenshots: { src: string }[];
+    shortcuts: { url: string; icons: { src: string }[] }[];
+  };
+  // Общий для домена id склеил бы планер с другими приложениями на github.io
+  expect(manifest.id).toBeUndefined();
+  const images = [
+    ...manifest.icons,
+    ...manifest.screenshots,
+    ...manifest.shortcuts.flatMap((shortcut) => shortcut.icons),
+  ];
+  for (const { src } of images) {
+    const response = await page.request.get(new URL(src, url).href);
+    expect(response.headers()['content-type'], src).toMatch(/^image\//);
+  }
+  for (const shortcut of manifest.shortcuts) {
+    await page.goto(new URL(shortcut.url, url).href);
+    await expect(page).toHaveURL(new RegExp(`/${shortcut.url}$`));
+    await expect(page.locator('h1')).toBeVisible();
+  }
+});

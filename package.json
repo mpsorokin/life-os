@@ -1,7 +1,7 @@
 {
   "name": "life-os",
   "private": true,
-  "version": "0.2.1",
+  "version": "0.3.0",
   "type": "module",
   "sideEffects": [
     "**/*.css"
@@ -14,6 +14,7 @@
     "dev": "vite --host",
     "build": "vite build",
     "preview": "vite preview --host",
+    "pwa-images": "node scripts/pwa-images.ts",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "lint:fsd": "steiger ./src",

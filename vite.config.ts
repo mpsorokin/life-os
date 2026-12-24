@@ -20,6 +20,27 @@ const iconPreset = {
   apple: { ...minimal2023Preset.apple, ...opaque },
 };
 
+// Адреса в манифесте относительные: сайт лежит в подпапке GitHub Pages.
+// Картинки ярлыков и снимки делает `npm run pwa-images`.
+const shortcut = (name: string, path: string) => ({
+  name,
+  url: path,
+  icons: [
+    { src: `shortcuts/${path}.png`, sizes: '192x192', type: 'image/png' },
+  ],
+});
+const screenshot = (
+  name: string,
+  form_factor: 'narrow' | 'wide',
+  label: string,
+) => ({
+  src: `screenshots/${name}-${form_factor}.jpg`,
+  sizes: form_factor === 'narrow' ? '780x1688' : '1440x1000',
+  type: 'image/jpeg',
+  form_factor,
+  label,
+});
+
 export default defineConfig({
   plugins: [
     react(),
@@ -38,11 +59,26 @@ export default defineConfig({
         short_name: 'Планер',
         description: 'Личный планер на 2027 год',
         lang: 'ru',
-        // Адреса относительные: сайт лежит в подпапке GitHub Pages.
-        id: './',
+        categories: ['productivity', 'lifestyle'],
+        // Без id: он считается от корня домена, и './' совпал бы с другими сайтами
+        // на том же github.io. По умолчанию это start_url, то есть /life-os/.
         display: 'standalone',
         theme_color: '#eee3dd',
         background_color: '#f8f3f0',
+        // Меню по долгому нажатию на иконку
+        shortcuts: [
+          shortcut('Неделя', 'week'),
+          shortcut('Привычки', 'habits'),
+          shortcut('Зал', 'gym'),
+        ],
+        // Окно установки в Chrome. В кеш service worker снимки не попадают.
+        screenshots: [
+          screenshot('today', 'narrow', 'Сегодня: план и привычки на день'),
+          screenshot('week', 'narrow', 'Неделя: дела по дням'),
+          screenshot('tree', 'narrow', 'Дерево навыков'),
+          screenshot('today', 'wide', 'Сегодня: план и привычки на день'),
+          screenshot('week', 'wide', 'Неделя: дела по дням'),
+        ],
       },
       workbox: {
         // Открытая страница сразу под управлением service worker,
