@@ -9,7 +9,7 @@ import {
 } from '@/entities/planner/index.ts';
 import { editTask } from '@/features/edit-task/index.ts';
 import { TimerButton } from '@/features/track-time/index.ts';
-import { mondayOf, shortDate, toDay, weekLabel } from '@/shared/lib/index.ts';
+import { mondayOf, planDay, shortDate, weekLabel } from '@/shared/lib/index.ts';
 import { color } from '@/shared/ui/index.ts';
 import { cardColor } from '../model/cardColor.ts';
 
@@ -26,7 +26,7 @@ interface Props {
 
 export default function BoardCard(props: Props) {
   const { planner, task, now } = props;
-  const today = toDay(now);
+  const today = planDay(now);
   const { date, week } = task;
   const late =
     !task.done &&

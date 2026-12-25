@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { weekOf } from '@/shared/lib/index.ts';
+import { DAY, weekOf } from '@/shared/lib/index.ts';
 import {
+  availableOn,
   DEFAULT_CALENDAR,
   hoursError,
   offHours,
+  planError,
   readCalendar,
   shownDays,
 } from './calendar.ts';
@@ -82,6 +84,46 @@ describe('working hours', () => {
     expect(hoursError({ ...work, workTo: '10:00' })).toMatch(/end after/);
     expect(hoursError({ ...work, breakTo: '' })).toMatch(/both ends/);
     expect(hoursError({ ...work, breakTo: '21:00' })).toMatch(/inside/);
+  });
+});
+
+describe('time for plans', () => {
+  const span = (from: number, to: number) => ({
+    start: from * 60,
+    end: to * 60,
+  });
+
+  it('is one window without working hours, maybe into the night', () => {
+    expect(availableOn(DEFAULT_CALENDAR, THURSDAY).all).toEqual([span(8, 22)]);
+    const late = { ...DEFAULT_CALENDAR, planFrom: '13:00', planTo: '02:00' };
+    expect(availableOn(late, THURSDAY).all).toEqual([
+      { start: 13 * 60, end: DAY + 120 },
+    ]);
+  });
+
+  it('is split into work and the rest, the break belongs to neither', () => {
+    expect(availableOn(work, THURSDAY)).toEqual({
+      all: [span(8, 14), span(15, 22)],
+      work: [span(11, 14), span(15, 20)],
+      personal: [span(8, 11), span(20, 22)],
+    });
+    expect(availableOn(work, '2026-12-26').work).toBeNull();
+  });
+
+  it('leaves nothing on a day off', () => {
+    const off = { ...DEFAULT_CALENDAR, planDays: [1] };
+    expect(availableOn(off, THURSDAY).all).toEqual([]);
+    expect(availableOn({ ...work, planDays: [1] }, THURSDAY).all).toHaveLength(
+      2,
+    );
+  });
+
+  it('has to have two ends', () => {
+    expect(planError(DEFAULT_CALENDAR)).toBeNull();
+    expect(planError({ ...DEFAULT_CALENDAR, planTo: '' })).toMatch(/end/);
+    expect(planError({ ...DEFAULT_CALENDAR, planTo: '08:00' })).toMatch(
+      /differ/,
+    );
   });
 });
 

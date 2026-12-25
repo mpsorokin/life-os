@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { toDay } from './moments.ts';
+import { planDay } from './moments.ts';
 
 // One clock for the whole app, so all parts of the screen move to the new day
 // together. It ticks every 30 seconds and on return to the app: a planner left
@@ -33,6 +33,6 @@ function subscribe(listener: () => void) {
 
 export const useNow = (): Date => useSyncExternalStore(subscribe, () => now);
 
-// The user's day. Unlike useNow() it draws the component anew only at midnight.
+// The day of the plan. Unlike useNow() it draws the component anew only once a day.
 export const useToday = (): string =>
-  useSyncExternalStore(subscribe, () => toDay(now));
+  useSyncExternalStore(subscribe, () => planDay(now));

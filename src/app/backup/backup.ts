@@ -118,7 +118,7 @@ export function makeBackup(
 // What the first copies could not have yet
 const ADDED_LATER = ['countdowns', 'priorities', 'notes'];
 // Added without a new format, so any file may lack it
-const OPTIONAL = ['reviews'];
+const OPTIONAL = ['reviews', 'events'];
 
 function plannerFrom(raw: unknown, format: number): Planner {
   // Before the conversion: it puts empty lists in place of what is not there.

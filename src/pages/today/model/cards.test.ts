@@ -121,7 +121,7 @@ it('finds the nearest task with a time', () => {
     task: { id: 'later' },
     start: 16 * 60,
   });
-  expect(nextTimed(planner, TODAY, 16 * 60)?.task.id).toBe('later'); // right now
+  expect(nextTimed(planner, TODAY, 16 * 60)?.id).toBe('later'); // right now
   expect(nextTimed(planner, TODAY, 17 * 60)).toMatchObject({
     task: { id: 'early' },
     day: '2026-12-26',

@@ -10,7 +10,7 @@ import {
   type Task,
 } from '@/entities/planner/index.ts';
 import { moveTask, newTask } from '@/features/edit-task/index.ts';
-import { counted, toDay, useFocusNext, useNow } from '@/shared/lib/index.ts';
+import { counted, planDay, useFocusNext, useNow } from '@/shared/lib/index.ts';
 import { Icon, PageHead } from '@/shared/ui/index.ts';
 import { PlannerTabs } from '@/widgets/section-tabs/index.ts';
 import InboxList from './InboxList.tsx';
@@ -20,7 +20,7 @@ import './inbox.css';
 
 export default function InboxPage() {
   const now = useNow();
-  const today = toDay(now);
+  const today = planDay(now);
   const planner = usePlanner(today);
   const [order, setOrder] = useState<InboxOrder>('due');
   const [filters, setFilters] = useState<InboxFilter[]>([]);

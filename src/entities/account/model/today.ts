@@ -49,9 +49,14 @@ const LIST = {
     about: 'Days until an event and how ready you are',
     sizes: ['S', 'M'],
   },
+  free: {
+    name: 'Free time',
+    about: 'Windows without plans and the tasks that fit them',
+    sizes: ['S', 'M'],
+  },
   next: {
     name: 'Next up',
-    about: 'The nearest task with a time and how soon it is',
+    about: 'The nearest task or event and how soon it is',
     sizes: ['S', 'M'],
   },
   coming: {

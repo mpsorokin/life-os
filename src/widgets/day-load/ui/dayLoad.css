@@ -1,0 +1,56 @@
+.summary .day-load {
+  display: grid;
+  gap: 5px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+}
+
+.summary .day-load p {
+  grid-column: auto;
+  margin: 0;
+}
+
+.day-load b {
+  margin-right: 7px;
+  color: var(--ink);
+  font-size: calc(17px * var(--text));
+  font-weight: 600;
+}
+
+.day-load b[data-over] {
+  color: var(--accent-ink);
+}
+
+.day-load i {
+  height: 6px;
+  border-radius: 99px;
+  background: linear-gradient(var(--accent-ink) 0 0) no-repeat 0 / var(--p) 100%
+    var(--tint);
+}
+
+/* In the head of a day */
+.load-mark {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  padding: 0 7px;
+  color: var(--note-ink);
+  font-size: calc(13px * var(--text));
+  line-height: 1.35;
+}
+
+.week-day .load-mark {
+  padding: 0;
+}
+
+.load-mark b {
+  color: var(--accent-ink);
+  font-weight: 650;
+}
+
+@media (max-width: 1000px) {
+  .summary .day-load {
+    grid-column: 1 / -1;
+  }
+}

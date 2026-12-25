@@ -14,6 +14,7 @@ export interface Task {
   title: string;
   date: string | null;
   time: string | null; // HH:MM
+  night?: boolean; // the time is after midnight, on the date that follows `date`
   minutes?: number; // how long it takes, an hour if not set
   dir: Direction;
   done: boolean;
@@ -47,7 +48,22 @@ export interface Repeat {
   skip: string[]; // days without an occurrence
   weekly: boolean; // each one is for a whole week, not for a day
   due?: { after: number; time: string | null }; // days from the occurrence
-  task: Pick<Task, 'title' | 'time' | 'minutes' | 'dir' | 'project'>;
+  task: Pick<Task, 'title' | 'time' | 'night' | 'minutes' | 'dir' | 'project'>;
+}
+
+// An event stands where it is until it is edited, a block keeps time for something,
+// a reminder is a moment and takes no time.
+export type EventKind = 'event' | 'block' | 'reminder';
+
+export interface CalendarEvent {
+  id: string;
+  kind: EventKind;
+  title: string;
+  date: string; // the real date, whenever the day of the plan ends
+  time: string; // HH:MM
+  end: { date: string; time: string } | null; // null: a reminder
+  dir: Direction;
+  project?: string;
 }
 
 export interface Habit {
@@ -331,6 +347,7 @@ export interface Planner {
   priorities: Record<string, string[]>; // Monday → ids of up to three tasks
   notes: Record<string, string>; // day → a short note
   tasks: Task[];
+  events: CalendarEvent[];
   repeats: Repeat[];
   habits: Habit[];
   marks: Record<string, Record<string, number>>; // day → habit → amount

@@ -3,11 +3,16 @@ import { Link } from 'react-router';
 import {
   deadlinesOn,
   DIRECTIONS,
+  eventsOn,
   MilestoneMarks,
   tasksOn,
 } from '@/entities/planner/index.ts';
 import { shownDays } from '@/entities/account/index.ts';
-import { editTask } from '@/features/edit-task/index.ts';
+import {
+  editEvent,
+  editTask,
+  EVENT_ICONS,
+} from '@/features/edit-task/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
 import {
   counted,
@@ -55,7 +60,10 @@ export default function MonthView(props: ViewProps) {
           .map((date) => {
             const planned = visible(tasksOn(planner, date));
             const tasks = [...planned, ...deadlinesOn(planner, date)];
-            const hidden = tasks.length - SHOWN;
+            const events = eventsOn(planner, date);
+            const room = Math.max(0, SHOWN - events.length);
+            const hidden =
+              tasks.length - room + Math.max(0, events.length - SHOWN);
             return (
               <div
                 key={date}
@@ -69,7 +77,7 @@ export default function MonthView(props: ViewProps) {
                 <Link
                   to={pathTo.day(date, today)}
                   draggable={false}
-                  aria-label={`${dayAndMonth(date)}, ${counted(tasks.length, 'task')}`}
+                  aria-label={`${dayAndMonth(date)}, ${counted(tasks.length, 'task')}${events.length > 0 ? `, ${counted(events.length, 'event')}` : ''}`}
                 >
                   <b>{fromDay(date).getDate()}</b>
                 </Link>
@@ -82,7 +90,26 @@ export default function MonthView(props: ViewProps) {
                   </span>
                 )}
                 <MilestoneMarks planner={planner} day={date} />
-                {tasks.slice(0, SHOWN).map((task) => (
+                {events.slice(0, SHOWN).map((event) => (
+                  <button
+                    type="button"
+                    key={event.id}
+                    className="plan-task tinted"
+                    style={color(DIRECTIONS[event.dir].color)}
+                    title={event.title}
+                    data-kind={event.kind}
+                    onClick={() => editEvent(event)}
+                  >
+                    <i>
+                      <Icon name={EVENT_ICONS[event.kind]} />
+                    </i>
+                    {event.date === date && (
+                      <small>{timeLabel(event.time)}</small>
+                    )}
+                    {event.title}
+                  </button>
+                ))}
+                {tasks.slice(0, room).map((task) => (
                   <button
                     type="button"
                     key={task.id}
@@ -109,11 +136,11 @@ export default function MonthView(props: ViewProps) {
                 ))}
                 {hidden > 0 && <span className="plan-more">{hidden} more</span>}
                 <span className="plan-bars" aria-hidden="true">
-                  {tasks.slice(0, SHOWN).map((task) => (
+                  {[...events, ...tasks].slice(0, SHOWN).map((item) => (
                     <i
-                      key={task.id}
+                      key={item.id}
                       className="tinted"
-                      style={color(DIRECTIONS[task.dir].color)}
+                      style={color(DIRECTIONS[item.dir].color)}
                     />
                   ))}
                 </span>

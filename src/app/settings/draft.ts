@@ -6,6 +6,7 @@ import { themeStore, type Theme } from '@/app/theme.ts';
 import {
   calendarStore,
   hoursError,
+  planError,
   profileStore,
   todayStore,
   type CalendarSettings,
@@ -81,7 +82,7 @@ export const readDraft = () => draftFrom((store) => store.get());
 export const writtenDraft = () => draftFrom((store) => store.written());
 
 export const draftError = ({ calendar, focus }: Draft): string | null =>
-  hoursError(calendar) ?? lengthsError(focus);
+  hoursError(calendar) ?? planError(calendar) ?? lengthsError(focus);
 
 // Writes only what has changed: the rest may have been changed in another tab.
 export function saveDraft(draft: Draft, before: Draft): void {

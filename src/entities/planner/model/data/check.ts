@@ -15,6 +15,7 @@ import { MAX_PRIORITIES } from '../tasks/priorities.ts';
 import { CURRENCY_IDS } from '../work/projects.ts';
 import type {
   BoardColumn,
+  CalendarEvent,
   Countdown,
   Exercise,
   FocusSession,
@@ -188,6 +189,7 @@ const TASK: Fields<Task> = {
   title: isText,
   date: orNull(day),
   time,
+  night: maybe(isBoolean),
   minutes: maybe(amount),
   dir: direction,
   done: isBoolean,
@@ -214,10 +216,21 @@ const REPEAT: Fields<Repeat> = {
   task: shape<Repeat['task']>({
     title: isText,
     time,
+    night: maybe(isBoolean),
     minutes: maybe(amount),
     dir: direction,
     project: maybe(id),
   }),
+};
+const EVENT: Fields<CalendarEvent> = {
+  id,
+  kind: oneOf('event', 'block', 'reminder'),
+  title: isText,
+  date: day,
+  time: isTime,
+  end: orNull(shape<CalendarEvent['end'] & {}>({ date: day, time: isTime })),
+  dir: direction,
+  project: maybe(id),
 };
 const HABIT: Fields<Habit> = {
   id,
@@ -383,6 +396,7 @@ const topThree: Check = (value) =>
 
 const LISTS = {
   tasks: ['Task', TASK],
+  events: ['Event', EVENT],
   repeats: ['Repeating task', REPEAT],
   habits: ['Habit', HABIT],
   workouts: ['Workout', WORKOUT],
@@ -474,6 +488,7 @@ export function lostLinks(planner: Planner): number {
       ),
     ]),
     ...planner.repeats.map(({ task }) => isLost(task.project, projects)),
+    ...planner.events.map(({ project }) => isLost(project, projects)),
     ...planner.time.flatMap(({ project, invoice }) => [
       isLost(project, projects),
       isLost(invoice, invoices),

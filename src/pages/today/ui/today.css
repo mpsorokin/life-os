@@ -60,18 +60,18 @@
 .summary-ring {
   display: grid;
   place-content: center;
-  width: 140px;
-  height: 140px;
-  margin: 10px auto 16px;
+  width: 116px;
+  height: 116px;
+  margin: 4px auto 12px;
   border-radius: 50%;
   background:
-    radial-gradient(var(--card) 58px, transparent 58.8px),
+    radial-gradient(var(--card) 47px, transparent 47.8px),
     conic-gradient(var(--accent-ink) var(--p), var(--tint) 0);
   text-align: center;
 }
 
 .summary-ring b {
-  font-size: calc(35px * var(--text));
+  font-size: calc(30px * var(--text));
   font-weight: 300;
   line-height: 1.05;
   letter-spacing: -0.04em;

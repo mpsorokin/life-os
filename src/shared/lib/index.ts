@@ -15,6 +15,7 @@ export { toCsv, type Cell } from './files/csv.ts';
 export { inDatabase, type UseStore } from './database.ts';
 export { downloadFile } from './files/downloadFile.ts';
 export * from './time/moments.ts';
+export * from './time/spans.ts';
 export { printPage } from './files/printPage.ts';
 export * from './readFields.ts';
 export * from './staleBuild.ts';

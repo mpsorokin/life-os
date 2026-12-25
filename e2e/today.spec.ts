@@ -136,8 +136,8 @@ test('every card can be added and works', async ({ page, isMobile }) => {
   await button(page, 'My account').click();
   await page.getByRole('link', { name: 'Customize Today' }).click();
   const add = page.getByRole('button', { name: /^Add: / });
-  await expect(add).toHaveCount(14);
-  for (let left = 14; left > 0; left--) await add.first().click();
+  await expect(add).toHaveCount(15);
+  for (let left = 15; left > 0; left--) await add.first().click();
   await expect(add).toHaveCount(0);
   await button(page, 'Settings: Coming up').click();
   await button(page, '3 days').click();

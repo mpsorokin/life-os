@@ -89,7 +89,7 @@ dialog::backdrop {
 }
 
 /* A choice between a few ways takes the whole width */
-.dialog-body fieldset .segment button {
+.dialog-body :is(fieldset .segment, > .segment) button {
   flex: 1;
   padding: 0 6px;
 }

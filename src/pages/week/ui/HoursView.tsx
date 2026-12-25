@@ -1,11 +1,16 @@
 import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
 import { Link } from 'react-router';
 import {
+  atMinute,
   blockStyle,
   byTime,
   deadlinesOn,
   MilestoneMarks,
   DIRECTIONS,
+  EVENT_KINDS,
+  eventEntries,
+  eventLabel,
+  filledIn,
   HourGrid,
   hourScale,
   inboxTasks,
@@ -18,9 +23,10 @@ import {
   SNAP,
   snapLength,
   snapStart,
-  spanLabel,
   spanOf,
+  spanOn,
   spotAt,
+  taskEntries,
   tasksOfWeek,
   tasksOn,
   type Place,
@@ -28,7 +34,9 @@ import {
 } from '@/entities/planner/index.ts';
 import { offHours, shownDays } from '@/entities/account/index.ts';
 import {
+  editEvent,
   editTask,
+  EVENT_ICONS,
   lengthOnGrid,
   moveTask,
   newTask,
@@ -36,19 +44,20 @@ import {
 import { pathTo } from '@/shared/config/index.ts';
 import {
   addDays,
+  DAY,
   dayAndMonth,
   elementAt,
   fromDay,
-  minuteOf,
+  minuteIn,
   mondayOf,
   timeLabel,
   toMinutes,
-  toTime,
   weekdayShort,
   weekOf,
   type DragPoint,
 } from '@/shared/lib/index.ts';
 import { color, Icon } from '@/shared/ui/index.ts';
+import { LoadMark } from '@/widgets/day-load/index.ts';
 import { useTaskDrag } from '../model/useTaskDrag.ts';
 import type { ViewProps } from '../model/viewProps.ts';
 import TaskGhost from './TaskGhost.tsx';
@@ -66,12 +75,22 @@ export default function HoursView(props: ViewProps) {
   const monday = mondayOf(day);
   const workStart = calendar.work ? toMinutes(calendar.workFrom) - 60 : 8 * 60;
 
+  const current = minuteIn(today, now);
   const scale = hourScale(
-    days
-      .flatMap((date) => visible(tasksOn(planner, date)))
-      .flatMap((task) => spanOf(task) ?? []),
+    [
+      ...days.flatMap((date) => [
+        ...taskEntries(visible(tasksOn(planner, date))),
+        ...eventEntries(planner, date),
+      ]),
+      // After midnight the day goes on, and so do its hours.
+      ...(days.includes(today) && current >= DAY
+        ? [{ start: current, end: current + 1 }]
+        : []),
+    ],
     { start: calendar.shownFrom, end: calendar.shownTo },
   );
+
+  const last = Math.max(DAY, scale.to);
 
   // While a task is dragged, the grid shows the week as if it were dropped.
   const place = dragged?.place;
@@ -81,24 +100,36 @@ export default function HoursView(props: ViewProps) {
   const onGrid = Boolean(place?.date && place.time);
 
   const blocks = days.flatMap((date, column) => {
-    const timed = visible(tasksOn(shown, date)).flatMap((task) => {
-      const span = spanOf(task);
-      return span ? [{ task, column, ...span }] : [];
-    });
+    const timed = [
+      ...taskEntries(visible(tasksOn(shown, date))),
+      ...eventEntries(shown, date),
+    ].map((entry, _, all) => ({
+      ...entry,
+      date,
+      column,
+      filled: filledIn(entry, all),
+    }));
     // The others keep their width while a task passes over them.
     return [
-      ...laneOut(timed.filter(({ task }) => !isDragged(task))),
+      ...laneOut(timed.filter(({ task }) => !task || !isDragged(task))),
       ...timed
-        .filter(({ task }) => isDragged(task))
+        .filter(({ task }) => task && isDragged(task))
         .map((item) => ({ ...item, lane: 0, lanes: 1 })),
     ];
   });
   // A stable order keeps the focus and lets the blocks glide.
-  blocks.sort((a, b) => a.task.id.localeCompare(b.task.id));
+  blocks.sort((a, b) => a.id.localeCompare(b.id) || a.column - b.column);
 
   const clash = overlapsOf(
-    calendar.overlaps && place?.date ? tasksOn(shown, place.date) : [],
-  ).find(({ first, second }) => isDragged(first) || isDragged(second));
+    calendar.overlaps && place?.date
+      ? [
+          ...taskEntries(tasksOn(shown, place.date)),
+          ...eventEntries(shown, place.date),
+        ]
+      : [],
+  ).find(({ first, second }) =>
+    [first.id, second.id].includes(dragged?.task.id ?? ''),
+  );
 
   const spotUnder = (point: DragPoint) =>
     spotAt(field.current, days, scale, point);
@@ -122,7 +153,7 @@ export default function HoursView(props: ViewProps) {
         scale.to,
         step,
       );
-      return { date: spot.date, time: toTime(start), minutes };
+      return { date: spot.date, ...atMinute(start), minutes };
     });
   };
 
@@ -141,10 +172,12 @@ export default function HoursView(props: ViewProps) {
           spot && {
             date: task.date,
             time: task.time,
+            night: task.night,
             minutes: snapLength(
               spot.minute - offset - span.start,
               span.start,
               step,
+              last,
             ),
           }
         );
@@ -162,7 +195,10 @@ export default function HoursView(props: ViewProps) {
     event.preventDefault();
     const date = addDays(task.date, side);
     if (days.includes(date))
-      moveTask(task, { date, ...nudge(span, down, event.shiftKey, step) });
+      moveTask(task, {
+        date,
+        ...nudge(span, down, event.shiftKey, step, last),
+      });
   };
 
   const chips = (tasks: Task[], deadline = false) =>
@@ -200,11 +236,9 @@ export default function HoursView(props: ViewProps) {
         today={today}
         scale={scale}
         // The present or the start of the working day
-        openAt={Math.max((Math.floor(minuteOf(now) / 60) - 1) * 60, workStart)}
+        openAt={Math.max((Math.floor(current / 60) - 1) * 60, workStart)}
         offHours={(date) => offHours(calendar, date)}
-        onAdd={({ date, minute }) =>
-          newTask(date, { time: toTime(slotAt(minute)) })
-        }
+        onAdd={({ date, minute }) => newTask(date, atMinute(slotAt(minute)))}
         head={(date) => (
           <div
             key={date}
@@ -223,6 +257,7 @@ export default function HoursView(props: ViewProps) {
               {weekdayShort(date)}
               <b>{fromDay(date).getDate()}</b>
             </Link>
+            <LoadMark planner={shown} day={date} calendar={calendar} />
             <MilestoneMarks planner={planner} day={date} />
             {chips(tasksOn(planner, date).filter((task) => !task.time))}
             {chips(deadlinesOn(planner, date), true)}
@@ -230,24 +265,51 @@ export default function HoursView(props: ViewProps) {
         )}
       >
         {blocks.map((block) => {
-          const { task } = block;
+          const { task, event, date } = block;
+          const short = block.end - block.start < 45 || undefined;
+          if (event) {
+            const when = [
+              eventLabel(event, date),
+              block.filled > 0 &&
+                `${lengthLabel(block.filled)} of ${lengthLabel(block.end - block.start)} filled`,
+            ]
+              .filter(Boolean)
+              .join(', ');
+            return (
+              <button
+                type="button"
+                key={`${event.id}-${date}`}
+                className="hours-task tinted"
+                aria-label={`${event.title}, ${dayAndMonth(date)}, ${when}, ${EVENT_KINDS[event.kind].toLowerCase()}`}
+                data-kind={event.kind}
+                data-short={short}
+                style={blockStyle(DIRECTIONS[event.dir].color, scale, block)}
+                onClick={() => editEvent(event)}
+              >
+                <b>
+                  <Icon name={EVENT_ICONS[event.kind]} /> {event.title}
+                </b>
+                <small>{when}</small>
+              </button>
+            );
+          }
           return (
             <button
               type="button"
               key={task.id}
               className="hours-task tinted"
-              aria-label={`${task.title}, ${dayAndMonth(task.date ?? day)}, ${spanLabel(block)}`}
+              aria-label={`${task.title}, ${dayAndMonth(date)}, ${spanOn(date, block)}`}
               data-drag=""
               data-done={task.done || undefined}
               data-moving={isDragged(task) || undefined}
-              data-short={block.end - block.start < 45 || undefined}
+              data-short={short}
               style={blockStyle(DIRECTIONS[task.dir].color, scale, block)}
               onPointerDown={(event) => grab(event, task)}
               onKeyDown={(event) => onKeyDown(event, task)}
               onClick={() => editTask(task)}
             >
               <b>{task.title}</b>
-              <small>{spanLabel(block)}</small>
+              <small>{spanOn(date, block)}</small>
               {isDragged(task) && clash && (
                 <em>
                   <Icon name="triangle-alert" />
@@ -285,7 +347,8 @@ export default function HoursView(props: ViewProps) {
       </section>
       <p className="muted week-tip">
         Drag tasks between days and hours, the bottom edge changes the length.
-        On the keyboard: arrows and Shift with arrows.
+        On the keyboard: arrows and Shift with arrows. Events change in their
+        form.
       </p>
       {dragged && !onGrid && !dragged.resize && <TaskGhost {...dragged} />}
     </>

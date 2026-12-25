@@ -5,7 +5,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import { hourLabel, minuteOf } from '@/shared/lib/index.ts';
+import { DAY, hourLabel, minuteIn } from '@/shared/lib/index.ts';
 import type { HourScale, Span } from '../model/tasks/schedule.ts';
 import { spotAt, type Spot } from './hourPlaces.ts';
 import './hourGrid.css';
@@ -30,7 +30,7 @@ interface Props {
 export function HourGrid(props: Props) {
   const { field, days, day, now, today, scale, openAt } = props;
   const scroller = useRef<HTMLDivElement>(null);
-  const current = minuteOf(now);
+  const current = minuteIn(today, now);
 
   useEffect(() => {
     const box = scroller.current;
@@ -62,7 +62,10 @@ export function HourGrid(props: Props) {
         {days.map(props.head)}
         <div className="hours-scale" aria-hidden="true">
           {scale.hours.map((hour) => (
-            <span key={hour}>{hourLabel(hour)}</span>
+            <span key={hour}>
+              {hourLabel(hour)}
+              {hour === DAY && <small>next day</small>}
+            </span>
           ))}
         </div>
         <div
@@ -80,7 +83,9 @@ export function HourGrid(props: Props) {
             days.flatMap((date, column) =>
               (props.offHours?.(date) ?? []).map(({ start, end }) => {
                 const top = scale.share(Math.max(start, scale.from));
-                const bottom = scale.share(Math.min(end, scale.to));
+                const bottom = scale.share(
+                  end === DAY ? scale.to : Math.min(end, scale.to),
+                );
                 return (
                   <i
                     key={`${date}-${start}`}

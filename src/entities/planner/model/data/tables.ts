@@ -36,7 +36,7 @@ export function tasksTable(
       task.title,
       task.date,
       task.week ?? null,
-      task.time,
+      task.time && `${task.time}${task.night ? ' the next day' : ''}`,
       task.due
         ? [task.due.date, task.due.time].filter(Boolean).join(' ')
         : null,

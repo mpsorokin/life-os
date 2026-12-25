@@ -108,6 +108,13 @@ export function dayAndMonth(day: string): string {
     : `${monthName(day)} ${date}`;
 }
 
+// “24 Dec” or “Dec 24”
+export function dayAndMonthShort(day: string): string {
+  const date = fromDay(day).getDate();
+  const month = monthName(day).slice(0, 3);
+  return isDayFirst() ? `${date} ${month}` : `${month} ${date}`;
+}
+
 // “24 December 2026” or “December 24, 2026”
 export const fullDate = (day: string) =>
   `${dayAndMonth(day)}${isDayFirst() ? '' : ','} ${day.slice(0, 4)}`;

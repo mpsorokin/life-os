@@ -3,12 +3,16 @@
 import { PATHS } from '@/shared/config/index.ts';
 import {
   isBoolean,
+  DAY,
   isTime,
+  mergeSpans,
   oneOf,
   readFields,
   storedValue,
   toMinutes,
   weekdayOf,
+  withoutSpans,
+  type Span,
 } from '@/shared/lib/index.ts';
 
 export type PlannerView = 'days' | 'hours' | 'month' | 'year';
@@ -16,7 +20,7 @@ export type PlannerView = 'days' | 'hours' | 'month' | 'year';
 export interface CalendarSettings {
   view: PlannerView; // what the Planner section opens with
   shownFrom: number; // the hours of a day on the screen, in minutes
-  shownTo: number;
+  shownTo: number; // past 24 hours: the night after the day
   taskMinutes: number; // the length of a new task
   step: number; // of dragging, in minutes
   work: boolean; // tell the working hours from the rest
@@ -25,6 +29,12 @@ export interface CalendarSettings {
   workTo: string;
   breakFrom: string; // '' if there is no break
   breakTo: string;
+  planDays: number[]; // the days and the hours when anything may be planned
+  planFrom: string;
+  planTo: string; // not later than the start: on the next day
+  buffer: number; // minutes to keep free around what is planned
+  shortest: number; // minutes, a shorter window is not offered
+  load: boolean; // show how full the days are
   weekends: boolean;
   weekNumbers: boolean;
   overlaps: boolean;
@@ -43,6 +53,12 @@ export const DEFAULT_CALENDAR: CalendarSettings = {
   workTo: '18:00',
   breakFrom: '',
   breakTo: '',
+  planDays: [1, 2, 3, 4, 5, 6, 7],
+  planFrom: '08:00',
+  planTo: '22:00',
+  buffer: 0,
+  shortest: 15,
+  load: true,
   weekends: true,
   weekNumbers: false,
   overlaps: true,
@@ -51,8 +67,14 @@ export const DEFAULT_CALENDAR: CalendarSettings = {
 
 export const TASK_MINUTES = [15, 30, 45, 60, 90, 120];
 export const STEPS = [5, 10, 15, 30];
+export const BUFFERS = [0, 5, 10, 15, 30];
+export const SHORTEST = [15, 30, 45, 60];
+// The scale may go on into the night
+export const LATEST_HOUR = 30;
 
 const NOON = 12 * 60;
+const areWeekdays = (value: unknown) =>
+  Array.isArray(value) && value.every(oneOf(1, 2, 3, 4, 5, 6, 7));
 const isHour = (from: number, to: number) => (value: unknown) =>
   typeof value === 'number' && value % 60 === 0 && value >= from && value <= to;
 
@@ -60,16 +82,21 @@ export const readCalendar = (raw: unknown): CalendarSettings =>
   readFields(raw, DEFAULT_CALENDAR, {
     view: oneOf('days', 'hours', 'month', 'year'),
     shownFrom: isHour(0, NOON),
-    shownTo: isHour(NOON + 60, 24 * 60),
+    shownTo: isHour(NOON + 60, LATEST_HOUR * 60),
     taskMinutes: oneOf(...TASK_MINUTES),
     step: oneOf(...STEPS),
     work: isBoolean,
-    workDays: (value) =>
-      Array.isArray(value) && value.every(oneOf(1, 2, 3, 4, 5, 6, 7)),
+    workDays: areWeekdays,
     workFrom: isTime,
     workTo: isTime,
     breakFrom: (value) => value === '' || isTime(value),
     breakTo: (value) => value === '' || isTime(value),
+    planDays: areWeekdays,
+    planFrom: isTime,
+    planTo: isTime,
+    buffer: oneOf(...BUFFERS),
+    shortest: oneOf(...SHORTEST),
+    load: isBoolean,
     weekends: isBoolean,
     weekNumbers: isBoolean,
     overlaps: isBoolean,
@@ -91,9 +118,51 @@ export function hoursError(calendar: CalendarSettings): string | null {
     : 'The break has to be inside the working day.';
 }
 
+export const planError = ({ planFrom, planTo }: CalendarSettings) =>
+  planFrom && planTo && planFrom !== planTo
+    ? null
+    : 'Time for plans needs a start and an end that differ.';
+
+export interface Available {
+  all: Span[]; // minutes from midnight, may go on after the next one
+  work: Span[] | null; // null: working hours are not used, or it is a day off
+  personal: Span[];
+}
+
+// When something may be planned on a day. Sleep is what stays outside, and the
+// break is nobody's. Working hours count even outside the time for plans.
+export function availableOn(
+  calendar: CalendarSettings,
+  day: string,
+): Available {
+  const { planDays, planFrom, planTo, breakFrom, breakTo } = calendar;
+  const weekday = weekdayOf(day);
+  const start = toMinutes(planFrom);
+  const end = toMinutes(planTo);
+  const own = planDays.includes(weekday)
+    ? [{ start, end: end > start ? end : end + DAY }]
+    : [];
+  if (
+    !calendar.work ||
+    hoursError(calendar) ||
+    !calendar.workDays.includes(weekday)
+  )
+    return { all: own, work: null, personal: own };
+  const hours = {
+    start: toMinutes(calendar.workFrom),
+    end: toMinutes(calendar.workTo),
+  };
+  const rest = breakFrom
+    ? [{ start: toMinutes(breakFrom), end: toMinutes(breakTo) }]
+    : [];
+  const work = withoutSpans([hours], rest);
+  const personal = withoutSpans(own, [hours]);
+  return { all: mergeSpans([...work, ...personal]), work, personal };
+}
+
 const DAY_LIMIT = 8 * 60;
 
-// How many minutes of tasks a day holds: the working day without the break, if
+// How many minutes of tasks a day holds in the weekly review: the working day without the break, if
 // there is one in the settings
 export function dayLimit(calendar: CalendarSettings): number {
   const { work, workFrom, workTo, breakFrom, breakTo } = calendar;

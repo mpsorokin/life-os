@@ -2,7 +2,7 @@
 import {
   addDays,
   mondayOf,
-  toDay,
+  planDay,
   weekdayOf,
   weekOf,
 } from '@/shared/lib/index.ts';
@@ -65,7 +65,7 @@ export function weekPlan(
       const task = findTask(planner, id);
       if (!task || known.has(id)) return [];
       const at = times.get(id);
-      const done = task.done && at !== undefined && toDay(at) <= sunday;
+      const done = task.done && at !== undefined && planDay(at) <= sunday;
       return [{ id, title: task.title, date: null, done, moved: true }];
     }),
   ];

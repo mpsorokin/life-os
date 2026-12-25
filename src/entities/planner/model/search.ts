@@ -1,9 +1,10 @@
-// Search over what is stored on the device: titles of tasks, projects, goals,
+// Search over what is stored on the device: titles of tasks, events, projects, goals,
 // milestones, skills and steps, names of exercises and the text of notes.
 import { goalShare } from './growth/progress.ts';
 import { nextOccurrences } from './tasks/repeats.ts';
 import { isLearned } from './growth/skills.ts';
 import type {
+  CalendarEvent,
   Goal,
   GoalStep,
   Milestone,
@@ -18,6 +19,7 @@ import type {
 
 export type Found = { id: string; title: string; done: boolean } & (
   | { kind: 'task'; task: Task }
+  | { kind: 'event'; event: CalendarEvent }
   | { kind: 'project'; project: Project }
   | { kind: 'goal'; goal: Goal }
   | { kind: 'goal-step'; goal: Goal; step: GoalStep }
@@ -74,6 +76,15 @@ function everything(planner: Planner, today: string): Found[] {
       done: task.done,
       task,
     })),
+    ...[...planner.events]
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .map((event) => ({
+        kind: 'event' as const,
+        id: event.id,
+        title: event.title,
+        done: false,
+        event,
+      })),
     ...planner.projects.map((project) => ({
       kind: 'project' as const,
       id: project.id,

@@ -6,17 +6,23 @@ import {
   placeTasks,
   spanLabel,
   spanOf,
+  timeAfter,
+  type CalendarEvent,
   type Draft,
+  type EventKind,
   type Place,
   type Task,
 } from '@/entities/planner/index.ts';
 import { calendarStore } from '@/entities/account/index.ts';
 import {
+  addDays,
   counted,
+  dayAndMonth,
   memoryValue,
   shortDate,
   weekLabel,
 } from '@/shared/lib/index.ts';
+import type { IconName } from '@/shared/ui/index.ts';
 
 export type TaskDraft = Draft<Task>;
 
@@ -52,6 +58,43 @@ export const newTask = (date: string | null, extra: Partial<TaskDraft> = {}) =>
 export const scheduleTask = (task: Task, day: string) =>
   editedTask.set({ ...task, date: day, someday: undefined });
 
+/* Events, blocks and reminders */
+
+// The time may still be empty in a new one.
+export type EventDraft = Draft<CalendarEvent>;
+
+export const editedEvent = memoryValue<EventDraft | null>(null);
+
+export const editEvent = (draft: EventDraft) => editedEvent.set(draft);
+
+export const EVENT_ICONS: Record<EventKind, IconName> = {
+  event: 'calendar',
+  block: 'clock',
+  reminder: 'bell',
+};
+
+// What a task and an event have in common: it stays when one turns into the other
+// before it is added.
+export type Common = Pick<Task, 'title' | 'dir' | 'project'> & {
+  date: string;
+  time: string;
+};
+
+export const newEvent = (kind: EventKind, common: Common) => {
+  const { date, time } = common;
+  const { taskMinutes } = calendarStore.get();
+  editedEvent.set({
+    ...common,
+    kind,
+    end:
+      kind === 'reminder'
+        ? null
+        : time
+          ? timeAfter(date, time, taskMinutes)
+          : { date, time: '' },
+  });
+};
+
 /* Quick entry with a text from elsewhere, such as a piece of a note */
 
 interface QuickDraft {
@@ -64,7 +107,8 @@ export const quickDraft = memoryValue<QuickDraft | null>(null);
 export const quickAdd = (text: string, onCancel?: () => void) =>
   quickDraft.set({ text: text.trim().replace(/\s+/g, ' '), onCancel });
 
-// “Fri, 25 December, 19:00–20:15”
+// “Fri, 25 December, 19:00–20:15”. After midnight the date is the real one:
+// “Sat, 26 December, 00:30–01:15, in the plan of 25 December”
 export function whenLabel(place: Place): string {
   if (!place.date) {
     if (place.week) return `week of ${weekLabel(place.week)}`;
@@ -77,7 +121,12 @@ export function whenLabel(place: Place): string {
     dir: 'life',
     done: false,
   });
-  return [shortDate(place.date), span && spanLabel(span)]
+  const { date, night } = place;
+  return [
+    shortDate(night ? addDays(date, 1) : date),
+    span && spanLabel(span),
+    night && `in the plan of ${dayAndMonth(date)}`,
+  ]
     .filter(Boolean)
     .join(', ');
 }
@@ -90,6 +139,7 @@ export function moveTask(task: Task, place: Place): void {
     task.week === place.week &&
     Boolean(task.someday) === Boolean(place.someday) &&
     task.time === place.time &&
+    Boolean(task.night) === Boolean(place.night) &&
     minutesOf(task) === minutes
   )
     return;

@@ -1,8 +1,11 @@
 // A moment (a Date or milliseconds) ↔ the day and the minute on the user's clock.
 // The clock is that of the device unless a time zone is chosen in the settings.
-import { pad2, toTime } from './clock.ts';
-import { fromDay, toLocalDay } from './dates.ts';
+import { pad2, toMinutes, toTime } from './clock.ts';
+import { addDays, daysBetween, fromDay, toLocalDay } from './dates.ts';
 import { formatsStore } from './formats.ts';
+import type { Span } from './spans.ts';
+
+export const DAY = 24 * 60; // minutes on the clock, not always a real day
 
 type Zone = string | null;
 const chosen = (): Zone => formatsStore.get().zone;
@@ -63,3 +66,26 @@ export function momentAt(day: string, minute: number, zone = chosen()): number {
   // The first guess may fall on the other side of a clock change.
   return wanted - ahead(wanted - ahead(wanted));
 }
+
+/* The day of the plan */
+
+// The user's day may end after midnight: at 00:30 it is still the plan of the
+// evening. Meetings, deadlines and tracked time keep their real dates, toDay().
+export function planDay(moment: Date | number): string {
+  const { day, minute } = onClock(moment, chosen());
+  return minute < formatsStore.get().dayEnds ? addDays(day, -1) : day;
+}
+
+// Whether a time belongs to the night after a day and not to its morning
+export const isNight = (time: string | null): time is string =>
+  Boolean(time) && toMinutes(time ?? '') < formatsStore.get().dayEnds;
+
+// From one end of a day to the next, in minutes from its midnight
+export function dayWindow(): Span {
+  const { dayEnds } = formatsStore.get();
+  return { start: dayEnds, end: DAY + dayEnds };
+}
+
+// Minutes on the clock from the midnight of a day: 00:30 of the next one is 1470
+export const minuteIn = (day: string, moment: Date | number) =>
+  daysBetween(day, toDay(moment)) * DAY + minuteOf(moment);

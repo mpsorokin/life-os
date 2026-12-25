@@ -1,5 +1,9 @@
 import { expect, it } from 'vitest';
-import { examplePlanner, tasksOn } from '@/entities/planner/index.ts';
+import {
+  besideTasks,
+  examplePlanner,
+  tasksOn,
+} from '@/entities/planner/index.ts';
 import { laneFor, layoutRibbon } from './ribbon.ts';
 
 const TODAY = '2026-12-24';
@@ -26,7 +30,20 @@ it('grows for an early or a late task', () => {
           : t,
     ),
   );
-  expect([ribbon.from, ribbon.to]).toEqual([5 * 60, 24 * 60]);
+  // 23:15 and 75 minutes: the line goes on after midnight.
+  expect([ribbon.from, ribbon.to]).toEqual([5 * 60, 25 * 60]);
+});
+
+it('gives events lanes of their own and does not drag them', () => {
+  const planner = examplePlanner(TODAY);
+  const beside = besideTasks(planner, TODAY);
+  const ribbon = layoutRibbon(tasks, undefined, beside);
+  expect(ribbon.fixed.map(({ id }) => id)).toEqual(['e2']);
+  expect(ribbon.items).toHaveLength(4);
+  // The label of the workout reaches the block, so they are not in one lane.
+  const lane = (id: string) =>
+    [...ribbon.items, ...ribbon.fixed].find((item) => item.id === id)?.lane;
+  expect(lane('e2')).not.toBe(lane('d'));
 });
 
 it('a dragged task leaves a lane that is taken', () => {

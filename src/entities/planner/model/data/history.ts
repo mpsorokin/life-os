@@ -20,6 +20,7 @@ export interface Plan {
   date: string | null;
   week: string | null;
   time: string | null;
+  night?: true; // after midnight
   minutes: number;
   due: Deadline | null;
   someday?: true;
@@ -59,7 +60,7 @@ export type PlanEvent =
 export interface PlanChange {
   id: string;
   at: number; // milliseconds since the epoch
-  day: string; // the user's local day at that moment
+  day: string; // the day of the plan at that moment, see planDay()
   where: string; // the page it was made on, '' is Today
   events: PlanEvent[];
   undoes?: string; // the change it takes back, `events` lead to the old state
@@ -71,6 +72,7 @@ const planOf = (task: Task): Plan => ({
   time: task.time,
   minutes: minutesOf(task),
   due: task.due ?? null,
+  ...(task.night && { night: true }),
   ...(task.someday && { someday: true }),
 });
 

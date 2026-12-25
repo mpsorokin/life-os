@@ -7,6 +7,7 @@ import type { Planner } from '../types.ts';
 // Lists of things with an id
 const LISTS = [
   'tasks',
+  'events',
   'repeats',
   'habits',
   'workouts',

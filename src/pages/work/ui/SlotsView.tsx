@@ -14,6 +14,7 @@ import {
   dayAndMonth,
   fromDay,
   timeLabel,
+  toDay,
   toTime,
   weekdayShort,
   weekOf,
@@ -22,7 +23,6 @@ import {
 interface Props {
   entries: TimeEntry[]; // the running one too
   day: string;
-  today: string;
   now: Date;
   nameOf: (project: string | null) => string;
   colorOf: (project: string | null) => string;
@@ -32,7 +32,8 @@ interface Props {
 
 // Tracked time on a grid of days and hours
 export default function SlotsView(props: Props) {
-  const { entries, day, today, now, nameOf, colorOf } = props;
+  const { entries, day, now, nameOf, colorOf } = props;
+  const today = toDay(now); // tracked time keeps its real dates
   const field = useRef<HTMLDivElement>(null);
 
   // An entry over midnight takes a slot on both days.

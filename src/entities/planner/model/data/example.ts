@@ -5,6 +5,7 @@ import { EXAMPLE_TREES } from './exampleTrees.ts';
 import { goalYear } from '../growth/goals.ts';
 import { momentOf } from '../work/time.ts';
 import type {
+  CalendarEvent,
   Direction,
   Goal,
   Habit,
@@ -133,6 +134,30 @@ function exampleTasks(today: string): Task[] {
     task('k3', null, null, 'Prepare interview questions', 'life', {
       week: mondayOf(today),
     }),
+  ];
+}
+
+function exampleEvents(today: string): CalendarEvent[] {
+  const tomorrow = addDays(today, 1);
+  return [
+    {
+      id: 'e1',
+      kind: 'event',
+      title: 'Lunch with a friend',
+      date: tomorrow,
+      time: '13:00',
+      end: { date: tomorrow, time: '14:00' },
+      dir: 'life',
+    },
+    {
+      id: 'e2',
+      kind: 'block',
+      title: 'A quiet evening',
+      date: today,
+      time: '21:00',
+      end: { date: today, time: '22:30' },
+      dir: 'life',
+    },
   ];
 }
 
@@ -336,6 +361,7 @@ export function examplePlanner(today: string): Planner {
     priorities: { [mondayOf(today)]: ['b', 'k3'] },
     notes: {},
     tasks: exampleTasks(today),
+    events: exampleEvents(today),
     repeats: [exampleRepeat(today)],
     habits,
     marks: {},
@@ -388,7 +414,7 @@ export function examplePlanner(today: string): Planner {
 
 // Example entries have short ids, the user's own entries have long ones.
 export const isExampleId = (id: string) =>
-  /^([a-o]|[cdfgkprtv]\d+)(@[\d-]+)?$/.test(id);
+  /^([a-o]|[cdefgkprtv]\d+)(@[\d-]+)?$/.test(id);
 
 const EXAMPLE_STEPS = new Set(
   EXAMPLE_TREES.flatMap((t) =>
@@ -421,6 +447,13 @@ export const cleanStart = (planner: Planner, today: string): Planner => ({
       task.project && isExampleId(task.project)
         ? { ...task, project: undefined }
         : task,
+    ),
+  events: planner.events
+    .filter((event) => !isExampleId(event.id))
+    .map((event) =>
+      event.project && isExampleId(event.project)
+        ? { ...event, project: undefined }
+        : event,
     ),
   repeats: planner.repeats
     .filter((repeat) => !isExampleId(repeat.id))

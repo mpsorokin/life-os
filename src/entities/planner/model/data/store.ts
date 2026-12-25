@@ -1,5 +1,10 @@
 import { useSyncExternalStore } from 'react';
-import { inDatabase, toDay, uid, useStoredValue } from '@/shared/lib/index.ts';
+import {
+  inDatabase,
+  planDay,
+  uid,
+  useStoredValue,
+} from '@/shared/lib/index.ts';
 import { hideToast, showToast } from '@/shared/ui/index.ts';
 import { eventsBetween, type PlanChange } from './history.ts';
 import { exampleOn, planStore } from './planStore.ts';
@@ -16,11 +21,11 @@ export const usePlanner = (today: string): Planner =>
 
 // The plan on the screen: the stored one or the example
 export const currentPlanner = () =>
-  planStore.get() ?? exampleOn(toDay(Date.now()));
+  planStore.get() ?? exampleOn(planDay(Date.now()));
 
 // The plan another tab has stored, while the changes of this one are not
 export const writtenPlanner = () =>
-  planStore.written() ?? exampleOn(toDay(Date.now()));
+  planStore.written() ?? exampleOn(planDay(Date.now()));
 
 // While the stored data cannot be read, the app shows a way out instead of the
 // pages (src/app/Recovery.tsx), and nothing writes over the data.
@@ -41,7 +46,7 @@ function record(before: Planner, after: Planner, undoes?: string) {
   const change: PlanChange = {
     id: uid(),
     at,
-    day: toDay(at),
+    day: planDay(at),
     where: window.location.pathname.slice(import.meta.env.BASE_URL.length),
     events,
     ...(undoes && { undoes }),

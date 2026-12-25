@@ -1,7 +1,15 @@
-import { addDays, mondayOf, weekLabel } from '@/shared/lib/index.ts';
+import {
+  addDays,
+  dayAndMonth,
+  mondayOf,
+  toMinutes,
+  weekLabel,
+} from '@/shared/lib/index.ts';
 import { Segment } from '@/shared/ui/index.ts';
-import { newTaskLength } from '../model.ts';
 import type { TaskForm } from './useTaskForm.ts';
+
+// Until this hour a time may mean the night after the day
+const MORNING = 6 * 60;
 
 const KINDS = [
   ['day', 'Day'],
@@ -57,17 +65,26 @@ export default function WhenFields(props: { form: TaskForm; today: string }) {
               type="time"
               disabled={!task.date}
               value={task.time ?? ''}
-              onChange={(event) => {
-                const time = event.target.value || null;
-                patch({
-                  time,
-                  ...(!task.time && !task.minutes && newTaskLength(time)),
-                });
-              }}
+              onChange={(event) => form.changeTime(event.target.value || null)}
             />
           </label>
         </div>
       )}
+      {kind === 'day' &&
+        task.date &&
+        task.time &&
+        (task.night || toMinutes(task.time) < MORNING) && (
+          <label className="form-check">
+            <input
+              type="checkbox"
+              checked={task.night ?? false}
+              onChange={(event) =>
+                patch({ night: event.target.checked || undefined })
+              }
+            />
+            After midnight, on {dayAndMonth(addDays(task.date, 1))}
+          </label>
+        )}
     </>
   );
 }

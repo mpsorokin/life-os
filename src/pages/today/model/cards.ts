@@ -1,8 +1,10 @@
 // What the cards of Today show, worked out from the plan
 import { MAX_GOALS } from '@/entities/account/index.ts';
 import {
+  besideTasks,
   deadlinesOn,
   dayTotal,
+  eventsOn,
   findSkill,
   findTask,
   habitShare,
@@ -12,6 +14,7 @@ import {
   missedDeadlines,
   nextPart,
   openGoals,
+  taskEntries,
   taskOfStep,
   tasksOfWeek,
   tasksOn,
@@ -26,7 +29,6 @@ import {
   addDays,
   dayAndMonth,
   daysBetween,
-  toMinutes,
   weekOf,
 } from '@/shared/lib/index.ts';
 
@@ -55,26 +57,32 @@ export function dayLists(planner: Planner, day: string, today: string) {
   };
 }
 
-// The nearest open task with a time: later today or in the next two weeks
+// The nearest event or open task with a time: later today or in the next two weeks.
+// `minute` and `start` count from the midnight of the day and may go past the next.
 export function nextTimed(planner: Planner, today: string, minute: number) {
   for (const day of [today, ...daysAfter(today, AHEAD)]) {
-    const task = tasksOn(planner, day).find(
-      ({ done, time }) =>
-        !done && time && (day > today || toMinutes(time) >= minute),
-    );
-    if (task?.time) return { task, day, start: toMinutes(task.time) };
+    const [entry] = [
+      ...taskEntries(tasksOn(planner, day)),
+      ...besideTasks(planner, day),
+    ]
+      .filter(
+        ({ task, start }) => !task?.done && (day > today || start >= minute),
+      )
+      .sort((a, b) => a.start - b.start);
+    if (entry) return { ...entry, day };
   }
   return null;
 }
 
-// Days after today that have open tasks, those without a time at the end
+// Days after today that have events or open tasks, those without a time at the end
 export const comingDays = (planner: Planner, today: string, count: number) =>
   daysAfter(today, count)
     .map((day) => ({
       day,
       tasks: tasksOn(planner, day).filter((task) => !task.done),
+      events: eventsOn(planner, day),
     }))
-    .filter(({ tasks }) => tasks.length > 0);
+    .filter(({ tasks, events }) => tasks.length + events.length > 0);
 
 // The whole plan of the week, not only the days that have passed
 export function weekProgress(planner: Planner, day: string) {

@@ -2,20 +2,16 @@
 import { Link } from 'react-router';
 import {
   deadlinesUntil,
+  eventsOn,
   inboxTasks,
   lengthLabel,
   sortInbox,
+  startOn,
   tasksOn,
 } from '@/entities/planner/index.ts';
-import { editTask } from '@/features/edit-task/index.ts';
+import { editEvent, editTask } from '@/features/edit-task/index.ts';
 import { PATHS, pathTo } from '@/shared/config/index.ts';
-import {
-  addDays,
-  counted,
-  minuteOf,
-  shortDate,
-  timeLabel,
-} from '@/shared/lib/index.ts';
+import { addDays, counted, minuteIn, shortDate } from '@/shared/lib/index.ts';
 import { Icon } from '@/shared/ui/index.ts';
 import { comingDays, nextTimed } from '../../model/cards.ts';
 import type { CardProps } from './props.ts';
@@ -29,7 +25,7 @@ const periodLabel = (days: number, { day, today }: CardProps) =>
 
 // Only on the page of today: elsewhere “in 2 hours” has nothing to refer to.
 export function NextUp({ planner, today, now }: CardProps) {
-  const minute = minuteOf(now);
+  const minute = minuteIn(today, now);
   const next = nextTimed(planner, today, minute);
   const when = !next
     ? null
@@ -47,15 +43,17 @@ export function NextUp({ planner, today, now }: CardProps) {
         <button
           type="button"
           className="next-up"
-          onClick={() => editTask(next.task)}
+          onClick={() =>
+            next.event ? editEvent(next.event) : editTask(next.task)
+          }
         >
           <b>{when}</b>
           <span>
-            {timeLabel(next.task.time ?? '')}, {next.task.title}
+            {startOn(next.day, next.start)}, {next.title}
           </span>
         </button>
       ) : (
-        <p className="muted">No tasks with a time in the next two weeks.</p>
+        <p className="muted">Nothing with a time in the next two weeks.</p>
       )}
     </section>
   );
@@ -74,7 +72,7 @@ export function ComingUp(props: CardProps) {
       {coming.length === 0 && (
         <p className="muted">Nothing is planned for these days.</p>
       )}
-      {coming.map(({ day, tasks }) => (
+      {coming.map(({ day, tasks, events }) => (
         <section className="coming-day" key={day} aria-label={shortDate(day)}>
           <h3>
             <Link to={pathTo.day(day, today)}>{shortDate(day)}</Link>
@@ -82,6 +80,7 @@ export function ComingUp(props: CardProps) {
           <TaskList
             planner={planner}
             tasks={tasks.filter((task) => task.time)}
+            events={{ day, list: events }}
             now={now}
           />
           {tasks.some((task) => !task.time) && (
@@ -128,6 +127,7 @@ export function Tomorrow({ planner, day: shown, today, now }: CardProps) {
   const name = shown === today ? 'Tomorrow' : 'The next day';
   const day = addDays(shown, 1);
   const tasks = tasksOn(planner, day).filter((task) => !task.done);
+  const events = eventsOn(planner, day);
   const more = tasks.length - SHOWN;
   return (
     <section className="card" aria-label={name}>
@@ -135,12 +135,17 @@ export function Tomorrow({ planner, day: shown, today, now }: CardProps) {
         <h2>{name}</h2>
         <span>{shortDate(day)}</span>
       </div>
-      {tasks.length === 0 && (
+      {tasks.length + events.length === 0 && (
         <p className="muted">
           {day < today ? 'Nothing was left open.' : 'Nothing is planned yet.'}
         </p>
       )}
-      <TaskList planner={planner} tasks={tasks.slice(0, SHOWN)} now={now} />
+      <TaskList
+        planner={planner}
+        tasks={tasks.slice(0, SHOWN)}
+        events={{ day, list: events }}
+        now={now}
+      />
       <Link className="add" to={pathTo.day(day, today)}>
         <Icon name="arrow-right" />
         {more > 0

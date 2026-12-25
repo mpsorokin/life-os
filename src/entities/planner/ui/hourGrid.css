@@ -122,6 +122,11 @@
   text-align: right;
 }
 
+.hours-scale small {
+  display: block;
+  line-height: 1.1;
+}
+
 .hours-field {
   position: relative;
   grid-column: 2 / -1;
@@ -249,6 +254,23 @@
 
 .hours-task[data-done] b {
   text-decoration: line-through;
+}
+
+/* An event has no edge to pull, a block and a reminder are only outlined. */
+.hours-task[data-kind='event'] {
+  border-width: 1.5px 1.5px 1.5px 5px;
+  border-radius: calc(6px * var(--round));
+}
+
+.hours-task:is([data-kind='block'], [data-kind='reminder']) {
+  border-style: dashed;
+  background: var(--c-wash);
+  box-shadow: none;
+}
+
+.hours-task b .icon {
+  display: inline;
+  vertical-align: -2px;
 }
 
 .hours-task [data-edge] {

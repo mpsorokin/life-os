@@ -42,5 +42,5 @@ export const placeOnDay =
     if (drop === undefined) return null;
     if (drop.startsWith(WEEK))
       return { date: null, week: drop.slice(WEEK.length), time: null };
-    return { date: drop || null, time: task.time };
+    return { date: drop || null, time: task.time, night: task.night };
   };

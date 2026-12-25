@@ -216,6 +216,22 @@
   opacity: 1;
 }
 
+/* What is not dragged: a meeting has a solid light edge, a block is only outlined */
+.ribbon-task[data-kind] {
+  cursor: pointer;
+}
+
+.ribbon-task[data-kind='event'] .ribbon-block {
+  border: 2px solid #fff;
+  border-radius: calc(6px * var(--round));
+}
+
+.ribbon-task:is([data-kind='block'], [data-kind='next']) .ribbon-block {
+  border: 2px dashed var(--lit);
+  background: color-mix(in oklab, var(--c) 34%, transparent);
+  box-shadow: none;
+}
+
 /* The lifted task: a thick glowing tile with a beam down to the floor */
 .ribbon-task[data-moving] {
   z-index: 3;

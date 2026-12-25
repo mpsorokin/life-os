@@ -10,6 +10,7 @@ export interface Summary {
 export function summaryOf(planner: Planner): Summary {
   const days = [
     ...planner.tasks.flatMap(({ date }) => date ?? []),
+    ...planner.events.map(({ date }) => date),
     ...planner.workouts.map(({ date }) => date),
     ...planner.focus.map(({ date }) => date),
     ...planner.time.map(({ date }) => date),
@@ -22,6 +23,7 @@ export function summaryOf(planner: Planner): Summary {
     counts: [
       ['Tasks', planner.tasks.length],
       ['Repeating tasks', planner.repeats.length],
+      ['Events', planner.events.length],
       ['Goals', planner.goals.length],
       ['Roadmaps', planner.trees.length],
       ['Habits', planner.habits.length],

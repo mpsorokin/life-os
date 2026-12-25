@@ -1,29 +1,39 @@
 import { useEffect, useRef, type CSSProperties, type MouseEvent } from 'react';
 import {
+  apartFrom,
+  atMinute,
+  besideTasks,
   DIRECTIONS,
+  filledIn,
   lengthLabel,
   overlapsOf,
   slotAt,
-  snapStart,
-  spanOf,
+  startOn,
+  taskEntries,
+  type Planner,
   type Task,
 } from '@/entities/planner/index.ts';
 import { calendarStore } from '@/entities/account/index.ts';
 import { moveTask, newTask } from '@/features/edit-task/index.ts';
 import {
+  addDays,
+  DAY,
+  dayAndMonthShort,
+  dayWindow,
   hourLabel,
-  minuteOf,
-  toTime,
+  minuteIn,
   useStoredValue,
 } from '@/shared/lib/index.ts';
 import { DragGhost, Icon } from '@/shared/ui/index.ts';
 import { laneFor, layoutRibbon } from '../model/ribbon.ts';
 import { minuteUnder, useRibbonDrag } from '../model/useRibbonDrag.ts';
 import RibbonBlock from './RibbonBlock.tsx';
+import RibbonFixed from './RibbonFixed.tsx';
 import RibbonTray from './RibbonTray.tsx';
 import './dayRibbon.css';
 
 interface Props {
+  planner: Planner;
   tasks: Task[];
   day: string;
   now: Date;
@@ -32,19 +42,27 @@ interface Props {
 }
 
 export default function DayRibbon(props: Props) {
-  const { tasks, day, now, isToday, showNext } = props;
+  const { planner, tasks, day, now, isToday, showNext } = props;
   const scroller = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
 
   const calendar = useStoredValue(calendarStore);
   const { step } = calendar;
-  const ribbon = layoutRibbon(tasks, {
-    start: calendar.shownFrom,
-    end: calendar.shownTo,
-  });
+  const current = minuteIn(day, now);
+  const { shownFrom, shownTo } = calendar;
+  const beside = besideTasks(planner, day, Math.max(shownTo, dayWindow().end));
+  const ribbon = layoutRibbon(
+    tasks,
+    {
+      start: shownFrom,
+      // After midnight the day goes on, and so does its line.
+      end:
+        isToday && current >= DAY ? Math.max(shownTo, current + 60) : shownTo,
+    },
+    beside,
+  );
   const { drag, grab } = useRibbonDrag({ day, ribbon, step, track });
-  const { from, to, hours, lanes, items, share } = ribbon;
-  const current = minuteOf(now);
+  const { from, to, hours, lanes, items, fixed, share } = ribbon;
   const showNow = isToday && current >= from && current <= to;
   const away = drag !== null && drag.place.start === null;
 
@@ -54,18 +72,24 @@ export default function DayRibbon(props: Props) {
         task.id === drag.task.id
           ? {
               ...task,
-              time: drag.place.start === null ? null : toTime(drag.place.start),
+              time: null,
+              night: undefined,
+              ...(drag.place.start !== null && atMinute(drag.place.start)),
               minutes: drag.place.minutes,
             }
           : task,
       )
     : tasks;
-  const overlaps = calendar.overlaps ? overlapsOf(placed) : [];
+  const entries = [...taskEntries(placed), ...beside];
+  const overlaps = calendar.overlaps ? overlapsOf(entries) : [];
   const [overlap] = overlaps;
+  const found = overlap && apartFrom(overlap, entries, Math.max(DAY, to), step);
+  // A task of the next morning is not moved from here.
+  const apart = found?.task.date === day ? found : null;
   const next =
     isToday && showNext
-      ? items
-          .filter((item) => !item.task.done && item.start >= current)
+      ? [...taskEntries(tasks), ...beside]
+          .filter((item) => !item.task?.done && item.start >= current)
           .sort((a, b) => a.start - b.start)[0]
       : undefined;
 
@@ -81,13 +105,23 @@ export default function DayRibbon(props: Props) {
   const onEmptyClick = (event: MouseEvent) => {
     if (event.target !== event.currentTarget) return;
     const minute = minuteUnder(ribbon, event.currentTarget, event.clientX);
-    newTask(day, { time: toTime(slotAt(minute)) });
+    newTask(day, atMinute(slotAt(minute)));
   };
 
   const blocks =
     !drag || away || items.some((item) => item.task.id === drag.task.id)
       ? items
-      : [...items, { task: drag.task, start: 0, end: 0, wide: false, lane: 0 }];
+      : [
+          ...items,
+          {
+            id: drag.task.id,
+            task: drag.task,
+            start: 0,
+            end: 0,
+            wide: false,
+            lane: 0,
+          },
+        ];
 
   return (
     <section className="ribbon" aria-label="Day line">
@@ -95,7 +129,7 @@ export default function DayRibbon(props: Props) {
         <h2>Day line</h2>
         {next && (
           <span className="ribbon-next">
-            {next.task.title} in {lengthLabel(next.start - current)}
+            {next.title} in {lengthLabel(next.start - current)}
           </span>
         )}
       </div>
@@ -112,13 +146,15 @@ export default function DayRibbon(props: Props) {
               className="ribbon-hour"
               style={{ left: `${share(hour)}%` }}
             >
-              {hourLabel(hour)}
+              {hour === DAY
+                ? dayAndMonthShort(addDays(day, 1))
+                : hourLabel(hour)}
             </span>
           ))}
           {showNow && (
             <i
               className="ribbon-now"
-              title="Now"
+              title={`Now: ${startOn(day, current)}`}
               style={{ left: `${share(current)}%` }}
             />
           )}
@@ -133,6 +169,15 @@ export default function DayRibbon(props: Props) {
             >
               <b>{lengthLabel(end - start)}</b>
             </span>
+          ))}
+          {fixed.map((entry) => (
+            <RibbonFixed
+              key={entry.id}
+              entry={entry}
+              day={day}
+              scale={ribbon}
+              filled={filledIn(entry, entries)}
+            />
           ))}
           {blocks.map(({ task, lane, ...was }) => {
             const moving = drag?.task.id === task.id;
@@ -173,20 +218,16 @@ export default function DayRibbon(props: Props) {
             “{overlap.first.title}” and “{overlap.second.title}” overlap by{' '}
             {lengthLabel(overlap.end - overlap.start)}
           </p>
-          <button
-            type="button"
-            onClick={() => {
-              const end = spanOf(overlap.first)?.end ?? overlap.end;
-              moveTask(overlap.second, {
-                date: day,
-                time: toTime(
-                  snapStart(end + step / 2 - 1, step, 0, 24 * 60, step),
-                ),
-              });
-            }}
-          >
-            Move apart
-          </button>
+          {apart && (
+            <button
+              type="button"
+              onClick={() =>
+                moveTask(apart.task, { date: day, ...atMinute(apart.start) })
+              }
+            >
+              Move apart
+            </button>
+          )}
         </div>
       )}
       {drag && away && (

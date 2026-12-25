@@ -1,23 +1,54 @@
-import type { ReactNode } from 'react';
+import { useCallback, useEffect, useRef, type ReactNode } from 'react';
 import {
   DirectionPicker,
+  eventDay,
   lengthLabel,
   minutesOf,
   projectChoices,
   ProjectSelect,
   ruleLabel,
   usePlanner,
+  type EventKind,
   type Task,
 } from '@/entities/planner/index.ts';
-import { useStoredValue, useToday } from '@/shared/lib/index.ts';
+import {
+  addDays,
+  isNight,
+  useStoredValue,
+  useToday,
+} from '@/shared/lib/index.ts';
 import { Dialog, FormActions, Segment } from '@/shared/ui/index.ts';
-import { editedTask, type TaskDraft } from '../model.ts';
+import {
+  editedEvent,
+  editedTask,
+  newEvent,
+  newTask,
+  type Common,
+  type TaskDraft,
+} from '../model.ts';
 import DeadlineFields from './DeadlineFields.tsx';
+import EventFields from './EventFields.tsx';
 import RepeatFields from './RepeatFields.tsx';
 import { useTaskForm } from './useTaskForm.ts';
 import WhenFields from './WhenFields.tsx';
 
-const close = () => editedTask.set(null);
+const close = () => {
+  editedTask.set(null);
+  editedEvent.set(null);
+};
+
+const KINDS = [
+  ['task', 'Task'],
+  ['event', 'Event'],
+  ['block', 'Block'],
+  ['reminder', 'Reminder'],
+] as const;
+const TITLES: Record<'task' | EventKind, [saved: string, fresh: string]> = {
+  task: ['Task', 'New task'],
+  event: ['Event', 'New event'],
+  block: ['Time block', 'New time block'],
+  reminder: ['Reminder', 'New reminder'],
+};
 
 const LENGTHS = [15, 30, 45, 60, 75, 90, 120, 180, 240];
 
@@ -30,13 +61,30 @@ interface Props {
   extra?: (task: Task) => ReactNode; // shown for a saved task
 }
 
-function TaskFields({ draft, extra }: Props & { draft: TaskDraft }) {
+interface FieldsProps extends Props {
+  draft: TaskDraft;
+  onValue: (value: Common) => void;
+}
+
+function TaskFields({ draft, extra, onValue }: FieldsProps) {
   const today = useToday();
   const planner = usePlanner(today);
   const form = useTaskForm(draft, planner, today, close);
   const { task, patch, kind, repeat, start } = form;
   const { minutes } = task;
   const projects = projectChoices(planner, task.project);
+  useEffect(() => {
+    const { title, dir, project, date, time, night } = task;
+    // An event has its real date, a task of the night has the day of its plan.
+    const day = date ?? today;
+    onValue({
+      title,
+      dir,
+      project,
+      date: night && time ? addDays(day, 1) : day,
+      time: time ?? '',
+    });
+  }, [task, today, onValue]);
   // A length set by dragging may not be in the list.
   const lengths =
     !minutes || LENGTHS.includes(minutes)
@@ -124,13 +172,58 @@ function TaskFields({ draft, extra }: Props & { draft: TaskDraft }) {
   );
 }
 
-// One dialog for the whole app: opened with editTask() and newTask().
+// One dialog for the whole app: opened with editTask(), newTask() and editEvent().
+// What is not added yet can still turn from a task into an event and back.
 export function TaskEditor({ extra }: Props) {
-  const draft = useStoredValue(editedTask);
+  const task = useStoredValue(editedTask);
+  const event = useStoredValue(editedEvent);
+  const common = useRef<Common>(null);
+  const keep = useCallback((value: Common) => {
+    common.current = value;
+  }, []);
+  const draft = event ?? task;
   if (!draft) return null;
+  const kind = event?.kind ?? 'task';
+  // A task that closes a step or gets ready for a milestone stays a task.
+  const isFree = !draft.id && !task?.step && !task?.goal && !task?.prepares;
+
+  const turnInto = (next: typeof kind) => {
+    if (next === kind || !common.current) return;
+    const { time, ...rest } = common.current;
+    if (next === 'task') {
+      editedEvent.set(null);
+      newTask(rest.date, {
+        ...rest,
+        date: eventDay({ date: rest.date, time }),
+        time: time || null,
+        night: isNight(time) || undefined,
+      });
+    } else {
+      newEvent(next, { ...rest, time });
+      editedTask.set(null);
+    }
+  };
+
   return (
-    <Dialog title={draft.id ? 'Task' : 'New task'} onClose={close}>
-      <TaskFields draft={draft} extra={extra} />
+    <Dialog title={TITLES[kind][draft.id ? 0 : 1]} onClose={close}>
+      {isFree && (
+        <Segment
+          label="What to add"
+          options={KINDS}
+          value={kind}
+          onChange={turnInto}
+        />
+      )}
+      {event ? (
+        <EventFields
+          key={event.kind}
+          draft={event}
+          onValue={keep}
+          onClose={close}
+        />
+      ) : (
+        task && <TaskFields draft={task} extra={extra} onValue={keep} />
+      )}
     </Dialog>
   );
 }

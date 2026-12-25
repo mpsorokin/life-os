@@ -7,6 +7,7 @@ import Countdown from '../Countdown.tsx';
 import DayRibbon from '../DayRibbon.tsx';
 import HabitList from '../HabitList.tsx';
 import Unlocks from '../Unlocks.tsx';
+import FreeTime from './FreeTime.tsx';
 import MiniCalendar from './MiniCalendar.tsx';
 import { ComingUp, Deadlines, Inbox, NextUp, Tomorrow } from './plan.tsx';
 import {
@@ -25,6 +26,7 @@ import './cards.css';
 
 const DayLine = ({ planner, day, today, now, card }: CardProps) => (
   <DayRibbon
+    planner={planner}
     tasks={tasksOn(planner, day)}
     day={day}
     now={now}
@@ -45,6 +47,7 @@ const VIEWS: Record<CardKey, ComponentType<CardProps>> = {
   gym: GymWeek,
   steps: NextSteps,
   countdown: Countdown,
+  free: FreeTime,
   next: NextUp,
   coming: ComingUp,
   deadlines: Deadlines,

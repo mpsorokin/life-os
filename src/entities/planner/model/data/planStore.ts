@@ -9,7 +9,7 @@ import {
   markConflict,
   markSaved,
   storedValue,
-  toDay,
+  planDay,
   uid,
   unsavedStore,
   without,
@@ -50,7 +50,7 @@ export const exampleOn = (today: string): Planner => {
   return example.planner;
 };
 const shown = (planner: Planner | null) =>
-  planner ?? exampleOn(toDay(Date.now()));
+  planner ?? exampleOn(planDay(Date.now()));
 
 /* What this tab knows */
 

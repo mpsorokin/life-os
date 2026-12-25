@@ -2,14 +2,16 @@ import { Link } from 'react-router';
 import {
   byTime,
   deadlinesOn,
+  eventsOn,
   inboxTasks,
   MilestoneMarks,
+  placeTask,
   tasksOfWeek,
   tasksOn,
   type Task,
 } from '@/entities/planner/index.ts';
 import { shownDays } from '@/entities/account/index.ts';
-import { newTask, TaskItem } from '@/features/edit-task/index.ts';
+import { EventItem, newTask, TaskItem } from '@/features/edit-task/index.ts';
 import { TimerButton } from '@/features/track-time/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
 import {
@@ -20,6 +22,7 @@ import {
   weekOf,
 } from '@/shared/lib/index.ts';
 import { Icon } from '@/shared/ui/index.ts';
+import { LoadMark } from '@/widgets/day-load/index.ts';
 import { TopThree } from '@/widgets/top-three/index.ts';
 import { placeOnDay, useTaskDrag, WEEK } from '../model/useTaskDrag.ts';
 import type { ViewProps } from '../model/viewProps.ts';
@@ -35,6 +38,10 @@ export default function DaysView(props: ViewProps) {
   );
 
   const monday = mondayOf(day);
+  // While a task is dragged, the load of both days is as if it were dropped.
+  const shown = dragged?.place
+    ? placeTask(planner, dragged.task.id, dragged.place)
+    : planner;
 
   const column = (date: string | null, week?: string) => ({
     'data-drop': week ? WEEK + week : (date ?? ''),
@@ -47,6 +54,15 @@ export default function DaysView(props: ViewProps) {
   const content = (tasks: Task[], date: string | null, week?: string) => (
     <>
       <ul>
+        {date &&
+          eventsOn(planner, date).map((event) => (
+            <EventItem
+              key={event.id}
+              planner={planner}
+              event={event}
+              day={date}
+            />
+          ))}
         {[
           ...visible(tasks).sort(byTime),
           ...(date ? deadlinesOn(planner, date) : []),
@@ -102,6 +118,7 @@ export default function DaysView(props: ViewProps) {
               <b>{fromDay(d).getDate()}</b>
               {weekdayName(d)}
             </Link>
+            <LoadMark planner={shown} day={d} calendar={calendar} />
             <MilestoneMarks planner={planner} day={d} />
             {content(tasksOn(planner, d), d)}
           </section>

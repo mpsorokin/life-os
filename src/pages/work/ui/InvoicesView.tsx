@@ -11,7 +11,7 @@ import {
   usePlanner,
 } from '@/entities/planner/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
-import { dayAndMonth, useToday } from '@/shared/lib/index.ts';
+import { dayAndMonth, toDay, useToday } from '@/shared/lib/index.ts';
 import { color, Icon, PageHead } from '@/shared/ui/index.ts';
 import { addInvoice } from '../model/addInvoice.ts';
 import WorkTabs from './WorkTabs.tsx';
@@ -22,7 +22,7 @@ export default function InvoicesView() {
   const planner = usePlanner(today);
   const navigate = useNavigate();
   const create = (project: string | null) =>
-    void navigate(pathTo.invoice(addInvoice(today, project)));
+    void navigate(pathTo.invoice(addInvoice(toDay(Date.now()), project)));
 
   const waiting = moneyTotal(
     planner.invoices

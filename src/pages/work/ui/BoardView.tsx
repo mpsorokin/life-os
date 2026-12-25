@@ -9,7 +9,7 @@ import {
   type Planner,
   type Project,
 } from '@/entities/planner/index.ts';
-import { toDay, useNow } from '@/shared/lib/index.ts';
+import { planDay, useNow } from '@/shared/lib/index.ts';
 import { color, DragGhost, Icon, PageHead } from '@/shared/ui/index.ts';
 import { cardColor } from '../model/cardColor.ts';
 import { useCardDrag, type DraggedCard } from '../model/useCardDrag.ts';
@@ -51,7 +51,7 @@ const hintFor = (planner: Planner, { place: spot }: DraggedCard) => {
 
 export default function BoardView() {
   const now = useNow();
-  const today = toDay(now);
+  const today = planDay(now);
   const planner = usePlanner(today);
   const [params, setParams] = useSearchParams();
   const project = findProject(planner, params.get('project'));

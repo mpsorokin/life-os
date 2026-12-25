@@ -13,7 +13,7 @@ import {
   type Task,
 } from '@/entities/planner/index.ts';
 import { newTask } from '@/features/edit-task/index.ts';
-import { toDay } from '@/shared/lib/index.ts';
+import { planDay } from '@/shared/lib/index.ts';
 import { Icon } from '@/shared/ui/index.ts';
 import type { DraggedCard } from '../model/useCardDrag.ts';
 import BoardCard from './BoardCard.tsx';
@@ -40,7 +40,7 @@ interface Props {
 // Columns of one project, of tasks without a project or of everything
 export default function BoardLane(props: Props) {
   const { planner, now, lane, name, dragged, onGrab } = props;
-  const today = toDay(now);
+  const today = planDay(now);
   const [allDone, setAllDone] = useState(false);
   const columns = boardOf(planner, today, lane);
 

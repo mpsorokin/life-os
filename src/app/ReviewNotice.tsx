@@ -5,7 +5,7 @@ import { beginReview, usePlanner } from '@/entities/planner/index.ts';
 import { PATHS, pathTo } from '@/shared/config/index.ts';
 import {
   minuteOf,
-  toDay,
+  planDay,
   useNow,
   useStoredValue,
   weekLabel,
@@ -15,7 +15,7 @@ import {
 // besides “start”: not now and not at all.
 export default function ReviewNotice() {
   const now = useNow();
-  const today = toDay(now);
+  const today = planDay(now);
   const planner = usePlanner(today);
   const answer = useStoredValue(offerStore);
   const section = sectionOf(useMatches());

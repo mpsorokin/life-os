@@ -4,7 +4,7 @@ import {
   addDays,
   isDay,
   mondayOf,
-  toDay,
+  planDay,
   upsert,
   weekOf,
 } from '@/shared/lib/index.ts';
@@ -63,7 +63,7 @@ export function startReview(
   at: number,
 ): Planner {
   if (reviewOf(planner, monday)) return planner;
-  const today = toDay(at);
+  const today = planDay(at);
   const previous = addDays(monday, -7);
   const result = weekResult(planner, changes, monday, today);
   const review: Review = {
@@ -382,7 +382,7 @@ export function finishReview(
   at: number,
 ): Planner {
   const review = reviewOf(planner, monday);
-  const today = toDay(at);
+  const today = planDay(at);
   if (
     !review ||
     review.finished ||

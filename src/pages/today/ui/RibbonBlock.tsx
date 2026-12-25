@@ -2,12 +2,13 @@ import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
 import {
   DIRECTIONS,
   nudge,
-  spanLabel,
   spanOf,
+  spanOn,
   type Span,
   type Task,
 } from '@/entities/planner/index.ts';
 import { editTask, moveTask } from '@/features/edit-task/index.ts';
+import { DAY } from '@/shared/lib/index.ts';
 import { color } from '@/shared/ui/index.ts';
 import { isWide, type Ribbon } from '../model/ribbon.ts';
 import type { RibbonMode } from '../model/useRibbonDrag.ts';
@@ -34,7 +35,7 @@ export default function RibbonBlock(props: Props) {
   const text = (
     <span className="ribbon-text">
       <b>{task.title}</b>
-      <small>{spanLabel(span)}</small>
+      <small>{spanOn(day, span)}</small>
     </span>
   );
 
@@ -46,7 +47,13 @@ export default function RibbonBlock(props: Props) {
     event.preventDefault();
     moveTask(task, {
       date: day,
-      ...nudge(saved, side * step, event.shiftKey, step),
+      ...nudge(
+        saved,
+        side * step,
+        event.shiftKey,
+        step,
+        Math.max(DAY, ribbon.to),
+      ),
     });
   };
 
@@ -54,7 +61,7 @@ export default function RibbonBlock(props: Props) {
     <button
       type="button"
       className="ribbon-task tinted"
-      aria-label={`${task.title}, ${spanLabel(span)}`}
+      aria-label={`${task.title}, ${spanOn(day, span)}`}
       aria-describedby="ribbon-help"
       data-drag=""
       data-done={task.done || undefined}

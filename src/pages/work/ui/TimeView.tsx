@@ -125,7 +125,6 @@ export default function TimeView() {
             <SlotsView
               entries={slots}
               day={day}
-              today={today}
               now={now}
               nameOf={nameOf}
               colorOf={colorOf}

@@ -89,7 +89,7 @@ Changes that were not stored: a card with an accent border under the menu, on ev
 
 ## Dragging
 
-A lifted task is a thick glowing tile; on the day line it casts a beam down to the bottom. The step is 15 minutes. An overlap is shown with yellow hatching and a label with the minutes. The mouse drags at once, a finger after a short delay. A move can be undone from the message at the bottom.
+A lifted task is a thick glowing tile; on the day line it casts a beam down to the bottom. The step is 15 minutes. What is not dragged looks different: an event has a solid edge (white on the day line, a thick left side by the hour) and small corners, a block is outlined with dashes and pale inside, a reminder is a bell. How full a day is stands under its date in small text, and an overload is named by its length, not only by colour. An overlap is shown with yellow hatching and a label with the minutes. The mouse drags at once, a finger after a short delay. A move can be undone from the message at the bottom.
 
 ## Deadlines and repeats
 

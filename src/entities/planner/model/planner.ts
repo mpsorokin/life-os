@@ -4,6 +4,7 @@ import {
   clockOf,
   daysBetween,
   indexBy,
+  isNight,
   mondayOf,
   toDay,
   upsert,
@@ -18,7 +19,7 @@ import {
   skipOccurrence,
 } from './tasks/repeats.ts';
 import { setStep } from './growth/skills.ts';
-import type { Direction, Habit, Planner, Task } from './types.ts';
+import type { Deadline, Direction, Habit, Planner, Task } from './types.ts';
 
 // A direction has the same colour in tasks, on the day line and in the tree.
 export const DIRECTIONS: Record<Direction, { name: string; color: string }> = {
@@ -47,9 +48,12 @@ export const DIRECTION_IDS = Object.keys(DIRECTIONS) as Direction[];
 
 /* Tasks */
 
+// Those after midnight come last, and those without a time after them.
+const timeKey = ({ time, night }: Task) =>
+  time ? `${night ? 1 : 0} ${time}` : '2';
+
 export const byTime = (a: Task, b: Task) =>
-  (a.time ?? '99').localeCompare(b.time ?? '99') ||
-  a.title.localeCompare(b.title, 'en');
+  timeKey(a).localeCompare(timeKey(b)) || a.title.localeCompare(b.title, 'en');
 
 // Open tasks above done ones, each group sorted by time
 const openFirst = (a: Task, b: Task) =>
@@ -95,10 +99,22 @@ const byDeadline = (a: Task, b: Task) =>
   (a.due?.date ?? '').localeCompare(b.due?.date ?? '') ||
   (a.due?.time ?? '99').localeCompare(b.due?.time ?? '99');
 
+// The day of the plan that a deadline falls on. At 01:00 it may still be the
+// evening before, the deadline itself keeps its real date.
+const dueDay = ({ date, time }: Deadline) =>
+  isNight(time) ? addDays(date, -1) : date;
+
 // Open tasks with a deadline on this day that are planned for another time
 export const deadlinesOn = (planner: Planner, day: string) =>
-  [...dueOn(planner.tasks, day), ...occurrencesDue(planner, day)]
-    .filter((task) => !task.done && task.date !== day)
+  [day, addDays(day, 1)]
+    .flatMap((date) => [
+      ...dueOn(planner.tasks, date),
+      ...occurrencesDue(planner, date),
+    ])
+    .filter(
+      (task) =>
+        !task.done && task.date !== day && task.due && dueDay(task.due) === day,
+    )
     .sort(byDeadline);
 
 // Open tasks with a deadline before this day
@@ -106,7 +122,7 @@ export const missedDeadlines = (planner: Planner, day: string) =>
   planner.tasks
     .filter(
       (task) =>
-        !task.done && task.date !== day && task.due && task.due.date < day,
+        !task.done && task.date !== day && task.due && dueDay(task.due) < day,
     )
     .sort(byDeadline);
 
@@ -125,7 +141,7 @@ export const deadlinesUntil = (planner: Planner, today: string, last: string) =>
 // The deadline has passed.
 export function isOverdueTask({ done, due }: Task, now: Date): boolean {
   if (done || !due) return false;
-  const today = toDay(now);
+  const today = toDay(now); // deadlines go by the real date
   return (
     due.date < today ||
     (due.date === today && due.time !== null && due.time < clockOf(now))

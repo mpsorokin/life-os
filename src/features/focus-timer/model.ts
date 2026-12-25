@@ -5,7 +5,7 @@ import {
   saveFocus,
   type FocusSession,
 } from '@/entities/planner/index.ts';
-import { isRecord, storedValue, toDay, uid } from '@/shared/lib/index.ts';
+import { isRecord, planDay, storedValue, uid } from '@/shared/lib/index.ts';
 import { showToast } from '@/shared/ui/index.ts';
 import { focusSettings, type FocusSettings } from './settings.ts';
 import { playSound } from './sound.ts';
@@ -52,7 +52,7 @@ export function sessionOf(timer: FocusTimer, now: number): FocusSession | null {
   const minutes = Math.floor((length * MINUTE - leftOf(timer, now)) / MINUTE);
   if (!id || rest || minutes < 1) return null;
   // The app may be opened long after the end: count the day it ended.
-  return { id, date: toDay(Math.min(now, endsAt ?? now)), minutes };
+  return { id, date: planDay(Math.min(now, endsAt ?? now)), minutes };
 }
 
 export function startTimer(): void {

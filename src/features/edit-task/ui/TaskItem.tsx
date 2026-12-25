@@ -5,14 +5,14 @@ import {
   DIRECTIONS,
   findProject,
   findSkill,
-  spanLabel,
   spanOf,
+  spanOn,
+  startOn,
   TaskMarks,
   toggleTask,
   type Planner,
   type Task,
 } from '@/entities/planner/index.ts';
-import { timeLabel } from '@/shared/lib/index.ts';
 import { CheckButton, color } from '@/shared/ui/index.ts';
 import { editTask } from '../model.ts';
 
@@ -33,7 +33,10 @@ export function TaskItem(props: Props) {
     (task.step && findSkill(planner, task.step.skill)?.name) ??
     findProject(planner, task.project)?.name ??
     DIRECTIONS[task.dir].name;
-  const span = task.minutes ? spanOf(task) : null;
+  const span = spanOf(task);
+  const day = task.date ?? '';
+  const when =
+    span && (task.minutes ? spanOn(day, span) : startOn(day, span.start));
   const toggle = () => {
     const change = (p: Planner) => toggleTask(p, task.id);
     // A done task leaves the inbox at once, so there has to be a way back.
@@ -58,9 +61,7 @@ export function TaskItem(props: Props) {
         <b>{task.title}</b>
         <span>
           <i className="dot" />
-          {[span ? spanLabel(span) : task.time && timeLabel(task.time), place]
-            .filter(Boolean)
-            .join(', ')}
+          {[when, place].filter(Boolean).join(', ')}
           <TaskMarks planner={planner} task={task} now={now} />
         </span>
       </button>

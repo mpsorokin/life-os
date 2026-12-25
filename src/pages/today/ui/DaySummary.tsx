@@ -8,6 +8,7 @@ import {
 } from '@/entities/planner/index.ts';
 import { counted } from '@/shared/lib/index.ts';
 import { shareStyle } from '@/shared/ui/index.ts';
+import { DayLoad } from '@/widgets/day-load/index.ts';
 import { totalLabel } from '../model/cards.ts';
 
 interface Props {
@@ -57,6 +58,7 @@ export default function DaySummary({ planner, day, today }: Props) {
           ? `${counted(total, 'thing')} planned.`
           : totalLabel(planner, day)}
       </p>
+      <DayLoad planner={planner} day={day} />
     </section>
   );
 }

@@ -8,7 +8,7 @@ Data is stored only on the device, in this browser. Clearing the browser data de
 
 ## Sections
 
-- **Today**: the day at a glance, a day ribbon with draggable tasks, habits and a focus timer. The cards can be arranged, see below.
+- **Today**: the day at a glance, a day ribbon with draggable tasks, habits and a focus timer. The cards can be arranged, see below. Free windows of the day and how full it is are shown too.
 - **Planner**: the week by days, the week by hours, the month and the year, where every day is coloured by the share done. The selected day stays when the scale changes. Above the days stand the three results of the week. The inbox holds tasks without a day or a week.
 - **Work**: a kanban board, projects, time tracking and invoices.
 - **Goals**: goals with their progress and next step, roadmaps (skills that open one after another), milestones and completed goals.
@@ -21,7 +21,7 @@ The date and the day summary are always on top. The ring shows how much of the d
 **Customize Today**, at the bottom of the page and in the account menu, opens the editor:
 
 - Move cards by the handle or with the arrows, hide them, choose a size. A computer and a phone have their own order. On a phone there is one column, so there are no sizes.
-- Add more cards: next up, coming up, deadlines, tomorrow, the inbox, the top three, quick notes, weekly progress, goals, focus statistics, weight, a calendar, the year and recent activity.
+- Add more cards: free time, next up, coming up, deadlines, tomorrow, the inbox, the top three, quick notes, weekly progress, goals, focus statistics, weight, a calendar, the year and recent activity.
 - Some cards have settings: how many days to look ahead, which goals to show, which events to count the days to.
 - Nothing changes until Save. Hiding a card or restoring the defaults deletes no entries. A focus session goes on without its card and is shown in a strip on top.
 
@@ -42,6 +42,20 @@ A task is planned for a day (with or without a time), for a whole week, or waits
 - **Inbox:** open tasks without a day or a week. Send each to today, this week, a chosen day or Someday, or choose several and look at the move before making it. The project, the step and the deadline stay. Tasks in Someday are not counted, but their deadlines still remind of themselves.
 - **Top three:** up to three results for a week, picked from tasks, the inbox and the steps of goals and roadmaps. A step without a task gets one. The share done is of what was picked: one of two is 50%. If a result moves to another week, it can be pinned there or give up its place.
 - **Time:** the play button on a task starts its timer. The task dialog lists when it was worked on.
+
+## Events and free time
+
+**Add a task** can also add what is not a task. None of these are counted among the tasks of a day.
+
+- **Event:** a meeting with a start and an end, on real dates. Nothing moves it but its own form: it is not dragged, and "Move apart" moves the task next to it.
+- **Block:** time kept for a project or for rest. Tasks inside it take no extra time, and the block shows how much of it they fill.
+- **Reminder:** a mark at a moment. It takes no time and sends no notification yet.
+
+**Free time** is a card of Today with the windows that hold nothing yet, inside the hours for plans from the settings. Tasks without an hour are named apart. A window lists the open tasks that fit it, from the day, the week and the inbox. A task without an estimate gets one together with its place. If the window has been taken meanwhile, nothing changes and the new windows are offered.
+
+**How full a day is:** the time taken and the estimates of tasks without an hour, over the hours for plans. 9 hours in a day of 8 are 112.5%, 1 hour over. What overlaps is counted once. Tasks and events outside those hours, and tasks of the week, are named apart.
+
+**A day may end after midnight.** With 3:00 in the settings, at 0:30 Today still shows the plan of the evening, and its line goes on with the date of the next day. A task at 01:00 belongs to the evening before. Events and deadlines keep their real dates.
 
 ## Weekly review
 
@@ -101,7 +115,7 @@ The avatar opens a menu with the dark theme, the profile and the settings. There
 
 - **My profile:** a name for the greeting, a picture, a location, a line for Today, the time zone, the 12- or 24-hour clock, the order of the date, kilograms or pounds, and the currency of new projects. Weight is always stored in kilograms. Tasks keep the time they were written with when the time zone changes.
 - **Appearance:** light, dark or as in the system, and eight palettes: Terracotta, Raspberry, Forest, Lavender, Ocean, Espresso, Graphite and Sakura. Spacing, text size, corners, handwriting, the colours of weekdays and motion are here too, with a reset.
-- **Calendar:** the view the planner opens with, the hours on the screen, the length of a new task, the step of dragging, working hours, week numbers, and whether to show empty weekends, completed tasks and overlaps.
+- **Calendar:** the view the planner opens with, the hours on the screen, the length of a new task, the step of dragging, working hours, week numbers, and whether to show empty weekends, completed tasks, overlaps and how full the days are. When a day ends, the days and hours for plans, a pause around them and the shortest free window are here too.
 - **Focus:** three lengths, the one chosen at first, a break and a sound. A running session is not affected.
 - **Data and backup:** see below.
 - **Keyboard shortcuts, About:** the keys, the version, updates and installing.

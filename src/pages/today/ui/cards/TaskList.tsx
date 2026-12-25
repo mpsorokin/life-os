@@ -1,16 +1,25 @@
-import type { Planner, Task } from '@/entities/planner/index.ts';
-import { TaskItem } from '@/features/edit-task/index.ts';
+import type { CalendarEvent, Planner, Task } from '@/entities/planner/index.ts';
+import { EventItem, TaskItem } from '@/features/edit-task/index.ts';
 import { TimerButton } from '@/features/track-time/index.ts';
 
 interface Props {
   planner: Planner;
   tasks: Task[];
   now: Date;
+  events?: { day: string; list: CalendarEvent[] }; // above the tasks
 }
 
-export default function TaskList({ planner, tasks, now }: Props) {
+export default function TaskList({ planner, tasks, now, events }: Props) {
   return (
     <ul className="today-tasks">
+      {events?.list.map((event) => (
+        <EventItem
+          key={event.id}
+          planner={planner}
+          event={event}
+          day={events.day}
+        />
+      ))}
       {tasks.map((task) => (
         <TaskItem
           key={task.id}

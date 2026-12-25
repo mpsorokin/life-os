@@ -1,6 +1,7 @@
 import { Navigate, useParams } from 'react-router';
 import {
   deadlinesOn,
+  eventsOn,
   milestonesOn,
   tasksOfWeek,
   tasksOn,
@@ -52,6 +53,7 @@ export default function WeekPage() {
     calendar.completed ? tasks : tasks.filter((task) => !task.done);
   const hasPlans = (d: string) =>
     visible(tasksOn(planner, d)).length > 0 ||
+    eventsOn(planner, d).length > 0 ||
     deadlinesOn(planner, d).length > 0 ||
     milestonesOn(planner, d).length > 0;
   const props = { planner, day, today, now, calendar, visible, hasPlans };

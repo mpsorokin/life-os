@@ -112,6 +112,16 @@ it('takes a file from before the countdowns', () => {
   expect(read.planner).toMatchObject({ priorities: {}, notes: {} });
 });
 
+it('takes a file from before the events, but not a damaged one', () => {
+  const read = (events: unknown) =>
+    backup.readBackup(fileOf({ planner: { ...plan, events } })).planner;
+  expect(read(undefined).events).toEqual([]);
+  expect(() => read({})).toThrow('“events”');
+  expect(() => read([{ ...plan.events[0], time: '25:00' }])).toThrow(
+    'Event 1 (Lunch with a friend) has a wrong “time”',
+  );
+});
+
 it('takes a file from before the reviews, but not a damaged one', () => {
   const read = (reviews: unknown) =>
     backup.readBackup(fileOf({ planner: { ...plan, reviews } })).planner;

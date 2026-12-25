@@ -122,6 +122,16 @@ input[type='date'] {
   font-size: calc(14.5px * var(--text));
 }
 
+/* An event among tasks: its icon stands where the checkbox would */
+.event-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--c-ink);
+}
+
 /* A deadline and a repeat mark, on rows and on board cards */
 :is(.task-title, .board-title) :is(em, i[role='img']) {
   display: inline-block;

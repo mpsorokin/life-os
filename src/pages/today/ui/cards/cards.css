@@ -250,3 +250,91 @@
   color: var(--soft);
   font-size: calc(14.5px * var(--text));
 }
+
+/* Free time: windows, and in the dialog what fits into one */
+.free-slots {
+  display: grid;
+  gap: 7px;
+  margin: 10px 0;
+}
+
+.free-slots button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: calc(14px * var(--round));
+  background: var(--tint);
+  text-align: left;
+}
+
+.free-slots button:hover {
+  box-shadow: inset 0 0 0 1.5px var(--accent-ink);
+}
+
+.free-slots b {
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+}
+
+.free-slots span {
+  color: var(--menu-ink);
+  font-size: calc(14.5px * var(--text));
+}
+
+.free-tasks li {
+  display: grid;
+  gap: 2px 12px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.free-tasks b {
+  overflow-wrap: anywhere;
+  font-weight: 540;
+}
+
+.free-tasks span {
+  grid-row: 2;
+  color: var(--soft);
+  font-size: calc(14.5px * var(--text));
+}
+
+.free-tasks div {
+  display: flex;
+  flex-wrap: wrap;
+  grid-row: 1 / 3;
+  grid-column: 2;
+  gap: 6px;
+}
+
+.free-tasks button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 99px;
+  background: var(--tint);
+  font-size: calc(14.5px * var(--text));
+  font-weight: 500;
+}
+
+.free-tasks button:hover {
+  box-shadow: inset 0 0 0 1.5px var(--accent-ink);
+}
+
+@media (max-width: 640px) {
+  .free-tasks li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .free-tasks div {
+    grid-row: auto;
+    grid-column: 1;
+    margin-top: 6px;
+  }
+}

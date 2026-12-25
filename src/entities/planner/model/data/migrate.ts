@@ -51,6 +51,7 @@ function fromV1({ steps, tasks, ...rest }: PlannerV1): Planner {
 // have to be right: an empty list in place of a damaged one would delete it.
 const LATER_LISTS = [
   'countdowns',
+  'events',
   'repeats',
   'goals',
   'focus',
@@ -99,7 +100,8 @@ export function damagedPart(raw: unknown, optional?: string[]): string | null {
 
 // Older data lacks goals and focus sessions (added in 0.4),
 // projects, tracked time and invoices (added in 0.5), repeats (added in 0.6),
-// countdowns, priorities and notes (added in 0.13), reviews (added in 0.16).
+// countdowns, priorities and notes (added in 0.13), reviews (added in 0.16),
+// events (added in 0.18).
 const withNewParts = ({
   interview,
   ...planner
@@ -108,6 +110,7 @@ const withNewParts = ({
   countdowns: countdownsOf(planner, interview),
   priorities: planner.priorities ?? {},
   notes: planner.notes ?? {},
+  events: planner.events ?? [],
   repeats: planner.repeats ?? [],
   goals: planner.goals ?? [],
   focus: planner.focus ?? [],

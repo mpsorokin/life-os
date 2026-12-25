@@ -14,6 +14,9 @@ import {
   whenLabel,
 } from '@/features/edit-task/index.ts';
 import {
+  addDays,
+  dayAndMonth,
+  isNight,
   timeLabel,
   uid,
   useStoredValue,
@@ -32,10 +35,22 @@ export default function QuickAdd() {
   }
   const input = useRef<HTMLInputElement>(null);
   const today = useToday();
-  const { rule, ...parsed } = parseQuick(text, today);
+  const { rule, ...found } = parseQuick(text, today);
+  // While the day goes on after midnight, “01:00” is the night after it.
+  const { due } = found;
+  const night = found.date !== null && isNight(found.time);
+  const parsed = {
+    ...found,
+    ...(night && { night }),
+    ...(due &&
+      isNight(due.time) && {
+        due: { ...due, date: addDays(due.date, 1) },
+      }),
+  };
   const details = [
-    whenLabel({ ...parsed, time: null }),
-    parsed.time && timeLabel(parsed.time),
+    whenLabel({ ...parsed, time: null, night: undefined }),
+    parsed.time &&
+      `${night && parsed.date ? `${dayAndMonth(addDays(parsed.date, 1))} · ` : ''}${timeLabel(parsed.time)}`,
     rule && ruleLabel(rule),
   ]
     .filter(Boolean)

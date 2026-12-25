@@ -13,7 +13,7 @@ import {
   isDay,
   isRecord,
   mondayOf,
-  toDay,
+  planDay,
   useFocusNext,
   useNow,
   weekLabel,
@@ -27,7 +27,7 @@ import './review.css';
 
 export default function ReviewPage() {
   const now = useNow();
-  const today = toDay(now);
+  const today = planDay(now);
   const planner = usePlanner(today);
   const [params, setParams] = useSearchParams();
   const asked = params.get('day');

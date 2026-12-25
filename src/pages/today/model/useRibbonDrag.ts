@@ -1,5 +1,6 @@
 import type { PointerEvent, RefObject } from 'react';
 import {
+  atMinute,
   SNAP,
   snapLength,
   snapStart,
@@ -8,7 +9,7 @@ import {
 } from '@/entities/planner/index.ts';
 import { lengthOnGrid, moveTask } from '@/features/edit-task/index.ts';
 import {
-  toTime,
+  DAY,
   useDrag,
   type Dragged,
   type DragPoint,
@@ -43,7 +44,7 @@ export function useRibbonDrag({ day, ribbon, step, track }: Options) {
     ({ task }, { start, minutes }) =>
       moveTask(task, {
         date: day,
-        time: start === null ? null : toTime(start),
+        ...(start === null ? { time: null } : atMinute(start)),
         minutes,
       }),
   );
@@ -64,7 +65,12 @@ export function useRibbonDrag({ day, ribbon, step, track }: Options) {
       if (span && mode === 'end')
         return {
           start: span.start,
-          minutes: snapLength(minute - span.start, span.start, step),
+          minutes: snapLength(
+            minute - span.start,
+            span.start,
+            step,
+            Math.max(DAY, to),
+          ),
         };
       if (span && mode === 'start') {
         const first = Math.min(

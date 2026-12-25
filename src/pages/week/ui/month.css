@@ -99,6 +99,11 @@
   vertical-align: -2px;
 }
 
+.plan-task[data-kind] {
+  background: var(--c-wash);
+  box-shadow: inset 3px 0 0 var(--c-ink);
+}
+
 .plan-task[data-done] {
   background: var(--c-wash);
   color: var(--soft);

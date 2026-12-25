@@ -34,7 +34,7 @@ export default function RibbonTray(props: Props) {
       ))}
       <p id="ribbon-help">
         Drag a task to change its time and its edge to change its length. On the
-        keyboard: arrows and Shift with arrows.
+        keyboard: arrows and Shift with arrows. Events change in their form.
       </p>
     </div>
   );

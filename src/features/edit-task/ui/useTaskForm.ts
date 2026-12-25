@@ -9,8 +9,8 @@ import {
   type Planner,
   type Task,
 } from '@/entities/planner/index.ts';
-import { mondayOf, uid, weekdayOf } from '@/shared/lib/index.ts';
-import type { TaskDraft } from '../model.ts';
+import { isNight, mondayOf, uid, weekdayOf } from '@/shared/lib/index.ts';
+import { newTaskLength, type TaskDraft } from '../model.ts';
 
 export type Kind = 'day' | 'week' | 'inbox' | 'someday';
 
@@ -61,6 +61,7 @@ export function useTaskForm(
         week: kind === 'week' ? weekOfTask(task) : undefined,
         someday: kind === 'someday' ? true : undefined,
         time: date && task.time,
+        night: (date !== null && task.time !== null && task.night) || undefined,
         created: task.id ? task.created : today,
         main: Boolean(date && task.main),
       };
@@ -91,6 +92,13 @@ export function useTaskForm(
       if (rule) setRule({ unit: 'week', every: rule.every });
     }
   };
+  // A time before the end of the day in the settings means the night after it.
+  const changeTime = (time: string | null) =>
+    patch({
+      time,
+      night: isNight(time) || undefined,
+      ...(!value.time && !value.minutes && newTaskLength(time)),
+    });
   const changeDate = (date: string | null) => {
     patch({ date });
     // A task repeated on its own weekday moves to the new one.
@@ -113,6 +121,7 @@ export function useTaskForm(
     choose,
     week,
     changeDate,
+    changeTime,
     repeat,
     scope,
     setScope,

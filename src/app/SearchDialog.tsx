@@ -2,19 +2,28 @@ import { useEffect, useId, useState, type KeyboardEvent } from 'react';
 import { useNavigate } from 'react-router';
 import {
   DIRECTIONS,
+  EVENT_KINDS,
+  eventDay,
+  eventLabel,
   findProject,
   searchPlanner,
   usePlanner,
   type Found,
   type Planner,
 } from '@/entities/planner/index.ts';
-import { editTask, newTask, whenLabel } from '@/features/edit-task/index.ts';
+import {
+  editEvent,
+  editTask,
+  newTask,
+  whenLabel,
+} from '@/features/edit-task/index.ts';
 import { PATHS, pathTo } from '@/shared/config/index.ts';
 import { fullDate, MONTH_NAMES, useToday } from '@/shared/lib/index.ts';
 import { color, Dialog, Icon } from '@/shared/ui/index.ts';
 
 const GROUPS: { name: string; kinds: Found['kind'][] }[] = [
   { name: 'Tasks', kinds: ['task'] },
+  { name: 'Events', kinds: ['event'] },
   { name: 'Projects', kinds: ['project'] },
   { name: 'Goals', kinds: ['goal'] },
   { name: 'Milestones', kinds: ['milestone'] },
@@ -38,6 +47,10 @@ function contextOf(found: Found, planner: Planner, today: string): string {
       ]
         .filter(Boolean)
         .join(', ');
+    }
+    case 'event': {
+      const { event } = found;
+      return `${EVENT_KINDS[event.kind]}, ${fullDate(event.date)}, ${eventLabel(event, event.date)}`;
     }
     case 'project':
       return found.project.client || 'Project';
@@ -63,6 +76,7 @@ function contextOf(found: Found, planner: Planner, today: string): string {
 
 function colorOf(found: Found): string {
   if (found.kind === 'task') return DIRECTIONS[found.task.dir].color;
+  if (found.kind === 'event') return DIRECTIONS[found.event.dir].color;
   if (found.kind === 'project') return found.project.color;
   if ('goal' in found) return found.goal.color;
   if (found.kind === 'note') return DIRECTIONS.life.color;
@@ -78,6 +92,8 @@ function pathOf(found: Found, today: string): string {
       if (date) return pathTo.day(date, today);
       return week ? pathTo.week(week, today) : PATHS.inbox;
     }
+    case 'event':
+      return pathTo.day(eventDay(found.event), today);
     case 'project':
       return pathTo.project(found.project.id);
     case 'goal':
@@ -129,6 +145,7 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
     onClose();
     void navigate(pathOf(item, today));
     if (item.kind === 'task') editTask(item.task);
+    if (item.kind === 'event') editEvent(item.event);
   };
   const create = () => {
     onClose();
