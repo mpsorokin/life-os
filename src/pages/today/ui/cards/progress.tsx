@@ -66,7 +66,7 @@ export function WeekProgress({ planner, day, today }: CardProps) {
   );
 }
 
-export function Goals({ planner, today, card }: CardProps) {
+export function Goals({ planner, day, today, card }: CardProps) {
   const goals = activeGoals(planner, today, card.goals);
   return (
     <section className="card" aria-label="Active goals">
@@ -94,7 +94,7 @@ export function Goals({ planner, today, card }: CardProps) {
                 title="Plan"
                 aria-label={`Plan: ${step.text}`}
                 onClick={() =>
-                  newTask(today, {
+                  newTask(day < today ? today : day, {
                     title: step.text,
                     goal: { goal: goal.id, step: step.id },
                   })

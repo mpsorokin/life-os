@@ -1,5 +1,5 @@
 // Search over what is stored on the device: titles of tasks, projects, goals,
-// skills and steps.
+// skills and steps, names of exercises and the text of notes.
 import { goalShare } from './goals.ts';
 import { nextOccurrences } from './repeats.ts';
 import { isLearned } from './skills.ts';
@@ -12,6 +12,7 @@ import type {
   Step,
   Task,
   Tree,
+  Workout,
 } from './types.ts';
 
 export type Found = { id: string; title: string; done: boolean } & (
@@ -21,6 +22,8 @@ export type Found = { id: string; title: string; done: boolean } & (
   | { kind: 'goal-step'; goal: Goal; step: GoalStep }
   | { kind: 'skill'; tree: Tree; skill: Skill }
   | { kind: 'skill-step'; tree: Tree; skill: Skill; step: Step }
+  | { kind: 'note'; day: string }
+  | { kind: 'exercise'; workout: Workout } // the last one with it
 );
 
 const whenOf = (task: Task) => task.date ?? task.week ?? '9999';
@@ -29,6 +32,34 @@ const whenOf = (task: Task) => task.date ?? task.week ?? '9999';
 const byDay = (a: Task, b: Task) =>
   Number(a.done) - Number(b.done) ||
   (a.done ? -1 : 1) * whenOf(a).localeCompare(whenOf(b));
+
+// Each exercise once: it comes back in most of the workouts.
+function exercises(planner: Planner): Found[] {
+  const last = new Map<string, Found>();
+  for (const workout of [...planner.workouts].sort((a, b) =>
+    b.date.localeCompare(a.date),
+  ))
+    for (const { exercise: title } of workout.items) {
+      const id = title.toLowerCase();
+      if (!last.has(id))
+        last.set(id, { kind: 'exercise', id, title, done: false, workout });
+    }
+  return [...last.values()];
+}
+
+const AROUND = 40;
+const LONGEST = 120;
+
+// The part of a note where the word is
+function fragment(note: string, word: string): string {
+  const text = note.replace(/\s+/g, ' ').trim();
+  const at = text.toLowerCase().indexOf(word);
+  const from = at > AROUND ? text.lastIndexOf(' ', at - AROUND) + 1 : 0;
+  const part = text.slice(from, from + LONGEST);
+  return [from > 0 && '…', part.trim(), from + LONGEST < text.length && '…']
+    .filter(Boolean)
+    .join('');
+}
 
 function everything(planner: Planner, today: string): Found[] {
   // Of a repeating task only the nearest occurrence is listed: they never end.
@@ -88,6 +119,16 @@ function everything(planner: Planner, today: string): Found[] {
         })),
       ),
     ),
+    ...Object.entries(planner.notes)
+      .sort(([a], [b]) => b.localeCompare(a))
+      .map(([day, title]) => ({
+        kind: 'note' as const,
+        id: day,
+        title,
+        done: false,
+        day,
+      })),
+    ...exercises(planner),
   ];
 }
 
@@ -98,9 +139,16 @@ export function searchPlanner(
   today: string,
 ): Found[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return [];
-  return everything(planner, today).filter(({ title }) => {
-    const text = title.toLowerCase();
-    return words.every((word) => text.includes(word));
-  });
+  const [first] = words;
+  if (first === undefined) return [];
+  return everything(planner, today)
+    .filter(({ title }) => {
+      const text = title.toLowerCase();
+      return words.every((word) => text.includes(word));
+    })
+    .map((found) =>
+      found.kind === 'note'
+        ? { ...found, title: fragment(found.title, first) }
+        : found,
+    );
 }

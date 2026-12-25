@@ -40,7 +40,7 @@ export default function DeleteDialog({ planner, onClose, onDone }: Props) {
           Files you have downloaded and other devices are not touched. The app
           then starts with the example.
         </p>
-        <button type="button" className="btn soft" onClick={start}>
+        <button type="button" className="btn soft" onClick={() => start()}>
           Export all data first
         </button>
         {answer && (

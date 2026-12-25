@@ -33,6 +33,11 @@ export function summaryOf(planner: Planner): Summary {
       ['Time entries', planner.time.length],
       ['Invoices', planner.invoices.length],
       ['Countdowns', planner.countdowns.length],
+      [
+        'Weeks with a top three',
+        Object.values(planner.priorities).filter((ids) => ids.length > 0)
+          .length,
+      ],
       ['Notes', Object.keys(planner.notes).length],
     ],
     from: days[0] ?? null,

@@ -128,7 +128,8 @@ test('the inbox: order, filters and moving several', async ({ page }) => {
   await page.getByLabel('Update my CV').check();
   await button(page, 'Move 2 tasks').click();
   const dialog = page.getByRole('dialog', { name: 'Move 2 tasks' });
-  await expect(dialog).toContainText('Already there: 1 open task');
+  // One for the whole week and nine on its days
+  await expect(dialog).toContainText('Already there: 10 open tasks');
   await dialog.getByRole('button', { name: 'A day' }).click();
   await dialog.getByLabel('Day', { exact: true }).fill('2026-12-28');
   await expect(dialog).toContainText('that is earlier');
@@ -343,4 +344,29 @@ test('a note that does not fit says so', async ({ page }) => {
   });
   await page.getByRole('textbox', { name: /^Note for/ }).fill('Lost?');
   await expect(region(page, 'Quick notes')).toContainText('only in this tab');
+});
+
+test('a countdown opens its own roadmap, not the first one', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await button(page, 'Change: Technical interview').click();
+  const link = page.getByLabel('What to be ready with');
+  await link.selectOption({ label: 'Algorithms' });
+  await button(page, 'Save').click();
+  await page.getByRole('link', { name: 'Open Algorithms' }).click();
+  const tab = (name: string) => button(page, name);
+  await expect(tab('Algorithms')).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await expect(tab('Algorithms')).toHaveAttribute('aria-pressed', 'true');
+
+  // Another one stays after a reload too, and one step back is Today.
+  await tab('Frontend').focus(); // Safari does not focus a clicked button
+  await page.keyboard.press('Enter');
+  await expect(tab('Frontend')).toHaveAttribute('aria-pressed', 'true');
+  await expect(tab('Frontend')).toBeFocused();
+  await page.reload();
+  await expect(tab('Frontend')).toHaveAttribute('aria-pressed', 'true');
+  await page.goBack();
+  await expect(page.locator('.hero')).toBeVisible();
 });

@@ -1,4 +1,5 @@
 // Sorting out the inbox: order, filters and moving several tasks at once
+import { weekOf } from '@/shared/lib/index.ts';
 import { findProject } from './projects.ts';
 import { findTask } from './repeats.ts';
 import { minutesOf, placeTask, type Place } from './schedule.ts';
@@ -54,7 +55,14 @@ export function previewMove(
 ): MovePreview {
   const from = date ?? week;
   const there = (
-    date ? tasksOn(planner, date) : week ? tasksOfWeek(planner, week) : []
+    date
+      ? tasksOn(planner, date)
+      : week
+        ? [
+            ...tasksOfWeek(planner, week),
+            ...weekOf(week).flatMap((day) => tasksOn(planner, day)),
+          ]
+        : []
   ).filter((task) => !task.done && !ids.includes(task.id));
   return {
     tasks: ids.flatMap((id) => {

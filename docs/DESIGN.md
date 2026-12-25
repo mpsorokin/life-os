@@ -44,7 +44,7 @@ One white card with the tasks to sort out, Someday in a second one below. The bu
 
 ## Cards of Today
 
-Three columns on a wide screen, two from 1240px down, one on a phone. A small card takes one column, a medium one two, a large one the whole width. Each card goes to the first free place after the previous one, so a short card leaves no hole below it. A new card has a heading, at most one large thin number and one link at the bottom. If it is about the future it counts from today, otherwise it follows the chosen day.
+Three columns on a wide screen, two from 1240px down, one on a phone. A small card takes one column, a medium one two, a large one the whole width. Each card goes to the first free place after the previous one, so a short card leaves no hole below it. A new card has a heading, at most one large thin number and one link at the bottom. A list of what is ahead counts from today, and on another day its caption says so. The time left to the next task is only on the page of today. The rest follows the chosen day.
 
 The top three is the same block on Today and above the days of the week, where the three stand side by side. Its thin accent numbers are the order. The countdown is the only handwritten card: the event and the days, then plain text. The note of the day is an ordinary field, not handwritten.
 
@@ -75,7 +75,7 @@ A dialog with the sections on the left. On a phone there is a list of sections, 
 
 ## Warnings about data
 
-Changes that were not stored: a card with an accent border under the menu, on every page until they are stored. A plan that cannot be read: one card instead of the whole app, saving the data first, deleting it last and in two steps. A restore and a deletion open a dialog over the settings that says what changes, and the way back stands next to the main button.
+Changes that were not stored: a card with an accent border under the menu, on every page until they are stored. If another tab has stored its own version meanwhile, the same card offers a copy of each and then the choice. A plan that cannot be read: one card instead of the whole app, saving the data first, deleting it last and in two steps. A restore and a deletion open a dialog over the settings that says what changes, and the way back stands next to the main button.
 
 ## Dragging
 

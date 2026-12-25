@@ -50,7 +50,9 @@ export const SETTINGS_STORES: { [K in keyof Draft]: DeviceValue<Draft[K]> } = {
 // What a section of the settings gets
 export interface SectionProps {
   draft: Draft;
-  patch: (change: Partial<Draft>) => void;
+  // A function gets the latest draft: it may have changed while something loaded
+  patch: (change: Partial<Draft> | ((draft: Draft) => Partial<Draft>)) => void;
+  onBusy: (busy: boolean) => void; // Save waits
 }
 
 export const DEFAULT_APPEARANCE = {
@@ -68,6 +70,18 @@ export const readDraft = (): Draft => ({
   calendar: calendarStore.get(),
   focus: focusSettings.get(),
   today: todayStore.get(),
+});
+
+// The same as another tab has stored them
+export const writtenDraft = (): Draft => ({
+  profile: profileStore.written(),
+  formats: formatsStore.written(),
+  theme: themeStore.written(),
+  accent: accentStore.written(),
+  look: lookStore.written(),
+  calendar: calendarStore.written(),
+  focus: focusSettings.written(),
+  today: todayStore.written(),
 });
 
 export const isSame = (a: unknown, b: unknown) =>

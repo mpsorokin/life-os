@@ -304,3 +304,61 @@ test('the settings by keyboard, and big enough for a finger', async ({
   await page.keyboard.press('Escape');
   await expect(button(page, 'My account')).toBeFocused();
 });
+
+test('a picture that opens slowly takes nothing back', async ({ page }) => {
+  await page.goto('/');
+  // Pictures open when the test says so, in the order it says.
+  await page.evaluate(() => {
+    const open = window.createImageBitmap.bind(window);
+    const waiting: (() => void)[] = [];
+    Object.assign(window, {
+      waiting,
+      createImageBitmap: async (file: Blob) => {
+        await new Promise<void>((resolve) => waiting.push(resolve));
+        return open(file);
+      },
+    });
+  });
+  const finish = (index: number) =>
+    page.evaluate(
+      (i) => (window as unknown as { waiting: (() => void)[] }).waiting[i]?.(),
+      index,
+    );
+  const pick = (name: string) =>
+    page
+      .getByLabel('Profile picture')
+      .setInputFiles(`public/screenshots/${name}.jpg`);
+  const opening = page.getByText('Opening the picture');
+  const picture = page.getByRole('dialog').locator('.photo img');
+
+  await openSettings(page, 'My profile');
+  const name = page.getByLabel('Name', { exact: true });
+  await name.fill('Before');
+  await pick('today-narrow');
+  await expect(opening).toBeVisible();
+  await expect(button(page, 'Save')).toBeDisabled();
+  await name.fill('After');
+  await finish(0);
+  await expect(picture).toBeVisible();
+  await expect(name).toHaveValue('After');
+  await expect(button(page, 'Save')).toBeEnabled();
+
+  // The last choice wins, whichever opens first.
+  await pick('planner-narrow');
+  await pick('roadmaps-narrow');
+  await finish(2);
+  await expect(opening).toHaveCount(0);
+  const src = await picture.getAttribute('src');
+  await finish(1);
+  await page.waitForTimeout(300);
+  await expect(picture).toHaveAttribute('src', src ?? '');
+
+  await pick('planner-narrow');
+  await button(page, 'Remove').click();
+  await expect(opening).toHaveCount(0);
+  await finish(3);
+  await page.waitForTimeout(300);
+  await expect(picture).toHaveCount(0);
+  await save(page);
+  await expect(button(page, 'My account')).toHaveText('A');
+});

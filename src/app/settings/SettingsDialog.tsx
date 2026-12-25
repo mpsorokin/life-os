@@ -10,7 +10,7 @@ import {
   isSame,
   readDraft,
   saveDraft,
-  type Draft,
+  type SectionProps,
 } from './draft.ts';
 import FocusSection from './FocusSection.tsx';
 import ProfileSection from './ProfileSection.tsx';
@@ -55,12 +55,17 @@ export default function SettingsDialog({ start, onClose }: Props) {
     else if (list.current?.offsetParent === null) title.current?.focus();
   }, [chosen]);
 
-  const patch = (change: Partial<Draft>) => setDraft({ ...draft, ...change });
+  const [busy, setBusy] = useState(false);
+  const patch: SectionProps['patch'] = (change) =>
+    setDraft((latest) => ({
+      ...latest,
+      ...(typeof change === 'function' ? change(latest) : change),
+    }));
   const changed = !isSame(draft, before);
   const error = draftError(draft);
   const submit = (event: SubmitEvent) => {
     event.preventDefault();
-    if (!changed || error) return;
+    if (!changed || error || busy) return;
     saveDraft(draft, before);
     onClose();
     showToast(
@@ -112,7 +117,7 @@ export default function SettingsDialog({ start, onClose }: Props) {
               {SETTINGS[shown].label}
             </h3>
           </div>
-          {Form && <Form draft={draft} patch={patch} />}
+          {Form && <Form draft={draft} patch={patch} onBusy={setBusy} />}
           {Page && <Page />}
           {shown === 'data' && (
             <DataSection onOpen={setChosen} onClose={onClose} />
@@ -127,7 +132,7 @@ export default function SettingsDialog({ start, onClose }: Props) {
             <button
               type="submit"
               className="btn"
-              disabled={!changed || error !== null}
+              disabled={!changed || error !== null || busy}
             >
               Save
             </button>

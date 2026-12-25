@@ -1,6 +1,13 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import { readAll, replaceAll, storedValue, unsavedStore } from './storage.ts';
+import {
+  conflictStore,
+  readAll,
+  replaceAll,
+  settleConflicts,
+  storedValue,
+  unsavedStore,
+} from './storage.ts';
 
 const parse = (raw: unknown) => (typeof raw === 'number' ? raw : 0);
 
@@ -60,6 +67,71 @@ describe('storedValue', () => {
     expect(problemOf('{oops')).toBe('broken');
     expect(problemOf('"text"')).toBe('unknown');
     expect(problemOf('5')).toBeNull();
+  });
+});
+
+describe('a change from another tab over one that was not stored', () => {
+  const fail = () =>
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('quota');
+    });
+  // This tab has 1, the other one has written 2 (null: has deleted it)
+  let count = 0;
+  const conflict = (theirs: string | null = '2') => {
+    replaceAll({});
+    const n = storedValue(`n${++count}`, parse); // a key has one value in the app
+    n.subscribe(() => {});
+    const setItem = fail();
+    n.set(1);
+    setItem.mockRestore();
+    if (theirs !== null) localStorage.setItem(`planner:${n.key}`, theirs);
+    window.dispatchEvent(
+      new StorageEvent('storage', { key: `planner:${n.key}` }),
+    );
+    return n;
+  };
+  const inPlace = ({ key }: { key: string }) =>
+    localStorage.getItem(`planner:${key}`);
+
+  it('keeps both until one is chosen', () => {
+    const n = conflict();
+    expect([n.get(), n.written()]).toEqual([1, 2]);
+    expect(conflictStore.get()).toEqual([n.key]);
+    expect(unsavedStore.get()).toEqual([n.key]);
+    // Neither a new change nor a write that fits goes over the other version.
+    expect(n.set(3)).toBe(false);
+    storedValue('m', parse).set(4);
+    expect(inPlace(n)).toBe('2');
+    expect(n.get()).toBe(3);
+  });
+
+  it('goes on with this one', () => {
+    const n = conflict();
+    const setItem = fail();
+    expect(settleConflicts('this')).toBe(false);
+    setItem.mockRestore();
+    expect(conflictStore.get()).toEqual([n.key]);
+    expect(settleConflicts('this')).toBe(true);
+    expect([n.get(), inPlace(n)]).toEqual([1, '1']);
+    expect(unsavedStore.get()).toEqual([]);
+    expect(n.set(5)).toBe(true);
+  });
+
+  it('goes on with the other one, even if it is a deletion', () => {
+    const n = conflict();
+    expect(settleConflicts('other')).toBe(true);
+    expect([n.get(), inPlace(n)]).toEqual([2, '2']);
+    expect(unsavedStore.get()).toEqual([]);
+    const deleted = conflict(null);
+    expect(deleted.get()).toBe(1);
+    settleConflicts('other');
+    expect([deleted.get(), inPlace(deleted)]).toEqual([0, null]);
+  });
+
+  it('is no conflict if both are the same', () => {
+    conflict('1');
+    expect(conflictStore.get()).toEqual([]);
+    expect(unsavedStore.get()).toEqual([]);
   });
 });
 

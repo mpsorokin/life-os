@@ -25,24 +25,31 @@ const CURRENCIES = [
   ['EUR', 'EUR'],
 ] as const;
 
-export default function ProfileSection({ draft, patch }: SectionProps) {
+export default function ProfileSection(props: SectionProps) {
+  const { draft, patch, onBusy } = props;
   const { profile, formats } = draft;
   const file = useRef<HTMLInputElement>(null);
-  const [broken, setBroken] = useState(false);
+  const [picture, setPicture] = useState<'loading' | 'broken' | null>(null);
+  const picked = useRef(0); // the number of the last choice
   const change = (part: Partial<Profile>) =>
-    patch({ profile: { ...profile, ...part } });
+    patch((latest) => ({ profile: { ...latest.profile, ...part } }));
   const format = (part: Partial<Formats>) =>
     patch({ formats: { ...formats, ...part } });
 
-  const choose = async (picked: File | undefined) => {
-    if (!picked) return;
-    try {
-      const photo = await photoFrom(picked);
-      setBroken(false);
-      change({ photo });
-    } catch {
-      setBroken(true);
-    }
+  // A picture that opens after another choice or a removal is dropped.
+  const settle = (state: typeof picture) => {
+    picked.current++;
+    setPicture(state);
+    onBusy(state === 'loading');
+  };
+  const choose = async (chosen: File | undefined) => {
+    if (!chosen) return;
+    settle('loading');
+    const number = picked.current;
+    const photo = await photoFrom(chosen).catch(() => null);
+    if (number !== picked.current) return;
+    settle(photo ? null : 'broken');
+    if (photo) change({ photo });
   };
 
   return (
@@ -58,11 +65,14 @@ export default function ProfileSection({ draft, patch }: SectionProps) {
         >
           {profile.photo ? 'Replace the picture' : 'Add a picture'}
         </button>
-        {profile.photo && (
+        {(profile.photo || picture === 'loading') && (
           <button
             type="button"
             className="add"
-            onClick={() => change({ photo: null })}
+            onClick={() => {
+              settle(null);
+              change({ photo: null });
+            }}
           >
             Remove
           </button>
@@ -78,7 +88,14 @@ export default function ProfileSection({ draft, patch }: SectionProps) {
             event.target.value = ''; // the same file can be chosen again
           }}
         />
-        {broken && <p role="alert">This file does not open as a picture.</p>}
+        {picture === 'loading' && (
+          <p className="muted" role="status">
+            Opening the picture…
+          </p>
+        )}
+        {picture === 'broken' && (
+          <p role="alert">This file does not open as a picture.</p>
+        )}
       </div>
       <div className="form-pair">
         <label>

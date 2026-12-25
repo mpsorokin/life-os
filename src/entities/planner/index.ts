@@ -14,7 +14,7 @@ export {
 } from './model/history.ts';
 export * from './model/inbox.ts';
 export * from './model/invoices.ts';
-export { readPlanner } from './model/migrate.ts';
+export { damagedPart, readPlanner } from './model/migrate.ts';
 export * from './model/notes.ts';
 export { parseQuick } from './model/parseQuick.ts';
 export * from './model/planner.ts';
@@ -39,6 +39,7 @@ export {
   readHistory,
   usePlanner,
   usePlannerProblem,
+  writtenPlanner,
 } from './model/store.ts';
 export { summaryOf } from './model/summary.ts';
 export { tasksTable, workoutsTable } from './model/tables.ts';

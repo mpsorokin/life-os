@@ -39,6 +39,10 @@ export const usePlanner = (today: string): Planner =>
 // The plan on the screen: the stored one or the example
 export const currentPlanner = () => store.get() ?? exampleOn(toDay(Date.now()));
 
+// The plan another tab has stored, while the changes of this one are not
+export const writtenPlanner = () =>
+  store.written() ?? exampleOn(toDay(Date.now()));
+
 // While the stored data cannot be read, the app shows a way out instead of the
 // pages (src/app/Recovery.tsx), and nothing writes over the data.
 export const usePlannerProblem = () =>

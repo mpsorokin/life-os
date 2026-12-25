@@ -22,6 +22,8 @@ function splitId(id: string): { repeat: string; day: string } | null {
   return at < 0 ? null : { repeat: id.slice(0, at), day: id.slice(at + 1) };
 }
 
+export const isOccurrence = (task: Task) => splitId(task.id) !== null;
+
 // The repeat a task belongs to
 export function repeatOf(planner: Planner, id: string | undefined) {
   const parts = id ? splitId(id) : null;

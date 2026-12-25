@@ -18,6 +18,7 @@ export interface DeviceValue<T> extends StoredValue<T> {
   key: string;
   parse: (raw: unknown) => T;
   problem: () => StoredProblem | null;
+  written: () => T; // what is on the device, even if this tab has another value
 }
 
 // Keys of the values that could not be written. They are lost with the tab.
@@ -29,6 +30,13 @@ function markSaved(key: string, saved: boolean): void {
   unsavedStore.set(saved ? others : [...others, key]);
 }
 
+// Those of them that another tab has written meanwhile. Nothing is written over
+// that version until the user chooses one of the two.
+export const conflictStore = memoryValue<string[]>([]);
+
+const endConflict = (key: string) =>
+  conflictStore.set(conflictStore.get().filter((other) => other !== key));
+
 // All values of the app, to read and replace them together
 const known = new Set<{
   key: string;
@@ -39,9 +47,11 @@ const known = new Set<{
 
 // There is room again: writes what did not fit before.
 function writeUnsaved(): void {
-  const unsaved = unsavedStore.get();
+  const waiting = unsavedStore
+    .get()
+    .filter((key) => !conflictStore.get().includes(key));
   for (const { key, text } of known) {
-    if (!unsaved.includes(key)) continue;
+    if (!waiting.includes(key)) continue;
     try {
       localStorage.setItem(PREFIX + key, text());
       markSaved(key, true);
@@ -49,6 +59,25 @@ function writeUnsaved(): void {
       // Still no room for this one
     }
   }
+}
+
+// Ends the conflicts with what this tab has, or with what the other one wrote.
+// False: there is still no room for the values of this tab, so nothing is settled.
+export function settleConflicts(keep: 'this' | 'other'): boolean {
+  for (const { key, text, forget, notify } of known) {
+    if (!conflictStore.get().includes(key)) continue;
+    if (keep === 'other') forget();
+    else
+      try {
+        localStorage.setItem(PREFIX + key, text());
+      } catch {
+        continue;
+      }
+    endConflict(key);
+    markSaved(key, true);
+    notify();
+  }
+  return conflictStore.get().length === 0;
 }
 
 export const storedKeys = () => [...new Set([...known].map(({ key }) => key))];
@@ -82,11 +111,17 @@ export function storedValue<T>(
   const notify = () => {
     for (const listener of listeners) listener();
   };
-  // A change made in another tab
+  // A change made in another tab. It does not push out what only this tab has.
   const onStorage = (event: StorageEvent) => {
     if (event.key !== fullKey && event.key !== null) return;
+    if (current && unsavedStore.get().includes(key)) {
+      const others = conflictStore.get().filter((other) => other !== key);
+      const same = localStorage.getItem(fullKey) === JSON.stringify(get());
+      conflictStore.set(same ? others : [...others, key]);
+      if (same) markSaved(key, true);
+      return;
+    }
     current = undefined;
-    markSaved(key, true);
     notify();
   };
   known.add({
@@ -103,11 +138,12 @@ export function storedValue<T>(
     parse,
     get,
     problem: () => (current ??= read()).problem,
+    written: () => read().value,
     set: (value) => {
       current = { value, problem: null };
-      let saved = true;
+      let saved = !conflictStore.get().includes(key);
       try {
-        localStorage.setItem(fullKey, JSON.stringify(value));
+        if (saved) localStorage.setItem(fullKey, JSON.stringify(value));
       } catch {
         // Storage is blocked or full: the value lives until the page is closed.
         saved = false;
@@ -180,6 +216,7 @@ export function replaceAll(next: Snapshot): void {
     throw error;
   }
   unsavedStore.set([]);
+  conflictStore.set([]);
   for (const value of known) value.forget();
   for (const value of known) value.notify();
 }

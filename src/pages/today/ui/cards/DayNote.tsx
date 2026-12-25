@@ -95,7 +95,12 @@ function NoteField({ day, saved }: { day: string; saved: string }) {
 
 export default function DayNote({ planner, day }: CardProps) {
   return (
-    <section className="card day-note" aria-label="Quick notes">
+    <section
+      id={`note-${day}`}
+      tabIndex={-1}
+      className="card day-note"
+      aria-label="Quick notes"
+    >
       <div className="card-top">
         <h2>Note</h2>
         <span>{shortDate(day)}</span>

@@ -57,7 +57,12 @@ export default function WorkoutCard(props: Props) {
   };
 
   return (
-    <section className="card">
+    <section
+      id={workout.id}
+      tabIndex={-1}
+      className="card"
+      aria-label={workout.done ? 'Workout' : 'New workout'}
+    >
       <div className="card-top">
         <h2>
           {workout.done ? `Workout, ${shortDate(workout.date)}` : 'New workout'}

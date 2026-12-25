@@ -3,10 +3,12 @@
 import {
   SETTINGS_STORES,
   readDraft,
+  writtenDraft,
   type Draft,
 } from '@/app/settings/draft.ts';
 import {
   currentPlanner,
+  damagedPart,
   isHistory,
   PLANNER_KEY,
   plannerError,
@@ -15,6 +17,7 @@ import {
   runningEntry,
   saveFocus,
   stopEntry,
+  writtenPlanner,
   type PlanChange,
   type Planner,
 } from '@/entities/planner/index.ts';
@@ -69,9 +72,17 @@ export const BACKED_UP = [
   ...Object.values(SETTINGS_STORES).map(({ key }) => key),
 ];
 
-export function makeBackup(history: PlanChange[]): Backup {
-  const planner = currentPlanner();
-  const timer = timerStore.get();
+// Which version goes into a copy: that of this tab or, while there are two, the
+// one that another tab has stored (conflictStore)
+export type Version = 'this' | 'other';
+
+export function makeBackup(
+  history: PlanChange[],
+  version: Version = 'this',
+): Backup {
+  const mine = version === 'this';
+  const planner = mine ? currentPlanner() : writtenPlanner();
+  const timer = mine ? timerStore.get() : timerStore.written();
   return {
     app: APP,
     format: FORMAT,
@@ -79,7 +90,7 @@ export function makeBackup(history: PlanChange[]): Backup {
     created: new Date().toISOString(),
     example: planner.example,
     planner,
-    settings: readDraft(),
+    settings: mine ? readDraft() : writtenDraft(),
     timer: timer.id ? timer : null,
     history,
   };
@@ -98,7 +109,14 @@ const readSettings = (raw: Record<string, unknown>): Draft =>
     ]),
   ) as unknown as Draft;
 
-function plannerFrom(raw: unknown): Planner {
+// What the first copies could not have yet
+const ADDED_LATER = ['countdowns', 'priorities', 'notes'];
+
+function plannerFrom(raw: unknown, format: number): Planner {
+  // Before the conversion: it puts empty lists in place of what is not there.
+  const part = damagedPart(raw, format < 2 ? ADDED_LATER : []);
+  if (part)
+    throw new Error(`The file is damaged. “${part}” is missing or damaged.`);
   let planner: Planner | null = null;
   try {
     planner = readPlanner(raw);
@@ -111,6 +129,9 @@ function plannerFrom(raw: unknown): Planner {
   return planner;
 }
 
+const isFormat = (raw: unknown): raw is number =>
+  Number.isInteger(raw) && Number(raw) >= 1;
+
 // Checks everything before anything is replaced. The message of the error is for
 // the user.
 export function readBackup(text: string): Backup {
@@ -120,7 +141,7 @@ export function readBackup(text: string): Backup {
   } catch {
     throw new Error('This is not a backup, or the file is cut short.');
   }
-  if (!isRecord(raw) || raw.app !== APP || typeof raw.format !== 'number')
+  if (!isRecord(raw) || raw.app !== APP || !isFormat(raw.format))
     throw new Error('This is not a backup of Life OS.');
   const version = typeof raw.version === 'string' ? raw.version : '?';
   if (raw.format > FORMAT)
@@ -134,8 +155,10 @@ export function readBackup(text: string): Backup {
     throw new Error('The file is damaged. It has no settings.');
   if (!isHistory(history))
     throw new Error('The file is damaged. The history cannot be read.');
-  const planner = plannerFrom(raw.planner);
+  const planner = plannerFrom(raw.planner, raw.format);
   const timer = timerStore.parse(raw.timer);
+  if (raw.timer && !timer.id)
+    throw new Error('The file is damaged. The focus timer cannot be read.');
   return {
     app: APP,
     format: FORMAT,
@@ -199,15 +222,15 @@ export interface Exported {
 }
 
 // Starts the download and reads the copy back, as a restore would do.
-export async function exportBackup(): Promise<Exported> {
+export async function exportBackup(version?: Version): Promise<Exported> {
   let warning: string | null = null;
   const history = await readHistory().catch((): PlanChange[] => {
     warning =
       'The history of changes could not be read and is not in the file.';
     return [];
   });
-  const text = JSON.stringify(makeBackup(history));
-  const file = fileName(APP, 'json');
+  const text = JSON.stringify(makeBackup(history, version));
+  const file = fileName(version === 'other' ? `${APP}-other-tab` : APP, 'json');
   downloadFile(file, text, 'application/json');
   try {
     readBackup(text);

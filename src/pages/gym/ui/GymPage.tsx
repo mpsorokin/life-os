@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLocation, useSearchParams } from 'react-router';
 import {
   changePlanner,
   newWorkout,
@@ -6,7 +7,13 @@ import {
   saveWorkout,
   usePlanner,
 } from '@/entities/planner/index.ts';
-import { shortDate, toDay, uid, useNow } from '@/shared/lib/index.ts';
+import {
+  shortDate,
+  toDay,
+  uid,
+  useNow,
+  useReveal,
+} from '@/shared/lib/index.ts';
 import { LifestyleTabs } from '@/widgets/section-tabs/index.ts';
 import WeekGoal from './WeekGoal.tsx';
 import WorkoutCard from './WorkoutCard.tsx';
@@ -15,8 +22,16 @@ import './gym.css';
 export default function GymPage() {
   const today = toDay(useNow());
   const planner = usePlanner(today);
-  // The open workout: picked from the list or today's
-  const [openId, setOpenId] = useState<string | null>(null);
+  const { key } = useLocation();
+  const asked = useSearchParams()[0].get('workout');
+  // The open workout: picked from the list, found by search (?workout=id) or
+  // today's
+  const [picked, setPicked] = useState<{ key: string; id: string } | null>(
+    null,
+  );
+  const openId = picked?.key === key ? picked.id : asked;
+  const setOpenId = (id: string) => setPicked({ key, id });
+  useReveal(asked, key);
   const [showAll, setShowAll] = useState(false);
   const current =
     planner.workouts.find((w) => w.id === openId) ??

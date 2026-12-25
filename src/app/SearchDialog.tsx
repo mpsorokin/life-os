@@ -9,7 +9,13 @@ import {
   type Planner,
 } from '@/entities/planner/index.ts';
 import { editTask, newTask, whenLabel } from '@/features/edit-task/index.ts';
-import { dayLink, MONTH_NAMES, toDay, useNow } from '@/shared/lib/index.ts';
+import {
+  dayLink,
+  fullDate,
+  MONTH_NAMES,
+  toDay,
+  useNow,
+} from '@/shared/lib/index.ts';
 import { color, Dialog, Icon } from '@/shared/ui/index.ts';
 
 const GROUPS: { name: string; kinds: Found['kind'][] }[] = [
@@ -18,6 +24,8 @@ const GROUPS: { name: string; kinds: Found['kind'][] }[] = [
   { name: 'Goals', kinds: ['goal'] },
   { name: 'Roadmaps', kinds: ['skill'] },
   { name: 'Steps', kinds: ['goal-step', 'skill-step'] },
+  { name: 'Notes', kinds: ['note'] },
+  { name: 'Exercises', kinds: ['exercise'] },
 ];
 const SHOWN = 20; // in a group
 
@@ -48,6 +56,10 @@ function contextOf(found: Found, planner: Planner, today: string): string {
       return found.tree.name;
     case 'skill-step':
       return `${found.tree.name}, ${found.skill.name}`;
+    case 'note':
+      return `Note for ${fullDate(found.day)}`;
+    case 'exercise':
+      return `Last on ${fullDate(found.workout.date)}`;
   }
 }
 
@@ -55,6 +67,8 @@ function colorOf(found: Found): string {
   if (found.kind === 'task') return DIRECTIONS[found.task.dir].color;
   if (found.kind === 'project') return found.project.color;
   if ('goal' in found) return found.goal.color;
+  if (found.kind === 'note') return DIRECTIONS.life.color;
+  if (found.kind === 'exercise') return DIRECTIONS.gym.color;
   return DIRECTIONS[found.tree.dir].color;
 }
 
@@ -74,6 +88,10 @@ function pathOf(found: Found, today: string): string {
     case 'skill':
     case 'skill-step':
       return `/goals/roadmaps?skill=${found.skill.id}`;
+    case 'note':
+      return found.day === today ? '/?note' : `/?day=${found.day}&note`;
+    case 'exercise':
+      return `/lifestyle/gym?workout=${found.workout.id}`;
   }
 }
 
@@ -145,7 +163,7 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
           aria-autocomplete="list"
           autoComplete="off"
           enterKeyHint="search"
-          placeholder="Task, project, goal or step"
+          placeholder="Task, project, goal, step or note"
           data-autofocus=""
           value={query}
           onChange={(event) => {
@@ -194,7 +212,7 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
             <p className="muted">
               {done > 0
                 ? 'Only completed ones have this in the title.'
-                : `Nothing has “${title}” in the title.`}
+                : `Nothing was found for “${title}”.`}
             </p>
           )}
         </div>

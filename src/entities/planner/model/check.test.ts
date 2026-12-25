@@ -43,6 +43,15 @@ it('names what is wrong', () => {
   ).toBe('Two timers run at once');
 });
 
+it('takes up to three different results of a week that starts on Monday', () => {
+  const week = (day: string, ids: string[]) =>
+    spoiled({ priorities: { [day]: ids } });
+  expect(week('2026-12-21', ['a', 'b', 'c'])).toBeNull();
+  expect(week('2026-12-21', ['a', 'b', 'c', 'd'])).toContain('“priorities”');
+  expect(week('2026-12-21', ['a', 'a'])).toContain('“priorities”');
+  expect(week('2026-12-22', ['a'])).toContain('“priorities”');
+});
+
 it('takes a planner after deletions', () => {
   const next = removeHabit(removeTask(planner, task.id), 'gym');
   expect(plannerError(next)).toBe(null);

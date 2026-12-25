@@ -13,6 +13,8 @@ const empty: Planner = {
   projects: [],
   goals: [],
   trees: [],
+  workouts: [],
+  notes: {},
 };
 const task = (id: string, title: string, date: string | null): Task => ({
   id,
@@ -122,5 +124,39 @@ it('lists one coming occurrence of a repeating task', () => {
   expect(ids(toggleTask(planner, `r@${TODAY}`))).toEqual([
     ['r@2026-12-25', false],
     [`r@${TODAY}`, true],
+  ]);
+});
+
+it('finds a note by its text and shows the part with the word', () => {
+  const long = `${'before '.repeat(20)}the plumber\ncomes ${'after '.repeat(30)}`;
+  const planner = {
+    ...empty,
+    notes: { '2026-12-20': 'Call the plumber', '2026-12-24': long },
+  };
+  const found = searchPlanner(planner, 'PLUMBER the', TODAY);
+  expect(found.map(({ id }) => id)).toEqual(['2026-12-24', '2026-12-20']);
+  expect(found[0]?.title).toMatch(/^…before .*the plumber comes after.*…$/);
+  expect(found[0]?.title.length).toBeLessThan(130);
+  expect(found[1]?.title).toBe('Call the plumber');
+});
+
+it('finds an exercise once, in the last workout with it', () => {
+  const workout = (id: string, date: string, exercise: string) => ({
+    id,
+    date,
+    name: 'Workout',
+    done: true,
+    items: [{ exercise, sets: [5] }],
+  });
+  const planner = {
+    ...empty,
+    workouts: [
+      workout('old', '2026-12-01', 'Squats'),
+      workout('last', '2026-12-20', 'squats'),
+      workout('other', '2026-12-22', 'Pull-ups'),
+    ],
+  };
+  expect(searchPlanner(planner, 'squat', TODAY)).toMatchObject([
+    { kind: 'exercise', workout: { id: 'last' } },
   ]);
 });

@@ -1,5 +1,6 @@
 // Events to count the days to, and how ready the goal behind an event is
 import { addDays, daysBetween, upsert, weekdayOf } from '@/shared/lib/index.ts';
+import { isOccurrence } from './repeats.ts';
 import type { Countdown, Planner } from './types.ts';
 
 const byDate = (a: Countdown, b: Countdown) =>
@@ -68,11 +69,15 @@ function partsOf(planner: Planner, { kind, id }: Countdown['link'] & {}) {
       }
     );
   }
+  // Repeating tasks never end, so they say nothing about being ready. A stored
+  // occurrence would count and the coming ones would not.
   const project = planner.projects.find((other) => other.id === id);
   return (
     project && {
       title: project.name,
-      parts: planner.tasks.filter((task) => task.project === id),
+      parts: planner.tasks.filter(
+        (task) => task.project === id && !isOccurrence(task),
+      ),
     }
   );
 }

@@ -193,3 +193,49 @@ test('search: a goal of another year, a skill and a completed step', async ({
     page.getByRole('checkbox', { name: 'Bake a sourdough' }),
   ).toBeVisible();
 });
+
+test('search: a note opens on its day, even without its card', async ({
+  page,
+}) => {
+  await page.goto('/?customize');
+  await button(page, 'Add: Quick notes').click();
+  await button(page, 'Save').click();
+  await expect(button(page, 'Customize Today')).toBeFocused();
+  await button(page, 'Wednesday, 23 December').click();
+  const note = page.getByRole('textbox', { name: /^Note for/ });
+  await note.fill('The plumber left his ladder');
+  await button(page, 'Customize Today').click();
+  await button(page, 'Hide: Quick notes').click();
+  await button(page, 'Save').click();
+  await expect(note).toHaveCount(0);
+
+  await page.goto('/goals');
+  await button(page, 'Search').click();
+  await search(page).fill('plumber');
+  await expect(
+    page.getByRole('listbox', { name: 'Found' }).getByRole('option'),
+  ).toContainText('Note for 23 December 2026');
+  await page.keyboard.press('Enter');
+  await expect(note).toHaveValue('The plumber left his ladder');
+  await expect(region(page, 'Quick notes')).toBeFocused();
+  expect(await noSideScroll(page)).toBe(true);
+  // Only for this visit: the cards stay as they were chosen.
+  await button(page, 'Thursday, 24 December, today').click();
+  await expect(heading(page, 'Good afternoon')).toBeVisible();
+  await expect(note).toHaveCount(0);
+});
+
+test('search: an exercise opens the last workout with it', async ({ page }) => {
+  await page.goto('/');
+  await button(page, 'Search').click();
+  await search(page).fill('pull-ups');
+  const option = page
+    .getByRole('group', { name: 'Exercises' })
+    .getByRole('option');
+  await expect(option).toHaveCount(1);
+  await expect(option).toContainText('Last on');
+  await option.click();
+  await expect(page).toHaveURL(/gym\?workout=/);
+  await expect(region(page, 'Workout')).toBeFocused();
+  await expect(region(page, 'Workout')).toContainText('Pull-ups');
+});

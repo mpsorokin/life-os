@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { useSearchParams } from 'react-router';
-import { todayStore, type CardKey } from '@/entities/account/index.ts';
+import { useLocation, useSearchParams } from 'react-router';
+import { newCard, todayStore, type CardKey } from '@/entities/account/index.ts';
 import {
   changePlanner,
   shownCountdown,
@@ -9,7 +9,12 @@ import {
 } from '@/entities/planner/index.ts';
 import { FocusStrip } from '@/features/focus-timer/index.ts';
 import { InstallCard } from '@/features/install-app/index.ts';
-import { minuteOf, useDayParam, useStoredValue } from '@/shared/lib/index.ts';
+import {
+  minuteOf,
+  useDayParam,
+  useReveal,
+  useStoredValue,
+} from '@/shared/lib/index.ts';
 import { Icon } from '@/shared/ui/index.ts';
 import { fitRows } from '../model/fitRows.ts';
 import { useDevice } from '../model/useDevice.ts';
@@ -22,6 +27,8 @@ import './today.css';
 
 // ?customize opens the editor, so the account menu can lead to it from any page.
 const EDITING = 'customize';
+// ?note comes from search. The note is shown even if its card is not on Today.
+const NOTE = 'note';
 
 export default function TodayPage() {
   const { now, today, day, openDay } = useDayParam();
@@ -29,7 +36,12 @@ export default function TodayPage() {
   const editing = params.has(EDITING);
   const planner = usePlanner(today);
   const device = useDevice();
-  const cards = useStoredValue(todayStore)[device];
+  const chosen = useStoredValue(todayStore)[device];
+  const cards =
+    params.has(NOTE) && !chosen.some(({ key }) => key === 'notes')
+      ? [newCard('notes'), ...chosen]
+      : chosen;
+  useReveal(params.has(NOTE) ? `note-${day}` : null, useLocation().key);
   const customize = useRef<HTMLButtonElement>(null);
   const edited = useRef(editing);
   useEffect(() => {
@@ -59,9 +71,11 @@ export default function TodayPage() {
       </>
     );
 
-  // A countdown without events waits for one in the editor.
+  // A countdown without events waits for one in the editor, and the time left to
+  // the next task belongs to today.
   const isShown = (key: CardKey) =>
-    key !== 'countdown' || shownCountdown(planner) !== null;
+    (key !== 'countdown' || shownCountdown(planner) !== null) &&
+    (key !== 'next' || day === today);
 
   return (
     <>

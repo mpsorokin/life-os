@@ -27,13 +27,13 @@ The date and the day summary are always on top. The ring shows how much of the d
 - Some cards have settings: how many days to look ahead, which goals to show, which events to count the days to.
 - Nothing changes until Save. Hiding a card or restoring the defaults deletes no entries. A focus session goes on without its card and is shown in a strip on top.
 
-**Countdown** counts the days to an event: an interview, an exam, a trip. There may be several, the nearest or the pinned one is shown. An event may be linked to a goal, a project or a roadmap. Then the card shows how much of it is done and how many steps a day are left, rounded up, over the days you prepare on. After the day it asks whether to complete, move or delete the event.
+**Countdown** counts the days to an event: an interview, an exam, a trip. There may be several, the nearest or the pinned one is shown. An event may be linked to a goal, a project or a roadmap. Then the card shows how much of it is done and how many steps a day are left, rounded up, over the days you prepare on. Repeating tasks of a project are not counted. After the day it asks whether to complete, move or delete the event.
 
 **Quick notes** keep one short note for each date. It is stored while you type. Select a piece of it to make a task: the quick entry opens with that text, and the note stays.
 
 ## Search
 
-The magnifier or Ctrl+Shift+F looks through the titles of tasks, projects, goals, skills and steps. Arrows choose a result, Enter opens it on its page, a task on its day. Completed ones are folded away. Of a repeating task only the nearest occurrence is listed.
+The magnifier or Ctrl+Shift+F looks through the titles of tasks, projects, goals, skills and steps, the names of exercises and the text of notes. Arrows choose a result, Enter opens it on its page, a task on its day. Completed ones are folded away. Of a repeating task only the nearest occurrence is listed, of an exercise the last workout with it. A note opens on its day even if its card is hidden.
 
 ## Tasks
 
@@ -83,7 +83,7 @@ The avatar opens a menu with the dark theme, the profile and the settings. There
 - **History:** from this version on the planner records when tasks were added, moved, done, reopened and removed, and when steps and workouts were finished. Nothing is recorded about the example. When a task was done before that is not known.
 - **Starting again:** remove only the example, reset only the appearance, or delete all local data.
 
-If the browser has no room, a notice stays until the changes are stored. If the stored plan cannot be read, the app offers to download it as it is and never writes over it by itself.
+If the browser has no room, a notice stays until the changes are stored. If another tab stores its own version meanwhile, nothing is written over it: save a copy of each and choose the one to go on with. If the stored plan cannot be read, the app offers to download it as it is and never writes over it by itself.
 
 ## Installing on a phone or computer
 

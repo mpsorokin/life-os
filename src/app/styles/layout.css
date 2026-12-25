@@ -240,7 +240,7 @@
   margin: 0;
 }
 
-.unsaved .btn {
+.unsaved .btn:not(.soft) {
   color: #fff;
   text-decoration: none;
 }

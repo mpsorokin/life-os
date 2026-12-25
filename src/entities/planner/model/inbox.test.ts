@@ -114,6 +114,20 @@ it('tells what moving several tasks leads to', () => {
   expect(next.tasks[0]?.due).toEqual(planner.tasks[0]?.due);
 });
 
+it('counts the days of the week in what is already planned for it', () => {
+  const planner = planOf(
+    task('a'),
+    task('week', { week: MONDAY }),
+    task('day', { date: '2026-12-26', minutes: 30 }),
+    task('next', { date: '2026-12-28' }),
+  );
+  const place = { date: null, week: MONDAY, time: null };
+  expect(previewMove(planner, ['a'], place).planned).toEqual({
+    count: 2,
+    minutes: 90,
+  });
+});
+
 it('writes down in the history that a task was put off', () => {
   const planner = planOf(task('own'));
   const next = placeTask(planner, 'own', {

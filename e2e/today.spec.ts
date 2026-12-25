@@ -207,3 +207,33 @@ test('a card is dragged by its handle', async ({ page, isMobile }) => {
   await expect(headings(page).nth(3)).toHaveText('Tasks');
   await expect(page.locator('.today-cell[data-size=M]')).toHaveCount(1);
 });
+
+test('on another day nothing counts from now without saying so', async ({
+  page,
+}) => {
+  await page.goto('/?customize');
+  for (const name of ['Next up', 'Coming up', 'Upcoming deadlines', 'Tomorrow'])
+    await button(page, `Add: ${name}`).click();
+  await save(page);
+  await expect(region(page, 'Next up')).toContainText('in 1 h 50 min');
+  await expect(region(page, 'Tomorrow')).toContainText('25 December');
+  await expect(region(page, 'Coming up')).toContainText('next 7 days');
+
+  for (const [day, next] of [
+    ['2026-10-12', '13 October'],
+    ['2026-12-25', '26 December'],
+    ['2026-12-31', '1 January'],
+  ] as const) {
+    await page.goto(`/?day=${day}`);
+    const card = region(page, 'The next day');
+    await expect(card).toContainText(next);
+    await expect(region(page, 'Next up')).toHaveCount(0);
+    await expect(region(page, 'Tomorrow')).toHaveCount(0);
+    for (const name of ['Coming up', 'Upcoming deadlines'])
+      await expect(region(page, name)).toContainText('7 days from today');
+  }
+  await region(page, 'The next day')
+    .getByRole('link', { name: /the day$/ })
+    .click();
+  await expect(page).toHaveURL(/day=2027-01-01/);
+});

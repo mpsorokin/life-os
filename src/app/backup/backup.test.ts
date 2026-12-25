@@ -48,12 +48,28 @@ describe('refuses', () => {
   it('what is not a whole backup', () => {
     expect(error(fileOf().slice(0, -20))).toContain('cut short');
     expect(error('{"tasks":[]}')).toContain('not a backup of Life OS');
-    expect(error(fileOf({ planner: { tasks: [] } }))).toContain('cannot be');
+    expect(error(fileOf({ planner: { tasks: [] } }))).toContain('missing');
+    expect(error(fileOf({ planner: [] }))).toContain('cannot be');
     expect(error(fileOf({ planner: { ...plan, tasks: [{}] } }))).toContain(
       'Task 1',
     );
     expect(error(fileOf({ history: undefined }))).toContain('history');
     expect(error(fileOf({ created: 'today' }))).toContain('when it was made');
+  });
+  it('damaged parts that would look like empty ones', () => {
+    const spoiled = (parts: Record<string, unknown>) =>
+      error(fileOf({ planner: { ...plan, ...parts } }));
+    expect(spoiled({ goals: {} })).toContain('“goals”');
+    expect(spoiled({ goals: undefined })).toContain('“goals”');
+    expect(spoiled({ notes: [] })).toContain('“notes”');
+    expect(
+      spoiled({ priorities: { '2026-12-21': ['a', 'a', 'a', 'a'] } }),
+    ).toContain('“priorities”');
+    expect(error(fileOf({ timer: { id: 'x' } }))).toContain('timer');
+  });
+  it('a format that never was', () => {
+    for (const format of [0, 1.5, -1, '2'])
+      expect(error(fileOf({ format }))).toContain('not a backup');
   });
   it('a newer format', () => {
     expect(error(fileOf({ format: 3, version: '9.1.0' }))).toContain('9.1.0');

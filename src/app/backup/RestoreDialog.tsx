@@ -157,7 +157,7 @@ export default function RestoreDialog(props: Props) {
             ' What is here now is put aside, and you can bring it back from Data and backup.'}
         </p>
         {before && (
-          <button type="button" className="btn soft" onClick={start}>
+          <button type="button" className="btn soft" onClick={() => start()}>
             Export the current planner first
           </button>
         )}

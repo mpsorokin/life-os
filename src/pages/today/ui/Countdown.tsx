@@ -30,7 +30,7 @@ interface Props {
 const PATHS = {
   goal: (id: string) => `/goals?goal=${id}`,
   project: (id: string) => `/work?project=${id}`,
-  tree: () => '/goals/roadmaps',
+  tree: (id: string) => `/goals/roadmaps?tree=${id}`,
 };
 
 function headline({ title, date }: CountdownEvent, today: string): string {
@@ -57,7 +57,10 @@ function paceOf(
   today: string,
 ): string {
   const what = event.link?.kind === 'project' ? 'task' : 'step';
-  if (total === 0) return `There are no ${what}s yet.`;
+  if (total === 0)
+    return what === 'task'
+      ? 'There are no tasks yet, apart from repeating ones.'
+      : 'There are no steps yet.';
   if (left === 0) return 'Everything is ready.';
   if (perDay === null)
     return `${counted(left, what)} left and no days to prepare. Move the date or cut the plan.`;

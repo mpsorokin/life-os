@@ -142,7 +142,7 @@ export default function DataSection({ onOpen, onClose }: Props) {
           personal details and invoices, so keep it where others cannot open it.
         </p>
         <div className="form-actions">
-          <button type="button" className="btn" onClick={start}>
+          <button type="button" className="btn" onClick={() => start()}>
             Export all data
           </button>
           <RestoreButton hasPlanner onDone={onClose} />

@@ -1,8 +1,8 @@
 import type { TodayCard } from '@/entities/account/index.ts';
 import type { Planner } from '@/entities/planner/index.ts';
 
-// What every card of Today gets. Cards about the future count from today, the
-// rest follow the chosen day.
+// What every card of Today gets. Lists of what is ahead count from today and say
+// so on another day, the rest follow the chosen day.
 export interface CardProps {
   planner: Planner;
   day: string;

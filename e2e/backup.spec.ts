@@ -309,3 +309,76 @@ test('everything can be deleted, after a warning', async ({ page }) => {
   await expect.poll(async () => (await history(page)).length).toBe(0);
   expect(await rows(page, 'copies')).toEqual([]);
 });
+
+test('a change in another tab does not push out what was not stored', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/');
+  const other = await context.newPage();
+  await other.clock.setFixedTime(NOW);
+  await other.goto('/');
+  await page.evaluate(() => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'planner:data' && !('room' in window))
+        throw new Error('quota');
+      write.call(this, key, value);
+    };
+  });
+  await add(page, 'Task A today');
+  const notice = page.getByRole('alert');
+  await expect(notice).toContainText('only in this tab');
+  await add(other, 'Task B today');
+  await expect(notice).toContainText('two versions');
+  expect(await noSideScroll(page)).toBe(true);
+  await expect(page.getByRole('checkbox', { name: 'Task A' })).toBeVisible();
+  await expect(other.getByRole('checkbox', { name: 'Task B' })).toBeVisible();
+
+  const mine = await download(page, 'Export this tab');
+  expect(mine.text).toContain('Task A');
+  expect(mine.text).not.toContain('Task B');
+  const theirs = await download(page, 'Export the other tab');
+  expect(theirs.name).toBe('life-os-other-tab-2026-12-24-1410.json');
+  expect(theirs.text).toContain('Task B');
+  expect(theirs.text).not.toContain('Task A');
+
+  // There is room again, but the choice is still the user's.
+  await button(page, 'Go on with this tab').click();
+  await expect(notice).toContainText('Nothing has changed');
+  await page.evaluate(() => Object.assign(window, { room: true }));
+  await add(page, 'Task C today');
+  expect(await stored(page, 'data')).not.toContain('Task C');
+  await button(page, 'Go on with this tab').click();
+  await expect(notice).toHaveCount(0);
+  const data = await stored(page, 'data');
+  expect(data).toContain('Task A');
+  expect(data).toContain('Task C');
+  expect(data).not.toContain('Task B');
+  await expect(other.getByRole('checkbox', { name: 'Task A' })).toBeVisible();
+});
+
+test('a copy with a damaged part replaces nothing', async ({ page }) => {
+  await page.goto('/');
+  await add(page, 'Dentist today 16:00');
+  await openSettings(page, DATA);
+  const { text } = await download(page, 'Export all data');
+  const before = await values(page);
+  const alert = page.getByRole('alert');
+  const id = 'same';
+  for (const [part, value] of [
+    ['goals', {}],
+    ['notes', []],
+    ['priorities', { '2026-12-21': [id, id, id, id] }],
+  ] as const) {
+    const copy = JSON.parse(text) as { planner: Record<string, unknown> };
+    copy.planner[part] = value;
+    await choose(page, JSON.stringify(copy));
+    await expect(alert).toContainText(`“${part}”`);
+    await expect(alert).toContainText('Nothing has changed');
+    await expect(button(page, 'Replace the planner')).toHaveCount(0);
+  }
+  expect(await values(page)).toEqual(before);
+  expect(await history(page)).toHaveLength(1);
+  expect(await rows(page, 'copies')).toEqual([]);
+});

@@ -226,6 +226,28 @@ export function doneTimes(changes: PlanChange[]): Map<string, number> {
 const isRecord = (raw: unknown): raw is Record<string, unknown> =>
   typeof raw === 'object' && raw !== null;
 
+// The fields that the known events are shown and counted by
+function isEvent(raw: unknown): boolean {
+  if (!isRecord(raw) || typeof raw.kind !== 'string') return false;
+  const areTexts = (...keys: string[]) =>
+    keys.every((key) => typeof raw[key] === 'string');
+  switch (raw.kind) {
+    case 'added':
+    case 'planned':
+      return areTexts('task');
+    case 'status':
+      return areTexts('task', 'from', 'to');
+    case 'removed':
+      return areTexts('task', 'title');
+    case 'step':
+      return areTexts('of', 'owner', 'step');
+    case 'workout':
+      return areTexts('workout', 'date') && isDay(raw.date as string);
+    default:
+      return true;
+  }
+}
+
 // The history in a file. A part that a newer version has added stays as it is.
 export function isHistory(raw: unknown): raw is PlanChange[] {
   if (!Array.isArray(raw)) return false;
@@ -242,9 +264,7 @@ export function isHistory(raw: unknown): raw is PlanChange[] {
         typeof change.where === 'string' &&
         (change.undoes === undefined || typeof change.undoes === 'string') &&
         Array.isArray(change.events) &&
-        change.events.every(
-          (event) => isRecord(event) && typeof event.kind === 'string',
-        ),
+        change.events.every(isEvent),
     )
   );
 }

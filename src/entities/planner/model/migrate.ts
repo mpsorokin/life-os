@@ -49,16 +49,25 @@ function fromV1({ steps, tasks, ...rest }: PlannerV1): Planner {
   };
 }
 
-const listOf = <T>(list: T[] | undefined): T[] =>
-  Array.isArray(list) ? list : [];
-
-const recordOf = <T>(record: Record<string, T> | undefined) =>
-  isRecord(record) ? record : {};
+// These parts were added later, so they may be missing. If they are there, they
+// have to be right: an empty list in place of a damaged one would delete it.
+const LATER_LISTS = [
+  'countdowns',
+  'repeats',
+  'goals',
+  'focus',
+  'projects',
+  'time',
+  'invoices',
+] as const;
+const LATER_RECORDS = ['priorities', 'notes'] as const;
+type Later = (typeof LATER_LISTS)[number] | (typeof LATER_RECORDS)[number];
+type OldPlanner = Omit<Planner, Later> & Partial<Pick<Planner, Later>>;
 
 // Until 0.13 there was one date, that of the interview. Its countdown always gets
 // the same id: old data is converted anew until the first change is stored.
-function countdownsOf(planner: Planner, interview: unknown): Countdown[] {
-  const countdowns = listOf(planner.countdowns);
+function countdownsOf(planner: OldPlanner, interview: unknown): Countdown[] {
+  const countdowns = planner.countdowns ?? [];
   const id = planner.example ? 'c1' : 'interview';
   if (typeof interview !== 'string' || countdowns.some((c) => c.id === id))
     return countdowns;
@@ -74,23 +83,38 @@ function countdownsOf(planner: Planner, interview: unknown): Countdown[] {
   ];
 }
 
+// The first part of a planner that is not what it should be, or null. Without
+// `optional` any of the later ones may be missing.
+export function damagedPart(raw: unknown, optional?: string[]): string | null {
+  if (!isRecord(raw)) return null;
+  const isWrong = (key: string, isRight: boolean) =>
+    raw[key] === undefined
+      ? optional !== undefined && !optional.includes(key)
+      : !isRight;
+  return (
+    LATER_LISTS.find((key) => isWrong(key, Array.isArray(raw[key]))) ??
+    LATER_RECORDS.find((key) => isWrong(key, isRecord(raw[key]))) ??
+    null
+  );
+}
+
 // Older data lacks goals and focus sessions (added in 0.4),
 // projects, tracked time and invoices (added in 0.5), repeats (added in 0.6),
 // countdowns, priorities and notes (added in 0.13).
 const withNewParts = ({
   interview,
   ...planner
-}: Planner & { interview?: unknown }): Planner => ({
+}: OldPlanner & { interview?: unknown }): Planner => ({
   ...planner,
   countdowns: countdownsOf(planner, interview),
-  priorities: recordOf(planner.priorities),
-  notes: recordOf(planner.notes),
-  repeats: listOf(planner.repeats),
-  goals: listOf(planner.goals),
-  focus: listOf(planner.focus),
-  projects: listOf(planner.projects),
-  time: listOf(planner.time),
-  invoices: listOf(planner.invoices),
+  priorities: planner.priorities ?? {},
+  notes: planner.notes ?? {},
+  repeats: planner.repeats ?? [],
+  goals: planner.goals ?? [],
+  focus: planner.focus ?? [],
+  projects: planner.projects ?? [],
+  time: planner.time ?? [],
+  invoices: planner.invoices ?? [],
 });
 
 const isCurrency = (currency: Currency) => CURRENCY_IDS.includes(currency);
@@ -136,6 +160,7 @@ const LISTS = ['tasks', 'habits', 'workouts'];
 const RECORDS = ['marks', 'weights'];
 
 export function readPlanner(raw: unknown): Planner | null {
+  if (damagedPart(raw)) return null;
   if (hasShape(raw, [...LISTS, 'trees'], RECORDS))
     return withCurrentMoney(withCurrentTexts(withNewParts(raw as Planner)));
   if (hasShape(raw, LISTS, [...RECORDS, 'steps']))

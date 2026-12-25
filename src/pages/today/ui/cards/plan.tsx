@@ -23,6 +23,11 @@ import TaskList from './TaskList.tsx';
 
 const SHOWN = 3;
 
+// On the page of another day it has to be clear where the period starts.
+const periodLabel = (days: number, { day, today }: CardProps) =>
+  day === today ? `next ${days} days` : `${days} days from today`;
+
+// Only on the page of today: elsewhere “in 2 hours” has nothing to refer to.
 export function NextUp({ planner, today, now }: CardProps) {
   const minute = minuteOf(now);
   const next = nextTimed(planner, today, minute);
@@ -56,14 +61,15 @@ export function NextUp({ planner, today, now }: CardProps) {
   );
 }
 
-export function ComingUp({ planner, today, now, card }: CardProps) {
+export function ComingUp(props: CardProps) {
+  const { planner, today, now, card } = props;
   const { days = 7 } = card;
   const coming = comingDays(planner, today, days);
   return (
     <section className="card" aria-label="Coming up">
       <div className="card-top">
         <h2>Coming up</h2>
-        <span>next {days} days</span>
+        <span>{periodLabel(days, props)}</span>
       </div>
       {coming.length === 0 && (
         <p className="muted">Nothing is planned for these days.</p>
@@ -100,14 +106,15 @@ export function ComingUp({ planner, today, now, card }: CardProps) {
   );
 }
 
-export function Deadlines({ planner, today, now, card }: CardProps) {
+export function Deadlines(props: CardProps) {
+  const { planner, today, now, card } = props;
   const { days = 7 } = card;
   const tasks = deadlinesUntil(planner, today, addDays(today, days));
   return (
     <section className="card" aria-label="Upcoming deadlines">
       <div className="card-top">
         <h2>Deadlines</h2>
-        <span>next {days} days</span>
+        <span>{periodLabel(days, props)}</span>
       </div>
       {tasks.length === 0 && (
         <p className="muted">Nothing is overdue and nothing is due soon.</p>
@@ -117,17 +124,22 @@ export function Deadlines({ planner, today, now, card }: CardProps) {
   );
 }
 
-export function Tomorrow({ planner, today, now }: CardProps) {
-  const day = addDays(today, 1);
+export function Tomorrow({ planner, day: shown, today, now }: CardProps) {
+  const name = shown === today ? 'Tomorrow' : 'The next day';
+  const day = addDays(shown, 1);
   const tasks = tasksOn(planner, day).filter((task) => !task.done);
   const more = tasks.length - SHOWN;
   return (
-    <section className="card" aria-label="Tomorrow">
+    <section className="card" aria-label={name}>
       <div className="card-top">
-        <h2>Tomorrow</h2>
+        <h2>{name}</h2>
         <span>{shortDate(day)}</span>
       </div>
-      {tasks.length === 0 && <p className="muted">Nothing is planned yet.</p>}
+      {tasks.length === 0 && (
+        <p className="muted">
+          {day < today ? 'Nothing was left open.' : 'Nothing is planned yet.'}
+        </p>
+      )}
       <TaskList planner={planner} tasks={tasks.slice(0, SHOWN)} now={now} />
       <Link className="add" to={dayLink(day, today)}>
         <Icon name="arrow-right" />

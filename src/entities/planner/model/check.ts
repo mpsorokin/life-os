@@ -1,7 +1,15 @@
 // A strict check of a planner from a file. The data on the device is read
 // leniently (migrate.ts), but a file is refused before it replaces anything.
-import { isBoolean, isDay, isText, isTime, oneOf } from '@/shared/lib/index.ts';
+import {
+  isBoolean,
+  isDay,
+  isText,
+  isTime,
+  mondayOf,
+  oneOf,
+} from '@/shared/lib/index.ts';
 import { DIRECTION_IDS } from './planner.ts';
+import { MAX_PRIORITIES } from './priorities.ts';
 import { CURRENCY_IDS } from './projects.ts';
 import type {
   BoardColumn,
@@ -40,6 +48,8 @@ const from1to =
   (value) =>
     count(value) && Number(value) >= 1 && Number(value) <= max;
 const day: Check = (value) => typeof value === 'string' && isDay(value);
+const monday: Check = (value) =>
+  day(value) && mondayOf(value as string) === value;
 const id: Check = (value) => typeof value === 'string' && value !== '';
 const orNull =
   (check: Check): Check =>
@@ -228,6 +238,11 @@ const COUNTDOWN: Fields<Countdown> = {
   done: maybe(isBoolean),
 };
 
+const topThree: Check = (value) =>
+  listOf(id)(value) &&
+  (value as string[]).length <= MAX_PRIORITIES &&
+  new Set(value as string[]).size === (value as string[]).length;
+
 const LISTS = {
   tasks: ['Task', TASK],
   repeats: ['Repeating task', REPEAT],
@@ -245,7 +260,7 @@ const LISTS = {
 const REST: Fields<Omit<Planner, keyof typeof LISTS>> = {
   example: isBoolean,
   workoutGoal: count,
-  priorities: mapOf(day, listOf(id)),
+  priorities: mapOf(monday, topThree),
   notes: mapOf(day, isText),
   marks: mapOf(day, mapOf(id, amount)),
   weights: mapOf(day, amount),

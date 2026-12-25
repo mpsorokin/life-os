@@ -97,6 +97,12 @@ describe('the interview date of version 0.12', () => {
   });
 });
 
+it('does not take a damaged part for an empty one', () => {
+  expect(readPlanner({ ...planner, goals: {} })).toBeNull();
+  expect(readPlanner({ ...planner, invoices: null })).toBeNull();
+  expect(readPlanner({ ...planner, notes: [] })).toBeNull();
+});
+
 it('does not accept anything else', () => {
   for (const raw of [null, 1, [], {}, { tasks: [], habits: [] }])
     expect(readPlanner(raw)).toBeNull();

@@ -115,6 +115,37 @@ describe('readiness', () => {
     ).toMatchObject({ left: 0, perDay: null });
   });
 
+  it('leaves repeating tasks of a project out, done or not', () => {
+    const task = {
+      date: TODAY,
+      time: null,
+      dir: 'life',
+      project: 'p',
+    } as const;
+    const project = {
+      id: 'p',
+      name: 'Site',
+      client: '',
+      color: '#000',
+      rate: null,
+      currency: 'EUR',
+      archived: false,
+    } as const;
+    const ready = readinessOf(
+      {
+        ...empty,
+        projects: [project],
+        tasks: [
+          { ...task, id: 'own', title: 'Design', done: false },
+          { ...task, id: `r@${TODAY}`, title: 'Stand-up', done: true },
+        ],
+      },
+      event('e', '2027-01-05', { link: { kind: 'project', id: 'p' } }),
+      TODAY,
+    );
+    expect(ready).toMatchObject({ done: 0, total: 1 });
+  });
+
   it('is not shown without a link or if its goal is gone', () => {
     expect(ready('2027-01-05', { link: undefined })).toBeNull();
     expect(

@@ -13,28 +13,34 @@ import './tree.css';
 // Which dialog is open: tree or skill, a new one or the selected one (edit)
 type Editing = 'new-tree' | 'edit-tree' | 'new-skill' | 'edit-skill' | null;
 
-function Roadmaps({ asked }: { asked: string | null }) {
+// The open roadmap is in the address: ?tree=id. A skill found by search is there
+// too: ?skill=id, and its roadmap opens with it.
+export default function TreePage() {
   const today = toDay(useNow());
   const planner = usePlanner(today);
-  const [treeId, setTreeId] = useState(
-    () =>
-      planner.trees.find(({ skills }) => skills.some(({ id }) => id === asked))
-        ?.id ?? null,
+  const { key } = useLocation();
+  const [params, setParams] = useSearchParams();
+  const asked = params.get('skill');
+  // A skill picked by hand, until the address changes
+  const [picked, setPicked] = useState<{ key: string; id: string } | null>(
+    null,
   );
-  const [skillId, setSkillId] = useState(asked);
+  const skillId = picked?.key === key ? picked.id : asked;
+  const setSkillId = (id: string) => setPicked({ key, id });
   const [editing, setEditing] = useState<Editing>(null);
 
-  const tree = planner.trees.find((t) => t.id === treeId) ?? planner.trees[0];
+  const tree =
+    planner.trees.find((t) => t.skills.some(({ id }) => id === asked)) ??
+    planner.trees.find((t) => t.id === params.get('tree')) ??
+    planner.trees[0];
   const skills = tree?.skills ?? [];
   const skill =
     skills.find((s) => s.id === skillId) ??
     skills.find((s) => statusOf(s, skills) === 'started') ??
     skills[0];
-  useReveal(asked);
-  const openTree = (id: string) => {
-    setTreeId(id);
-    setSkillId(null);
-  };
+  useReveal(asked, key);
+  const openTree = (id: string) =>
+    void setParams({ tree: id }, { replace: true, preventScrollReset: true });
   const close = () => setEditing(null);
 
   return (
@@ -120,7 +126,7 @@ function Roadmaps({ asked }: { asked: string | null }) {
         <TreeEditor onClose={close} onSaved={openTree} />
       )}
       {editing === 'edit-tree' && tree && (
-        <TreeEditor tree={tree} onClose={close} onSaved={setTreeId} />
+        <TreeEditor tree={tree} onClose={close} onSaved={() => {}} />
       )}
       {editing === 'new-skill' && tree && (
         <SkillEditor
@@ -140,12 +146,4 @@ function Roadmaps({ asked }: { asked: string | null }) {
       )}
     </>
   );
-}
-
-// A skill found by search is in the address: ?skill=id. Asked again, the page
-// starts over: another skill may be open by then.
-export default function TreePage() {
-  const { key } = useLocation();
-  const asked = useSearchParams()[0].get('skill');
-  return <Roadmaps key={asked && key} asked={asked} />;
 }
