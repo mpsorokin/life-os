@@ -54,6 +54,45 @@ async function seed(page: Page, workouts: object[], path: string) {
   await page.goto(path);
 }
 
+test('the dashboard opens the archive, links to results and filters both charts', async ({
+  page,
+}) => {
+  await seed(page, HISTORY.slice(0, 3), '/gym');
+  const overview = region(page, 'Training overview');
+  await expect(
+    overview.getByRole('button', { name: /Workouts/ }),
+  ).toContainText('3');
+  await overview.getByRole('button', { name: /Volume/ }).click();
+  await expect(overview.getByRole('img')).toHaveAccessibleName(
+    'Volume by week',
+  );
+  await overview.getByText('Show as a table').click();
+  await expect(region(page, 'Training totals by period')).toContainText(
+    '630 kg',
+  );
+  await overview.getByText('Show as a table').click();
+  const progress = region(page, 'Exercise progress');
+  await progress.getByRole('button', { name: 'Volume' }).click();
+  await expect(
+    progress.getByRole('row', { name: /Bench press/ }),
+  ).toContainText('630 kg');
+  await progress.getByRole('link', { name: /Bench press/ }).click();
+  await expect(page).toHaveURL(
+    '/gym/exercises?exercise=bench-press&metric=volume',
+  );
+  await page.goBack();
+  await page.getByLabel('Dashboard period').selectOption('30');
+  await expect(
+    overview.getByRole('button', { name: /Workouts/ }),
+  ).toContainText('2');
+  expect(await noSideScroll(page)).toBe(true);
+  await progress
+    .getByRole('link', { name: /630 kg/ })
+    .last()
+    .click();
+  await expect(region(page, 'Workout')).toContainText('Second');
+});
+
 test('an exercise shows its progress and leads to the workout', async ({
   page,
 }) => {

@@ -6,6 +6,7 @@ export {
   toMinutes,
   toTime,
 } from './time/clock.ts';
+export * from './time/buckets.ts';
 export * from './time/dates.ts';
 export * from './time/formats.ts';
 export { groupBy } from './lists/groupBy.ts';

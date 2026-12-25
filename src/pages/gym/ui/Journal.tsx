@@ -7,7 +7,12 @@ import {
   workoutTitle,
   type Planner,
 } from '@/entities/planner/index.ts';
-import { counted, shortDate, useFocusNext } from '@/shared/lib/index.ts';
+import {
+  counted,
+  fullDateShort,
+  shortDate,
+  useFocusNext,
+} from '@/shared/lib/index.ts';
 import { PERIODS, readJournal, ROWS, sizeLabel } from '../model/journal.ts';
 
 export const JOURNAL = 'journal'; // the place on the page, for links
@@ -103,7 +108,10 @@ export default function Journal(props: Props) {
             >
               <b>{workoutTitle(workout)}</b>
               <span>
-                {shortDate(workout.date)}. {sizeLabel(workout)}
+                {workout.date.slice(0, 4) === today.slice(0, 4)
+                  ? shortDate(workout.date)
+                  : fullDateShort(workout.date)}
+                . {sizeLabel(workout)}
               </span>
             </Link>
           </li>

@@ -2,16 +2,18 @@
 // so an unfinished week stands next to the same days of the week before.
 import {
   addDays,
-  dayAndMonth,
-  dayAndMonthShort,
-  daysBetween,
-  eachDay,
-  fullDate,
+  daysIn,
   mondayOf,
-  monthName,
   monthStart,
+  type Range,
 } from '@/shared/lib/index.ts';
-
+export {
+  bucketsOf,
+  daysIn,
+  rangeLabel,
+  type Bucket,
+  type Range,
+} from '@/shared/lib/index.ts';
 export const PERIODS = [
   ['7', '7 days'],
   ['30', '30 days'],
@@ -23,20 +25,12 @@ export const PERIODS = [
 ] as const;
 export type PeriodKind = (typeof PERIODS)[number][0];
 
-export interface Range {
-  from: string;
-  to: string; // inclusive
-}
-
 export interface Period extends Range {
   kind: PeriodKind;
   end: string; // the last day of the whole period, `to` is never after today
   ahead: boolean; // it has not begun yet
   before: Range; // as many days to compare with
 }
-
-export const daysIn = ({ from, to }: Range) =>
-  Math.max(0, daysBetween(from, to) + 1);
 
 export const isIn = ({ from, to }: Range, day: string) =>
   day >= from && day <= to;
@@ -113,46 +107,4 @@ export function shifted(period: Period, by: 1 | -1): Range & { day: string } {
           ? move.from
           : move.to;
   return { ...move, day };
-}
-
-// “21–27 December 2026” would hide the month of the start, so both are named.
-export const rangeLabel = ({ from, to }: Range) =>
-  from === to
-    ? fullDate(from)
-    : from.slice(0, 4) === to.slice(0, 4)
-      ? `${dayAndMonth(from)} – ${fullDate(to)}`
-      : `${fullDate(from)} – ${fullDate(to)}`;
-
-export interface Bucket extends Range {
-  name: string; // under the chart
-  title: string; // in full
-}
-
-// Days, weeks or months of the period, so that a chart has at most 31 columns. Without
-// `byDay` a short period is cut into weeks too.
-export function bucketsOf(range: Range, byDay = true): Bucket[] {
-  const length = daysIn(range);
-  if (byDay && length <= 31)
-    return eachDay(range).map((day) => ({
-      from: day,
-      to: day,
-      name: dayAndMonthShort(day),
-      title: fullDate(day),
-    }));
-  const monthly = length > 31 * 7;
-  const buckets: Bucket[] = [];
-  for (let from = range.from; from <= range.to;) {
-    const last = monthly
-      ? addDays(monthStart(from, 1), -1)
-      : addDays(mondayOf(from), 6);
-    const to = last < range.to ? last : range.to;
-    buckets.push({
-      from,
-      to,
-      name: monthly ? monthName(from).slice(0, 3) : dayAndMonthShort(from),
-      title: rangeLabel({ from, to }),
-    });
-    from = addDays(to, 1);
-  }
-  return buckets;
 }

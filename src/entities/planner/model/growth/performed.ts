@@ -181,6 +181,7 @@ export interface GymTotals {
   days: number; // two workouts of one day are one
   workouts: number;
   sets: number;
+  reps: number;
   weighed: number; // sets that the volume is made of
   volumeKg: number | null; // null: no set has a weight that can be compared
 }
@@ -196,6 +197,7 @@ export function gymTotals(planner: Planner, range: DayRange): GymTotals {
     days: new Set(workouts.map(({ date }) => date)).size,
     workouts: new Set(workouts.map(({ id }) => id)).size,
     sets: sets.length,
+    reps: sets.reduce((sum, set) => sum + set.reps, 0),
     weighed: known.length,
     volumeKg: known.length > 0 ? volumeOf(known) : null,
   };

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import {
   changeWithUndo,
   draftsOf,
@@ -19,11 +20,19 @@ interface Props {
   planner: Planner;
   today: string;
   onSkip: () => void; // before the row goes away, for the focus
+  actions?: ReactNode;
+  period?: ReactNode;
 }
 
 // The next workout in the plan and those that were missed. The plan itself is in
 // Planner: everything here opens or moves its task.
-export default function UpNext({ planner, today, onSkip }: Props) {
+export default function UpNext({
+  planner,
+  today,
+  onSkip,
+  actions,
+  period,
+}: Props) {
   const next = nextTraining(planner, today);
   const missed = missedTrainings(planner, today);
   const canStart =
@@ -36,25 +45,44 @@ export default function UpNext({ planner, today, onSkip }: Props) {
   };
   return (
     <section className="card gym-next" aria-label="Up next" tabIndex={-1}>
-      <h2>Up next</h2>
-      {next ? (
+      <div className="gym-tools">
+        {actions}
         <button
           type="button"
-          className="gym-plan"
-          onClick={() => editTask(next.task)}
+          className="add"
+          onClick={() =>
+            newTask(today, { title: 'Workout', dir: 'gym', training: {} })
+          }
         >
-          <b>{next.task.title}</b>
-          <span>
-            {trainingWhen(next.task, today)}. {trainingPlan(planner, next.task)}
-          </span>
+          <Icon name="calendar-days" />
+          Plan a workout
         </button>
-      ) : (
-        <p className="muted">No workout is planned for the next four weeks.</p>
-      )}
-      {next && canStart && (
-        <div className="form-actions">
-          <StartTraining planner={planner} task={next.task} />
+        {period}
+      </div>
+      {next ? (
+        <div className="gym-schedule">
+          <h2>Up next</h2>
+          <button
+            type="button"
+            className="gym-plan"
+            onClick={() => editTask(next.task)}
+          >
+            <b>{next.task.title}</b>
+            <span>
+              {trainingWhen(next.task, today)}.{' '}
+              {trainingPlan(planner, next.task)}
+            </span>
+          </button>
+          {canStart && (
+            <div className="form-actions">
+              <StartTraining planner={planner} task={next.task} />
+            </div>
+          )}
         </div>
+      ) : (
+        <p className="gym-no-plan">
+          No workout is planned for the next four weeks.
+        </p>
       )}
       {missed.length > 0 && (
         <section aria-label="Missed">
@@ -96,16 +124,6 @@ export default function UpNext({ planner, today, onSkip }: Props) {
           </ul>
         </section>
       )}
-      <button
-        type="button"
-        className="add"
-        onClick={() =>
-          newTask(today, { title: 'Workout', dir: 'gym', training: {} })
-        }
-      >
-        <Icon name="calendar-days" />
-        Plan a workout
-      </button>
     </section>
   );
 }

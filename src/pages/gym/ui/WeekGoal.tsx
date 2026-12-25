@@ -10,7 +10,11 @@ import { Icon } from '@/shared/ui/index.ts';
 
 const GOALS = [1, 2, 3, 4, 5, 6, 7];
 
-export default function WeekGoal(props: { planner: Planner; today: string }) {
+export default function WeekGoal(props: {
+  planner: Planner;
+  today: string;
+  compact?: boolean;
+}) {
   const { planner, today } = props;
   const trained = new Set(
     planner.workouts.filter((w) => w.done).map((w) => w.date),
@@ -49,10 +53,12 @@ export default function WeekGoal(props: { planner: Planner; today: string }) {
           </span>
         ))}
       </div>
-      <Link className="add" to={PATHS.weight}>
-        <Icon name="scale" />
-        Body weight
-      </Link>
+      {!props.compact && (
+        <Link className="add" to={PATHS.weight}>
+          <Icon name="scale" />
+          Body weight
+        </Link>
+      )}
     </section>
   );
 }

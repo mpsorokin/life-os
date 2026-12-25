@@ -10,7 +10,6 @@ import {
   changePlanner,
   changeWithUndo,
   currentPlanner,
-  currentWorkout,
   draftsOf,
   findTask,
   nextTraining,
@@ -34,6 +33,7 @@ import {
 import { Icon, PageHead, showToast } from '@/shared/ui/index.ts';
 import { GymTabs } from '@/widgets/section-tabs/index.ts';
 import { WorkoutTemplateEditor } from '@/widgets/workout-template-editor/index.ts';
+import Dashboard from './Dashboard.tsx';
 import DeleteWorkout from './DeleteWorkout.tsx';
 import Drafts from './Drafts.tsx';
 import Journal, { JOURNAL } from './Journal.tsx';
@@ -49,7 +49,7 @@ interface Step {
 }
 
 // The open workout and the filters of the journal are in the address, so Back
-// returns to the same list. Without ?workout=id the page shows the current one.
+// returns to the same list. A draft opens automatically unless the overview was requested.
 export default function GymPage() {
   const today = useToday();
   const planner = usePlanner(today);
@@ -63,10 +63,10 @@ export default function GymPage() {
   const [deleting, setDeleting] = useState<Workout | null>(null);
 
   const asked = params.get('workout');
-  const current = currentWorkout(planner, today);
+  const drafts = draftsOf(planner);
+  const current = params.has('overview') ? undefined : drafts[0];
   const open =
     asked === null ? current : planner.workouts.find((w) => w.id === asked);
-  const drafts = draftsOf(planner);
   const others = drafts.filter((w) => w !== open);
 
   // A change of the filters is a step of its own for the router. It remembers the
@@ -129,11 +129,15 @@ export default function GymPage() {
       : undefined;
   const linkedTask = deleting && linked(deleting);
 
-  const upNext = (
-    <UpNext
+  const onSkip = () => focusNext('.gym-next li button', '.gym-next');
+  const history = (
+    <Journal
       planner={planner}
       today={today}
-      onSkip={() => focusNext('.gym-next li button', '.gym-next')}
+      openId={open?.id}
+      params={params}
+      linkTo={linkTo}
+      onChange={filter}
     />
   );
   const isStart = !open && asked === null;
@@ -152,90 +156,96 @@ export default function GymPage() {
       <PageHead title="Gym">
         <GymTabs />
       </PageHead>
-      <div className="gym-main" ref={root}>
-        <div className="gym-work">
-          {isStart && upNext}
-          {/* What is unfinished stands above a past workout, below another draft */}
-          {open?.done !== false && list}
-          {asked !== null && open !== current && drafts.length === 0 && (
-            <Link className="add" to={journal}>
-              <Icon name="chevron-left" />
-              Back to the journal
-            </Link>
-          )}
-          {open ? (
-            <WorkoutCard
-              key={open.id}
-              planner={planner}
-              workout={open}
-              today={today}
-              starts={drafts.length === 0 && starts}
-              onEdit={() => setEditing(open)}
-              onSaveTemplate={() => setSaving(open)}
-              onRepeat={
-                drafts.length > 0
-                  ? undefined
-                  : () => {
-                      const now = Date.now();
-                      begin((p) =>
-                        repeatWorkout(
-                          p,
-                          open.id,
-                          uid(),
-                          planDay(now),
-                          now,
-                          uid,
-                        ),
-                      );
-                    }
-              }
-              onFinished={() =>
-                void navigate(linkTo(open.id), { replace: true })
-              }
-              onDelete={() =>
-                linked(open) ? setDeleting(open) : void remove(open)
-              }
-            />
-          ) : asked === null ? (
-            <section className="card gym-start">
-              <h2>No workout today yet</h2>
-              <p className="muted">
-                It starts with the exercises of the last one, you only fill in
-                the reps. The clock runs from Start now. A past workout gets its
-                day and length by hand.
-              </p>
-              {starts}
-            </section>
-          ) : (
-            <section
-              id={asked}
-              tabIndex={-1}
-              className="card gym-start"
-              aria-label="Workout not found"
-            >
-              <h2>Workout not found</h2>
-              <p className="muted">
-                It has been deleted, or the link is from another device.
-              </p>
-              <Link className="btn soft" to={journal}>
-                Open the journal
-              </Link>
-            </section>
-          )}
-          {open?.done === false && list}
-        </div>
-        <div className="gym-side">
-          {!isStart && upNext}
-          <WeekGoal planner={planner} today={today} />
-          <Journal
+      <div ref={root}>
+        {isStart ? (
+          <Dashboard
             planner={planner}
             today={today}
-            openId={open?.id}
+            actions={list || starts}
+            journal={history}
+            journalLink={journal}
+            onSkip={onSkip}
             params={params}
-            linkTo={linkTo}
             onChange={filter}
+            linkTo={linkTo}
           />
-        </div>
+        ) : (
+          <div className="gym-main">
+            <div className="gym-work">
+              {/* What is unfinished stands above a past workout, below another draft */}
+              {open?.done !== false && list}
+              {drafts.length === 0 ? (
+                <Link className="add" to={journal}>
+                  <Icon name="chevron-left" />
+                  Back to the journal
+                </Link>
+              ) : (
+                <Link
+                  className="add"
+                  to={`${PATHS.gym}?${new URLSearchParams({ ...Object.fromEntries(filters), overview: '1' })}`}
+                >
+                  <Icon name="chart" />
+                  View dashboard
+                </Link>
+              )}
+              {open ? (
+                <WorkoutCard
+                  key={open.id}
+                  planner={planner}
+                  workout={open}
+                  today={today}
+                  starts={drafts.length === 0 && starts}
+                  onEdit={() => setEditing(open)}
+                  onSaveTemplate={() => setSaving(open)}
+                  onRepeat={
+                    drafts.length > 0
+                      ? undefined
+                      : () => {
+                          const now = Date.now();
+                          begin((p) =>
+                            repeatWorkout(
+                              p,
+                              open.id,
+                              uid(),
+                              planDay(now),
+                              now,
+                              uid,
+                            ),
+                          );
+                        }
+                  }
+                  onFinished={() =>
+                    void navigate(linkTo(open.id), { replace: true })
+                  }
+                  onDelete={() =>
+                    linked(open) ? setDeleting(open) : void remove(open)
+                  }
+                />
+              ) : (
+                <section
+                  id={asked ?? undefined}
+                  tabIndex={-1}
+                  className="card gym-start"
+                  aria-label="Workout not found"
+                >
+                  <h2>Workout not found</h2>
+                  <p className="muted">
+                    It has been deleted, or the link is from another device.
+                  </p>
+                  <Link className="btn soft" to={journal}>
+                    Open the journal
+                  </Link>
+                </section>
+              )}
+              {open?.done === false && list}
+            </div>
+            <div className="gym-side">
+              <UpNext planner={planner} today={today} onSkip={onSkip} />
+              <WeekGoal planner={planner} today={today} />
+              {history}
+            </div>
+          </div>
+        )}
       </div>
       {editing && (
         <WorkoutEditor
