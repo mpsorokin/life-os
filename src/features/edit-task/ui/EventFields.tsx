@@ -36,7 +36,7 @@ const ABOUT = {
   block:
     'Keeps time for a project or for rest. Tasks inside it take no extra time.',
   reminder:
-    'A mark on the day line that takes no time. It does not send notifications yet.',
+    'A mark on the day line that takes no time. The planner reminds of it at this minute while it is open, if that is on in Settings, Notifications.',
 };
 
 // A meeting, a block of time or a reminder, with real dates at both ends

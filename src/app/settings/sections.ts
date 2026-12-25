@@ -5,6 +5,7 @@ export const SETTINGS = {
   appearance: { icon: 'palette', label: 'Appearance' },
   calendar: { icon: 'calendar-days', label: 'Calendar' },
   focus: { icon: 'timer', label: 'Focus' },
+  notifications: { icon: 'bell', label: 'Notifications' },
   data: { icon: 'database', label: 'Data and backup' },
   shortcuts: { icon: 'keyboard', label: 'Keyboard shortcuts' },
   about: { icon: 'info', label: 'About Life OS' },

@@ -42,6 +42,14 @@ One column. Quick entry, search and the avatar at the top, five equal buttons at
 
 One white card with the tasks to sort out, Someday in a second one below. The buttons of a task stand in its row on a wide screen and under its title on a phone. While several are being chosen the rows turn into checkboxes, and the buttons for them stay in sight at the bottom.
 
+## Moving a task
+
+One dialog with a list of plain tiles: the name of the move, then the exact day and time under it. A move with no room is an outline with the reason and cannot be pressed. "After the deadline" stands in the tile in the accent colour and in words. The next windows come below, with the parts of the day as a switch. Moving a series is the only choice with a second step and a filled button.
+
+## Reminders
+
+A white card with an outline of the accent colour, under the header on the right, on a phone across the whole width. It covers nothing at the bottom, where the message with Undo is. At most three at once, the newest first. They do not leave by themselves while they are of use. What the page already shows in its own way, such as the end of a focus session or the line about the weekly review, gets no card.
+
 ## Weekly review
 
 The offer is one line of text under the menu, never a dialog. The four steps are a switch like the tabs of a section, any of them can be opened. The two weeks are a plain table with thin lines: the reviewed week in bold, the change in words and signs, not in colour. What will happen to a task is chosen in its row, on a phone under its title, and the bar for several tasks stays in sight at the bottom. Too much for a day and a choice to make again are in the accent colour. The filled button is for the next step only.

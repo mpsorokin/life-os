@@ -6,10 +6,13 @@ import { themeStore, type Theme } from '@/app/theme.ts';
 import {
   calendarStore,
   hoursError,
+  notificationsError,
+  notificationStore,
   planError,
   profileStore,
   todayStore,
   type CalendarSettings,
+  type NotificationSettings,
   type Profile,
   type TodayLayout,
 } from '@/entities/account/index.ts';
@@ -34,6 +37,7 @@ export interface Draft {
   look: Look;
   calendar: CalendarSettings;
   focus: FocusSettings;
+  notifications: NotificationSettings;
   today: TodayLayout; // changed on Today itself, here only for the backup
 }
 
@@ -46,6 +50,7 @@ export const SETTINGS_STORES: { [K in keyof Draft]: DeviceValue<Draft[K]> } = {
   look: lookStore,
   calendar: calendarStore,
   focus: focusSettings,
+  notifications: notificationStore,
   today: todayStore,
 };
 
@@ -81,8 +86,11 @@ export const readDraft = () => draftFrom((store) => store.get());
 // The same as another tab has stored them
 export const writtenDraft = () => draftFrom((store) => store.written());
 
-export const draftError = ({ calendar, focus }: Draft): string | null =>
-  hoursError(calendar) ?? planError(calendar) ?? lengthsError(focus);
+export const draftError = (draft: Draft): string | null =>
+  hoursError(draft.calendar) ??
+  planError(draft.calendar) ??
+  lengthsError(draft.focus) ??
+  notificationsError(draft.notifications);
 
 // Writes only what has changed: the rest may have been changed in another tab.
 export function saveDraft(draft: Draft, before: Draft): void {
@@ -106,4 +114,5 @@ export function saveDraft(draft: Draft, before: Draft): void {
   save('look', lookStore.set);
   save('calendar', calendarStore.set);
   save('focus', saveFocusSettings);
+  save('notifications', notificationStore.set);
 }

@@ -37,8 +37,10 @@ export default function InboxPage() {
   // A sorted task leaves the list: the focus goes to its neighbour.
   const page = useRef<HTMLDivElement>(null);
   const focusNext = useFocusNext(page);
-  const move = (task: Task, place: Place, next: Task | undefined) => {
+  const leave = (next: Task | undefined) =>
     focusNext(...(next ? [`[data-sort='${next.id}']`] : []), 'h1');
+  const move = (task: Task, place: Place, next: Task | undefined) => {
+    leave(next);
     moveTask(task, place);
   };
   const listOf = (list: Task[]) => (
@@ -48,6 +50,7 @@ export default function InboxPage() {
       now={now}
       today={today}
       onMove={move}
+      onLeave={leave}
     />
   );
 

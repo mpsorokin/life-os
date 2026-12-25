@@ -140,6 +140,7 @@ export interface Habit {
   target: number; // 1 = plain checkbox
   unit: string | null;
   since: string;
+  remind?: string; // HH:MM on its days, while it is not done
 }
 
 export interface Exercise {

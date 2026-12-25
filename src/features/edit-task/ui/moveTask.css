@@ -1,0 +1,113 @@
+.move-task,
+.move-task > section {
+  display: grid;
+  gap: 12px;
+}
+
+.move-task {
+  gap: 16px;
+  margin-top: 6px;
+}
+
+.move-task > p:first-child span {
+  display: block;
+  margin-top: 2px;
+  color: var(--soft);
+  font-size: calc(14.5px * var(--text));
+}
+
+.move-task b {
+  overflow-wrap: anywhere;
+  font-weight: 560;
+}
+
+.move-task h3 {
+  margin: 0;
+  font-size: calc(15px * var(--text));
+  font-weight: 600;
+}
+
+.move-task :is([role='alert'], [role='status']) {
+  font-size: calc(15px * var(--text));
+}
+
+.move-task [role='alert'] {
+  color: var(--accent-ink);
+  font-weight: 560;
+}
+
+.move-task section .segment button {
+  flex: 1;
+  padding: 0 6px;
+}
+
+.move-options {
+  display: grid;
+  gap: 7px;
+}
+
+.move-options:empty {
+  display: none;
+}
+
+.move-options :is(button, .move-none) {
+  display: grid;
+  gap: 1px;
+  align-content: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 7px 14px;
+  border-radius: calc(14px * var(--round));
+  background: var(--tint);
+  text-align: left;
+}
+
+/* There is no room: nothing to press, only the reason */
+.move-options .move-none {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  color: var(--soft);
+}
+
+.move-options button:hover {
+  box-shadow: inset 0 0 0 1.5px var(--accent-ink);
+}
+
+.move-options span {
+  color: var(--menu-ink);
+  font-size: calc(14.5px * var(--text));
+  font-variant-numeric: tabular-nums;
+}
+
+.move-options .move-none span {
+  color: var(--soft);
+}
+
+.move-options em {
+  color: var(--accent-ink);
+  font-size: calc(14.5px * var(--text));
+  font-style: normal;
+  font-weight: 600;
+}
+
+.move-series {
+  display: grid;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.move-series dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 14px;
+  margin: 0;
+}
+
+.move-series dt {
+  color: var(--soft);
+}
+
+.move-series dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}

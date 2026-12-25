@@ -10,6 +10,7 @@ import {
   type CalendarEvent,
   type Draft,
   type EventKind,
+  type Planner,
   type Place,
   type Task,
 } from '@/entities/planner/index.ts';
@@ -57,6 +58,21 @@ export const newTask = (date: string | null, extra: Partial<TaskDraft> = {}) =>
 // Opens a task from the inbox with a day filled in. Nothing changes until Save.
 export const scheduleTask = (task: Task, day: string) =>
   editedTask.set({ ...task, date: day, someday: undefined });
+
+// Lengths to choose from
+export const LENGTHS = [15, 30, 45, 60, 75, 90, 120, 180, 240];
+
+/* Moving to another time */
+
+export interface MoveRequest {
+  id: string; // of the task, an occurrence of a repeat too
+  also?: (planner: Planner) => Planner; // goes into the same change and its undo
+  onMoved?: () => void;
+}
+
+export const movedTask = memoryValue<MoveRequest | null>(null);
+
+export const askToMove = (request: MoveRequest) => movedTask.set(request);
 
 /* Events, blocks and reminders */
 

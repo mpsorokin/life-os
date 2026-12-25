@@ -25,6 +25,9 @@ function splitId(id: string): { repeat: string; day: string } | null {
 
 export const isOccurrence = (task: Task) => splitId(task.id) !== null;
 
+// The day the rule gives to an occurrence, wherever it was moved since
+export const occurrenceDay = (id: string) => splitId(id)?.day ?? null;
+
 // The repeat a task belongs to
 export function repeatOf(planner: Planner, id: string | undefined) {
   const parts = id ? splitId(id) : null;

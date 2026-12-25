@@ -1,0 +1,81 @@
+/* Over the page, under the header and away from the message at the bottom */
+.reminders {
+  position: fixed;
+  top: 88px;
+  right: max(40px, env(safe-area-inset-right));
+  z-index: 20;
+  display: grid;
+  gap: 8px;
+  width: min(380px, calc(100vw - 28px));
+}
+
+.reminders[hidden] {
+  display: none;
+}
+
+.reminders article {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 12px;
+  padding: 14px 18px 6px;
+  border: 1.5px solid var(--accent-ink);
+  border-radius: calc(18px * var(--round));
+  background: var(--card);
+  box-shadow: 0 14px 40px #0003;
+}
+
+.reminders article > .icon {
+  margin-top: 3px;
+  color: var(--accent-ink);
+}
+
+.reminders p {
+  margin: 0;
+}
+
+.reminders b {
+  display: block;
+  overflow-wrap: anywhere;
+  font-weight: 560;
+  line-height: 1.25;
+}
+
+.reminders span {
+  display: block;
+  margin-top: 2px;
+  color: var(--soft);
+  font-size: calc(14.5px * var(--text));
+}
+
+.reminders article > div {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2;
+  gap: 0 18px;
+}
+
+.reminders button {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: calc(15px * var(--text));
+  font-weight: 500;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.reminders .reminders-all {
+  justify-self: end;
+  padding: 0 18px;
+  border-radius: 99px;
+  background: var(--card);
+  box-shadow: 0 8px 24px #0002;
+  text-decoration: none;
+}
+
+@media (max-width: 1000px) {
+  .reminders {
+    top: calc(76px + env(safe-area-inset-top));
+    right: 14px;
+  }
+}

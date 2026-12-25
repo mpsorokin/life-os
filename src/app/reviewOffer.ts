@@ -10,9 +10,9 @@ import {
 } from '@/entities/planner/index.ts';
 import { isDay, isRecord, storedValue, weekdayOf } from '@/shared/lib/index.ts';
 
-const EVENING = 18 * 60; // of Sunday, when the week is almost over
+export const EVENING = 18 * 60; // of Sunday, when the week is almost over
 
-interface Answer {
+export interface Answer {
   later: string | null; // the day it was put off on
   skipped: string | null; // Monday of the week not to be reviewed
 }

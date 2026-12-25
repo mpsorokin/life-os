@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, type ReactNode } from 'react';
 import {
   DirectionPicker,
   eventDay,
+  findTask,
   lengthLabel,
   minutesOf,
   projectChoices,
@@ -14,13 +15,16 @@ import {
 import {
   addDays,
   isNight,
+  isSame,
   useStoredValue,
   useToday,
 } from '@/shared/lib/index.ts';
-import { Dialog, FormActions, Segment } from '@/shared/ui/index.ts';
+import { Dialog, FormActions, Icon, Segment } from '@/shared/ui/index.ts';
 import {
+  askToMove,
   editedEvent,
   editedTask,
+  LENGTHS,
   newEvent,
   newTask,
   type Common,
@@ -50,8 +54,6 @@ const TITLES: Record<'task' | EventKind, [saved: string, fresh: string]> = {
   reminder: ['Reminder', 'New reminder'],
 };
 
-const LENGTHS = [15, 30, 45, 60, 75, 90, 120, 180, 240];
-
 const SCOPES = [
   ['one', 'Only this one'],
   ['later', 'This and later'],
@@ -72,6 +74,8 @@ function TaskFields({ draft, extra, onValue }: FieldsProps) {
   const form = useTaskForm(draft, planner, today, close);
   const { task, patch, kind, repeat, start } = form;
   const { minutes } = task;
+  // What is typed here would be lost, so the way out is there only before that.
+  const stored = draft.id ? findTask(planner, draft.id) : undefined;
   const projects = projectChoices(planner, task.project);
   useEffect(() => {
     const { title, dir, project, date, time, night } = task;
@@ -115,6 +119,19 @@ function TaskFields({ draft, extra, onValue }: FieldsProps) {
         </fieldset>
       )}
       <WhenFields form={form} today={today} />
+      {stored && !stored.done && isSame(task, draft) && (
+        <button
+          type="button"
+          className="add"
+          onClick={() => {
+            close();
+            askToMove({ id: stored.id });
+          }}
+        >
+          <Icon name="calendar-clock" />
+          Find another time
+        </button>
+      )}
       <label>
         How long it takes
         <select

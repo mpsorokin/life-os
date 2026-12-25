@@ -307,6 +307,7 @@ const HABIT: Fields<Habit> = {
   target: from1to(1_000_000),
   unit: orNull(isText),
   since: day,
+  remind: maybe(isTime),
 };
 const WORKOUT: Fields<Workout> = {
   id,

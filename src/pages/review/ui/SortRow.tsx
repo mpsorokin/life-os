@@ -10,7 +10,7 @@ import {
   type ReviewRow,
   type Task,
 } from '@/entities/planner/index.ts';
-import { editTask, whenLabel } from '@/features/edit-task/index.ts';
+import { editTask, MoveButton, whenLabel } from '@/features/edit-task/index.ts';
 import { longDate, shortDate } from '@/shared/lib/index.ts';
 import { color } from '@/shared/ui/index.ts';
 import { TARGETS } from '../model/labels.ts';
@@ -106,6 +106,13 @@ export default function SortRow(props: Props) {
             min={today}
             value={choice?.date ?? ''}
             onChange={(event) => choose('day', event.target.value)}
+          />
+        )}
+        {/* Moves at once, so a choice made before has nothing to do. */}
+        {task && (
+          <MoveButton
+            task={task}
+            also={(p) => chooseFor(p, review.id, [id], null)}
           />
         )}
       </div>

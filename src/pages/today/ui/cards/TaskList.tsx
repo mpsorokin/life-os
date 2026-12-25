@@ -1,5 +1,5 @@
 import type { CalendarEvent, Planner, Task } from '@/entities/planner/index.ts';
-import { EventItem, TaskItem } from '@/features/edit-task/index.ts';
+import { EventItem, MoveButton, TaskItem } from '@/features/edit-task/index.ts';
 import { TimerButton } from '@/features/track-time/index.ts';
 
 interface Props {
@@ -26,7 +26,12 @@ export default function TaskList({ planner, tasks, now, events }: Props) {
           planner={planner}
           task={task}
           now={now}
-          action={<TimerButton planner={planner} task={task} />}
+          action={
+            <>
+              <MoveButton task={task} />
+              <TimerButton planner={planner} task={task} />
+            </>
+          }
         />
       ))}
     </ul>

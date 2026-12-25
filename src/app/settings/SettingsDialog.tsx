@@ -12,6 +12,7 @@ import {
   type SectionProps,
 } from './draft.ts';
 import FocusSection from './FocusSection.tsx';
+import NotificationsSection from './NotificationsSection.tsx';
 import ProfileSection from './ProfileSection.tsx';
 import { SECTION_IDS, SETTINGS, type SectionId } from './sections.ts';
 import ShortcutsSection from './ShortcutsSection.tsx';
@@ -22,6 +23,7 @@ const FORMS = {
   appearance: AppearanceSection,
   calendar: CalendarSection,
   focus: FocusSection,
+  notifications: NotificationsSection,
 };
 const PAGES = {
   shortcuts: ShortcutsSection,

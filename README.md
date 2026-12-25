@@ -1,6 +1,6 @@
 # life-os
 
-Planner 2027: a personal planner for the day, the week and the year. Tasks, habits, weight, workouts, skills and goals can be added, changed and removed. There are no reminders or sync yet, see `docs/PLAN.md`.
+Planner 2027: a personal planner for the day, the week and the year. Tasks, habits, weight, workouts, skills and goals can be added, changed and removed. Reminders work while the planner is open. There is no sync yet, and nothing reaches a closed app, see `docs/PLAN.md`.
 
 On first launch the app shows a made-up example. "Start fresh" removes its tasks, marks, weight, workouts and goals, and keeps the habits and the roadmaps as a starting point.
 
@@ -50,13 +50,33 @@ A task is planned for a day (with or without a time), for a whole week, or waits
 
 - **Event:** a meeting with a start and an end, on real dates. Nothing moves it but its own form: it is not dragged, and "Move apart" moves the task next to it.
 - **Block:** time kept for a project or for rest. Tasks inside it take no extra time, and the block shows how much of it they fill.
-- **Reminder:** a mark at a moment. It takes no time and sends no notification yet.
+- **Reminder:** a mark at a moment. It takes no time and reminds of itself if reminders are on, see below.
 
 **Free time** is a card of Today with the windows that hold nothing yet, inside the hours for plans from the settings. Tasks without an hour are named apart. A window lists the open tasks that fit it, from the day, the week and the inbox. A task without an estimate gets one together with its place. If the window has been taken meanwhile, nothing changes and the new windows are offered.
 
 **How full a day is:** the time taken and the estimates of tasks without an hour, over the hours for plans. 9 hours in a day of 8 are 112.5%, 1 hour over. What overlaps is counted once. Tasks and events outside those hours, and tasks of the week, are named apart.
 
 **A day may end after midnight.** With 3:00 in the settings, at 0:30 Today still shows the plan of the evening, and its line goes on with the date of the next day. A task at 01:00 belongs to the evening before. Events and deadlines keep their real dates.
+
+## Moving a task
+
+The calendar button on a task, or **Find another time** in its form, opens the ways to move it, each with its exact day and time: later today, tomorrow morning or evening, this weekend, next week, Someday. It works on Today, in the inbox, the planner and the weekly review, and without a network.
+
+- **Next available** lists up to three free windows of the next 7 days, or of four weeks, and says why. A part of the day can be put first. The windows follow the length of the task, the hours for plans, the pause around plans and the deadline. With working hours in the settings, a task of a project looks in them and any other one outside them, and this can be changed.
+- **The deadline never moves by itself.** If no window is left before it, that is said, with what can be done. A place after the deadline is marked.
+- **A repeat** moves alone. "This and later" shows the next days of the series before and after the move first.
+- If the window was taken meanwhile, nothing changes. Undo takes the move back.
+
+## Reminders
+
+**Settings, Notifications** turns them on. They come while the planner is open, in front or in the background: on the page as a card, and as a notification of the system if the page is hidden and this device allows it. A closed planner stays silent until there is a server.
+
+- **What:** events and reminders of the calendar, tasks with an hour, deadlines, habits with a time (set in the form of the habit, on its days, until it is done), the end of a focus session, the weekly review. Each can be turned off.
+- **When:** some minutes before an event or a deadline. A deadline without an hour has a time of its own. What was missed while the planner was closed is shown on return, if it is still of use.
+- **Quiet hours** may go past midnight. What falls into them waits for their end or is skipped.
+- Notifications of the system can hide what they are about. A press opens the entry. The test button says that the system took the notification, not that it was shown.
+
+A reminder follows its entry: a task that was moved reminds at the new time, a finished one does not remind at all.
 
 ## Templates and Start my day
 

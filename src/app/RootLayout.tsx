@@ -6,12 +6,13 @@ import ExampleNotice from '@/app/ExampleNotice.tsx';
 import MainNav from '@/app/MainNav.tsx';
 import Recovery from '@/app/Recovery.tsx';
 import QuickAdd from '@/app/QuickAdd.tsx';
+import Reminders from '@/app/reminders/Reminders.tsx';
 import ReviewNotice from '@/app/ReviewNotice.tsx';
 import SearchButton from '@/app/SearchButton.tsx';
 import UnsavedNotice from '@/app/UnsavedNotice.tsx';
 import { usePlannerProblem } from '@/entities/planner/index.ts';
 import { HabitEditor } from '@/features/edit-habit/index.ts';
-import { TaskEditor } from '@/features/edit-task/index.ts';
+import { MoveTask, TaskEditor } from '@/features/edit-task/index.ts';
 import { FocusWatcher } from '@/features/focus-timer/index.ts';
 import { TaskTime, TimerBar } from '@/features/track-time/index.ts';
 import { formatsStore, useStoredValue } from '@/shared/lib/index.ts';
@@ -48,7 +49,9 @@ export default function RootLayout() {
           <Outlet />
         </main>
         <TaskEditor extra={(task) => <TaskTime task={task} />} />
+        <MoveTask />
         <HabitEditor />
+        <Reminders />
       </Fragment>
       <FocusWatcher />
       <Toast />

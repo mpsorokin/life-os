@@ -1,5 +1,9 @@
 import type { Place, Planner, Task } from '@/entities/planner/index.ts';
-import { scheduleTask, TaskItem } from '@/features/edit-task/index.ts';
+import {
+  MoveButton,
+  scheduleTask,
+  TaskItem,
+} from '@/features/edit-task/index.ts';
 import { TimerButton } from '@/features/track-time/index.ts';
 import { dayAndMonth, mondayOf } from '@/shared/lib/index.ts';
 
@@ -10,23 +14,29 @@ interface Props {
   today: string;
   // `next` is the task that takes its place in the list
   onMove: (task: Task, place: Place, next: Task | undefined) => void;
+  onLeave: (next: Task | undefined) => void; // it is about to be moved elsewhere
 }
 
 // Tasks with buttons that sort them out in one press
 export default function InboxList(props: Props) {
-  const { planner, tasks, now, today, onMove } = props;
+  const { planner, tasks, now, today, onMove, onLeave } = props;
   return (
     <ul className="inbox-list">
       {tasks.map((task, i) => {
-        const move = (place: Place) =>
-          onMove(task, place, tasks[i + 1] ?? tasks[i - 1]);
+        const next = tasks[i + 1] ?? tasks[i - 1];
+        const move = (place: Place) => onMove(task, place, next);
         return (
           <TaskItem
             key={task.id}
             planner={planner}
             task={task}
             now={now}
-            action={<TimerButton planner={planner} task={task} />}
+            action={
+              <>
+                <MoveButton task={task} onMoved={() => onLeave(next)} />
+                <TimerButton planner={planner} task={task} />
+              </>
+            }
             below={
               <>
                 <button

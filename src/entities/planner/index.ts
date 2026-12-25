@@ -32,10 +32,12 @@ export {
   endRepeat,
   findTask,
   MAX_EVERY,
+  occurrenceDay,
   repeatOf,
   repeatTask,
   ruleLabel,
 } from './model/tasks/repeats.ts';
+export * from './model/tasks/reschedule.ts';
 export * from './model/tasks/schedule.ts';
 export * from './model/tasks/steps.ts';
 export { searchPlanner, type Found } from './model/search.ts';

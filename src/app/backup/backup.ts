@@ -1,5 +1,6 @@
 // The backup file: what goes into it and how it is read back. A new part of the
 // data has to be added here, or named in LEFT_OUT (backup.test.ts checks it).
+import { deliveredStore } from '@/app/reminders/device.ts';
 import { offerStore } from '@/app/reviewOffer.ts';
 import {
   draftFrom,
@@ -68,6 +69,7 @@ export const lastExportStore = storedValue<number | null>('lastExport', (raw) =>
 // Belongs to this browser and not to the user's data
 export const LEFT_OUT = [
   ...PLAN_MARKS,
+  deliveredStore.key,
   'installDismissed',
   lastExportStore.key,
   'restoring',

@@ -89,6 +89,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // What a press on a notification does
+        importScripts: ['notifications-sw.js'],
         // The open page is under service worker control at once,
         // so it works offline right after the first visit.
         clientsClaim: true,

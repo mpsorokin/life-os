@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { notificationStore } from '@/entities/account/index.ts';
 import {
   ColorPicker,
   removeHabit,
@@ -12,6 +13,7 @@ import { editedHabit, type HabitDraft } from '../model.ts';
 const close = () => editedHabit.set(null);
 
 function HabitForm({ draft }: { draft: HabitDraft }) {
+  const reminders = useStoredValue(notificationStore);
   const [target, setTarget] = useState(String(draft.target));
   const count = Math.min(99, Math.max(1, Math.round(Number(target)) || 1));
   const editor = useEditor(draft, {
@@ -70,6 +72,24 @@ function HabitForm({ draft }: { draft: HabitDraft }) {
           onChange={(days) => patch({ days })}
         />
       </fieldset>
+      <label>
+        Remind at, if not done yet
+        <input
+          type="time"
+          value={habit.remind ?? ''}
+          onChange={(event) =>
+            patch({ remind: event.target.value || undefined })
+          }
+        />
+      </label>
+      {habit.remind && !reminders.on && (
+        <p className="muted">Reminders are off now: Settings, Notifications.</p>
+      )}
+      {habit.remind && reminders.on && !reminders.habits && (
+        <p className="muted">
+          Reminders of habits are off now: Settings, Notifications.
+        </p>
+      )}
       <ColorPicker value={habit.color} onChange={(color) => patch({ color })} />
       <FormActions ready={editor.ready} onRemove={editor.remove} />
     </form>
