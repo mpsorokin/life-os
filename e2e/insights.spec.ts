@@ -152,7 +152,8 @@ test('an entry is corrected in Work and Back keeps the report', async ({
     .getByRole('link', { name: /Rota work/ })
     .click();
   await expect(page).toHaveURL(/work\/time/);
-  await expect(page.getByRole('dialog')).toBeVisible();
+  // By name: the report and its own dialog stay for a moment after the address.
+  await expect(page.getByRole('dialog', { name: 'Time entry' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.goBack();
@@ -165,6 +166,37 @@ test('an entry is corrected in Work and Back keeps the report', async ({
   await page.keyboard.press('Escape');
   await button(page, 'Reset filters').click();
   await expect(region(page, 'Time spent')).toContainText('1 h 45 min');
+});
+
+test('a report that is being left does not write over the next address', async ({
+  page,
+}) => {
+  await seed(page);
+  await page.goto('/insights?period=week&group=time');
+  await button(page, 'Clinic').click();
+  const report = page.getByRole('dialog', { name: 'Clinic' });
+  await expect(report).toBeVisible();
+  // Closes the old dialog after the address has changed and before the new page
+  // is drawn, as a quick Escape does.
+  await page.evaluate(() => {
+    const push = history.pushState.bind(history);
+    history.pushState = (...args) => {
+      push(...args);
+      queueMicrotask(() =>
+        document
+          .querySelector<HTMLElement>('dialog [aria-label="Close"]')
+          ?.click(),
+      );
+    };
+  });
+  await report.getByRole('link', { name: /Rota work/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Time entry' })).toBeVisible();
+  await expect(page).toHaveURL(/work\/time\?.*entry=own-Rota/);
+
+  // The page also opens with a slash at the end, and its filters work there.
+  await page.goto('/insights/?period=week');
+  await group(page, 'Time').click();
+  await expect(page).toHaveURL(/group=time/);
 });
 
 test('overlapping entries are named before the net time', async ({ page }) => {

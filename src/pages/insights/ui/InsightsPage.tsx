@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router';
+import { useHref, useLocation, useSearchParams } from 'react-router';
 import { profileStore } from '@/entities/account/index.ts';
 import {
   DIRECTIONS,
@@ -38,6 +38,7 @@ export default function InsightsPage() {
   const planner = usePlanner(today);
   const { units } = useStoredValue(profileStore);
   const [params, setParams] = useSearchParams();
+  const own = useHref(useLocation().pathname);
   const history = useHistory(planner);
 
   const query = readQuery(params, today);
@@ -48,7 +49,10 @@ export default function InsightsPage() {
   const View = VIEWS[query.group];
   const groupName = GROUPS.find(([id]) => id === query.group)?.[1];
 
-  const change = (patch: Record<string, string | null>) =>
+  const change = (patch: Record<string, string | null>) => {
+    // The address changes a moment before the next page is drawn. The filters of a
+    // report that is being left do not belong there.
+    if (window.location.pathname !== own) return;
     void setParams(
       (before) => {
         const next = new URLSearchParams(before);
@@ -59,6 +63,7 @@ export default function InsightsPage() {
       },
       { replace: true, preventScrollReset: true },
     );
+  };
 
   const changes = history ?? [];
   const since = changes.reduce<string | null>(
