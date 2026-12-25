@@ -10,15 +10,16 @@ import {
   nextTraining,
   reviewWeek,
   trainingsOn,
-  weightAverage,
+  weightWeek,
   workoutsInWeek,
 } from '@/entities/planner/index.ts';
 import {
   formatWeight,
   profileStore,
-  weightLabel,
+  weightChange,
 } from '@/entities/account/index.ts';
 import { editTask, newTask, whenLabel } from '@/features/edit-task/index.ts';
+import { WeightForm } from '@/features/record-weight/index.ts';
 import {
   StartTraining,
   trainingWhen,
@@ -185,14 +186,11 @@ export function GymWeek({ planner, day, today }: CardProps) {
   );
 }
 
-export function WeightTrend({ planner, today }: CardProps) {
+// Counts up to today whatever day is open, so only the page of today takes a weight.
+export function WeightTrend({ planner, day, today }: CardProps) {
   const { units } = useStoredValue(profileStore);
-  const average = weightAverage(planner, today);
-  const before = weightAverage(planner, addDays(today, -7));
-  const count = Array.from({ length: 7 }, (_, i) => addDays(today, -i)).filter(
-    (day) => planner.weights[day] !== undefined,
-  ).length;
-  const change = average !== null && before !== null ? average - before : null;
+  const { average, count } = weightWeek(planner, today);
+  const before = weightWeek(planner, addDays(today, -7)).average;
   return (
     <section className="card" aria-label="Weight trend">
       <div className="card-top">
@@ -206,17 +204,24 @@ export function WeightTrend({ planner, today }: CardProps) {
       <p className="muted">
         {[
           count > 0 ? counted(count, 'measurement') : 'No measurements',
-          change !== null &&
-            `${change < 0 ? 'down' : 'up'} ${weightLabel(Math.abs(change), units)} in a week`,
+          average !== null &&
+            before !== null &&
+            `${weightChange(average, before, units)} from the 7 days before`,
         ]
           .filter(Boolean)
-          .join(', ')}
+          .join('. ')}
       </p>
+      {day === today && (
+        <WeightForm
+          key={`${today}:${units}`}
+          day={today}
+          saved={planner.weights[today]}
+          units={units}
+        />
+      )}
       <Link className="add" to={PATHS.weight}>
         <Icon name="scale" />
-        {planner.weights[today] === undefined
-          ? 'Add a measurement'
-          : 'Open the chart'}
+        Open the chart
       </Link>
     </section>
   );

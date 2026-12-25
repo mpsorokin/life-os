@@ -1,4 +1,9 @@
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import {
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
 import { color, shareStyle } from './color.ts';
 import './charts.css';
 
@@ -7,7 +12,7 @@ import './charts.css';
 interface TableProps {
   label: string;
   head: string[];
-  rows: (string | number)[][]; // the first cell is the name of the row
+  rows: [name: string | number, ...cells: ReactNode[]][]; // each has its own name
 }
 
 export function DataTable({ label, head, rows }: TableProps) {
@@ -164,5 +169,84 @@ export function Bars({ label, bars }: { label: string; bars: Bar[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/* A line with dots */
+
+export interface LinePoint {
+  id: string;
+  name: string; // of the first and the last one, under the chart
+  line: number | null; // null: a gap
+  dot?: number;
+  text: ReactNode; // read out above the chart
+}
+
+interface LineProps {
+  label: string;
+  points: LinePoint[];
+  margin: number; // above and below, so equal values have a height too
+  scale: (value: number) => string;
+  children: ReactNode; // the legend
+}
+
+const MANY = 120; // more dots than this are drawn small
+
+export function LineChart(props: LineProps) {
+  const { points, margin, scale } = props;
+  const [at, setAt] = useState<number | null>(null);
+  const all = points.flatMap(({ line, dot }) =>
+    [line, dot].filter((value) => typeof value === 'number'),
+  );
+  const [least, most] = [Math.min(...all), Math.max(...all)];
+  const [low, high] = [least - margin, most + margin];
+  const x = (i: number) =>
+    points.length > 1 ? (i / (points.length - 1)) * 100 : 50;
+  const y = (value: number) => ((high - value) / (high - low)) * 100;
+  const path = points
+    .map(({ line }, i) =>
+      line === null
+        ? ''
+        : `${typeof points[i - 1]?.line === 'number' ? 'L' : 'M'}${x(i)} ${y(line)}`,
+    )
+    .join('');
+  const follow = (event: PointerEvent<HTMLDivElement>) => {
+    const { left, width } = event.currentTarget.getBoundingClientRect();
+    const share = Math.min(Math.max((event.clientX - left) / width, 0), 1);
+    setAt(Math.round(share * (points.length - 1)));
+  };
+  const pointed = at === null ? undefined : points[at];
+  return (
+    <div className="line-chart">
+      <div className="columns-top">
+        {pointed ? <p>{pointed.text}</p> : props.children}
+      </div>
+      <div
+        className="line-plot"
+        data-many={points.length > MANY || undefined}
+        role="img"
+        aria-label={`${props.label}, from ${scale(least)} to ${scale(most)}`}
+        onPointerMove={follow}
+        onPointerDown={follow}
+        onPointerLeave={() => setAt(null)}
+      >
+        <span className="columns-most">{scale(high)}</span>
+        <span className="columns-most line-low">{scale(low)}</span>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+          <path d={path} />
+        </svg>
+        {points.map(
+          ({ id, dot }, i) =>
+            dot !== undefined && (
+              <i key={id} style={{ left: `${x(i)}%`, top: `${y(dot)}%` }} />
+            ),
+        )}
+        {pointed && at !== null && <u style={{ left: `${x(at)}%` }} />}
+      </div>
+      <p className="line-ends">
+        <span>{points[0]?.name}</span>
+        <span>{points.at(-1)?.name}</span>
+      </p>
+    </div>
   );
 }

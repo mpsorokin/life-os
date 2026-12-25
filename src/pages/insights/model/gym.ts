@@ -14,8 +14,8 @@ import {
   type PerformedSet,
   type Planner,
 } from '@/entities/planner/index.ts';
-import { daysBetween, mondayOf } from '@/shared/lib/index.ts';
-import { bucketsOf, eachDay, isIn, type Period, type Range } from './period.ts';
+import { daysBetween, eachDay, mondayOf } from '@/shared/lib/index.ts';
+import { bucketsOf, isIn, type Period, type Range } from './period.ts';
 
 /* Exercises */
 

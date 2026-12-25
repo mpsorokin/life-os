@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 
 interface Props {
+  id?: string;
   label: string;
   className: string;
   value: number | null;
@@ -26,6 +27,7 @@ export function NumberInput(props: Props) {
   return (
     <>
       <input
+        id={props.id}
         className={props.className}
         inputMode={props.inputMode}
         autoComplete="off"

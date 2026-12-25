@@ -15,6 +15,7 @@ export {
   takenName,
   tidyName,
 } from './model/growth/catalogue.ts';
+export * from './model/growth/bodyWeight.ts';
 export * from './model/growth/countdowns.ts';
 export * from './model/tasks/events.ts';
 export * from './model/growth/exercises.ts';

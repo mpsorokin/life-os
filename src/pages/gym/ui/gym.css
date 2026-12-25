@@ -80,6 +80,15 @@
   letter-spacing: -0.06em;
 }
 
+.gym-goal .add {
+  margin-top: 10px;
+  color: #ffffffd9;
+}
+
+.gym-goal .add:hover {
+  color: #fff;
+}
+
 .gym-days {
   display: flex;
   gap: 5px;

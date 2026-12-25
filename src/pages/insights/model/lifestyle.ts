@@ -2,11 +2,11 @@
 import {
   habitShare,
   habitsOn,
-  weightAverage,
+  weighings,
   type Planner,
 } from '@/entities/planner/index.ts';
-import { addDays, mondayOf } from '@/shared/lib/index.ts';
-import { eachDay, isIn, type Range } from './period.ts';
+import { addDays, eachDay, mondayOf } from '@/shared/lib/index.ts';
+import { isIn, type Range } from './period.ts';
 
 export const workoutDays = (planner: Planner, range: Range) =>
   new Set(
@@ -15,15 +15,9 @@ export const workoutDays = (planner: Planner, range: Range) =>
       .map(({ date }) => date),
   ).size;
 
-export const weightsIn = (planner: Planner, range: Range) =>
-  Object.entries(planner.weights)
-    .filter(([day]) => isIn(range, day))
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([day, kg]) => ({ day, kg }));
-
 // The mean of what was measured, null: nothing was
 export function meanWeight(planner: Planner, range: Range): number | null {
-  const weights = weightsIn(planner, range);
+  const weights = weighings(planner, range);
   return weights.length === 0
     ? null
     : weights.reduce((sum, { kg }) => sum + kg, 0) / weights.length;
@@ -80,16 +74,3 @@ export const fourWeeks = (planner: Planner, to: string): WeekRow[] =>
       habits: habitsShare(habitRows(planner, range)),
     };
   });
-
-export interface WeightPoint {
-  day: string;
-  kg: number | undefined; // measured on that day
-  average: number | null; // over the 7 days up to it
-}
-
-export const weightLine = (planner: Planner, range: Range): WeightPoint[] =>
-  eachDay(range).map((day) => ({
-    day,
-    kg: planner.weights[day],
-    average: weightAverage(planner, day),
-  }));

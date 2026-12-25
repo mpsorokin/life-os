@@ -1,8 +1,14 @@
 import { weightLabel } from '@/entities/account/index.ts';
-import { bestSet, percentOf } from '@/entities/planner/index.ts';
+import {
+  bestSet,
+  percentOf,
+  weighings,
+  weightLine,
+} from '@/entities/planner/index.ts';
 import { PATHS, pathTo } from '@/shared/config/index.ts';
 import { counted } from '@/shared/lib/index.ts';
 import { AsTable, Bars, DataTable } from '@/shared/ui/index.ts';
+import { WeightChart } from '@/widgets/weight-chart/index.ts';
 import { fits } from '../model/areas.ts';
 import { against, pointsLabel, type Fact } from '../model/facts.ts';
 import {
@@ -10,14 +16,11 @@ import {
   habitRows,
   habitsShare,
   meanWeight,
-  weightLine,
-  weightsIn,
   workoutDays,
 } from '../model/lifestyle.ts';
 import { isIn, rangeLabel } from '../model/period.ts';
 import Facts from './Facts.tsx';
 import Gym from './Gym.tsx';
-import WeightChart from './WeightChart.tsx';
 import type { GroupProps } from './props.ts';
 
 const share = (value: number) => `${percentOf(value)}%`;
@@ -30,7 +33,7 @@ export default function Lifestyle(props: GroupProps) {
   const workouts = planner.workouts.filter(
     ({ done, date }) => done && isIn(period, date),
   );
-  const weights = weightsIn(planner, period);
+  const weights = weighings(planner, period);
   const mean = meanWeight(planner, period);
   const habits = habitRows(planner, period);
   const marked = habitsShare(habits);
@@ -80,7 +83,7 @@ export default function Lifestyle(props: GroupProps) {
         day,
         title: kilos(kg),
         note: 'Measured',
-        to: PATHS.weight,
+        to: pathTo.weight(day),
       })),
     },
     {

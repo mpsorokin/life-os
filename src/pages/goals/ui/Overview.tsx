@@ -1,6 +1,11 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router';
-import { goalYear, nextColor, usePlanner } from '@/entities/planner/index.ts';
+import { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router';
+import {
+  goalYear,
+  lastWeighing,
+  nextColor,
+  usePlanner,
+} from '@/entities/planner/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
 import { useToday } from '@/shared/lib/index.ts';
 import { Icon, PageHead, Segment } from '@/shared/ui/index.ts';
@@ -13,7 +18,34 @@ export default function Overview() {
   const planner = usePlanner(today);
   const navigate = useNavigate();
   const [year, setYear] = useState(() => goalYear(today));
-  const [edited, setEdited] = useState<GoalDraft | null>(null);
+  const newGoal = (): GoalDraft => ({
+    year,
+    title: '',
+    why: '',
+    color: nextColor(planner.goals.length),
+    steps: [],
+  });
+  // ?new=weight opens a goal by the weight. The page takes it out of the address, so a
+  // reload does not open it again.
+  const [params, setParams] = useSearchParams();
+  const asked = params.get('new');
+  const [edited, setEdited] = useState<GoalDraft | null>(() =>
+    asked === 'weight'
+      ? {
+          ...newGoal(),
+          progress: {
+            kind: 'value',
+            source: 'weight',
+            start: lastWeighing(planner)?.kg ?? NaN,
+            target: NaN,
+            unit: '',
+          },
+        }
+      : null,
+  );
+  useEffect(() => {
+    if (asked !== null) void setParams({}, { replace: true });
+  }, [asked, setParams]);
   const goals = planner.goals.filter(
     (goal) => goal.year === year && !goal.completed,
   );
@@ -56,15 +88,7 @@ export default function Overview() {
         <button
           type="button"
           className="btn"
-          onClick={() =>
-            setEdited({
-              year,
-              title: '',
-              why: '',
-              color: nextColor(planner.goals.length),
-              steps: [],
-            })
-          }
+          onClick={() => setEdited(newGoal())}
         >
           Add goal
         </button>

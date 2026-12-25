@@ -5,6 +5,7 @@ import {
   dayAndMonth,
   dayAndMonthShort,
   daysBetween,
+  eachDay,
   fullDate,
   mondayOf,
   monthName,
@@ -39,9 +40,6 @@ export const daysIn = ({ from, to }: Range) =>
 
 export const isIn = ({ from, to }: Range, day: string) =>
   day >= from && day <= to;
-
-export const eachDay = (range: Range) =>
-  Array.from({ length: daysIn(range) }, (_, i) => addDays(range.from, i));
 
 const yearStart = (day: string, offset = 0) =>
   `${Number(day.slice(0, 4)) + offset}-01-01`;

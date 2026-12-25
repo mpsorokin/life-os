@@ -14,6 +14,7 @@ export const PATHS = {
   time: '/work/time',
   invoices: '/work/invoices',
   goals: '/goals',
+  newWeightGoal: '/goals?new=weight',
   roadmaps: '/goals/roadmaps',
   milestones: '/goals/milestones',
   completedGoals: '/goals/completed',
@@ -50,6 +51,8 @@ export const pathTo = {
     `${PATHS.goals}/${id}${show === undefined ? '' : `?show=${show}`}`,
   tree: (id: string) => `${PATHS.roadmaps}?tree=${id}`,
   skill: (id: string) => `${PATHS.roadmaps}?skill=${id}`,
+  // Opens the weight of that day to write down or correct
+  weight: (day: string) => `${PATHS.weight}?day=${day}`,
   workout: (id: string) => `${PATHS.gym}?workout=${id}`,
   // The id may be made of a name in any language.
   exercise: (id: string) =>

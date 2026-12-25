@@ -82,6 +82,10 @@ The progress of an exercise comes after its last results: the switch, three best
 
 A template of a workout is a white card like that of a day: the name, how much is in it and when it was used, the first exercises with their targets, then Start as the filled button. While a workout is unfinished there is no Start, and one card above them all has Resume. In the editor every set is a row with the target reps and weight, and an exercise has two arrows for its place. A superset moves as a whole. An archived exercise says so in words and offers to replace it.
 
+## Weight
+
+On the left the day to write down with its field, the last measurement in one line, the average in large thin digits and the goal; on the right the chart and the list under one switch of the period. On a phone the left column comes first. The heading of the form is Today or the date that is being corrected, and Back to today stands under it. Every number says which days it is of. A change is written in words, never in green or red. Edit is a pencil at the end of a row, and on a phone the row stays whole without scrolling. The weight card of Today has the same field, but only on the page of today.
+
 ## Import of the gym history
 
 A dialog over the settings, like a restore, but wider. The numbers come first: to add, already here, left out. Files with errors stand above them in an outline of the accent colour, and nothing can be added until each is left out. What has to be decided is a row with the day on the left and a switch on the right, and what stands there at first never replaces anything. Each exercise has two lists under its name, one below the other on a phone. The main button says how much it adds. Imported weights that are not clear say so in words next to the sets, never by colour alone.

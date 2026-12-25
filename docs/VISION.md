@@ -40,7 +40,7 @@ The main difference from the planners it was modelled on: the parts are connecte
 | A clock for the workout, rest and supersets | The phone can be locked between the sets, and the length is right in the end |
 | Progress of an exercise, with the workout behind every number | Shows whether the training works, by results and not by awards |
 | Templates of workouts with a target for each set | A program is started again in one tap, and what was planned is not taken for what was done |
-| Weight: 7-day average | Daily jumps do not mislead |
+| Weight: 7-day average, old entries at hand | Daily jumps do not mislead, and a mistake is corrected on its own day |
 | Year: colour of the day, filter by habit | The whole year at a glance |
 
 ## Leaving out

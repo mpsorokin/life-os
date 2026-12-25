@@ -10,9 +10,7 @@ import {
   newWorkout,
   pastExercises,
   pastWorkouts,
-  setWeight,
   startWorkout,
-  weightAverage,
   type JournalFilter,
 } from './gym.ts';
 import { findSkill } from './skills.ts';
@@ -70,14 +68,6 @@ it('a task with a goal stays open without the result', () => {
     items: [itemOf('Pull-ups', 'Pull-ups', [6])],
   });
   expect(next.tasks.find((t) => t.id === 'd')?.done).toBe(false);
-});
-
-it('works out the average weight and removes an entry', () => {
-  const empty = { ...planner, weights: {} };
-  expect(weightAverage(empty, TODAY)).toBeNull();
-  const two = setWeight(setWeight(empty, TODAY, 80), '2026-12-20', 82);
-  expect(weightAverage(two, TODAY)).toBe(81);
-  expect(setWeight(two, TODAY, null).weights).toEqual({ '2026-12-20': 82 });
 });
 
 it('goes on with an unfinished workout, whatever the order of the list', () => {

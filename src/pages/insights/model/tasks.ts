@@ -13,6 +13,7 @@ import {
 import {
   addDays,
   DAY,
+  eachDay,
   momentAt,
   mondayOf,
   planDay,
@@ -20,7 +21,7 @@ import {
   weekdayOf,
 } from '@/shared/lib/index.ts';
 import { fits, ofTask, type Belongs, type Filter } from './areas.ts';
-import { daysIn, eachDay, isIn, type Range } from './period.ts';
+import { daysIn, isIn, type Range } from './period.ts';
 
 export interface PlannedTask {
   task: Task;

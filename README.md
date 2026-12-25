@@ -12,7 +12,7 @@ Data is stored only on the device, in this browser. Clearing the browser data de
 - **Planner**: the week by days, the week by hours, the month and the year, where every day is coloured by the share done. The selected day stays when the scale changes. Above the days stand the three results of the week. The inbox holds tasks without a day or a week.
 - **Work**: a kanban board, projects, time tracking and invoices.
 - **Goals**: goals with their progress and next step, roadmaps (skills that open one after another), milestones and completed goals.
-- **Lifestyle** tracks habits and body weight.
+- **Lifestyle** tracks habits and body weight, see below.
 - **Gym** has three pages: Journal with the workout log, the current session and the weekly training goal, Exercises with the catalogue, and Templates with the programs to train by.
 - **Reading** opens the library and reader.
 
@@ -122,6 +122,15 @@ If a task was changed after the choice, on another device or in another tab, it 
 Every number opens the entries it is made of and says how it is counted. "Not enough data" is not a zero: it means there is nothing to count from yet. Moves, moments of completion and earlier plans are known only since the history of changes began.
 
 **Planned and actual time.** The plan is what stood there when each week began, or right after a weekly review finished on that Monday. Tasks added later stand apart. Without a history it is named Current plan. The actual time is tracked time and workouts with a length. Focus inside tracked time shows how concentrated it was and adds no minutes. Each entry belongs to one area: its project, else the direction of its task, else Unassigned. Entries that overlap are named, so that they can be corrected in Work, Time.
+
+## Weight
+
+One value a day, in kilograms or pounds. It is written down on **Lifestyle, Weight** or on the weight card of Today.
+
+- **The numbers:** the last measurement with its day, the average of the last 7 days with how many of them were measured, and the same average 4 weeks before. A day without a measurement is left out and is never a zero. If both averages look the same, it says No change.
+- **An earlier day** is chosen by its date or with Edit in the list. The day stays in the address, so a reload does not turn yesterday into today. A day ahead is not taken. A change and a removal can be undone.
+- **The chart** shows 30 days, 6 weeks, 90 days or a year: the average as a line, measurements as dots. The list under it has the same numbers, and Show all adds those before the period.
+- **A goal** by the weight is shown with its share. It goes by the last measurement, not by the average. Without one, Set a target weight opens the form of a new goal.
 
 ## Goals
 

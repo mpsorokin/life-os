@@ -41,7 +41,7 @@ export default function Gym(props: GroupProps) {
     current: number | null,
     then: number | null | undefined,
     label: (n: number) => string = String,
-  ) => [
+  ): [string, ...string[]] => [
     name,
     current === null ? '–' : label(current),
     then === null || then === undefined ? '–' : label(then),

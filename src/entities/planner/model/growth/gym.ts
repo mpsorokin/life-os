@@ -1,5 +1,5 @@
-// Workouts and weight
-import { addDays, isSame, upsert, weekOf } from '@/shared/lib/index.ts';
+// Workouts
+import { isSame, upsert, weekOf } from '@/shared/lib/index.ts';
 import { findExercise, withExercises } from './catalogue.ts';
 import { bestSet, isProved, openResults } from './results.ts';
 import { clockFrom, tidyGroups, tidySession, withoutClock } from './session.ts';
@@ -278,26 +278,4 @@ export function finishWorkout(planner: Planner, workout: Workout): Planner {
       if (bestSet(item) >= reps) next = setStep(next, skill, step, true);
 
   return closeTask(planner, next, workout);
-}
-
-export function setWeight(
-  planner: Planner,
-  day: string,
-  kg: number | null,
-): Planner {
-  const weights = { ...planner.weights };
-  if (kg === null) delete weights[day];
-  else weights[day] = kg;
-  return { ...planner, weights };
-}
-
-// Average over the 7 days up to and including the given one
-export function weightAverage(planner: Planner, day: string): number | null {
-  const values = Array.from(
-    { length: 7 },
-    (_, i) => planner.weights[addDays(day, -i)],
-  ).filter((kg) => kg !== undefined);
-  return values.length > 0
-    ? values.reduce((sum, kg) => sum + kg, 0) / values.length
-    : null;
 }

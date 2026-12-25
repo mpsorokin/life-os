@@ -11,7 +11,12 @@ import {
 } from './calendar.ts';
 import { formatLoad, parseLoad } from './load.ts';
 import { DEFAULT_PROFILE, initialsOf, readProfile } from './profile.ts';
-import { formatWeight, parseWeight } from './weight.ts';
+import {
+  formatWeight,
+  parseWeight,
+  weightChange,
+  weightHint,
+} from './weight.ts';
 
 const THURSDAY = '2026-12-24';
 const work = {
@@ -63,6 +68,22 @@ describe('weight', () => {
       expect(formatWeight(parseWeight(text, 'lb') ?? 0, 'lb')).toBe(text);
     }
     expect(parseWeight('176.4', 'lb')).toBe(80.01);
+  });
+
+  it('tells a change by the numbers on the screen', () => {
+    expect(weightChange(80.1, 81, 'kg')).toBe('Down 0.9 kg');
+    expect(weightChange(81, 80.1, 'kg')).toBe('Up 0.9 kg');
+    expect(weightChange(80.01, 80.04, 'kg')).toBe('No change');
+    // 80.0 and 80.1 on the screen, though they are closer than that
+    expect(weightChange(80.04, 80.06, 'kg')).toBe('Down 0.1 kg');
+    expect(weightChange(80, 81, 'lb')).toBe('Down 2.2 lb');
+  });
+
+  it('names what the field takes, and takes it', () => {
+    expect(weightHint('kg')).toBe('A weight from 20 to 400 kg');
+    expect(weightHint('lb')).toBe('A weight from 44.1 to 881.8 lb');
+    for (const text of ['44.1', '881.8'])
+      expect(parseWeight(text, 'lb')).not.toBeNull();
   });
 });
 

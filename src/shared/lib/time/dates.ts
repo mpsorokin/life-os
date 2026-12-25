@@ -28,6 +28,12 @@ export function addDays(day: string, n: number): string {
 export const daysBetween = (from: string, to: string) =>
   Math.round((fromDay(to).getTime() - fromDay(from).getTime()) / 864e5);
 
+// Every day of a period, the last one too
+export const eachDay = ({ from, to }: { from: string; to: string }) =>
+  Array.from({ length: Math.max(0, daysBetween(from, to) + 1) }, (_, i) =>
+    addDays(from, i),
+  );
+
 // 1 = Monday, 7 = Sunday
 export const weekdayOf = (day: string) => ((fromDay(day).getDay() + 6) % 7) + 1;
 
@@ -118,6 +124,10 @@ export function dayAndMonthShort(day: string): string {
 // “24 December 2026” or “December 24, 2026”
 export const fullDate = (day: string) =>
   `${dayAndMonth(day)}${isDayFirst() ? '' : ','} ${day.slice(0, 4)}`;
+
+// “24 Dec 2026” or “Dec 24, 2026”
+export const fullDateShort = (day: string) =>
+  `${dayAndMonthShort(day)}${isDayFirst() ? '' : ','} ${day.slice(0, 4)}`;
 
 // “Thu, 24 December”
 export const shortDate = (day: string) =>

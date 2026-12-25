@@ -2,6 +2,7 @@
 import { weekOf } from '@/shared/lib/index.ts';
 import { isHabitDone, markOf } from '../planner.ts';
 import { sumMinutes } from '../work/time.ts';
+import { lastWeighing } from './bodyWeight.ts';
 import { ownParts, skillParts } from './goalParts.ts';
 import { isGoalActive } from './goals.ts';
 import type { Goal, GoalProgress, Planner, Task, TimeEntry } from '../types.ts';
@@ -98,10 +99,7 @@ export function currentValue(
   goal: Goal,
   source: 'records' | 'weight',
 ): number | null {
-  if (source === 'weight') {
-    const last = Object.keys(planner.weights).sort().at(-1);
-    return last === undefined ? null : (planner.weights[last] ?? null);
-  }
+  if (source === 'weight') return lastWeighing(planner)?.kg ?? null;
   return (
     (goal.records ?? []).reduce<{ date: string; value: number } | null>(
       (last, record) => (last && last.date > record.date ? last : record),
