@@ -3,10 +3,9 @@ import {
   PERIODS,
   type TodayCard,
 } from '@/entities/account/index.ts';
-import type { Planner } from '@/entities/planner/index.ts';
+import { openGoals, type Planner } from '@/entities/planner/index.ts';
 import { fullDate } from '@/shared/lib/index.ts';
 import { Icon, Segment } from '@/shared/ui/index.ts';
-import { openGoals } from '../model/cards.ts';
 import { editCountdown, newCountdown } from '../model/editedCountdown.ts';
 
 const PERIOD_NAMES = PERIODS.map((days) => [days, `${days} days`] as const);

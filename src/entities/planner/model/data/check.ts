@@ -30,11 +30,18 @@ import type {
   Project,
   Repeat,
   RepeatRule,
+  Review,
+  ReviewChoice,
+  ReviewItem,
+  ReviewOutcome,
+  ReviewPlan,
+  ReviewTask,
   Skill,
   Step,
   Task,
   TimeEntry,
   Tree,
+  WeekResult,
   Workout,
 } from '../types.ts';
 
@@ -301,6 +308,74 @@ const COUNTDOWN: Fields<Countdown> = {
   done: maybe(isBoolean),
 };
 
+const doneOf = shape<WeekResult['tasks']>({ done: amount, total: amount });
+const RESULT: Fields<WeekResult> = {
+  tasks: doneOf,
+  habits: doneOf,
+  focus: amount,
+  workouts: doneOf,
+  steps: orNull(count),
+  partial: maybe(isBoolean),
+};
+const REVIEW_TASK: Fields<ReviewTask> = {
+  id,
+  title: isText,
+  date: orNull(day),
+  done: isBoolean,
+  moved: maybe(isBoolean),
+};
+const CHOICE: Fields<ReviewChoice> = {
+  to: oneOf('next', 'day', 'inbox', 'someday', 'done', 'skip', 'leave'),
+  date: maybe(day),
+  seen: isText,
+};
+const PLAN: Fields<ReviewPlan> = {
+  id,
+  link: maybe(
+    shape<ReviewPlan['link'] & {}>({
+      kind: oneOf('goal', 'skill'),
+      owner: id,
+      step: id,
+    }),
+  ),
+  date: maybe(orNull(day)),
+};
+const items = listOf(shape<ReviewItem>({ title: isText, date: maybe(day) }));
+const OUTCOME: Fields<ReviewOutcome> = {
+  moved: items,
+  added: items,
+  inbox: items,
+  someday: items,
+  done: items,
+  closed: items,
+  skipped: items,
+  left: items,
+  pinned: items,
+  milestones: items,
+};
+const REVIEW: Fields<Review> = {
+  id: monday,
+  at: number,
+  step: oneOf('results', 'sort', 'next', 'finish'),
+  tasks: entries(REVIEW_TASK),
+  result: shape(RESULT),
+  before: shape(RESULT),
+  steps: listOf(id),
+  choices: mapOf(id, shape(CHOICE)),
+  plans: entries(PLAN),
+  top: maybe(listOf(id)),
+  milestones: mapOf(id, day),
+  helped: isText,
+  change: isText,
+  finished: maybe(
+    shape<Review['finished'] & {}>({
+      at: number,
+      next: monday,
+      outcome: shape(OUTCOME),
+    }),
+  ),
+};
+
 const topThree: Check = (value) =>
   listOf(id)(value) &&
   (value as string[]).length <= MAX_PRIORITIES &&
@@ -318,6 +393,7 @@ const LISTS = {
   time: ['Tracked time', TIME],
   invoices: ['Invoice', INVOICE],
   countdowns: ['Countdown', COUNTDOWN],
+  reviews: ['Weekly review', REVIEW],
 } satisfies Partial<Record<keyof Planner, [string, Record<string, Check>]>>;
 
 const REST: Fields<Omit<Planner, keyof typeof LISTS>> = {

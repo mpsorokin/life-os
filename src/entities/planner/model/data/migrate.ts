@@ -57,6 +57,7 @@ const LATER_LISTS = [
   'projects',
   'time',
   'invoices',
+  'reviews',
 ] as const;
 const LATER_RECORDS = ['priorities', 'notes'] as const;
 type Later = (typeof LATER_LISTS)[number] | (typeof LATER_RECORDS)[number];
@@ -98,7 +99,7 @@ export function damagedPart(raw: unknown, optional?: string[]): string | null {
 
 // Older data lacks goals and focus sessions (added in 0.4),
 // projects, tracked time and invoices (added in 0.5), repeats (added in 0.6),
-// countdowns, priorities and notes (added in 0.13).
+// countdowns, priorities and notes (added in 0.13), reviews (added in 0.16).
 const withNewParts = ({
   interview,
   ...planner
@@ -113,6 +114,7 @@ const withNewParts = ({
   projects: planner.projects ?? [],
   time: planner.time ?? [],
   invoices: planner.invoices ?? [],
+  reviews: planner.reviews ?? [],
 });
 
 const isCurrency = (currency: Currency) => CURRENCY_IDS.includes(currency);

@@ -91,6 +91,17 @@ export function hoursError(calendar: CalendarSettings): string | null {
     : 'The break has to be inside the working day.';
 }
 
+const DAY_LIMIT = 8 * 60;
+
+// How many minutes of tasks a day holds: the working day without the break, if
+// there is one in the settings
+export function dayLimit(calendar: CalendarSettings): number {
+  const { work, workFrom, workTo, breakFrom, breakTo } = calendar;
+  if (!work || hoursError(calendar)) return DAY_LIMIT;
+  const rest = breakFrom ? toMinutes(breakTo) - toMinutes(breakFrom) : 0;
+  return toMinutes(workTo) - toMinutes(workFrom) - rest;
+}
+
 // The parts of a day outside working hours, in minutes from midnight
 export function offHours(
   calendar: CalendarSettings,

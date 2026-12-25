@@ -5,7 +5,7 @@ import { isGoalActive } from '../growth/goals.ts';
 import { inboxTasks, saveTask, tasksOfWeek, tasksOn } from '../planner.ts';
 import { findTask } from './repeats.ts';
 import { placeTask } from './schedule.ts';
-import { linksTo, taskOfStep, type StepLink } from './steps.ts';
+import { stepItem, taskOfStep, type StepLink } from './steps.ts';
 import { statusOf } from '../growth/skills.ts';
 import type { Planner, Task } from '../types.ts';
 
@@ -120,25 +120,18 @@ export function pinStep(
 ): Planner {
   const known = taskOfStep(planner, link);
   if (known) return pinTask(planner, monday, known.id, instead);
-  const { kind, owner, step } = link;
-  const tree = planner.trees.find(({ skills }) =>
-    skills.some(({ id }) => id === owner),
-  );
-  const steps =
-    kind === 'goal'
-      ? planner.goals.find(({ id }) => id === owner)?.steps
-      : tree?.skills.find(({ id }) => id === owner)?.steps;
-  const text = steps?.find(({ id }) => id === step)?.text;
-  if (text === undefined) return planner;
+  const item = stepItem(planner, link);
+  if (!item) return planner;
+  const { title, dir, links } = item;
   const task: Task = {
     ...made,
-    title: text,
+    title,
     date: null,
     week: monday,
     time: null,
-    dir: (kind === 'skill' && tree?.dir) || 'life',
+    dir,
     done: false,
-    ...linksTo(link),
+    ...links,
   };
   const pinned = pinTask(saveTask(planner, task), monday, task.id, instead);
   // No place for it: no task either

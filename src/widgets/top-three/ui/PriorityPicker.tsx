@@ -1,9 +1,6 @@
 import { useState } from 'react';
 import {
-  changeWithUndo,
   MAX_PRIORITIES,
-  pinStep,
-  pinTask,
   prioritiesOf,
   priorityCandidates,
   weekOfTask,
@@ -11,29 +8,34 @@ import {
   type Planner,
 } from '@/entities/planner/index.ts';
 import { whenLabel } from '@/features/edit-task/index.ts';
-import { uid } from '@/shared/lib/index.ts';
 import { Dialog } from '@/shared/ui/index.ts';
+import './topThree.css';
 
 const SHOWN = 8; // in a group
+const THIS_WEEK = 'This week';
+
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 interface Props {
   planner: Planner;
   monday: string;
-  today: string;
+  week?: string; // what the week is called, “this week” if not set
+  // `instead` is the task that gives its place
+  onPick: (candidate: Candidate, instead?: string) => void;
   onClose: () => void;
 }
 
 // What happens to the task when it is chosen
-function hintOf(candidate: Candidate, monday: string): string {
+function hintOf(candidate: Candidate, monday: string, week: string): string {
   if (candidate.kind === 'step')
-    return `${candidate.of}. Makes a task for this week`;
+    return `${candidate.of}. Makes a task for ${week}`;
   const { task } = candidate;
   const when = whenLabel(task);
-  return weekOfTask(task) === monday ? when : `${when}. Moves to this week`;
+  return weekOfTask(task) === monday ? when : `${when}. Moves to ${week}`;
 }
 
-export default function PriorityPicker(props: Props) {
-  const { planner, monday, today, onClose } = props;
+export function PriorityPicker(props: Props) {
+  const { planner, monday, week = 'this week', onPick, onClose } = props;
   const [query, setQuery] = useState('');
   // Chosen while all three places are taken: one of them has to go.
   const [fourth, setFourth] = useState<Candidate | null>(null);
@@ -41,14 +43,7 @@ export default function PriorityPicker(props: Props) {
   const groups = priorityCandidates(planner, monday, query);
 
   const pin = (candidate: Candidate, instead?: string) => {
-    const made = { id: uid(), created: today };
-    changeWithUndo(
-      (p) =>
-        candidate.kind === 'task'
-          ? pinTask(p, monday, candidate.id, instead)
-          : pinStep(p, monday, candidate.link, made, instead),
-      `${candidate.title}: in the top three`,
-    );
+    onPick(candidate, instead);
     onClose();
   };
 
@@ -105,33 +100,36 @@ export default function PriorityPicker(props: Props) {
               : 'There are no open tasks yet. Add one with the quick entry.'}
           </p>
         )}
-        {groups.map(({ name, items }) => (
-          <section key={name} aria-label={name}>
-            <h3>{name}</h3>
-            <ul>
-              {items.slice(0, SHOWN).map((candidate) => (
-                <li key={`${candidate.kind}/${candidate.id}`}>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      pinned.length < MAX_PRIORITIES
-                        ? pin(candidate)
-                        : setFourth(candidate)
-                    }
-                  >
-                    <b>{candidate.title}</b>
-                    <span>{hintOf(candidate, monday)}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            {items.length > SHOWN && (
-              <p className="muted">
-                {items.length - SHOWN} more. Type a word to narrow it down.
-              </p>
-            )}
-          </section>
-        ))}
+        {groups.map(({ name: group, items }) => {
+          const name = group === THIS_WEEK ? capital(week) : group;
+          return (
+            <section key={name} aria-label={name}>
+              <h3>{name}</h3>
+              <ul>
+                {items.slice(0, SHOWN).map((candidate) => (
+                  <li key={`${candidate.kind}/${candidate.id}`}>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        pinned.length < MAX_PRIORITIES
+                          ? pin(candidate)
+                          : setFourth(candidate)
+                      }
+                    >
+                      <b>{candidate.title}</b>
+                      <span>{hintOf(candidate, monday, week)}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {items.length > SHOWN && (
+                <p className="muted">
+                  {items.length - SHOWN} more. Type a word to narrow it down.
+                </p>
+              )}
+            </section>
+          );
+        })}
       </div>
     </Dialog>
   );

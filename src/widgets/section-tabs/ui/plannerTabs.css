@@ -1,4 +1,4 @@
-.inbox-link {
+.planner-link {
   position: relative;
   display: flex;
   align-items: center;
@@ -13,11 +13,11 @@
   text-decoration: none;
 }
 
-.inbox-link:is(:hover, [aria-current]) {
+.planner-link:is(:hover, [aria-current]) {
   background: var(--card);
 }
 
-.inbox-link b {
+.planner-link b {
   display: grid;
   place-items: center;
   min-width: 22px;
@@ -32,18 +32,18 @@
 
 /* On a phone only the icon stays, the number sits on its corner. */
 @media (max-width: 640px) {
-  .inbox-link {
+  .planner-link {
     justify-content: center;
     width: 52px;
     padding: 0;
     font-size: calc(17px * var(--text));
   }
 
-  .inbox-link span {
+  .planner-link span {
     display: none;
   }
 
-  .inbox-link b {
+  .planner-link b {
     position: absolute;
     top: -3px;
     right: -3px;

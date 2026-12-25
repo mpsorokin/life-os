@@ -6,6 +6,7 @@ import {
   goalShare,
   lengthLabel,
   linksTo,
+  reviewWeek,
   weightAverage,
   workoutsInWeek,
 } from '@/entities/planner/index.ts';
@@ -57,10 +58,17 @@ export function WeekProgress({ planner, day, today }: CardProps) {
       <Bar name="Habits" share={share(habits)}>
         {habits.total ? `${Math.round(share(habits) * 100)}%` : 'none planned'}
       </Bar>
-      <Link className="add" to={pathTo.week(day, today)}>
-        <Icon name="calendar-days" />
-        Open the week
-      </Link>
+      {mondayOf(day) <= reviewWeek(today) ? (
+        <Link className="add" to={pathTo.review(day)}>
+          <Icon name="clipboard-check" />
+          Review the week
+        </Link>
+      ) : (
+        <Link className="add" to={pathTo.week(day, today)}>
+          <Icon name="calendar-days" />
+          Open the week
+        </Link>
+      )}
     </section>
   );
 }

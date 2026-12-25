@@ -6,6 +6,8 @@ import {
   followTask,
   isMovedOut,
   MAX_PRIORITIES,
+  pinStep,
+  pinTask,
   prioritiesOf,
   priorityTotal,
   raisePriority,
@@ -14,9 +16,9 @@ import {
   type Task,
 } from '@/entities/planner/index.ts';
 import { TaskItem, whenLabel } from '@/features/edit-task/index.ts';
-import { mondayOf, weekLabel } from '@/shared/lib/index.ts';
+import { mondayOf, uid, weekLabel } from '@/shared/lib/index.ts';
 import { Icon } from '@/shared/ui/index.ts';
-import PriorityPicker from './PriorityPicker.tsx';
+import { PriorityPicker } from './PriorityPicker.tsx';
 import './topThree.css';
 
 interface Props {
@@ -134,7 +136,16 @@ export function TopThree({ planner, day, today, now }: Props) {
         <PriorityPicker
           planner={planner}
           monday={monday}
-          today={today}
+          onPick={(candidate, instead) => {
+            const made = { id: uid(), created: today };
+            changeWithUndo(
+              (p) =>
+                candidate.kind === 'task'
+                  ? pinTask(p, monday, candidate.id, instead)
+                  : pinStep(p, monday, candidate.link, made, instead),
+              `${candidate.title}: in the top three`,
+            );
+          }}
           onClose={() => setPicking(false)}
         />
       )}

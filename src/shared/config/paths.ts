@@ -7,6 +7,7 @@ export const PATHS = {
   month: '/planner/month',
   year: '/planner/year',
   inbox: '/planner/inbox',
+  review: '/planner/review',
   work: '/work',
   projects: '/work/projects',
   time: '/work/time',
@@ -31,6 +32,8 @@ export const pathTo = {
     day === today ? `${PATHS.today}?note` : `${PATHS.today}?day=${day}&note`,
   week: (day: string, today: string) =>
     day === today ? PATHS.planner : `${PATHS.planner}?day=${day}`,
+  // Always with a day: without one the page opens the last week that is over.
+  review: (day: string) => `${PATHS.review}?day=${day}`,
   project: (id: string) => `${PATHS.work}?project=${id}`,
   invoice: (id: string) => `${PATHS.invoices}/${id}`,
   // With a step or a milestone, the page shows it and moves the focus there.

@@ -6,6 +6,7 @@ import ExampleNotice from '@/app/ExampleNotice.tsx';
 import MainNav from '@/app/MainNav.tsx';
 import Recovery from '@/app/Recovery.tsx';
 import QuickAdd from '@/app/QuickAdd.tsx';
+import ReviewNotice from '@/app/ReviewNotice.tsx';
 import SearchButton from '@/app/SearchButton.tsx';
 import UnsavedNotice from '@/app/UnsavedNotice.tsx';
 import { usePlannerProblem } from '@/entities/planner/index.ts';
@@ -42,6 +43,7 @@ export default function RootLayout() {
         <main>
           <UnsavedNotice />
           <ExampleNotice />
+          <ReviewNotice />
           <TimerBar />
           <Outlet />
         </main>

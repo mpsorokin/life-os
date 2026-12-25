@@ -43,6 +43,17 @@ A task is planned for a day (with or without a time), for a whole week, or waits
 - **Top three:** up to three results for a week, picked from tasks, the inbox and the steps of goals and roadmaps. A step without a task gets one. The share done is of what was picked: one of two is 50%. If a result moves to another week, it can be pinned there or give up its place.
 - **Time:** the play button on a task starts its timer. The task dialog lists when it was worked on.
 
+## Weekly review
+
+**Planner, Review** looks back at a week and plans the next one. On Sunday evening, or when the planner is first opened after that, a line under the menu offers it: Start, Later (until the next day) or Skip this week.
+
+1. **Results:** tasks done and the share of the plan, focus, habits, workouts and goal steps next to the week before. The numbers are put aside at the start and never change. A task moved out of the week still counts in its plan. A star marks a week that the history of changes does not cover.
+2. **Sort out:** what is not done, overdue first, by day or by project. Move each task to the next week or a day, send it to the inbox or Someday, complete it or leave it. Several can be set at once. Only the occurrence of that week is changed in a series, and it can be skipped if the same task comes in the next week anyway. A day with more than your working hours, or 8 hours without them, is pointed out.
+3. **Next week:** what each goal got, its nearest milestone and next step, up to three results and two short notes.
+4. **Finish** lists what will change and does it all at once. Until then the choices are kept in a draft, which can be continued later or deleted. A finished review stays as it was, and Undo takes it back right after.
+
+If a task was changed after the choice, on another device or in another tab, it asks to choose again.
+
 ## Goals
 
 **Overview** lists the active goals: how far each one is, by when, and the next step with buttons to plan it. A goal opens on a page of its own, with its steps, skills, milestones, tasks of the week, time spent and recent progress. Up to three goals can be pinned to Today, in an order you choose.

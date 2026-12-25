@@ -1,5 +1,6 @@
 // The backup file: what goes into it and how it is read back. A new part of the
 // data has to be added here, or named in LEFT_OUT (backup.test.ts checks it).
+import { offerStore } from '@/app/reviewOffer.ts';
 import {
   draftFrom,
   readDraft,
@@ -68,6 +69,7 @@ export const LEFT_OUT = [
   'installDismissed',
   lastExportStore.key,
   'restoring',
+  offerStore.key,
   'weekFolded',
 ];
 export const BACKED_UP = [
@@ -106,10 +108,15 @@ export function makeBackup(
 
 // What the first copies could not have yet
 const ADDED_LATER = ['countdowns', 'priorities', 'notes'];
+// Added without a new format, so any file may lack it
+const OPTIONAL = ['reviews'];
 
 function plannerFrom(raw: unknown, format: number): Planner {
   // Before the conversion: it puts empty lists in place of what is not there.
-  const part = damagedPart(raw, format < 2 ? ADDED_LATER : []);
+  const part = damagedPart(
+    raw,
+    format < 2 ? [...ADDED_LATER, ...OPTIONAL] : OPTIONAL,
+  );
   if (part)
     throw new Error(`The file is damaged. “${part}” is missing or damaged.`);
   let planner: Planner | null = null;

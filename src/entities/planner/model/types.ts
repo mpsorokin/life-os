@@ -1,4 +1,5 @@
 import type { IconName } from '@/shared/ui/index.ts';
+import type { StepLink } from './tasks/steps.ts';
 
 export type Direction = 'alg' | 'front' | 'gym' | 'life';
 
@@ -240,6 +241,89 @@ export interface Countdown {
   done?: boolean;
 }
 
+/* The review of a week */
+
+// A task as it stood when the review of its week began
+export interface ReviewTask {
+  id: string;
+  title: string; // the task itself may be deleted later
+  date: string | null; // null: for the whole week
+  done: boolean;
+  moved?: boolean; // planned for the week, but had left it by then
+}
+
+export interface WeekResult {
+  tasks: { done: number; total: number };
+  habits: { done: number; total: number }; // one done in part adds its share
+  focus: number; // minutes
+  workouts: { done: number; total: number }; // days, out of the goal of the week
+  steps: number | null; // steps of goals, null: not known
+  partial?: boolean; // the history of changes does not cover the whole week
+}
+
+export type ReviewTarget =
+  | 'next' // the next week, without a day
+  | 'day'
+  | 'inbox'
+  | 'someday'
+  | 'done'
+  | 'skip' // drop this occurrence of a repeating task
+  | 'leave';
+
+export interface ReviewChoice {
+  to: ReviewTarget;
+  date?: string; // the chosen day
+  seen: string; // where the task was at that moment, see placeOf()
+}
+
+// Something else to do in the next week: a task or a step
+export interface ReviewPlan {
+  id: string; // of the task, or of the one to be made for the step
+  link?: StepLink;
+  date?: string | null; // null: the whole week, not set: as it is planned now
+}
+
+export interface ReviewItem {
+  title: string;
+  date?: string; // the day it went to, not set: the whole week
+}
+
+// What a finished review did
+export interface ReviewOutcome {
+  moved: ReviewItem[];
+  added: ReviewItem[];
+  inbox: ReviewItem[];
+  someday: ReviewItem[];
+  done: ReviewItem[];
+  closed: ReviewItem[]; // done elsewhere after the review began
+  skipped: ReviewItem[];
+  left: ReviewItem[];
+  pinned: ReviewItem[];
+  milestones: ReviewItem[]; // moved to another date
+}
+
+export type ReviewStep = 'results' | 'sort' | 'next' | 'finish';
+
+// The plan of a week and what it came to are put aside at the start, so moving
+// tasks later does not make the week look better. Until the end it is a draft
+// that changes nothing in the plan.
+export interface Review {
+  id: string; // Monday of the week
+  at: number; // when the week was counted, milliseconds since the epoch
+  step: ReviewStep;
+  tasks: ReviewTask[];
+  result: WeekResult;
+  before: WeekResult; // of the week before
+  steps: string[]; // “owner/step”: steps of goals done in the week
+  choices: Record<string, ReviewChoice>; // by the id of a task
+  plans: ReviewPlan[];
+  top?: string[]; // the top three of the next week, not set: as it is
+  milestones: Record<string, string>; // new dates by the id of a milestone
+  helped: string;
+  change: string;
+  finished?: { at: number; next: string; outcome: ReviewOutcome };
+}
+
 export interface Planner {
   example: boolean; // made-up data, see example.ts
   workoutGoal: number; // workouts per week
@@ -258,4 +342,5 @@ export interface Planner {
   projects: Project[];
   time: TimeEntry[];
   invoices: Invoice[];
+  reviews: Review[];
 }

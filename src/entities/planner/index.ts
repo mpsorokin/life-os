@@ -37,7 +37,15 @@ export * from './model/tasks/schedule.ts';
 export * from './model/tasks/steps.ts';
 export { searchPlanner, type Found } from './model/search.ts';
 export * from './model/growth/skills.ts';
+export * from './model/review/review.ts';
 export {
+  isEmptyWeek,
+  reviewWeek,
+  tasksInWeek,
+  weekResult,
+} from './model/review/week.ts';
+export {
+  beginReview,
   changePlanner,
   changeWithUndo,
   currentPlanner,

@@ -347,6 +347,7 @@ export function examplePlanner(today: string): Planner {
     projects: EXAMPLE_PROJECTS,
     time: exampleTime(today),
     invoices: [exampleInvoice(today)],
+    reviews: [],
   };
 
   for (let ago = DAYS; ago >= 0; ago--) {
@@ -449,6 +450,7 @@ export const cleanStart = (planner: Planner, today: string): Planner => ({
         : entry,
     ),
   invoices: planner.invoices.filter((invoice) => !isExampleId(invoice.id)),
+  reviews: [], // they have counted the made-up tasks
   trees: planner.trees.map((tree) => ({
     ...tree,
     skills: tree.skills.map((skill) => ({

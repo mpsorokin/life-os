@@ -112,6 +112,14 @@ it('takes a file from before the countdowns', () => {
   expect(read.planner).toMatchObject({ priorities: {}, notes: {} });
 });
 
+it('takes a file from before the reviews, but not a damaged one', () => {
+  const read = (reviews: unknown) =>
+    backup.readBackup(fileOf({ planner: { ...plan, reviews } })).planner;
+  expect(read(undefined).reviews).toEqual([]);
+  expect(() => read({})).toThrow('“reviews”');
+  expect(() => read([{ id: '2026-12-21' }])).toThrow('Weekly review 1');
+});
+
 it('puts defaults in place of wrong settings', () => {
   const { settings } = backup.readBackup(
     fileOf({ settings: { accent: 'none', profile: { name: 'Alex' } } }),

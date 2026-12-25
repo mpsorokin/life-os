@@ -24,6 +24,22 @@ export const linksTo = ({ kind, owner, step }: StepLink): Links =>
     ? { goal: { goal: owner, step } }
     : { step: { skill: owner, step } };
 
+// The step as something to plan, null: it is gone or done
+export function stepItem(planner: Planner, link: StepLink): Plannable | null {
+  const { kind, owner, step } = link;
+  const tree =
+    kind === 'skill'
+      ? planner.trees.find(({ skills }) => skills.some((s) => s.id === owner))
+      : undefined;
+  const owners = tree?.skills ?? planner.goals;
+  const found = owners
+    .find(({ id }) => id === owner)
+    ?.steps.find(({ id }) => id === step);
+  return found && !found.done
+    ? { title: found.text, dir: tree?.dir ?? 'life', links: linksTo(link) }
+    : null;
+}
+
 function isLinked(task: Task, { goal, step, prepares }: Links): boolean {
   if (goal)
     return task.goal?.goal === goal.goal && task.goal.step === goal.step;

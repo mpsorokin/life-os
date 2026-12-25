@@ -3,6 +3,7 @@ import { weekOf } from '@/shared/lib/index.ts';
 import { isHabitDone, markOf } from '../planner.ts';
 import { sumMinutes } from '../work/time.ts';
 import { ownParts, skillParts } from './goalParts.ts';
+import { isGoalActive } from './goals.ts';
 import type { Goal, GoalProgress, Planner, Task, TimeEntry } from '../types.ts';
 
 export const progressOf = (goal: Goal): GoalProgress =>
@@ -169,6 +170,16 @@ export function countGoal(planner: Planner, goal: Goal): Progress {
 // A completed goal stays as far as it was on that day.
 export const goalShare = (planner: Planner, goal: Goal) =>
   goal.completed?.share ?? countGoal(planner, goal).share;
+
+// Active goals of this year or later that are not reached yet
+export const openGoals = (planner: Planner, today: string) =>
+  planner.goals.filter(
+    (goal) =>
+      Math.max(goal.year, Number(goal.due?.slice(0, 4) ?? 0)) >=
+        Number(today.slice(0, 4)) &&
+      isGoalActive(goal) &&
+      goalShare(planner, goal) < 1,
+  );
 
 // 100 only when nothing is left: 199 of 200 is still 99%.
 export const percentOf = (share: number) =>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   changePlanner,
   MAX_NOTE,
@@ -6,46 +6,23 @@ import {
   setNote,
 } from '@/entities/planner/index.ts';
 import { quickAdd } from '@/features/edit-task/index.ts';
-import { shortDate, unsavedStore, useStoredValue } from '@/shared/lib/index.ts';
+import {
+  shortDate,
+  unsavedStore,
+  useSavedText,
+  useStoredValue,
+} from '@/shared/lib/index.ts';
 import { Icon } from '@/shared/ui/index.ts';
 import type { CardProps } from './props.ts';
 
-const PAUSE_MS = 600;
-
-// The text is stored after a pause in typing, and at once when the field is left,
-// the day changes or the page is closed.
 function NoteField({ day, saved }: { day: string; saved: string }) {
-  const [typed, setTyped] = useState<string | null>(null); // not stored yet
   const [selected, setSelected] = useState('');
   const field = useRef<HTMLTextAreaElement>(null);
-  const waiting = useRef<string | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const unsaved = useStoredValue(unsavedStore).includes(PLANNER_KEY);
+  const { text, isWaiting, change, store } = useSavedText(saved, (typed) =>
+    changePlanner((planner) => setNote(planner, day, typed)),
+  );
 
-  const store = () => {
-    clearTimeout(timer.current);
-    const text = waiting.current;
-    waiting.current = null;
-    if (text === null) return;
-    changePlanner((planner) => setNote(planner, day, text));
-    setTyped(null);
-  };
-  const latest = useRef(store);
-  useEffect(() => {
-    latest.current = store;
-  });
-  useEffect(() => {
-    const flush = () => latest.current();
-    window.addEventListener('pagehide', flush);
-    document.addEventListener('visibilitychange', flush);
-    return () => {
-      window.removeEventListener('pagehide', flush);
-      document.removeEventListener('visibilitychange', flush);
-      flush();
-    };
-  }, []);
-
-  const text = typed ?? saved;
   return (
     <>
       <textarea
@@ -55,12 +32,7 @@ function NoteField({ day, saved }: { day: string; saved: string }) {
         rows={4}
         maxLength={MAX_NOTE}
         value={text}
-        onChange={({ target: { value } }) => {
-          setTyped(value);
-          waiting.current = value;
-          clearTimeout(timer.current);
-          timer.current = setTimeout(() => latest.current(), PAUSE_MS);
-        }}
+        onChange={(event) => change(event.target.value)}
         onBlur={store}
         onSelect={({ currentTarget: el }) =>
           setSelected(el.value.slice(el.selectionStart, el.selectionEnd).trim())
@@ -69,7 +41,7 @@ function NoteField({ day, saved }: { day: string; saved: string }) {
       <p className="note-state" data-unsaved={unsaved || undefined}>
         {unsaved
           ? 'Not stored: the note is only in this tab. Copy it before you close the tab.'
-          : typed !== null
+          : isWaiting
             ? 'Storing…'
             : text && 'Stored on this device'}
       </p>

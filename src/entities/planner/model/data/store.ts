@@ -11,6 +11,7 @@ import { examplePlanner } from './example.ts';
 import { eventsBetween, type PlanChange } from './history.ts';
 import { readPlanner } from './migrate.ts';
 import { openedBetween } from '../growth/skills.ts';
+import { startReview } from '../review/review.ts';
 import type { Planner } from '../types.ts';
 
 // null until the first change: then we show the example relative to today. Data
@@ -135,4 +136,11 @@ export function changeWithUndo(change: Change, done: string): void {
     save(stored);
     if (id) record(after, before, id);
   });
+}
+
+// Counts the week and opens a draft of its review. Without a history it goes by
+// the plan alone, and says so.
+export async function beginReview(monday: string): Promise<void> {
+  const changes = await readHistory().catch(() => null);
+  changePlanner((planner) => startReview(planner, changes, monday, Date.now()));
 }

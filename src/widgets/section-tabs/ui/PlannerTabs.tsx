@@ -12,7 +12,7 @@ const SCALES = [
   { to: PATHS.year, label: 'Year' },
 ];
 
-// The scales of the plan and the inbox. The selected day goes along with the link.
+// The scales of the plan, the inbox and the review of a week. The selected day goes along with the link.
 export function PlannerTabs({ planner }: { planner: Planner }) {
   const { search } = useLocation();
   const waiting = inboxTasks(planner).length;
@@ -26,7 +26,7 @@ export function PlannerTabs({ planner }: { planner: Planner }) {
         ))}
       </nav>
       <NavLink
-        className="inbox-link"
+        className="planner-link"
         to={{ pathname: PATHS.inbox, search }}
         aria-label={
           waiting > 0 ? `Inbox, ${counted(waiting, 'open task')}` : 'Inbox'
@@ -35,6 +35,14 @@ export function PlannerTabs({ planner }: { planner: Planner }) {
         <Icon name="inbox" />
         <span>Inbox</span>
         {waiting > 0 && <b>{waiting}</b>}
+      </NavLink>
+      <NavLink
+        className="planner-link"
+        to={{ pathname: PATHS.review, search }}
+        aria-label="Weekly review"
+      >
+        <Icon name="clipboard-check" />
+        <span>Review</span>
       </NavLink>
     </>
   );

@@ -5,14 +5,13 @@ import {
   dayTotal,
   findSkill,
   findTask,
-  goalShare,
   habitShare,
   habitsOn,
-  isGoalActive,
   lastingChanges,
   lateWeekTasks,
   missedDeadlines,
   nextPart,
+  openGoals,
   taskOfStep,
   tasksOfWeek,
   tasksOn,
@@ -101,15 +100,6 @@ export interface ActiveGoal {
   step: GoalPart | null; // the next one, null: there are no open steps
   planned: Task | null; // the open task that closes it
 }
-
-export const openGoals = (planner: Planner, today: string) =>
-  planner.goals.filter(
-    (goal) =>
-      Math.max(goal.year, Number(goal.due?.slice(0, 4) ?? 0)) >=
-        Number(today.slice(0, 4)) &&
-      isGoalActive(goal) &&
-      goalShare(planner, goal) < 1,
-  );
 
 // The pinned goals in their order, or the first ones that are not finished
 export function activeGoals(

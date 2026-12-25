@@ -38,6 +38,7 @@ export function summaryOf(planner: Planner): Summary {
         Object.values(planner.priorities).filter((ids) => ids.length > 0)
           .length,
       ],
+      ['Weekly reviews', planner.reviews.length],
       ['Notes', Object.keys(planner.notes).length],
     ],
     from: days[0] ?? null,

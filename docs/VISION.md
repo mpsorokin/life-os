@@ -11,6 +11,7 @@ The main difference from the planners it was modelled on: the parts are connecte
 | Quick entry, "gym tue 19:00" | Write down a task in a couple of seconds, without a form |
 | "If only one thing" | The one main task of the day in plain sight |
 | Top three of the week | A few results to aim at, taken from the same tasks and steps |
+| A weekly review | In a few minutes shows what the week came to, and nothing left is forgotten or moved silently |
 | Countdowns with a pace | Shows how much to do a day to be ready in time |
 | A note for each day | A thought is kept and becomes a task when needed |
 | The day line with dragging | Shows what is next, where there is free time and what overlaps |
@@ -36,7 +37,6 @@ The main difference from the planners it was modelled on: the parts are connecte
 ## Later, if wanted
 
 - Link the focus timer to a task.
-- A week review on Sundays: what is done, what to move.
 
 ## Leaving out
 
