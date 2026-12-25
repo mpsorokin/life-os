@@ -18,7 +18,7 @@ export const PATHS = {
   milestones: '/goals/milestones',
   completedGoals: '/goals/completed',
   habits: '/lifestyle/habits',
-  gym: '/lifestyle/gym',
+  gym: '/gym',
   weight: '/lifestyle/weight',
   reading: '/reading',
   insights: '/insights',

@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router';
+import LegacyGymLink from '@/app/LegacyGymLink.tsx';
 import RootLayout from '@/app/RootLayout.tsx';
 import RouteError from '@/app/RouteError.tsx';
 import { inSection } from '@/app/sections.ts';
@@ -71,6 +72,11 @@ export const router = createBrowserRouter(
           lazy: page(() => import('@/pages/insights/index.ts')),
         },
         {
+          path: 'gym',
+          ...inSection('gym'),
+          lazy: page(() => import('@/pages/gym/index.ts')),
+        },
+        {
           path: 'reading/:id?',
           ...inSection('reading'),
           lazy: page(() => import('@/pages/reading/index.ts')),
@@ -83,7 +89,7 @@ export const router = createBrowserRouter(
               path: 'habits',
               lazy: page(() => import('@/pages/habits/index.ts')),
             },
-            { path: 'gym', lazy: page(() => import('@/pages/gym/index.ts')) },
+            { path: 'gym', element: <LegacyGymLink /> },
             {
               path: 'weight',
               lazy: page(() => import('@/pages/weight/index.ts')),

@@ -129,12 +129,29 @@ test('every page fits the phone with the largest text', async ({ page }) => {
     '/goals/completed',
     '/goals/roadmaps',
     '/lifestyle/habits',
-    '/lifestyle/gym',
+    '/gym',
     '/lifestyle/weight',
   ]) {
     await page.goto(path);
     await expect(page.locator('h1')).toBeVisible();
     expect(await noSideScroll(page), path).toBe(true);
+  }
+});
+
+test('all sections leave room for quick add at the largest text size', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'desktop header');
+  await page.goto('/gym');
+  await openSettings(page, 'Appearance');
+  await button(page, 'Largest').click();
+  await save(page);
+  for (const width of [1001, 1160, 1161, 1300, 1301, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const box = await page.getByLabel('Quick add a task').boundingBox();
+    expect(box?.width, String(width)).toBeGreaterThanOrEqual(100);
+    expect(await noSideScroll(page), String(width)).toBe(true);
   }
 });
 

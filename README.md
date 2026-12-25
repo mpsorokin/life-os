@@ -12,7 +12,9 @@ Data is stored only on the device, in this browser. Clearing the browser data de
 - **Planner**: the week by days, the week by hours, the month and the year, where every day is coloured by the share done. The selected day stays when the scale changes. Above the days stand the three results of the week. The inbox holds tasks without a day or a week.
 - **Work**: a kanban board, projects, time tracking and invoices.
 - **Goals**: goals with their progress and next step, roadmaps (skills that open one after another), milestones and completed goals.
-- **Lifestyle**: habits, the gym and weight.
+- **Lifestyle** tracks habits and body weight.
+- **Gym** opens the workout log, the current session and the weekly training goal.
+- **Reading** opens the library and reader.
 
 ## Today
 

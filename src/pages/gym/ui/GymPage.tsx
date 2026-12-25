@@ -8,7 +8,6 @@ import {
 } from '@/entities/planner/index.ts';
 import { shortDate, uid, usePicked, useToday } from '@/shared/lib/index.ts';
 import { PageHead } from '@/shared/ui/index.ts';
-import { LifestyleTabs } from '@/widgets/section-tabs/index.ts';
 import WeekGoal from './WeekGoal.tsx';
 import WorkoutCard from './WorkoutCard.tsx';
 import './gym.css';
@@ -33,9 +32,7 @@ export default function GymPage() {
 
   return (
     <>
-      <PageHead title="Gym">
-        <LifestyleTabs />
-      </PageHead>
+      <PageHead title="Gym" />
       <div className="gym-main">
         <WeekGoal planner={planner} today={today} />
         {current ? (

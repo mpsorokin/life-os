@@ -9,6 +9,7 @@ export const SECTIONS = {
   work: { to: PATHS.work, icon: 'briefcase', label: 'Work' },
   goals: { to: PATHS.goals, icon: 'target', label: 'Goals' },
   lifestyle: { to: PATHS.habits, icon: 'heart', label: 'Lifestyle' },
+  gym: { to: PATHS.gym, icon: 'dumbbell', label: 'Gym' },
   reading: { to: PATHS.reading, icon: 'book-open', label: 'Reading' },
 } satisfies Record<string, { to: string; icon: IconName; label: string }>;
 

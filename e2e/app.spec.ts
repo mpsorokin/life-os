@@ -74,6 +74,7 @@ test('all sections open and fit the screen', async ({ page }) => {
     ['Work', 'Board'],
     ['Goals', 'Goals for 2027'],
     ['Lifestyle', 'Habits'],
+    ['Gym', 'Gym'],
     ['Reading', 'Reading Library'],
   ] as const) {
     const link = nav(page).getByRole('link', { name, exact: true });
@@ -95,7 +96,7 @@ test('the colour survives a reload', async ({ page }) => {
   await button(page, 'Cancel').click();
   const pine = 'rgb(47, 102, 85)';
   await expect(page.locator('.hero')).toHaveCSS('background-color', pine);
-  await page.goto('/lifestyle/gym');
+  await page.goto('/gym');
   await expect(page.locator('.gym-goal')).toHaveCSS('background-color', pine);
 });
 
@@ -133,7 +134,7 @@ test('tap targets are at least 44px on a phone', async ({ page, isMobile }) => {
     '/work/invoices',
     '/work/invoices/v1',
     '/lifestyle/habits',
-    '/lifestyle/gym',
+    '/gym',
     '/lifestyle/weight',
     '/goals/roadmaps',
     '/goals',

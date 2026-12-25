@@ -227,7 +227,7 @@ test('a workout and a focus session know their length and task', async ({
   const chosen = page.getByLabel('Task to focus on');
   await chosen.selectOption('Read');
   await expect(chosen).toHaveValue('own-Read');
-  await page.goto('/lifestyle/gym');
+  await page.goto('/gym');
   await page.getByLabel('How long it took, min').fill('75');
   await expect
     .poll(async () => (await storedPlan(page))?.includes('"minutes":75'))

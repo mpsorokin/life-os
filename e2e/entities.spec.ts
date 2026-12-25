@@ -68,7 +68,7 @@ test('a new habit', async ({ page }) => {
 });
 
 test('a workout and the weight', async ({ page }) => {
-  await page.goto('/lifestyle/gym');
+  await page.goto('/gym');
   await button(page, 'Start a workout').click();
   await page.getByLabel('Pull-ups, set 1').fill('10');
   await page.getByLabel('New exercise').fill('Plank');
@@ -84,6 +84,7 @@ test('a workout and the weight', async ({ page }) => {
     page.getByRole('heading', { name: 'Workout, Thu, 24 December' }),
   ).toBeVisible();
 
+  await page.getByRole('link', { name: 'Lifestyle' }).click();
   await page.getByRole('link', { name: 'Weight' }).click();
   const weight = page.getByLabel('Weight, kg');
   await weight.fill('79,4');

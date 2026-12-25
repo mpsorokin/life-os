@@ -288,10 +288,23 @@
   font-size: calc(40px * var(--text) * var(--hand));
 }
 
-@media (min-width: 1001px) and (max-width: 1230px) {
+@media (min-width: 1001px) and (max-width: 1300px) {
   .main-nav a {
     padding-inline: 8px;
     gap: 5px;
+  }
+}
+
+/* Keep quick add usable when the seven sections need a row of their own. */
+@media (min-width: 1001px) and (max-width: 1160px) {
+  .bar {
+    flex-wrap: wrap;
+    row-gap: 12px;
+  }
+
+  .main-nav {
+    flex-basis: 100%;
+    justify-content: space-between;
   }
 }
 

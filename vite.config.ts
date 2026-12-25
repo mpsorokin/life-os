@@ -69,7 +69,7 @@ export default defineConfig({
         shortcuts: [
           shortcut('Planner', 'planner', 'planner'),
           shortcut('Habits', 'lifestyle/habits', 'habits'),
-          shortcut('Gym', 'lifestyle/gym', 'gym'),
+          shortcut('Gym', 'gym', 'gym'),
         ],
         // Chrome's install dialog. The service worker does not cache the screenshots.
         screenshots: [

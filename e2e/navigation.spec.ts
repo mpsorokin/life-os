@@ -9,7 +9,7 @@ import {
   type Page,
 } from './fixtures.ts';
 
-// The six sections, the day between scales and search
+// The main sections, the day between scales and search
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(NOW);
 });
@@ -58,7 +58,7 @@ test('the inbox and its counter', async ({ page }) => {
   expect(await noSideScroll(page)).toBe(true);
 });
 
-test('six sections fit 360px and leave the end of the page free', async ({
+test('seven sections fit 360px and leave the end of the page free', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 740 });
@@ -67,11 +67,12 @@ test('six sections fit 360px and leave the end of the page free', async ({
     '/planner',
     '/goals',
     '/lifestyle/weight',
+    '/gym',
     '/reading',
   ]) {
     await page.goto(path);
     await expect(page.locator('h1')).toBeVisible();
-    await expect(sections(page).getByRole('link')).toHaveCount(6);
+    await expect(sections(page).getByRole('link')).toHaveCount(7);
     for (const link of await sections(page).getByRole('link').all()) {
       const box = await link.boundingBox();
       expect(box?.x).toBeGreaterThanOrEqual(0);
@@ -87,6 +88,29 @@ test('six sections fit 360px and leave the end of the page free', async ({
   }
 });
 
+test('Gym has its own section and keeps old workout links', async ({
+  page,
+}) => {
+  await page.goto('/lifestyle/habits');
+  const lifestyle = page.getByRole('navigation', { name: 'Lifestyle view' });
+  await expect(lifestyle.getByRole('link')).toHaveText(['Habits', 'Weight']);
+  const gym = sections(page).getByRole('link', { name: 'Gym', exact: true });
+  await gym.click();
+  await expect(page).toHaveURL('/gym');
+  await expect(heading(page, 'Gym')).toBeVisible();
+  await expect(lifestyle).toHaveCount(0);
+  await page.locator('.gym-log button').first().click();
+  const id = await region(page, 'Workout').evaluate((element) => element.id);
+  expect(id).toBeTruthy();
+  const search = `?workout=${id}`;
+  await page.goto(`/lifestyle/gym${search}#details`);
+  await expect(page).toHaveURL(`/gym${search}#details`);
+  await expect(region(page, 'Workout')).toBeFocused();
+  await expect(region(page, 'Workout')).toHaveAttribute('id', id);
+  await expect(gym).toHaveAttribute('aria-current', 'page');
+  await expect(sections(page).locator('[aria-current]')).toHaveCount(1);
+});
+
 test('the timer runs on from Work to Planner', async ({ page }) => {
   await page.goto('/work/time');
   await button(page, 'Start').click();
@@ -97,7 +121,7 @@ test('the timer runs on from Work to Planner', async ({ page }) => {
 });
 
 test('search: the keyboard opens a task on its day', async ({ page }) => {
-  await page.goto('/lifestyle/gym');
+  await page.goto('/gym');
   await expect(heading(page, 'Gym')).toBeVisible();
   // The heading is there a moment before the page listens to the keyboard.
   await expect(async () => {
