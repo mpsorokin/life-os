@@ -9,6 +9,7 @@ import {
   mondayOf,
   oneOf,
 } from '@/shared/lib/index.ts';
+import { lostSources } from '../growth/goalParts.ts';
 import { DIRECTION_IDS } from '../planner.ts';
 import { MAX_PRIORITIES } from '../tasks/priorities.ts';
 import { CURRENCY_IDS } from '../work/projects.ts';
@@ -18,10 +19,13 @@ import type {
   Exercise,
   FocusSession,
   Goal,
+  GoalProgress,
+  GoalRecord,
   GoalStep,
   Habit,
   Invoice,
   InvoiceLine,
+  Milestone,
   Planner,
   Project,
   Repeat,
@@ -96,7 +100,57 @@ const RULE: Fields<RepeatRule> = {
   monthDay: maybe(from1to(31)),
 };
 const STEP: Fields<Step> = { id, text: isText, done: isBoolean };
-const GOAL_STEP: Fields<GoalStep> = { ...STEP, month: orNull(from1to(12)) };
+const GOAL_STEP: Fields<GoalStep> = {
+  ...STEP,
+  month: orNull(from1to(12)),
+  optional: maybe(isBoolean),
+};
+const MILESTONE: Fields<Milestone> = {
+  id,
+  title: isText,
+  date: day,
+  criterion: isText,
+  steps: listOf(id),
+  moved: maybe(listOf(day)),
+  completed: maybe(day),
+};
+const RECORD: Fields<GoalRecord> = { id, date: day, value: number };
+
+type Kind = GoalProgress['kind'];
+type ProgressOf<K extends Kind> = Extract<GoalProgress, { kind: K }>;
+const PERIOD = { from: day, to: orNull(day) };
+const PROGRESS: { [K in Kind]: Fields<ProgressOf<K>> } = {
+  checklist: { kind: isText },
+  roadmap: { kind: isText },
+  numeric: { kind: isText, target: amount, unit: isText },
+  frequency: {
+    kind: isText,
+    source: oneOf('workouts', 'focus', 'habit'),
+    habit: maybe(id),
+    count: oneOf('events', 'days'),
+    target: amount,
+    ...PERIOD,
+  },
+  duration: {
+    kind: isText,
+    source: oneOf('linked', 'focus'),
+    minutes: amount,
+    ...PERIOD,
+  },
+  value: {
+    kind: isText,
+    source: oneOf('records', 'weight'),
+    start: number,
+    target: number,
+    unit: isText,
+  },
+  milestone: { kind: isText },
+};
+const progress: Check = (value) =>
+  isRecord(value) &&
+  typeof value.kind === 'string' &&
+  Object.hasOwn(PROGRESS, value.kind) &&
+  wrongField(value, PROGRESS[value.kind as Kind]) === undefined;
 const SKILL: Fields<Skill> = {
   id,
   name: isText,
@@ -133,6 +187,7 @@ const TASK: Fields<Task> = {
   main: maybe(isBoolean),
   step: maybe(shape<Task['step'] & {}>({ skill: id, step: id })),
   goal: maybe(shape<Task['goal'] & {}>({ goal: id, step: id })),
+  prepares: maybe(id),
   project: maybe(id),
   doing: maybe(isBoolean),
   column: maybe(id),
@@ -186,6 +241,16 @@ const GOAL: Fields<Goal> = {
   why: isText,
   color: isText,
   steps: entries(GOAL_STEP),
+  due: maybe(day),
+  progress: maybe(progress),
+  records: maybe(entries(RECORD)),
+  skills: maybe(listOf(id)),
+  projects: maybe(listOf(id)),
+  milestones: maybe(entries(MILESTONE)),
+  paused: maybe(isBoolean),
+  completed: maybe(
+    shape<Goal['completed'] & {}>({ date: day, result: isText, share: amount }),
+  ),
 };
 const FOCUS: Fields<FocusSession> = { id, date: day, minutes: amount };
 const PROJECT: Fields<Project> = {
@@ -314,13 +379,23 @@ export function lostLinks(planner: Planner): number {
     tree: ids(planner.trees),
   };
   const invoices = ids(planner.invoices);
+  const milestones = ids(
+    planner.goals.flatMap((goal) => goal.milestones ?? []),
+  );
   const isLost = (link: string | null | undefined, among: Set<string>) =>
     Boolean(link) && !among.has(link ?? '');
   return [
-    ...planner.tasks.flatMap(({ project, goal, step }) => [
+    ...planner.tasks.flatMap(({ project, goal, step, prepares }) => [
       isLost(project, projects),
+      isLost(prepares, milestones),
       isLost(goal && `${goal.goal}/${goal.step}`, steps),
       isLost(step && `${step.skill}/${step.step}`, steps),
+    ]),
+    ...planner.goals.flatMap((goal) => [
+      ...lostSources(planner, goal).map(() => true),
+      ...(goal.milestones ?? []).flatMap((milestone) =>
+        milestone.steps.map((step) => isLost(step, steps)),
+      ),
     ]),
     ...planner.repeats.map(({ task }) => isLost(task.project, projects)),
     ...planner.time.flatMap(({ project, invoice }) => [

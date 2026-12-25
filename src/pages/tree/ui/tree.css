@@ -220,6 +220,109 @@
   color: var(--card);
 }
 
+/* The next step above the roadmap */
+.tree-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  grid-column: 1 / -1;
+  gap: 12px 20px;
+}
+
+.tree-next p {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.tree-next span {
+  display: block;
+  color: var(--soft);
+  font-size: calc(14.5px * var(--text));
+}
+
+.tree-next b {
+  overflow-wrap: anywhere;
+  font-weight: 560;
+}
+
+.tree-card > .segment {
+  width: fit-content;
+  margin-bottom: 10px;
+}
+
+.tree[data-view='list'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Stages */
+.skill-list {
+  margin-top: 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.skill-list > li {
+  border-bottom: 1px solid var(--line);
+}
+
+.skill-list > li:last-child {
+  border: 0;
+}
+
+.skill-list > li > button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 0 10px;
+  background: linear-gradient(var(--c-ink) 0 0) no-repeat 0 100% / var(--p) 3px;
+  text-align: left;
+}
+
+.skill-list > li > button > .icon {
+  flex: none;
+  margin-left: 4px;
+  color: var(--c-ink);
+  font-size: calc(20px * var(--text));
+}
+
+.skill-list [data-status='locked'] > .icon,
+.skill-list [data-status='locked'] b {
+  color: var(--soft);
+}
+
+.skill-list > li > button span {
+  min-width: 0;
+  color: var(--soft);
+  font-size: calc(14.5px * var(--text));
+}
+
+.skill-list > li > button b {
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-size: calc(16px * var(--text));
+  font-weight: 540;
+}
+
+.skill-list > li > button[aria-pressed='true'] b {
+  font-weight: 650;
+}
+
+.skill-list > li > p {
+  padding: 4px 0 10px 38px;
+  color: var(--soft);
+  font-size: calc(14.5px * var(--text));
+}
+
+.skill-list .skill {
+  margin: 8px 0 14px;
+  background: var(--c-wash);
+  box-shadow: none;
+}
+
 @media (max-width: 1000px) {
   .tree {
     grid-template-columns: minmax(0, 1fr);

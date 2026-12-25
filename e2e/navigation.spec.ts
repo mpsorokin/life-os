@@ -142,15 +142,27 @@ test('search: a goal of another year, a skill and a completed step', async ({
   page,
 }) => {
   await page.goto('/goals');
-  await button(page, 'New goal').click();
+  await button(page, 'Add goal').click();
   await page.getByLabel('What I want').fill('Learn Spanish');
   await page.keyboard.press('Enter');
+  await expect(heading(page, 'Learn Spanish')).toBeVisible();
+  await page.goto('/goals');
   await button(page, '2026').click();
   await expect(region(page, 'Learn Spanish')).toHaveCount(0);
   await button(page, 'Search').click();
   await search(page).fill('spanish');
   await page.keyboard.press('Enter');
-  await expect(region(page, 'Learn Spanish')).toBeFocused();
+  await expect(heading(page, 'Learn Spanish')).toBeVisible();
+  // A step leads to the page of its goal and gets the focus there.
+  await button(page, 'Search').click();
+  await search(page).fill('five interviews');
+  await page.keyboard.press('Enter');
+  await expect(heading(page, 'A frontend job')).toBeVisible();
+  await expect(
+    region(page, 'Steps')
+      .getByRole('listitem')
+      .filter({ hasText: 'Go through five interviews' }),
+  ).toBeFocused();
 
   await page.goto('/goals/roadmaps');
   await button(page, 'New roadmap').click();

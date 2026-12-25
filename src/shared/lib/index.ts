@@ -26,5 +26,6 @@ export { upsert } from './lists/upsert.ts';
 export { useDayParam } from './address/useDayParam.ts';
 export { usePicked } from './address/usePicked.ts';
 export { useFocusNext } from './useFocusNext.ts';
+export { PHONE, useMedia } from './useMedia.ts';
 export { useNow, useToday } from './time/useNow.ts';
 export { useReveal } from './address/useReveal.ts';

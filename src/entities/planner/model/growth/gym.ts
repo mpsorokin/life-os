@@ -1,45 +1,16 @@
 // Workouts and weight
 import { addDays, upsert, weekOf } from '@/shared/lib/index.ts';
-import { findSkill, setStep } from './skills.ts';
-import type { Exercise, Planner, Workout } from '../types.ts';
+import { bestSet, openResults } from './results.ts';
+import { setStep } from './skills.ts';
+import type { Planner, Workout } from '../types.ts';
 import { saveTask, setMark, tasksOn } from '../planner.ts';
 
-// Results that close the steps of a skill, in the order of the steps. Names are
-// compared in lower case.
-const GOALS = [
-  {
-    skill: 'pullups',
-    names: ['pull-ups', 'pullups'],
-    reps: [5, 10],
-  },
-  { skill: 'dips', names: ['dips'], reps: [8, 15] },
-  {
-    skill: 'pushups',
-    names: ['push-ups', 'pushups'],
-    reps: [20, 30],
-  },
-  { skill: 'squats', names: ['squats'], reps: [30, 50] },
-];
 const GYM_HABIT = 'gym';
 
 const lower = (name: string) => name.trim().toLowerCase();
 
-// Steps the exercise can still close, and the reps each of them takes
-function openGoals(planner: Planner, exercise: string) {
-  const goal = GOALS.find(({ names }) => names.includes(lower(exercise)));
-  if (!goal) return [];
-  const { skill } = goal;
-  const open = findSkill(planner, skill)?.steps.filter((step) => !step.done);
-  return goal.reps
-    .map((reps, i) => ({ skill, step: `${skill}-${i}`, reps }))
-    .filter(({ step }) => open?.some(({ id }) => id === step));
-}
-
 export const goalFor = (planner: Planner, exercise: string) =>
-  openGoals(planner, exercise)[0]?.reps;
-
-export const bestSet = (item: Exercise | undefined) =>
-  Math.max(0, ...(item?.sets ?? []).map((reps) => reps ?? 0));
+  openResults(planner, exercise)[0]?.reps;
 
 export const workoutsInWeek = (planner: Planner, day: string) =>
   weekOf(day).filter((d) =>
@@ -101,7 +72,7 @@ export function finishWorkout(planner: Planner, workout: Workout): Planner {
   if (habit) next = setMark(next, habit, workout.date, habit.target);
 
   for (const item of items)
-    for (const { skill, step, reps } of openGoals(next, item.exercise))
+    for (const { skill, step, reps } of openResults(next, item.exercise))
       if (bestSet(item) >= reps) next = setStep(next, skill, step, true);
 
   return tasksOn(next, workout.date)

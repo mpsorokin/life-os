@@ -1,11 +1,12 @@
 // Search over what is stored on the device: titles of tasks, projects, goals,
-// skills and steps, names of exercises and the text of notes.
-import { goalShare } from './growth/goals.ts';
+// milestones, skills and steps, names of exercises and the text of notes.
+import { goalShare } from './growth/progress.ts';
 import { nextOccurrences } from './tasks/repeats.ts';
 import { isLearned } from './growth/skills.ts';
 import type {
   Goal,
   GoalStep,
+  Milestone,
   Planner,
   Project,
   Skill,
@@ -20,6 +21,7 @@ export type Found = { id: string; title: string; done: boolean } & (
   | { kind: 'project'; project: Project }
   | { kind: 'goal'; goal: Goal }
   | { kind: 'goal-step'; goal: Goal; step: GoalStep }
+  | { kind: 'milestone'; goal: Goal; milestone: Milestone }
   | { kind: 'skill'; tree: Tree; skill: Skill }
   | { kind: 'skill-step'; tree: Tree; skill: Skill; step: Step }
   | { kind: 'note'; day: string }
@@ -83,7 +85,7 @@ function everything(planner: Planner, today: string): Found[] {
       kind: 'goal' as const,
       id: goal.id,
       title: goal.title,
-      done: goalShare(goal) === 1,
+      done: Boolean(goal.completed) || goalShare(planner, goal) === 1,
       goal,
     })),
     ...planner.goals.flatMap((goal) =>
@@ -94,6 +96,16 @@ function everything(planner: Planner, today: string): Found[] {
         done: step.done,
         goal,
         step,
+      })),
+    ),
+    ...planner.goals.flatMap((goal) =>
+      (goal.milestones ?? []).map((milestone) => ({
+        kind: 'milestone' as const,
+        id: milestone.id,
+        title: milestone.title,
+        done: Boolean(milestone.completed),
+        goal,
+        milestone,
       })),
     ),
     ...planner.trees.flatMap((tree) =>

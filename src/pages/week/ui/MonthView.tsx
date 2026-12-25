@@ -1,6 +1,11 @@
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
-import { deadlinesOn, DIRECTIONS, tasksOn } from '@/entities/planner/index.ts';
+import {
+  deadlinesOn,
+  DIRECTIONS,
+  MilestoneMarks,
+  tasksOn,
+} from '@/entities/planner/index.ts';
 import { shownDays } from '@/entities/account/index.ts';
 import { editTask } from '@/features/edit-task/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
@@ -76,6 +81,7 @@ export default function MonthView(props: ViewProps) {
                     W{weekNumber(date)}
                   </span>
                 )}
+                <MilestoneMarks planner={planner} day={date} />
                 {tasks.slice(0, SHOWN).map((task) => (
                   <button
                     type="button"

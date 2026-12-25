@@ -1,0 +1,101 @@
+import {
+  isLearned,
+  loopOf,
+  missingFor,
+  type Planner,
+  type Skill,
+} from '@/entities/planner/index.ts';
+import { Icon } from '@/shared/ui/index.ts';
+
+interface Props {
+  planner: Planner;
+  chosen: string[];
+  onChange: (skills: string[]) => void;
+}
+
+const names = (skills: Skill[]) => skills.map(({ name }) => name).join(', ');
+
+// Skills the goal needs. A skill stays in its roadmap and may serve several goals.
+export default function SkillPicker({ planner, chosen, onChange }: Props) {
+  const all = planner.trees.flatMap(({ skills }) =>
+    skills.map((skill) => ({ skill, skills })),
+  );
+  const picked = all.filter(({ skill }) => chosen.includes(skill.id));
+  const loops = [
+    ...new Set(
+      picked
+        .map(({ skill, skills }) => names(loopOf(skill, skills)))
+        .filter(Boolean),
+    ),
+  ];
+  // What has to be learned first and is not in the goal, however far it is
+  const before = new Map<string, Skill>();
+  const queue = picked.flatMap(({ skill, skills }) =>
+    isLearned(skill) ? [] : [{ skill, skills }],
+  );
+  for (let next = queue.pop(); next; next = queue.pop())
+    for (const skill of missingFor(next.skill, next.skills))
+      if (!before.has(skill.id) && !chosen.includes(skill.id)) {
+        before.set(skill.id, skill);
+        queue.push({ skill, skills: next.skills });
+      }
+
+  return (
+    <details className="goal-links">
+      <summary>Skills from the roadmaps: {picked.length || 'none'}</summary>
+      {planner.trees
+        .filter(({ skills }) => skills.length > 0)
+        .map((tree) => (
+          <fieldset key={tree.id}>
+            <legend>{tree.name}</legend>
+            {tree.skills.map((skill) => {
+              const waits = isLearned(skill)
+                ? []
+                : missingFor(skill, tree.skills);
+              return (
+                <label key={skill.id} className="form-check">
+                  <input
+                    type="checkbox"
+                    checked={chosen.includes(skill.id)}
+                    onChange={({ target }) =>
+                      onChange(
+                        target.checked
+                          ? [...chosen, skill.id]
+                          : chosen.filter((id) => id !== skill.id),
+                      )
+                    }
+                  />
+                  <span>
+                    {skill.name}
+                    {waits.length > 0 && <small>First: {names(waits)}</small>}
+                  </span>
+                </label>
+              );
+            })}
+          </fieldset>
+        ))}
+      {loops.map((loop) => (
+        <p key={loop} className="goal-warning">
+          <Icon name="triangle-alert" />
+          These skills wait for each other: {loop}. Change what they open after.
+        </p>
+      ))}
+      {before.size > 0 && (
+        <div className="goal-warning">
+          <Icon name="lock" />
+          <p>
+            To be learned first and not in the goal:{' '}
+            {names([...before.values()])}.
+          </p>
+          <button
+            type="button"
+            className="btn soft"
+            onClick={() => onChange([...chosen, ...before.keys()])}
+          >
+            Add them
+          </button>
+        </div>
+      )}
+    </details>
+  );
+}

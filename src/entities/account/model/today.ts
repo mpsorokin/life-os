@@ -225,3 +225,41 @@ export const patchCard = (
   change: Partial<Omit<TodayCard, 'key'>>,
 ): TodayCard[] =>
   cards.map((card) => (card.key === key ? { ...card, ...change } : card));
+
+/* Goals on Today */
+
+const pinnedIn = (cards: TodayCard[]) =>
+  cards.find(({ key }) => key === 'goals')?.goals ?? [];
+
+export const isGoalPinned = (layout: TodayLayout, id: string) =>
+  [layout.desktop, layout.phone].some((cards) => pinnedIn(cards).includes(id));
+
+// Whether there is a place for one more. `open` are the goals that can be shown:
+// a completed or deleted one frees its place.
+export const canPinGoal = (layout: TodayLayout, open: string[]) =>
+  [layout.desktop, layout.phone].every(
+    (cards) =>
+      pinnedIn(cards).filter((id) => open.includes(id)).length < MAX_GOALS,
+  );
+
+// On the computer and on the phone at once. The card is added if it was hidden.
+export function pinGoal(
+  layout: TodayLayout,
+  id: string,
+  on: boolean,
+  open: string[],
+): TodayLayout {
+  const change = (cards: TodayCard[]): TodayCard[] => {
+    const goals = pinnedIn(cards).filter(
+      (other) => other !== id && open.includes(other),
+    );
+    if (!on) return patchCard(cards, 'goals', { goals });
+    const shown = cards.some(({ key }) => key === 'goals')
+      ? cards
+      : [...cards, newCard('goals')];
+    return patchCard(shown, 'goals', {
+      goals: [...goals, id].slice(0, MAX_GOALS),
+    });
+  };
+  return { desktop: change(layout.desktop), phone: change(layout.phone) };
+}

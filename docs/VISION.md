@@ -26,7 +26,8 @@ The main difference from the planners it was modelled on: the parts are connecte
 | A timer on a task and time by hour | Shows when and how long something was worked on |
 | Projects, time tracking and simple invoices | Project time becomes an invoice, nothing is copied by hand |
 | Printing and PDF of the plan, time and invoices | Hand it to a client or put it on the wall |
-| Goals for the year with steps by month | A goal step goes into the plan and closes together with the task |
+| Goals with a next step, by steps, numbers, time or a value | A goal step goes into the plan and closes together with the task |
+| Milestones of goals | A result to check on a day, seen in the calendar and in Countdown |
 | Habits by week and over 5 weeks | A miss does not reset progress, days are counted |
 | Gym: goal of the week, sets, last time | A base for the future full tracker |
 | Weight: 7-day average | Daily jumps do not mislead |

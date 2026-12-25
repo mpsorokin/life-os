@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
 import { cleanStart, examplePlanner } from '../data/example.ts';
 import { focusOn, saveFocus } from './focus.ts';
-import { goalShare, goalYear, removeGoal, saveGoal } from './goals.ts';
+import { goalYear, removeGoal, saveGoal } from './goals.ts';
+import { goalShare } from './progress.ts';
 import { saveTask, toggleTask } from '../planner.ts';
 
 const TODAY = '2026-12-24';
@@ -25,7 +26,9 @@ it('from November on, goals are for the next year', () => {
 it('a task closes its goal step and opens it again', () => {
   const closed = toggleTask(planner, 'new');
   expect(closed.goals[0]?.steps[1]?.done).toBe(true);
-  expect(closed.goals[0] && goalShare(closed.goals[0])).toBeCloseTo(2 / 3);
+  expect(closed.goals[0] && goalShare(closed, closed.goals[0])).toBeCloseTo(
+    2 / 3,
+  );
   expect(toggleTask(closed, 'new')).toEqual(planner);
 });
 

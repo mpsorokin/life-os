@@ -13,6 +13,8 @@ export const PATHS = {
   invoices: '/work/invoices',
   goals: '/goals',
   roadmaps: '/goals/roadmaps',
+  milestones: '/goals/milestones',
+  completedGoals: '/goals/completed',
   habits: '/lifestyle/habits',
   gym: '/lifestyle/gym',
   weight: '/lifestyle/weight',
@@ -31,7 +33,9 @@ export const pathTo = {
     day === today ? PATHS.planner : `${PATHS.planner}?day=${day}`,
   project: (id: string) => `${PATHS.work}?project=${id}`,
   invoice: (id: string) => `${PATHS.invoices}/${id}`,
-  goal: (id: string) => `${PATHS.goals}?goal=${id}`,
+  // With a step or a milestone, the page shows it and moves the focus there.
+  goal: (id: string, show?: string) =>
+    `${PATHS.goals}/${id}${show === undefined ? '' : `?show=${show}`}`,
   tree: (id: string) => `${PATHS.roadmaps}?tree=${id}`,
   skill: (id: string) => `${PATHS.roadmaps}?skill=${id}`,
   workout: (id: string) => `${PATHS.gym}?workout=${id}`,

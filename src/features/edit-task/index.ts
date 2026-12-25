@@ -10,5 +10,6 @@ export {
   scheduleTask,
   whenLabel,
 } from './model.ts';
+export { PlanButtons } from './ui/PlanButtons.tsx';
 export { TaskEditor } from './ui/TaskEditor.tsx';
 export { TaskItem } from './ui/TaskItem.tsx';

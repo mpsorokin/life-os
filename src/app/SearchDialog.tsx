@@ -17,6 +17,7 @@ const GROUPS: { name: string; kinds: Found['kind'][] }[] = [
   { name: 'Tasks', kinds: ['task'] },
   { name: 'Projects', kinds: ['project'] },
   { name: 'Goals', kinds: ['goal'] },
+  { name: 'Milestones', kinds: ['milestone'] },
   { name: 'Roadmaps', kinds: ['skill'] },
   { name: 'Steps', kinds: ['goal-step', 'skill-step'] },
   { name: 'Notes', kinds: ['note'] },
@@ -47,6 +48,8 @@ function contextOf(found: Found, planner: Planner, today: string): string {
       const month = step.month && MONTH_NAMES[step.month - 1];
       return [goal.title, month, goal.year].filter(Boolean).join(', ');
     }
+    case 'milestone':
+      return `${found.goal.title}, ${fullDate(found.milestone.date)}`;
     case 'skill':
       return found.tree.name;
     case 'skill-step':
@@ -78,8 +81,11 @@ function pathOf(found: Found, today: string): string {
     case 'project':
       return pathTo.project(found.project.id);
     case 'goal':
-    case 'goal-step':
       return pathTo.goal(found.goal.id);
+    case 'goal-step':
+      return pathTo.goal(found.goal.id, found.step.id);
+    case 'milestone':
+      return pathTo.goal(found.goal.id, found.milestone.id);
     case 'skill':
     case 'skill-step':
       return pathTo.skill(found.skill.id);

@@ -55,6 +55,7 @@ function TaskFields({ draft, extra }: Props & { draft: TaskDraft }) {
       </label>
       {task.step && <p className="muted">Completes a skill step.</p>}
       {task.goal && <p className="muted">Completes a goal step.</p>}
+      {task.prepares && <p className="muted">Gets ready for a milestone.</p>}
       {repeat && (
         <fieldset>
           <legend>Repeats {ruleLabel(repeat.rule)}. What to change?</legend>

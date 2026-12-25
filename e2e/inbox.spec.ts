@@ -230,7 +230,12 @@ test('the interview date of an older version becomes one event', async ({
     delete data.notes;
     localStorage.setItem(
       'planner:data',
-      JSON.stringify({ ...data, example: false, interview: '2026-12-26' }),
+      JSON.stringify({
+        ...data,
+        example: false,
+        goals: [], // their milestones are events too
+        interview: '2026-12-26',
+      }),
     );
   });
   const note = region(page, 'Countdown');
@@ -284,7 +289,13 @@ test('without events the countdown waits in the editor', async ({ page }) => {
   await page.goto('/');
   await button(page, 'Change: Technical interview').click();
   await button(page, 'Delete').click();
-  await expect(region(page, 'Countdown')).toHaveCount(0);
+  // The milestone of a goal is left. Without goals there is nothing to count to.
+  const note = region(page, 'Countdown');
+  await expect(note).toContainText('A mock interview in 40 days');
+  await note.getByRole('link', { name: 'Open the milestone' }).click();
+  await button(page, 'Pause').click();
+  await page.goto('/');
+  await expect(note).toHaveCount(0);
   await button(page, 'Customize Today').click();
   await button(page, 'Settings: Countdown').click();
   await button(page, 'Add an event').click();

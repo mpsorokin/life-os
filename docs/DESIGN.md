@@ -42,6 +42,12 @@ One column. Quick entry, search and the avatar at the top, five equal buttons at
 
 One white card with the tasks to sort out, Someday in a second one below. The buttons of a task stand in its row on a wide screen and under its title on a phone. While several are being chosen the rows turn into checkboxes, and the buttons for them stay in sight at the bottom.
 
+## Goals
+
+A goal takes its own colour for the heading, the bar and the checkboxes. Its page has the numbers and the buttons in one card across the top, then two columns, one from 1000px down: steps and skills first, then what is next. A section with nothing in it is not shown. The percentage is small, next to the bar. A milestone in the calendar has an outline and no fill, so that it is not taken for a task.
+
+A roadmap is a map on a wide screen and a list of stages on a phone, with the chosen skill opened under its row. Either can be switched to the other.
+
 ## Cards of Today
 
 Three columns on a wide screen, two from 1240px down, one on a phone. A small card takes one column, a medium one two, a large one the whole width. Each card goes to the first free place after the previous one, so a short card leaves no hole below it. A new card has a heading, at most one large thin number and one link at the bottom. A list of what is ahead counts from today, and on another day its caption says so. The time left to the next task is only on the page of today. The rest follows the chosen day.

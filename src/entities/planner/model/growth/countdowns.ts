@@ -1,6 +1,8 @@
 // Events to count the days to, and how ready the goal behind an event is
 import { addDays, daysBetween, upsert, weekdayOf } from '@/shared/lib/index.ts';
 import { isOccurrence } from '../tasks/repeats.ts';
+import { countedParts } from './goalParts.ts';
+import { milestoneParts, openMilestones } from './milestones.ts';
 import type { Countdown, Planner } from '../types.ts';
 
 const byDate = (a: Countdown, b: Countdown) =>
@@ -11,9 +13,29 @@ const byDate = (a: Countdown, b: Countdown) =>
 export const openCountdowns = (planner: Planner) =>
   planner.countdowns.filter((countdown) => !countdown.done).sort(byDate);
 
+// `milestone`: it comes from a goal and is changed there.
+export type ComingEvent = Countdown & { milestone?: true };
+
+const EVERY_DAY = [1, 2, 3, 4, 5, 6, 7];
+
+// Countdowns and milestones together
+export const openEvents = (planner: Planner): ComingEvent[] =>
+  [
+    ...openCountdowns(planner),
+    ...openMilestones(planner).map(({ goal, milestone }) => ({
+      id: milestone.id,
+      title: milestone.title,
+      date: milestone.date,
+      time: null,
+      link: { kind: 'goal' as const, id: goal.id },
+      days: EVERY_DAY,
+      milestone: true as const,
+    })),
+  ].sort(byDate);
+
 // The one for Today: the pinned one, or else the nearest
-export function shownCountdown(planner: Planner): Countdown | null {
-  const open = openCountdowns(planner);
+export function shownCountdown(planner: Planner): ComingEvent | null {
+  const open = openEvents(planner);
   return open.find((countdown) => countdown.pinned) ?? open[0] ?? null;
 }
 
@@ -55,10 +77,21 @@ export interface Readiness {
   perDay: number | null; // how many a day, null: there is nothing left or no days
 }
 
-function partsOf(planner: Planner, { kind, id }: Countdown['link'] & {}) {
+function partsOf(
+  planner: Planner,
+  { kind, id }: Countdown['link'] & {},
+  event: string,
+) {
   if (kind === 'goal') {
     const goal = planner.goals.find((other) => other.id === id);
-    return goal && { title: goal.title, parts: goal.steps };
+    if (!goal) return undefined;
+    // A milestone may need only some of the steps.
+    const milestone = goal.milestones?.find((other) => other.id === event);
+    const own = milestone ? milestoneParts(planner, goal, milestone) : [];
+    return {
+      title: goal.title,
+      parts: own.length > 0 ? own : countedParts(planner, goal),
+    };
   }
   if (kind === 'tree') {
     const tree = planner.trees.find((other) => other.id === id);
@@ -85,10 +118,10 @@ function partsOf(planner: Planner, { kind, id }: Countdown['link'] & {}) {
 // Null without a link, or if what it led to is gone
 export function readinessOf(
   planner: Planner,
-  { link, date, days }: Countdown,
+  { id, link, date, days }: Countdown,
   today: string,
 ): Readiness | null {
-  const found = link && partsOf(planner, link);
+  const found = link && partsOf(planner, link, id);
   if (!found) return null;
   const total = found.parts.length;
   const done = found.parts.filter((part) => part.done).length;

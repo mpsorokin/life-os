@@ -122,6 +122,10 @@ test('every page fits the phone with the largest text', async ({ page }) => {
     '/work',
     '/work/time',
     '/goals',
+    '/goals/g1',
+    '/goals/g3',
+    '/goals/milestones',
+    '/goals/completed',
     '/goals/roadmaps',
     '/lifestyle/habits',
     '/lifestyle/gym',
@@ -248,12 +252,13 @@ test('new focus lengths leave the running session alone, then a break', async ({
   await page.getByLabel('Short session, minutes').fill('15');
   await page.getByRole('group').getByText('5 min', { exact: true }).click();
   await save(page);
-  await expect(page.getByRole('timer')).toHaveText('20:00');
+  // The clock goes on during the clicks. The new length would leave 10 minutes.
+  await expect(page.getByRole('timer')).toHaveText(/^(20:00|19:[3-5]\d)$/);
 
   await page.clock.fastForward('20:01');
   await expect(page.getByRole('status')).toContainText('25 min recorded');
   await expect(page.getByRole('heading', { name: 'Break' })).toBeVisible();
-  await expect(page.getByRole('timer')).toHaveText(/^(5:00|4:59)$/);
+  await expect(page.getByRole('timer')).toHaveText(/^(5:00|4:[3-5]\d)$/);
   await page.clock.fastForward('05:00');
   await expect(page.getByRole('status')).toContainText('The break is over');
   await expect(page.getByRole('timer')).toHaveText('15:00');

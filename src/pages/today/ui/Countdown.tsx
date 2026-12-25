@@ -2,11 +2,12 @@ import { Link } from 'react-router';
 import {
   changeWithUndo,
   finishCountdown,
-  openCountdowns,
+  openEvents,
   readinessOf,
   removeCountdown,
   shownCountdown,
-  type Countdown as CountdownEvent,
+  reachMilestone,
+  type ComingEvent as CountdownEvent,
   type Planner,
   type Readiness,
 } from '@/entities/planner/index.ts';
@@ -68,7 +69,8 @@ export default function Countdown({ planner, today }: Props) {
   if (!event) return null;
   const passed = event.date < today;
   const ready = passed ? null : readinessOf(planner, event, today);
-  const others = openCountdowns(planner).filter(({ id }) => id !== event.id);
+  const others = openEvents(planner).filter(({ id }) => id !== event.id);
+  const { milestone, link } = event;
   return (
     <section className="note" aria-label="Countdown">
       <p className="hand">{headline(event, today)}</p>
@@ -90,7 +92,10 @@ export default function Countdown({ planner, today }: Props) {
             type="button"
             onClick={() =>
               changeWithUndo(
-                (p) => finishCountdown(p, event.id),
+                (p) =>
+                  milestone && link
+                    ? reachMilestone(p, link.id, event.id, today)
+                    : finishCountdown(p, event.id),
                 `“${event.title}” completed`,
               )
             }
@@ -98,17 +103,21 @@ export default function Countdown({ planner, today }: Props) {
             Complete
           </button>
         )}
-        <button
-          type="button"
-          aria-label={`${passed ? 'Move' : 'Change'}: ${event.title}`}
-          onClick={() => editCountdown(event)}
-        >
-          {passed ? 'Move' : 'Change'}
-        </button>
-        {ready && (
+        {milestone && link ? (
+          <Link to={pathTo.goal(link.id, event.id)}>Open the milestone</Link>
+        ) : (
+          <button
+            type="button"
+            aria-label={`${passed ? 'Move' : 'Change'}: ${event.title}`}
+            onClick={() => editCountdown(event)}
+          >
+            {passed ? 'Move' : 'Change'}
+          </button>
+        )}
+        {ready && !milestone && (
           <Link to={pathTo[ready.kind](ready.id)}>Open {ready.title}</Link>
         )}
-        {passed && (
+        {passed && !milestone && (
           <button
             type="button"
             onClick={() =>
@@ -126,10 +135,17 @@ export default function Countdown({ planner, today }: Props) {
         <ul className="event-list" aria-label="Other events">
           {others.map((other) => (
             <li key={other.id}>
-              <button type="button" onClick={() => editCountdown(other)}>
-                <b>{other.title}</b>
-                <span>{dayAndMonth(other.date)}</span>
-              </button>
+              {other.milestone && other.link ? (
+                <Link to={pathTo.goal(other.link.id, other.id)}>
+                  <b>{other.title}</b>
+                  <span>{dayAndMonth(other.date)}</span>
+                </Link>
+              ) : (
+                <button type="button" onClick={() => editCountdown(other)}>
+                  <b>{other.title}</b>
+                  <span>{dayAndMonth(other.date)}</span>
+                </button>
+              )}
             </li>
           ))}
         </ul>

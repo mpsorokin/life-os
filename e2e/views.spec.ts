@@ -31,10 +31,12 @@ test('goal: a step goes to the plan and is completed with its task', async ({
   await page.clock.setFixedTime(NOW);
   await page.goto('/');
   await page.getByRole('link', { name: 'Goals' }).click();
-  await button(page, 'New goal').click();
+  await button(page, 'Add goal').click();
   await page.getByLabel('What I want').fill('Learn Spanish');
   await page.keyboard.press('Enter');
-  const goal = page.getByRole('region', { name: 'Learn Spanish' });
+  // A new goal opens on its own page.
+  await expect(heading(page, 'Learn Spanish')).toBeVisible();
+  const goal = page.getByRole('region', { name: 'Steps' });
   await goal.getByLabel(/^New step/).fill('Take the first lesson');
   await page.keyboard.press('Enter');
   await goal.getByLabel('Month: Take the first lesson').selectOption('January');
@@ -45,18 +47,22 @@ test('goal: a step goes to the plan and is completed with its task', async ({
   await expect(goal.getByText('Planned: Thu, 24 December')).toBeVisible();
 
   await page.getByRole('link', { name: 'Today' }).click();
+  await expect(goal).toHaveCount(0);
   await page.getByRole('checkbox', { name: 'Take the first lesson' }).click();
   await page.goto('/goals');
+  const card = page.getByRole('region', { name: 'Learn Spanish' });
+  await expect(card.getByText('100%')).toBeVisible();
+  await card.getByRole('link', { name: 'Learn Spanish' }).click();
   await expect(
     goal.getByRole('checkbox', { name: 'Take the first lesson' }),
   ).toBeChecked();
-  await expect(goal.getByText('100%')).toBeVisible();
 
+  await page.goto('/goals');
   await button(page, 'Edit: Learn Spanish').click();
   await button(page, 'Delete').click();
-  await expect(goal).toHaveCount(0);
+  await expect(card).toHaveCount(0);
   await button(page, 'Undo').click();
-  await expect(goal).toBeVisible();
+  await expect(card).toBeVisible();
 });
 
 test('focus goes on on other pages and after a reload', async ({ page }) => {

@@ -246,6 +246,7 @@ function exampleGoals(today: string): Goal[] {
     why: string,
     color: string,
     steps: [text: string, month: number | null, done?: boolean][],
+    extra: Partial<Goal> = {},
   ): Goal => ({
     id,
     year: goalYear(today),
@@ -258,23 +259,62 @@ function exampleGoals(today: string): Goal[] {
       month,
       done,
     })),
+    ...extra,
   });
+  const lastDay = `${goalYear(today)}-12-31`;
+  const inDays = (count: number) => {
+    const day = addDays(today, count);
+    return day < lastDay ? day : lastDay;
+  };
   return [
-    goal('g1', 'A frontend job', 'Do what I enjoy', '#6b45b8', [
-      ['Update my CV', 1, true],
-      ['Go through five interviews', 3],
-      ['Get an offer', 5],
-    ]),
+    goal(
+      'g1',
+      'A frontend job',
+      'Do what I enjoy',
+      '#6b45b8',
+      [
+        ['Update my CV', 1, true],
+        ['Go through five interviews', 3],
+        ['Get an offer', 5],
+      ],
+      {
+        due: inDays(150),
+        skills: ['async', 'ts'],
+        milestones: [
+          {
+            id: 'g1-m0',
+            title: 'A mock interview',
+            date: addDays(today, 40),
+            criterion: 'An hour with a friend, two problems solved',
+            steps: ['async/async-0', 'ts/ts-1'],
+          },
+        ],
+      },
+    ),
     goal('g2', 'Run 10 km', 'Feel strong', '#22604f', [
       ['Run three times a week', 2],
       ['Sign up for a race', 4],
       ['The race', 6],
     ]),
-    goal('g3', 'Read 24 books', 'Two a month', '#a8701a', [
-      ['Make a list', 1, true],
-      ['Finish the sixth', 3],
-      ['Finish the twelfth', null],
-    ]),
+    goal(
+      'g3',
+      'Read 24 books',
+      'Two a month',
+      '#a8701a',
+      [
+        ['Make a list', 1, true],
+        ['Finish the sixth', 3],
+        ['Finish the twelfth', null],
+      ],
+      {
+        due: lastDay,
+        progress: { kind: 'numeric', target: 24, unit: 'books' },
+        records: [
+          { id: 'g3-r0', date: addDays(today, -19), value: 1 },
+          { id: 'g3-r1', date: addDays(today, -4), value: 1 },
+        ],
+      },
+    ),
   ];
 }
 
@@ -392,7 +432,13 @@ export const cleanStart = (planner: Planner, today: string): Planner => ({
   marks: {},
   weights: {},
   workouts: planner.workouts.filter((w) => !isExampleId(w.id)),
-  goals: planner.goals.filter((g) => !isExampleId(g.id)),
+  goals: planner.goals
+    .filter((goal) => !isExampleId(goal.id))
+    .map((goal) =>
+      goal.projects?.some(isExampleId)
+        ? { ...goal, projects: goal.projects.filter((id) => !isExampleId(id)) }
+        : goal,
+    ),
   focus: planner.focus.filter((f) => !isExampleId(f.id)),
   projects: planner.projects.filter((p) => !isExampleId(p.id)),
   time: planner.time

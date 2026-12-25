@@ -3,6 +3,7 @@ import {
   byTime,
   deadlinesOn,
   inboxTasks,
+  MilestoneMarks,
   tasksOfWeek,
   tasksOn,
   type Task,
@@ -101,6 +102,7 @@ export default function DaysView(props: ViewProps) {
               <b>{fromDay(d).getDate()}</b>
               {weekdayName(d)}
             </Link>
+            <MilestoneMarks planner={planner} day={d} />
             {content(tasksOn(planner, d), d)}
           </section>
         ))}

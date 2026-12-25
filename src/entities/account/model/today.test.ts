@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  canPinGoal,
   CARDS,
   DEFAULT_TODAY,
+  isGoalPinned,
   moveCardTo,
   newCard,
   patchCard,
+  pinGoal,
   readToday,
 } from './today.ts';
 
@@ -71,4 +74,23 @@ it('changes one card only', () => {
     { ...cards[1], days: 3 },
   ]);
   expect(CARDS.coming.sizes).toContain('L');
+});
+
+it('pins up to three goals on both devices and adds their card', () => {
+  const open = ['a', 'b', 'c', 'd'];
+  const pinned = ['a', 'b', 'c'].reduce(
+    (layout, id) => pinGoal(layout, id, true, open),
+    DEFAULT_TODAY,
+  );
+  for (const cards of [pinned.desktop, pinned.phone])
+    expect(cards.at(-1)).toMatchObject({
+      key: 'goals',
+      goals: open.slice(0, 3),
+    });
+  expect(canPinGoal(pinned, open)).toBe(false);
+  // A goal that is completed or deleted frees its place.
+  expect(canPinGoal(pinned, ['b', 'c', 'd'])).toBe(true);
+  const next = pinGoal(pinned, 'b', false, open);
+  expect(isGoalPinned(next, 'b')).toBe(false);
+  expect(next.phone.at(-1)?.goals).toEqual(['a', 'c']);
 });

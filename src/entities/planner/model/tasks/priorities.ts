@@ -1,10 +1,11 @@
 // The top three of a week: links to tasks of the plan, in the order of importance.
 // The tasks themselves are never copied.
 import { mondayOf, weekOf } from '@/shared/lib/index.ts';
-import { goalShare } from '../growth/goals.ts';
+import { isGoalActive } from '../growth/goals.ts';
 import { inboxTasks, saveTask, tasksOfWeek, tasksOn } from '../planner.ts';
 import { findTask } from './repeats.ts';
 import { placeTask } from './schedule.ts';
+import { linksTo, taskOfStep, type StepLink } from './steps.ts';
 import { statusOf } from '../growth/skills.ts';
 import type { Planner, Task } from '../types.ts';
 
@@ -109,20 +110,6 @@ export function followTask(
 
 /* Choosing */
 
-export interface StepLink {
-  kind: 'goal' | 'skill';
-  owner: string;
-  step: string;
-}
-
-const isLinked = (task: Task, { kind, owner, step }: StepLink) =>
-  kind === 'goal'
-    ? task.goal?.goal === owner && task.goal.step === step
-    : task.step?.skill === owner && task.step.step === step;
-
-const taskOfStep = (planner: Planner, link: StepLink) =>
-  planner.tasks.find((task) => !task.done && isLinked(task, link));
-
 // Pins the open task of a step. If there is none, one is made for the week.
 export function pinStep(
   planner: Planner,
@@ -151,9 +138,7 @@ export function pinStep(
     time: null,
     dir: (kind === 'skill' && tree?.dir) || 'life',
     done: false,
-    ...(kind === 'goal'
-      ? { goal: { goal: owner, step } }
-      : { step: { skill: owner, step } }),
+    ...linksTo(link),
   };
   const pinned = pinTask(saveTask(planner, task), monday, task.id, instead);
   // No place for it: no task either
@@ -237,7 +222,7 @@ export function priorityCandidates(
         planner.goals
           .filter(
             (goal) =>
-              goal.year >= Number(monday.slice(0, 4)) && goalShare(goal) < 1,
+              goal.year >= Number(monday.slice(0, 4)) && isGoalActive(goal),
           )
           .map((goal) => ({ ...goal, name: goal.title })),
       ),

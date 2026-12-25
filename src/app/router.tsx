@@ -46,7 +46,10 @@ export const router = createBrowserRouter(
           path: 'goals',
           ...inSection('goals'),
           children: [
-            { index: true, lazy: page(() => import('@/pages/goals/index.ts')) },
+            {
+              path: ':id?',
+              lazy: page(() => import('@/pages/goals/index.ts')),
+            },
             {
               path: 'roadmaps',
               lazy: page(() => import('@/pages/tree/index.ts')),

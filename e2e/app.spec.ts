@@ -136,6 +136,10 @@ test('tap targets are at least 44px on a phone', async ({ page, isMobile }) => {
     '/lifestyle/weight',
     '/goals/roadmaps',
     '/goals',
+    '/goals/g1',
+    '/goals/g3',
+    '/goals/milestones',
+    '/goals/completed',
   ]) {
     await page.goto(path);
     await expect(page.locator('h1')).toBeVisible();

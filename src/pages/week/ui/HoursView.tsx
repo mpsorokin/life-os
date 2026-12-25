@@ -4,6 +4,7 @@ import {
   blockStyle,
   byTime,
   deadlinesOn,
+  MilestoneMarks,
   DIRECTIONS,
   HourGrid,
   hourScale,
@@ -222,6 +223,7 @@ export default function HoursView(props: ViewProps) {
               {weekdayShort(date)}
               <b>{fromDay(date).getDate()}</b>
             </Link>
+            <MilestoneMarks planner={planner} day={date} />
             {chips(tasksOn(planner, date).filter((task) => !task.time))}
             {chips(deadlinesOn(planner, date), true)}
           </div>

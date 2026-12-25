@@ -199,6 +199,8 @@ it('picks up to three goals and the next step of each', () => {
     ['g3', 'Finish the sixth'],
   ]);
   expect(titles(['g2'])).toEqual([['g2', 'Run three times a week']]);
+  // The order is the user's own.
+  expect(titles(['g3', 'g1']).map(([id]) => id)).toEqual(['g3', 'g1']);
   expect(titles(['deleted'])).toHaveLength(3);
   const planned = saveTask(
     example,

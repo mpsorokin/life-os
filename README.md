@@ -11,7 +11,7 @@ Data is stored only on the device, in this browser. Clearing the browser data de
 - **Today**: the day at a glance, a day ribbon with draggable tasks, habits and a focus timer. The cards can be arranged, see below.
 - **Planner**: the week by days, the week by hours, the month and the year, where every day is coloured by the share done. The selected day stays when the scale changes. Above the days stand the three results of the week. The inbox holds tasks without a day or a week.
 - **Work**: a kanban board, projects, time tracking and invoices.
-- **Goals**: goals for the year split into steps, and roadmaps: skills that open one after another.
+- **Goals**: goals with their progress and next step, roadmaps (skills that open one after another), milestones and completed goals.
 - **Lifestyle**: habits, the gym and weight.
 
 ## Today
@@ -25,13 +25,13 @@ The date and the day summary are always on top. The ring shows how much of the d
 - Some cards have settings: how many days to look ahead, which goals to show, which events to count the days to.
 - Nothing changes until Save. Hiding a card or restoring the defaults deletes no entries. A focus session goes on without its card and is shown in a strip on top.
 
-**Countdown** counts the days to an event: an interview, an exam, a trip. There may be several, the nearest or the pinned one is shown. An event may be linked to a goal, a project or a roadmap. Then the card shows how much of it is done and how many steps a day are left, rounded up, over the days you prepare on. Repeating tasks of a project are not counted. After the day it asks whether to complete, move or delete the event.
+**Countdown** counts the days to an event: an interview, an exam, a trip. There may be several, the nearest or the pinned one is shown. The milestones of active goals are among the events. An event may be linked to a goal, a project or a roadmap. Then the card shows how much of it is done and how many steps a day are left, rounded up, over the days you prepare on. Repeating tasks of a project are not counted. After the day it asks whether to complete, move or delete the event.
 
 **Quick notes** keep one short note for each date. It is stored while you type. Select a piece of it to make a task: the quick entry opens with that text, and the note stays.
 
 ## Search
 
-The magnifier or Ctrl+Shift+F looks through the titles of tasks, projects, goals, skills and steps, the names of exercises and the text of notes. Arrows choose a result, Enter opens it on its page, a task on its day. Completed ones are folded away. Of a repeating task only the nearest occurrence is listed, of an exercise the last workout with it. A note opens on its day even if its card is hidden.
+The magnifier or Ctrl+Shift+F looks through the titles of tasks, projects, goals, milestones, skills and steps, the names of exercises and the text of notes. Arrows choose a result, Enter opens it on its page, a task on its day. Completed ones are folded away. Of a repeating task only the nearest occurrence is listed, of an exercise the last workout with it. A note opens on its day even if its card is hidden.
 
 ## Tasks
 
@@ -42,6 +42,28 @@ A task is planned for a day (with or without a time), for a whole week, or waits
 - **Inbox:** open tasks without a day or a week. Send each to today, this week, a chosen day or Someday, or choose several and look at the move before making it. The project, the step and the deadline stay. Tasks in Someday are not counted, but their deadlines still remind of themselves.
 - **Top three:** up to three results for a week, picked from tasks, the inbox and the steps of goals and roadmaps. A step without a task gets one. The share done is of what was picked: one of two is 50%. If a result moves to another week, it can be pinned there or give up its place.
 - **Time:** the play button on a task starts its timer. The task dialog lists when it was worked on.
+
+## Goals
+
+**Overview** lists the active goals: how far each one is, by when, and the next step with buttons to plan it. A goal opens on a page of its own, with its steps, skills, milestones, tasks of the week, time spent and recent progress. Up to three goals can be pinned to Today, in an order you choose.
+
+Each goal is counted in one way:
+
+| Way       | What counts                                                                 |
+| --------- | --------------------------------------------------------------------------- |
+| Checklist | Required steps of the goal: 21 of 50 is 42%                                 |
+| Roadmap   | Steps of the chosen skills, each step once                                  |
+| Number    | A sum of records, such as books or problems                                 |
+| Frequency | Workouts or marks of a habit in a period, every time or different days      |
+| Duration  | Tracked or focus time in a period                                           |
+| Value     | The latest weight or record on the way from a start to a target, up or down |
+| Milestone | One result, confirmed or not                                                |
+
+- **Planning a step:** Today, This week or Choose date. A step has one task: planned again, it moves. Closing the task closes the step.
+- **Skills:** one skill may serve several goals. A step whose skill is still locked says what to learn first.
+- **Milestones:** a result with a date and a way to tell that it is reached. The date completes nothing by itself, and a moved milestone keeps its first date. Milestones are shown in the calendar and in Countdown.
+- **Completing:** always by hand, with a date and a result, at any percentage. A completed goal keeps its history and can be reopened. A paused goal leaves Today, the calendar and Countdown.
+- **Roadmaps:** a map or a list of stages, on a phone the list comes first. "Show dependencies" adds what each stage comes after and what it opens.
 
 ## Dragging tasks
 

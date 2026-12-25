@@ -36,6 +36,17 @@ export function descendantsOf(id: string, skills: Skill[]): Set<string> {
   return found;
 }
 
+// Skills that wait for each other, the given one among them. The editor does not
+// allow it, but a file may bring it.
+export function loopOf(skill: Skill, skills: Skill[]): Skill[] {
+  const below = descendantsOf(skill.id, skills);
+  return below.has(skill.id)
+    ? skills.filter(
+        ({ id }) => below.has(id) && descendantsOf(id, skills).has(skill.id),
+      )
+    : [];
+}
+
 const mapSkills = (
   planner: Planner,
   change: (skill: Skill) => Skill,

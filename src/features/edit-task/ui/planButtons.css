@@ -1,0 +1,23 @@
+.plan-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.plan-buttons button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 15px;
+  border-radius: 99px;
+  background: var(--tint);
+  color: var(--ink);
+  font-size: calc(15px * var(--text));
+  font-weight: 500;
+  text-align: left;
+}
+
+.plan-buttons button:hover {
+  background: var(--c-fill, var(--field));
+}

@@ -1,11 +1,7 @@
 import { useEffect, useRef } from 'react';
-import {
-  isLearned,
-  statusOf,
-  type Skill,
-  type SkillStatus,
-} from '@/entities/planner/index.ts';
+import { isLearned, statusOf, type Skill } from '@/entities/planner/index.ts';
 import { Icon, shareStyle } from '@/shared/ui/index.ts';
+import { STATUS } from '../model/labels.ts';
 import { layoutTree, NODE_WIDTH } from '../model/layoutTree.ts';
 
 interface Props {
@@ -13,13 +9,6 @@ interface Props {
   selected: string | undefined;
   onSelect: (id: string) => void;
 }
-
-const STATUS: Record<SkillStatus, string> = {
-  locked: 'waits for other skills',
-  open: 'ready to start',
-  started: 'in progress',
-  learned: 'learned',
-};
 
 const CIRCLE = 68;
 const TURN = 24; // the height at which the line turns towards the skill

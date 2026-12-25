@@ -3,8 +3,12 @@ export { cleanStart, examplePlanner } from './model/data/example.ts';
 export * from './model/work/board.ts';
 export * from './model/growth/countdowns.ts';
 export * from './model/growth/focus.ts';
+export * from './model/growth/goalParts.ts';
 export * from './model/growth/goals.ts';
 export * from './model/growth/gym.ts';
+export * from './model/growth/milestones.ts';
+export * from './model/growth/progress.ts';
+export { bestSet } from './model/growth/results.ts';
 export {
   doneTimes,
   isHistory,
@@ -30,6 +34,7 @@ export {
   ruleLabel,
 } from './model/tasks/repeats.ts';
 export * from './model/tasks/schedule.ts';
+export * from './model/tasks/steps.ts';
 export { searchPlanner, type Found } from './model/search.ts';
 export * from './model/growth/skills.ts';
 export {
@@ -52,5 +57,6 @@ export { ColorPicker } from './ui/ColorPicker.tsx';
 export { DirectionPicker } from './ui/DirectionPicker.tsx';
 export { HourGrid } from './ui/HourGrid.tsx';
 export { blockStyle, spotAt } from './ui/hourPlaces.ts';
+export { MilestoneMarks } from './ui/MilestoneMarks.tsx';
 export { ProjectSelect } from './ui/ProjectSelect.tsx';
 export { GAP, TaskMarks } from './ui/TaskMarks.tsx';

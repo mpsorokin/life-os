@@ -142,3 +142,10 @@ h1[tabindex='-1'] {
     padding-inline: 8px;
   }
 }
+
+.goal-pin {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}

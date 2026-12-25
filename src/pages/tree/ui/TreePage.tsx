@@ -1,10 +1,18 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { DIRECTIONS, statusOf, usePlanner } from '@/entities/planner/index.ts';
-import { usePicked, useToday } from '@/shared/lib/index.ts';
+import {
+  DIRECTIONS,
+  nextInTree,
+  planOfPart,
+  statusOf,
+  usePlanner,
+} from '@/entities/planner/index.ts';
+import { PlanButtons } from '@/features/edit-task/index.ts';
+import { PHONE, useMedia, usePicked, useToday } from '@/shared/lib/index.ts';
 import { color, Icon, PageHead, Segment } from '@/shared/ui/index.ts';
 import { GoalsTabs } from '@/widgets/section-tabs/index.ts';
 import SkillEditor from './SkillEditor.tsx';
+import SkillList from './SkillList.tsx';
 import SkillPanel from './SkillPanel.tsx';
 import TreeEditor from './TreeEditor.tsx';
 import TreeMap from './TreeMap.tsx';
@@ -12,6 +20,12 @@ import './tree.css';
 
 // Which dialog is open: tree or skill, a new one or the selected one (edit)
 type Editing = 'new-tree' | 'edit-tree' | 'new-skill' | 'edit-skill' | null;
+
+const VIEWS = [
+  ['map', 'Map'],
+  ['list', 'Stages'],
+] as const;
+type View = (typeof VIEWS)[number][0];
 
 // The open roadmap is in the address: ?tree=id. A skill found by search is there
 // too: ?skill=id, and its roadmap opens with it.
@@ -21,6 +35,9 @@ export default function TreePage() {
   const [params, setParams] = useSearchParams();
   const { asked, id: skillId, pick } = usePicked('skill');
   const [editing, setEditing] = useState<Editing>(null);
+  const isPhone = useMedia(PHONE);
+  const [chosen, setChosen] = useState<View | null>(null);
+  const view = chosen ?? (isPhone ? 'list' : 'map');
 
   const tree =
     planner.trees.find((t) => t.skills.some(({ id }) => id === asked)) ??
@@ -34,6 +51,17 @@ export default function TreePage() {
   const openTree = (id: string) =>
     void setParams({ tree: id }, { replace: true, preventScrollReset: true });
   const close = () => setEditing(null);
+  const next = tree && nextInTree(planner, tree);
+  const panel = tree && skill && (
+    <SkillPanel
+      key={skill.id}
+      planner={planner}
+      tree={tree}
+      skill={skill}
+      today={today}
+      onEdit={() => setEditing('edit-skill')}
+    />
+  );
 
   return (
     <>
@@ -69,9 +97,43 @@ export default function TreePage() {
       </PageHead>
 
       {tree ? (
-        <div className="tree tinted" style={color(DIRECTIONS[tree.dir].color)}>
+        <div
+          className="tree tinted"
+          data-view={view}
+          style={color(DIRECTIONS[tree.dir].color)}
+        >
+          {next && next.waits.length === 0 && (
+            <section className="card tree-next" aria-label="Next step">
+              <p>
+                <span>Next step, {next.of}</span>
+                <b>{next.text}</b>
+              </p>
+              <PlanButtons
+                planner={planner}
+                item={planOfPart(next)}
+                today={today}
+              />
+            </section>
+          )}
           <section className="card tree-card">
-            {skills.length > 0 ? (
+            {skills.length > 0 && (
+              <Segment
+                label="Roadmap view"
+                options={VIEWS}
+                value={view}
+                onChange={setChosen}
+              />
+            )}
+            {skills.length > 0 && view === 'list' ? (
+              <SkillList
+                key={tree.id}
+                skills={skills}
+                selected={skill?.id}
+                onSelect={pick}
+              >
+                {panel}
+              </SkillList>
+            ) : skills.length > 0 ? (
               <TreeMap
                 key={tree.id}
                 skills={skills}
@@ -93,16 +155,7 @@ export default function TreePage() {
               Add a skill
             </button>
           </section>
-          {skill && (
-            <SkillPanel
-              key={skill.id}
-              planner={planner}
-              tree={tree}
-              skill={skill}
-              today={today}
-              onEdit={() => setEditing('edit-skill')}
-            />
-          )}
+          {view === 'map' && panel}
         </div>
       ) : (
         <p className="muted">

@@ -1,0 +1,19 @@
+/* Four names on a phone: the whole width, and with large text they scroll. */
+@media (max-width: 640px) {
+  .head-actions:has(.goals-tabs) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .goals-tabs {
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .goals-tabs.segment a {
+    flex: 1 0 auto;
+    padding: 0 6px;
+    font-size: calc(14px * var(--text));
+  }
+}

@@ -5,15 +5,19 @@ import {
   dayTotal,
   findSkill,
   findTask,
+  goalShare,
   habitShare,
   habitsOn,
+  isGoalActive,
   lastingChanges,
   lateWeekTasks,
   missedDeadlines,
+  nextPart,
+  taskOfStep,
   tasksOfWeek,
   tasksOn,
   type Goal,
-  type GoalStep,
+  type GoalPart,
   type PlanChange,
   type PlanEvent,
   type Planner,
@@ -94,32 +98,32 @@ export function weekProgress(planner: Planner, day: string) {
 
 export interface ActiveGoal {
   goal: Goal;
-  step: GoalStep | null; // the next one, null: there are no steps yet
+  step: GoalPart | null; // the next one, null: there are no open steps
   planned: Task | null; // the open task that closes it
 }
 
 export const openGoals = (planner: Planner, today: string) =>
   planner.goals.filter(
-    ({ year, steps }) =>
-      year >= Number(today.slice(0, 4)) &&
-      (steps.length === 0 || steps.some((step) => !step.done)),
+    (goal) =>
+      Math.max(goal.year, Number(goal.due?.slice(0, 4) ?? 0)) >=
+        Number(today.slice(0, 4)) &&
+      isGoalActive(goal) &&
+      goalShare(planner, goal) < 1,
   );
 
-// The pinned goals, or the first ones that are not finished
+// The pinned goals in their order, or the first ones that are not finished
 export function activeGoals(
   planner: Planner,
   today: string,
   pinned: string[] = [],
 ): ActiveGoal[] {
   const open = openGoals(planner, today);
-  const chosen = open.filter(({ id }) => pinned.includes(id));
+  const chosen = pinned.flatMap(
+    (id) => open.find((goal) => goal.id === id) ?? [],
+  );
   return (chosen.length > 0 ? chosen : open).slice(0, MAX_GOALS).map((goal) => {
-    const [step = null] = goal.steps
-      .filter(({ done }) => !done)
-      .sort((a, b) => (a.month ?? 13) - (b.month ?? 13));
-    const planned = planner.tasks.find(
-      (task) => !task.done && step && task.goal?.step === step.id,
-    );
+    const step = nextPart(planner, goal);
+    const planned = step && taskOfStep(planner, step.link);
     return { goal, step, planned: planned ?? null };
   });
 }
@@ -174,6 +178,22 @@ function describe(
       title: dayAndMonth(event.date),
       task: null,
     };
+  if (event.kind === 'moved' || event.kind === 'reached') {
+    const goal = planner.goals.find(({ id }) => id === event.goal);
+    const about = event.milestone
+      ? goal?.milestones?.find(({ id }) => id === event.milestone)
+      : goal;
+    const name = event.milestone ? 'Milestone' : 'Goal';
+    if (!about) return null;
+    return {
+      what:
+        event.kind === 'moved'
+          ? `Milestone moved to ${dayAndMonth(event.to)}`
+          : `${name} ${event.done ? 'completed' : 'reopened'}`,
+      title: about.title,
+      task: null,
+    };
+  }
   if (event.kind === 'step') {
     const owner =
       event.of === 'goal'

@@ -108,12 +108,14 @@ test('a tree, a skill and a step', async ({ page }) => {
   };
   await addSkill('Basics', 'Take a course');
   await addSkill('Conversation', 'Talk for an hour');
-  await expect(page.getByText('First: Basics')).toBeVisible();
+  await expect(page.getByText('First: Basics', { exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: /^Basics, ready to start/ }).click();
   await button(page, 'Plan: Take a course').click();
   await button(page, 'Add').last().click();
-  await expect(page.getByText('Planned: Thu, 24 December')).toBeVisible();
+  await expect(
+    page.getByRole('listitem').getByText('Planned: Thu, 24 December').first(),
+  ).toBeVisible();
   await page.getByRole('checkbox', { name: 'Take a course' }).click();
   await expect(page.getByRole('status')).toContainText(
     'Ready to start: Conversation',

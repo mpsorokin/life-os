@@ -10,6 +10,7 @@ import {
   weekdayOf,
 } from '@/shared/lib/index.ts';
 import { setGoalStep } from './growth/goals.ts';
+import { isProved } from './growth/results.ts';
 import {
   findTask,
   occurrencesDue,
@@ -156,13 +157,16 @@ export const removeTask = (planner: Planner, id: string): Planner =>
     id,
   );
 
-// Closing a task closes its skill or goal step
+// Closing a task closes its skill or goal step, opening it opens the step again.
+// A step that a workout has proved stays closed: the task was not its only reason.
 export function toggleTask(planner: Planner, id: string): Planner {
   const task = findTask(planner, id);
   if (!task) return planner;
   const done = !task.done;
   let next = saveTask(planner, { ...task, done });
-  if (task.step) next = setStep(next, task.step.skill, task.step.step, done);
+  const { step } = task;
+  if (step && (done || !isProved(planner, step.skill, step.step)))
+    next = setStep(next, step.skill, step.step, done);
   if (task.goal) next = setGoalStep(next, task.goal.goal, task.goal.step, done);
   return next;
 }

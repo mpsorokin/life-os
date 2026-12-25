@@ -1,6 +1,10 @@
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
-import { shareOf, type Planner } from '@/entities/planner/index.ts';
+import {
+  milestonesOn,
+  shareOf,
+  type Planner,
+} from '@/entities/planner/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
 import {
   addDays,
@@ -38,7 +42,10 @@ export default function MonthCard(props: Props) {
         ))}
         {days.map((day, i) => {
           const share = day <= today ? shareOf(planner, day, only) : null;
-          const events = planner.countdowns.filter((c) => c.date === day);
+          const events = [
+            ...planner.countdowns.filter((c) => c.date === day),
+            ...milestonesOn(planner, day).map(({ milestone }) => milestone),
+          ];
           const label = [
             dayAndMonth(day),
             share !== null && `${Math.round(share * 100)}% done`,

@@ -1,35 +1,46 @@
 import {
   ColorPicker,
+  progressOf,
   removeGoal,
   saveGoal,
   useEditor,
+  usePlanner,
   type Draft,
   type Goal,
 } from '@/entities/planner/index.ts';
+import { isDay, useToday } from '@/shared/lib/index.ts';
 import { Dialog, FormActions } from '@/shared/ui/index.ts';
+import { isProgressReady, tidied } from '../model/progressDraft.ts';
+import ProgressFields from './ProgressFields.tsx';
+import SkillPicker from './SkillPicker.tsx';
 
 export type GoalDraft = Draft<Goal>;
 
 interface Props {
   draft: GoalDraft;
   onClose: () => void;
+  onSaved?: (id: string) => void;
 }
 
-export default function GoalEditor({ draft, onClose }: Props) {
+export default function GoalEditor({ draft, onClose, onSaved }: Props) {
+  const today = useToday();
+  const planner = usePlanner(today);
   const editor = useEditor(draft, {
-    isReady: ({ title }) => title.trim() !== '',
-    save: (value, id) => (planner) =>
-      saveGoal(planner, {
-        ...value,
-        id,
-        title: value.title.trim(),
-        why: value.why.trim(),
-      }),
-    remove: (id) => (planner) => removeGoal(planner, id),
+    isReady: ({ title, due, progress }) =>
+      title.trim() !== '' &&
+      (due === undefined || isDay(due)) &&
+      isProgressReady(progress, planner),
+    save: (value, id) => (p) => saveGoal(p, tidied({ ...value, id }, p)),
+    remove: (id) => (p) => removeGoal(p, id),
     removed: `Goal “${draft.title}” deleted`,
+    onSaved,
     onClose,
   });
   const { value: goal, patch } = editor;
+  const projects = planner.projects.filter(
+    ({ id, archived }) => !archived || goal.projects?.includes(id),
+  );
+  const chosen = goal.projects ?? [];
 
   return (
     <Dialog title={goal.id ? 'Goal' : 'New goal'} onClose={onClose}>
@@ -50,6 +61,49 @@ export default function GoalEditor({ draft, onClose }: Props) {
             onChange={(event) => patch({ why: event.target.value })}
           />
         </label>
+        <label>
+          Target date, or the whole of {goal.year}
+          <input
+            type="date"
+            value={goal.due ?? ''}
+            onChange={(event) =>
+              patch({ due: event.target.value || undefined })
+            }
+          />
+        </label>
+        <ProgressFields
+          progress={progressOf({ ...goal, id: goal.id ?? '' })}
+          due={goal.due}
+          planner={planner}
+          today={today}
+          onChange={(progress) => patch({ progress })}
+        />
+        <SkillPicker
+          planner={planner}
+          chosen={goal.skills ?? []}
+          onChange={(skills) => patch({ skills })}
+        />
+        {projects.length > 0 && (
+          <details className="goal-links">
+            <summary>Related projects: {chosen.length || 'none'}</summary>
+            {projects.map(({ id, name }) => (
+              <label key={id} className="form-check">
+                <input
+                  type="checkbox"
+                  checked={chosen.includes(id)}
+                  onChange={({ target }) =>
+                    patch({
+                      projects: target.checked
+                        ? [...chosen, id]
+                        : chosen.filter((other) => other !== id),
+                    })
+                  }
+                />
+                {name}
+              </label>
+            ))}
+          </details>
+        )}
         <ColorPicker
           value={goal.color}
           onChange={(color) => patch({ color })}

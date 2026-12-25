@@ -19,6 +19,7 @@ export interface Task {
   main?: boolean; // the main task of the day
   step?: { skill: string; step: string }; // the skill step this task closes
   goal?: { goal: string; step: string }; // the goal step this task closes
+  prepares?: string; // the milestone this task gets ready for, it closes nothing
   project?: string;
   doing?: boolean; // in progress on the board
   column?: string; // the board column of its project
@@ -98,7 +99,56 @@ export interface GoalStep {
   text: string;
   month: number | null; // 1 = January
   done: boolean;
+  optional?: boolean; // does not count towards the goal
 }
+
+// A result to check on a day. The day itself completes nothing.
+export interface Milestone {
+  id: string;
+  title: string;
+  date: string;
+  criterion: string; // how to tell that it is reached
+  steps: string[]; // “owner/step”: steps of the goal and of its skills
+  moved?: string[]; // the dates it had before, the first one is the original
+  completed?: string; // the day it was reached
+}
+
+// Something counted by hand: books read, a value measured
+export interface GoalRecord {
+  id: string;
+  date: string;
+  value: number;
+}
+
+// What a goal is counted by. There is always one way, a checklist if not set.
+export type GoalProgress =
+  | { kind: 'checklist' } // the steps of the goal itself
+  | { kind: 'roadmap' } // the steps of its skills
+  | { kind: 'numeric'; target: number; unit: string } // the sum of the records
+  | {
+      kind: 'frequency';
+      source: 'workouts' | 'focus' | 'habit';
+      habit?: string;
+      count: 'events' | 'days';
+      target: number;
+      from: string;
+      to: string | null; // the last day, inclusive
+    }
+  | {
+      kind: 'duration';
+      source: 'linked' | 'focus'; // time of its tasks and projects, or of focus
+      minutes: number;
+      from: string;
+      to: string | null;
+    }
+  | {
+      kind: 'value'; // from the start to the target, up or down
+      source: 'records' | 'weight'; // the last one of them, weight in kilograms
+      start: number;
+      target: number;
+      unit: string;
+    }
+  | { kind: 'milestone' }; // a single result, confirmed or not
 
 export interface Goal {
   id: string;
@@ -107,6 +157,15 @@ export interface Goal {
   why: string;
   color: string;
   steps: GoalStep[];
+  due?: string; // the target date
+  progress?: GoalProgress;
+  records?: GoalRecord[];
+  skills?: string[]; // skills it needs, one may serve several goals
+  projects?: string[];
+  milestones?: Milestone[];
+  paused?: boolean;
+  // `share` is how far it was: what it is counted by may change later.
+  completed?: { date: string; result: string; share: number };
 }
 
 export interface FocusSession {

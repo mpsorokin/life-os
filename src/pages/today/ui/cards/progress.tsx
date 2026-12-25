@@ -5,6 +5,7 @@ import {
   focusOn,
   goalShare,
   lengthLabel,
+  linksTo,
   weightAverage,
   workoutsInWeek,
 } from '@/entities/planner/index.ts';
@@ -75,17 +76,20 @@ export function Goals({ planner, day, today, card }: CardProps) {
           <li
             key={goal.id}
             className="tinted"
-            style={color(goal.color, goalShare(goal))}
+            style={color(goal.color, goalShare(planner, goal))}
           >
             <Link to={pathTo.goal(goal.id)}>
               <b>{goal.title}</b>
               <span>
-                {step ? `Next: ${step.text}` : 'No steps yet'}
+                {step ? `Next: ${step.text}` : 'No open steps'}
+                {step &&
+                  step.waits.length > 0 &&
+                  `, first ${step.waits.join(', ')}`}
                 {planned && ` (${whenLabel({ ...planned, time: null })})`}
               </span>
               <i />
             </Link>
-            {step && !planned && (
+            {step && !planned && step.waits.length === 0 && (
               <button
                 type="button"
                 className="icon-button"
@@ -94,7 +98,8 @@ export function Goals({ planner, day, today, card }: CardProps) {
                 onClick={() =>
                   newTask(day < today ? today : day, {
                     title: step.text,
-                    goal: { goal: goal.id, step: step.id },
+                    dir: step.dir,
+                    ...linksTo(step.link),
                   })
                 }
               >

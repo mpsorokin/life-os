@@ -1,0 +1,60 @@
+a.milestone-mark {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 30px;
+  padding: 3px 9px;
+  border: 1.5px solid var(--c-ink);
+  border-radius: calc(9px * var(--round));
+  background: var(--card);
+  color: var(--ink);
+  font-size: calc(14px * var(--text));
+  font-weight: 560;
+  text-decoration: none;
+}
+
+/* The link of a day in the month covers its cell, this one does not. */
+a.milestone-mark.milestone-mark::after {
+  content: none;
+}
+
+a.milestone-mark:hover {
+  background: var(--c-wash);
+}
+
+.milestone-mark .icon {
+  flex: none;
+  color: var(--c-ink);
+}
+
+.milestone-mark span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.milestone-mark[data-done] span {
+  color: var(--soft);
+  text-decoration: line-through;
+}
+
+.week-day > a.milestone-mark {
+  align-items: center;
+  min-height: 44px;
+}
+
+@media screen and (max-width: 1000px) {
+  .plan-day a.milestone-mark {
+    justify-content: center;
+    min-width: 0;
+    min-height: 26px;
+    padding: 0 6px;
+  }
+
+  .plan-day .milestone-mark span {
+    display: none;
+  }
+}

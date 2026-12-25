@@ -6,7 +6,14 @@ import { stageOf } from '../work/board.ts';
 import { isExampleId } from './example.ts';
 import { findTask } from '../tasks/repeats.ts';
 import { minutesOf } from '../tasks/schedule.ts';
-import type { Deadline, Direction, Planner, Stage, Task } from '../types.ts';
+import type {
+  Deadline,
+  Direction,
+  Goal,
+  Planner,
+  Stage,
+  Task,
+} from '../types.ts';
 
 // Where a task stood in the plan
 export interface Plan {
@@ -37,7 +44,17 @@ export type PlanEvent =
       step: string;
       done: boolean;
     }
-  | { kind: 'workout'; workout: string; date: string; done: boolean };
+  | { kind: 'workout'; workout: string; date: string; done: boolean }
+  // The date of a milestone was changed
+  | {
+      kind: 'moved';
+      goal: string;
+      milestone: string;
+      from: string;
+      to: string;
+    }
+  // A milestone was reached or, without it, the goal itself was completed
+  | { kind: 'reached'; goal: string; milestone: string | null; done: boolean };
 
 export interface PlanChange {
   id: string;
@@ -157,6 +174,48 @@ function stepEvents(
   });
 }
 
+function goalEvents(before: Goal[], after: Goal[]): PlanEvent[] {
+  if (before === after) return [];
+  const old = new Map(before.map((goal) => [goal.id, goal]));
+  return after.flatMap((goal): PlanEvent[] => {
+    const was = old.get(goal.id);
+    if (!was || was === goal) return [];
+    const reached = (milestone: string | null, done: boolean) => ({
+      kind: 'reached' as const,
+      goal: goal.id,
+      milestone,
+      done,
+    });
+    return [
+      ...(goal.milestones ?? []).flatMap(
+        ({ id, date, completed }): PlanEvent[] => {
+          const known = was.milestones?.find((other) => other.id === id);
+          if (!known) return [];
+          return [
+            ...(known.date === date
+              ? []
+              : [
+                  {
+                    kind: 'moved' as const,
+                    goal: goal.id,
+                    milestone: id,
+                    from: known.date,
+                    to: date,
+                  },
+                ]),
+            ...(Boolean(known.completed) === Boolean(completed)
+              ? []
+              : [reached(id, Boolean(completed))]),
+          ];
+        },
+      ),
+      ...(Boolean(was.completed) === Boolean(goal.completed)
+        ? []
+        : [reached(null, Boolean(goal.completed))]),
+    ];
+  });
+}
+
 // Only finished workouts count: one in progress changes with every set.
 function workoutEvents(before: Planner, after: Planner): PlanEvent[] {
   if (before.workouts === after.workouts) return [];
@@ -183,6 +242,8 @@ function workoutEvents(before: Planner, after: Planner): PlanEvent[] {
 function isMadeUp(event: PlanEvent, example: boolean): boolean {
   if (event.kind === 'step')
     return event.of === 'goal' ? isExampleId(event.owner) : example;
+  if (event.kind === 'moved' || event.kind === 'reached')
+    return isExampleId(event.goal);
   return isExampleId(event.kind === 'workout' ? event.workout : event.task);
 }
 
@@ -195,6 +256,7 @@ export function eventsBetween(before: Planner, after: Planner): PlanEvent[] {
     ...taskEvents(before, after),
     ...stepEvents('goal', before.goals, after.goals),
     ...stepEvents('skill', skillsOf(before), skillsOf(after)),
+    ...goalEvents(before.goals, after.goals),
     ...workoutEvents(before, after),
   ].filter((event) => !isMadeUp(event, example));
 }
@@ -235,6 +297,10 @@ function isEvent(raw: unknown): boolean {
       return areTexts('task', 'title');
     case 'step':
       return areTexts('of', 'owner', 'step');
+    case 'moved':
+      return areTexts('goal', 'milestone', 'from', 'to');
+    case 'reached':
+      return areTexts('goal');
     case 'workout':
       return areTexts('workout', 'date') && isDay(raw.date as string);
     default:
