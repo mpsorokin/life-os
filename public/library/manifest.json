@@ -54,6 +54,27 @@
     "minutes": 2
   },
   {
+    "id": "journal-002",
+    "title": "Le Petit Journal : de Bucarest à Bangkok",
+    "description": "Real news from Romania and Thailand, adapted to B1–B2 French, with a French–English glossary and grammar in context.",
+    "language": "fr",
+    "category": "newspapers",
+    "level": "B1–B2",
+    "tags": [
+      "romania",
+      "thailand",
+      "christmas",
+      "tourism",
+      "transport",
+      "grammar"
+    ],
+    "createdAt": "2026-12-25",
+    "updatedAt": "2026-12-25",
+    "path": "french/newspapers/journal-002.md",
+    "words": 2292,
+    "minutes": 12
+  },
+  {
     "id": "le-quai",
     "title": "Le journal du quai",
     "description": "A neighborhood newspaper about a station café and the last train home.",
