@@ -53,7 +53,9 @@ import type {
   WeekResult,
   WeekTemplate,
   Workout,
+  WorkoutClock,
   WorkoutItem,
+  WorkoutRest,
   WorkoutSet,
   WorkoutSource,
 } from '../types.ts';
@@ -193,6 +195,7 @@ const WORKOUT_ITEM: Fields<WorkoutItem> = {
     entries(SET)(value) &&
     (value as WorkoutSet[]).every((set) => !set.completed || isFilled(set)),
   loadUnclear: maybe(isBoolean),
+  groupId: maybe(id),
 };
 const COLUMN: Fields<BoardColumn> = {
   id,
@@ -333,6 +336,14 @@ const WORKOUT: Fields<Workout> = {
   done: isBoolean,
   items: entries(WORKOUT_ITEM),
   minutes: maybe(amount),
+  clock: maybe(
+    shape<WorkoutClock>({
+      startedAt: number,
+      pausedMs: amount,
+      pausedAt: maybe(number),
+    }),
+  ),
+  rest: maybe(shape<WorkoutRest>({ set: id, endsAt: number })),
   source: maybe(shape<WorkoutSource>({ key: id, batch: id })),
 };
 const IMPORT: Fields<GymImport> = {

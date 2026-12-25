@@ -81,7 +81,7 @@ test('a new habit', async ({ page }) => {
 
 test('a workout and the weight', async ({ page }) => {
   await page.goto('/gym');
-  await button(page, 'Start a workout').click();
+  await button(page, 'Start now').click();
   await page.getByLabel('Pull-ups, set 1, reps').fill('10');
   await page.getByLabel('New exercise').fill('Plank');
   await page.keyboard.press('Enter');
@@ -118,7 +118,7 @@ const workout = (id: string, date: string, extra: object = {}) => ({
 
 async function seedWorkouts(page: Page, workouts: object[]) {
   await page.goto('/gym');
-  await button(page, 'Start a workout').click();
+  await button(page, 'Start now').click();
   await expect.poll(() => storedPlan(page)).toBeTruthy();
   const plan = JSON.parse((await storedPlan(page)) ?? '{}') as object;
   await putPlan(page, JSON.stringify({ ...plan, workouts }));
@@ -135,7 +135,7 @@ test('a workout is resumed after a reload and finished once', async ({
   page,
 }) => {
   await seedWorkouts(page, []);
-  await button(page, 'Start a workout').click();
+  await button(page, 'Start now').click();
   await expect(region(page, 'New workout')).toBeFocused();
   await page.getByLabel('New exercise').fill('Pull-ups');
   await page.keyboard.press('Enter');
@@ -153,7 +153,7 @@ test('a workout is resumed after a reload and finished once', async ({
   const rows = region(page, 'Past workouts').getByRole('listitem');
   await expect(rows).toHaveText(['BackThu, 24 December. 1 exercise, 1 set']);
 
-  await button(page, 'New workout').click();
+  await button(page, 'Start now').click();
   await expect(page.getByLabel('Pull-ups, set 1, reps')).toHaveValue('');
   await expect(rows).toHaveCount(1);
 });
@@ -171,7 +171,7 @@ test('a past workout is corrected beside an unfinished one', async ({
   await expect(page.getByLabel('Name of the workout')).toHaveValue('Draft');
   await page.getByRole('link', { name: /^Old/ }).click();
   await expect(region(page, 'Workout')).toContainText('Old, Thu, 10 December');
-  await expect(button(page, 'New workout')).toHaveCount(0);
+  await expect(button(page, 'Start now')).toHaveCount(0);
 
   const before = await storedPlan(page);
   const history = (await rows(page, 'history')).length;
@@ -221,7 +221,7 @@ test('every unfinished workout can be resumed or deleted', async ({ page }) => {
   await drafts.getByRole('link', { name: /^Resume: First/ }).click();
   await expect(page.getByLabel('Name of the workout')).toHaveValue('First');
 
-  await button(page, 'Delete').click();
+  await button(page, 'Discard').click();
   await expect(page.getByLabel('Name of the workout')).toHaveValue('Second');
   await expect(region(page, 'Workout not found')).toHaveCount(0);
   await expect(region(page, 'Past workouts')).toBeFocused();
@@ -275,7 +275,7 @@ test('sets with weights, without them and not done', async ({ page }) => {
       items: [{ exercise: 'Bench press', sets: [8, 7] }],
     }),
   ]);
-  await button(page, 'Start a workout').click();
+  await button(page, 'Start now').click();
   const card = region(page, 'New workout');
   await expect(card).toContainText('Last time 8');
   await expect(card).not.toContainText('Volume');
@@ -339,7 +339,7 @@ test('sets with weights, without them and not done', async ({ page }) => {
   await reps(2).fill('5');
 
   await button(page, 'Finish the workout').click();
-  const ask = page.getByRole('group', { name: 'Sets that are not done' });
+  const ask = page.getByRole('group', { name: 'Before finishing' });
   await expect(ask).toBeFocused();
   await expect(ask).toContainText('Bench press, set 2: 5 × 0 kg');
   await expect(ask).toContainText('2 sets without reps will be removed');

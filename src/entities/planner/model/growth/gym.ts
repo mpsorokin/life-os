@@ -2,6 +2,7 @@
 import { addDays, isSame, upsert, weekOf } from '@/shared/lib/index.ts';
 import { findExercise, withExercises } from './catalogue.ts';
 import { bestSet, openResults } from './results.ts';
+import { clockFrom, tidyGroups, tidySession, withoutClock } from './session.ts';
 import { doneItems, newItem } from './sets.ts';
 import { setStep } from './skills.ts';
 import type { Planner, Workout, WorkoutItem } from '../types.ts';
@@ -120,15 +121,20 @@ export const newWorkout = (
 export const saveWorkout = (planner: Planner, workout: Workout): Planner =>
   withExercises({ ...planner, workouts: upsert(planner.workouts, workout) });
 
-// One unfinished workout at a time: another one is not started beside it.
+// One unfinished workout at a time: another one is not started beside it. With the
+// moment of the start it has a clock, without it a past one is written down.
 export const startWorkout = (
   planner: Planner,
   id: string,
   today: string,
+  startedAt?: number,
 ): Planner =>
   draftsOf(planner).length > 0
     ? planner
-    : saveWorkout(planner, newWorkout(planner, id, today));
+    : saveWorkout(planner, {
+        ...newWorkout(planner, id, today),
+        ...(startedAt !== undefined && { clock: clockFrom(startedAt) }),
+      });
 
 // Changes what is stored now, not what the page showed. A workout that has been
 // finished or deleted meanwhile stays as it is.
@@ -140,7 +146,7 @@ export const changeDraft = (
   withExercises({
     ...planner,
     workouts: planner.workouts.map((w) =>
-      w.id === id && !w.done ? change(w) : w,
+      w.id === id && !w.done ? tidySession(change(w)) : w,
     ),
   });
 
@@ -154,7 +160,7 @@ export function correctWorkout(
   workout: Workout,
 ): Planner {
   const stored = planner.workouts.find(({ id }) => id === workout.id);
-  const items = doneItems(workout);
+  const items = tidyGroups(doneItems(workout));
   if (!isSame(stored, before) || items.length === 0) return planner;
   return saveWorkout(planner, {
     ...workout,
@@ -171,13 +177,19 @@ export const removeWorkout = (planner: Planner, id: string): Planner => ({
 // Finishing a workout marks the gym habit and closes skill steps
 // and the day's tasks. A task with a step is closed only by the result. Sets that
 // are not marked as done are left out, and with none that is nothing is finished.
+// The length is that of the workout: whoever finishes it has asked about the clock.
 export function finishWorkout(planner: Planner, workout: Workout): Planner {
   if (planner.workouts.some((w) => w.id === workout.id && w.done))
     return planner;
-  const items = doneItems(workout);
+  const items = tidyGroups(doneItems(workout));
   if (items.length === 0) return planner;
   const name = workoutTitle(workout);
-  let next = saveWorkout(planner, { ...workout, name, items, done: true });
+  let next = saveWorkout(planner, {
+    ...withoutClock(workout),
+    name,
+    items,
+    done: true,
+  });
 
   const habit = next.habits.find((h) => lower(h.name) === GYM_HABIT);
   if (habit) next = setMark(next, habit, workout.date, habit.target);

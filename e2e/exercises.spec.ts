@@ -33,7 +33,7 @@ const stored = async (page: Page) =>
 
 async function seed(page: Page, workouts: object[], path = '/gym') {
   await page.goto('/gym');
-  await button(page, 'Start a workout').click();
+  await button(page, 'Start now').click();
   await expect.poll(() => storedPlan(page)).toBeTruthy();
   await putPlan(page, JSON.stringify({ ...(await stored(page)), workouts }));
   await page.goto(path);
@@ -47,7 +47,7 @@ const options = (page: Page) =>
 
 test('an exercise is found and added to the workout', async ({ page }) => {
   await seed(page, [workout('Before', '2026-12-20')]);
-  await button(page, 'Start a workout').click();
+  await button(page, 'Start now').click();
   const card = region(page, 'New workout');
 
   // The last ones first. Enter with nothing chosen adds nothing.
@@ -223,7 +223,7 @@ test('a new name keeps the past, the archive hides an exercise', async ({
     'Chins',
   );
   // The new workout has the name of today and still knows the last time.
-  await button(page, 'New workout').click();
+  await button(page, 'Start now').click();
   await expect(page.getByLabel('Chins, set 1, reps')).toBeVisible();
   await expect(region(page, 'New workout')).toContainText('Last time 10');
 

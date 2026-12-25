@@ -181,6 +181,7 @@ export interface WorkoutItem {
   // Imported, and nobody has said yet what the weights mean: the weight of the body
   // may be in them. They are shown and not compared.
   loadUnclear?: boolean;
+  groupId?: string; // the same in the exercises of one superset, only in this workout
 }
 
 export interface Workout {
@@ -190,7 +191,23 @@ export interface Workout {
   done: boolean;
   items: WorkoutItem[];
   minutes?: number; // how long it took, not set: nobody measured it
+  // Only of an unfinished one that was started now, not written down later
+  clock?: WorkoutClock;
+  rest?: WorkoutRest;
   source?: WorkoutSource;
+}
+
+// Milliseconds, the moments since the epoch. See growth/session.ts
+export interface WorkoutClock {
+  startedAt: number;
+  pausedMs: number; // all the pauses that are over
+  pausedAt?: number; // the pause that lasts
+}
+
+// The rest after a set
+export interface WorkoutRest {
+  set: string;
+  endsAt: number; // if there is no pause until then
 }
 
 // Where an imported workout came from. A correction leaves it as it is, so the same

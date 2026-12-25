@@ -19,6 +19,7 @@ import {
 } from '@/entities/planner/index.ts';
 import { PATHS, pathTo } from '@/shared/config/index.ts';
 import {
+  planDay,
   shortDate,
   uid,
   useFocusNext,
@@ -29,6 +30,7 @@ import { Icon, PageHead } from '@/shared/ui/index.ts';
 import { GymTabs } from '@/widgets/section-tabs/index.ts';
 import Drafts from './Drafts.tsx';
 import Journal, { JOURNAL } from './Journal.tsx';
+import StartButtons from './StartButtons.tsx';
 import WeekGoal from './WeekGoal.tsx';
 import WorkoutCard from './WorkoutCard.tsx';
 import WorkoutEditor from './WorkoutEditor.tsx';
@@ -81,11 +83,16 @@ export default function GymPage() {
     });
   };
 
-  const start = () => {
-    changePlanner((p) => startWorkout(p, uid(), today));
+  const begin = (now?: number) => {
+    const day = now === undefined ? today : planDay(now);
+    changePlanner((p) => startWorkout(p, uid(), day, now));
     const [draft] = draftsOf(currentPlanner());
     if (draft) void navigate(linkTo(draft.id));
   };
+
+  const starts = (
+    <StartButtons onStart={() => begin(Date.now())} onLog={() => begin()} />
+  );
 
   const remove = async (workout: Workout) => {
     // Out of its address first, or the page would say that it is not found.
@@ -94,7 +101,7 @@ export default function GymPage() {
     else focusNext('.gym-drafts .btn', '.gym-work > [tabindex]');
     changeWithUndo(
       (p) => removeWorkout(p, workout.id),
-      `Workout of ${shortDate(workout.date)} deleted`,
+      `Workout of ${shortDate(workout.date)} ${workout.done ? 'deleted' : 'discarded'}`,
     );
   };
 
@@ -128,7 +135,7 @@ export default function GymPage() {
               planner={planner}
               workout={open}
               today={today}
-              onStart={drafts.length === 0 ? start : undefined}
+              starts={drafts.length === 0 && starts}
               onEdit={() => setEditing(open)}
               onFinished={() =>
                 void navigate(linkTo(open.id), { replace: true })
@@ -140,11 +147,10 @@ export default function GymPage() {
               <h2>No workout today yet</h2>
               <p className="muted">
                 It starts with the exercises of the last one, you only fill in
-                the reps. To record a past workout, change its date.
+                the reps. The clock runs from Start now. A past workout gets its
+                day and length by hand.
               </p>
-              <button type="button" className="btn" onClick={start}>
-                Start a workout
-              </button>
+              {starts}
             </section>
           ) : (
             <section

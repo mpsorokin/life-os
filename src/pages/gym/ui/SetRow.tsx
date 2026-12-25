@@ -21,9 +21,11 @@ interface Props {
   exercise: string;
   set: WorkoutSet;
   number: number;
+  letter: string; // of the exercise in its superset, or nothing
   previous: WorkoutItem | undefined;
   units: WeightUnit;
   onChange: (change: (set: WorkoutSet) => WorkoutSet) => void;
+  onMark: (completed: boolean) => void; // by hand, after the change
   onRemove: () => void;
 }
 
@@ -35,8 +37,15 @@ export default function SetRow(props: Props) {
   // back with the new reps, but not one that the user has taken away.
   const wasDone = useRef(false);
   return (
-    <li className="set" data-done={set.completed || undefined}>
-      <span className="set-number">{props.number}</span>
+    <li
+      className="set"
+      data-set={set.id}
+      data-done={set.completed || undefined}
+    >
+      <span className="set-number">
+        {props.letter}
+        {props.number}
+      </span>
       {last && (
         <span className="set-last">
           Last time {setLabel(last, units)}
@@ -84,6 +93,7 @@ export default function SetRow(props: Props) {
           const completed = !set.completed;
           wasDone.current = completed;
           onChange((now) => editSet(now, { completed }));
+          props.onMark(completed);
         }}
       />
       <button

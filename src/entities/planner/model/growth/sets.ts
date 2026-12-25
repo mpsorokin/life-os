@@ -14,6 +14,10 @@ export const doneSets = (item: WorkoutItem | undefined): WorkoutSet[] =>
 export const isFilled = ({ reps }: WorkoutSet) =>
   Number.isInteger(reps) && Number(reps) >= 1;
 
+// Nothing is left to do in it
+export const isItemDone = ({ sets }: WorkoutItem) =>
+  sets.length > 0 && sets.every(({ completed }) => completed);
+
 export const emptySet = (id: string): WorkoutSet => ({
   id,
   reps: null,

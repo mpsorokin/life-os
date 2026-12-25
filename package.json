@@ -1,7 +1,7 @@
 {
   "name": "life-os",
   "private": true,
-  "version": "0.27.1",
+  "version": "1.0.0",
   "type": "module",
   "sideEffects": [
     "**/*.css"

@@ -37,6 +37,7 @@ The main difference from the planners it was modelled on: the parts are connecte
 | Milestones of goals | A result to check on a day, seen in the calendar and in Countdown |
 | Habits by week and over 5 weeks | A miss does not reset progress, days are counted |
 | Gym: goal of the week, sets, last time | A base for the future full tracker |
+| A clock for the workout, rest and supersets | The phone can be locked between the sets, and the length is right in the end |
 | Weight: 7-day average | Daily jumps do not mislead |
 | Year: colour of the day, filter by habit | The whole year at a glance |
 

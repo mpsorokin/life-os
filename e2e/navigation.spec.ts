@@ -118,7 +118,7 @@ test('Back from a workout keeps the filters and the place in the journal', async
   page,
 }) => {
   await page.goto('/gym');
-  await button(page, 'Start a workout').click();
+  await button(page, 'Start now').click();
   await expect.poll(() => storedPlan(page)).toBeTruthy();
   const plan = JSON.parse((await storedPlan(page)) ?? '{}') as object;
   const days = ['01', '03', '05', '05', '07', '09', '11'];

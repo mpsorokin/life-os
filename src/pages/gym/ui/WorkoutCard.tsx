@@ -1,13 +1,18 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import {
   canFinish,
   changeDraft,
   changePlanner,
   changeWithUndo,
+  elapsedOf,
   finishWorkout,
+  isRoundDone,
   lengthLabel,
   markFilled,
-  openSets,
+  minutesFrom,
+  nextSet,
+  startRest,
+  withoutRest,
   workoutTitle,
   type Planner,
   type Workout,
@@ -15,36 +20,61 @@ import {
 import { isDay, shortDate, useFocusNext } from '@/shared/lib/index.ts';
 import { hasWrongField } from '../model/wrongField.ts';
 import Exercises from './Exercises.tsx';
+import FinishSummary from './FinishSummary.tsx';
 import MinutesField from './MinutesField.tsx';
 import OpenSets from './OpenSets.tsx';
+import SessionBar from './SessionBar.tsx';
 
 interface Props {
   planner: Planner;
   workout: Workout;
   today: string;
-  onStart?: () => void; // not while another workout is unfinished
+  starts: ReactNode; // nothing while another workout is unfinished
   onEdit: () => void;
   onFinished: () => void;
   onDelete: () => void;
 }
 
 export default function WorkoutCard(props: Props) {
-  const { planner, workout, today, onStart } = props;
+  const { planner, workout, today, starts } = props;
   const { id, done } = workout;
+  const clock = done ? undefined : workout.clock;
   const change = (next: (workout: Workout) => Workout) =>
     changePlanner((p) => changeDraft(p, id, next));
 
   const root = useRef<HTMLElement>(null);
   const focusNext = useFocusNext(root);
   const [asks, setAsks] = useState(false);
-  const { filled, empty } = openSets(workout);
-  const hasOpen = filled.length + empty.length > 0;
+  // What the clock showed when Finish was pressed, and the length made of it
+  const [ranMs, setRanMs] = useState<number | null>(null);
+  const [minutes, setMinutes] = useState<number>();
 
-  const finish = (mark: boolean) => {
+  // The set that was marked last, and whether a rest after it is offered
+  const [marked, setMarked] = useState<string | null>(null);
+  const [offersRest, setOffersRest] = useState(false);
+  const next = nextSet(workout, marked ?? workout.rest?.set);
+  const mark = (set: string, completed: boolean) => {
+    setOffersRest(completed);
+    if (!completed) return;
+    setMarked(set);
+    if (workout.rest) change(withoutRest); // it was before this set
+  };
+
+  const askToFinish = () => {
+    if (hasWrongField(root.current)) return;
+    const ran = clock ? elapsedOf(clock, Date.now()) : null;
+    setRanMs(ran);
+    setMinutes(ran === null ? undefined : minutesFrom(ran));
+    setAsks(true);
+  };
+
+  const finish = (all: boolean) => {
     if (hasWrongField(root.current)) return;
     changePlanner((p) => {
       const stored = p.workouts.find((w) => w.id === id);
-      return stored ? finishWorkout(p, mark ? markFilled(stored) : stored) : p;
+      if (!stored) return p;
+      const ready = all ? markFilled(stored) : stored;
+      return finishWorkout(p, stored.clock ? { ...ready, minutes } : ready);
     }, 'Workout recorded');
     props.onFinished();
   };
@@ -86,30 +116,62 @@ export default function WorkoutCard(props: Props) {
           }
         />
       )}
+      {clock && (
+        <SessionBar
+          workout={workout}
+          clock={clock}
+          offersRest={
+            offersRest &&
+            next !== undefined &&
+            marked !== null &&
+            isRoundDone(workout, marked)
+          }
+          next={next}
+          onChange={change}
+          onRest={(seconds) => {
+            setOffersRest(false);
+            if (marked !== null)
+              change((w) => startRest(w, marked, seconds, Date.now()));
+          }}
+          onNoRest={() => setOffersRest(false)}
+          onNext={(set) =>
+            root.current
+              ?.querySelector<HTMLElement>(
+                `[data-set="${CSS.escape(set)}"] .set-reps`,
+              )
+              ?.focus()
+          }
+        />
+      )}
       <Exercises
         planner={planner}
         workout={workout}
+        canLink={!done}
+        onMark={clock && mark}
         onChange={
           done
             ? undefined
-            : (next, removed) => {
-                const edit = (w: Workout) => ({ ...w, items: next(w.items) });
+            : (edited, removed) => {
+                const edit = (w: Workout) => ({
+                  ...w,
+                  items: edited(w.items),
+                });
                 if (removed)
                   changeWithUndo((p) => changeDraft(p, id, edit), removed);
                 else change(edit);
               }
         }
       />
-      {!done && (
+      {!done && !clock && (
         <MinutesField
           minutes={workout.minutes}
-          onChange={(minutes) => change((w) => ({ ...w, minutes }))}
+          onChange={(length) => change((w) => ({ ...w, minutes: length }))}
         />
       )}
       {done && workout.minutes !== undefined && (
         <p className="muted">It took {lengthLabel(workout.minutes)}</p>
       )}
-      {!done && asks && hasOpen && (
+      {!done && asks && (
         <OpenSets
           workout={workout}
           verb="Finish"
@@ -118,39 +180,42 @@ export default function WorkoutCard(props: Props) {
             focusNext('.workout-finish');
             setAsks(false);
           }}
-        />
+        >
+          <FinishSummary
+            workout={workout}
+            ranMs={ranMs}
+            minutes={minutes}
+            onMinutes={setMinutes}
+          />
+        </OpenSets>
       )}
       <div className="form-actions">
         {done ? (
-          <>
-            <button type="button" className="btn soft" onClick={props.onEdit}>
-              Edit
-            </button>
-            {onStart && (
-              <button type="button" className="btn" onClick={onStart}>
-                New workout
-              </button>
-            )}
-          </>
+          <button type="button" className="btn soft" onClick={props.onEdit}>
+            Edit
+          </button>
         ) : (
-          !(asks && hasOpen) && (
+          !asks && (
             <button
               type="button"
               className="btn workout-finish"
               disabled={!canFinish(workout)}
-              onClick={() => {
-                if (!hasOpen) finish(false);
-                else if (!hasWrongField(root.current)) setAsks(true);
-              }}
+              onClick={askToFinish}
             >
               Finish the workout
             </button>
           )
         )}
         <button type="button" className="btn soft" onClick={props.onDelete}>
-          Delete
+          {done ? 'Delete' : 'Discard'}
         </button>
       </div>
+      {done && starts && (
+        <div className="workout-next">
+          <h3>New workout</h3>
+          {starts}
+        </div>
+      )}
     </section>
   );
 }

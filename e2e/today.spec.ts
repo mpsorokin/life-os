@@ -121,7 +121,7 @@ test('the gym follows the chosen week, relative time does not', async ({
 
 test('the gym card leads to the unfinished workout', async ({ page }) => {
   await page.goto('/gym');
-  await button(page, 'Start a workout').click();
+  await button(page, 'Start now').click();
   await expect(page).toHaveURL(/workout=/);
   const address = page.url();
   await page.getByLabel('Pull-ups, set 1, reps').fill('5');

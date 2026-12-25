@@ -1,24 +1,18 @@
 import { useRef } from 'react';
-import { profileStore, type WeightUnit } from '@/entities/account/index.ts';
+import { profileStore } from '@/entities/account/index.ts';
 import {
-  DIRECTIONS,
-  emptySet,
   findExercise,
-  goalFor,
   nameKey,
   newItem,
-  previousOf,
   type NamedExercise,
   type Planner,
   type Workout,
   type WorkoutItem,
-  type WorkoutSet,
 } from '@/entities/planner/index.ts';
-import { ExercisePicker, setsLabel } from '@/features/pick-exercise/index.ts';
+import { ExercisePicker } from '@/features/pick-exercise/index.ts';
 import { uid, useFocusNext, useStoredValue } from '@/shared/lib/index.ts';
-import { color, Icon } from '@/shared/ui/index.ts';
 import { totalsLabel } from '../model/labels.ts';
-import SetRow from './SetRow.tsx';
+import ExerciseBlock from './ExerciseBlock.tsx';
 
 // `removed` says what has gone, so that it can be brought back.
 export type ChangeItems = (
@@ -29,25 +23,18 @@ export type ChangeItems = (
 interface Props {
   planner: Planner;
   workout: Workout;
+  canLink?: boolean; // into supersets
   onChange?: ChangeItems; // without it the sets are only read
+  onMark?: (set: string, completed: boolean) => void; // while the workout goes on
 }
 
 // The exercises of a workout with their sets, last time and the goal of the skill
-export default function Exercises({ planner, workout, onChange }: Props) {
+export default function Exercises(props: Props) {
+  const { planner, workout, onChange } = props;
   const { units } = useStoredValue(profileStore);
   const root = useRef<HTMLDivElement>(null);
   const focusNext = useFocusNext(root);
   const totals = totalsLabel(workout, units);
-  const about = (item: WorkoutItem, previous: WorkoutItem | undefined) => {
-    const goal = goalFor(planner, item.exerciseId);
-    return [
-      !previous && 'First time',
-      previous && !onChange && `Last time ${setsLabel(previous, units)}`,
-      goal && `Skill goal: ${goal}`,
-    ]
-      .filter(Boolean)
-      .join('. ');
-  };
 
   // One exercise stands in a workout once: picked again, it only gets the focus.
   const add = (exercise: NamedExercise) => {
@@ -58,10 +45,13 @@ export default function Exercises({ planner, workout, onChange }: Props) {
         (isNew && nameKey(item.exercise) === nameKey(exercise.name)),
     );
     const id = there?.id ?? uid();
-    const fields = ['input', 'button'].map(
-      (field) => `[data-item="${CSS.escape(id)}"] .sets ${field}`,
+    const fields = ['.sets input', '.sets button', '.exercise-fold'].map(
+      (field) => `[data-item="${CSS.escape(id)}"] ${field}`,
     );
-    if (there) root.current?.querySelector<HTMLElement>(fields.join())?.focus();
+    if (there)
+      fields
+        .flatMap((s) => root.current?.querySelector<HTMLElement>(s) ?? [])[0]
+        ?.focus();
     else {
       focusNext(...fields);
       onChange?.((items) =>
@@ -75,121 +65,33 @@ export default function Exercises({ planner, workout, onChange }: Props) {
   return (
     <div ref={root}>
       <ul className="exercises">
-        {workout.items.map((item, i) => {
-          const previous = previousOf(planner, workout, item.exerciseId);
-          return (
-            <li key={item.id} data-item={item.id}>
-              <div className="exercise-top">
-                <div>
-                  <b>{item.exercise}</b>
-                  <span>{about(item, previous)}</span>
-                </div>
-                {onChange ? (
-                  <button
-                    type="button"
-                    className="icon-button exercise-remove"
-                    aria-label={`Remove: ${item.exercise}`}
-                    onClick={() => {
-                      focusNext(
-                        `.exercises > li:nth-child(${i + 1}) .exercise-remove`,
-                        '.exercise-picker input',
-                      );
-                      onChange(
-                        (items) => items.filter(({ id }) => id !== item.id),
-                        `${item.exercise} removed`,
-                      );
-                    }}
-                  >
-                    <Icon name="x" />
-                  </button>
-                ) : (
-                  <p>{setsLabel(item, units, ' / ')}</p>
-                )}
-              </div>
-              {onChange && (
-                <Sets
-                  item={item}
-                  previous={previous}
-                  units={units}
-                  onChange={onChange}
-                />
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      {totals && <p className="workout-totals">{totals}</p>}
-      {onChange && <ExercisePicker planner={planner} onPick={add} />}
-    </div>
-  );
-}
-
-function Sets(props: {
-  item: WorkoutItem;
-  previous: WorkoutItem | undefined;
-  units: WeightUnit;
-  onChange: ChangeItems;
-}) {
-  const { item, previous, units, onChange } = props;
-  const root = useRef<HTMLDivElement>(null);
-  const focusNext = useFocusNext(root);
-  const change = (
-    next: (sets: WorkoutSet[]) => WorkoutSet[],
-    removed?: string,
-  ) =>
-    onChange(
-      (items) =>
-        items.map((other) =>
-          other.id === item.id ? { ...other, sets: next(other.sets) } : other,
-        ),
-      removed,
-    );
-  return (
-    <div ref={root} className="sets tinted" style={color(DIRECTIONS.gym.color)}>
-      {item.sets.length > 0 && (
-        <div className="set set-head" aria-hidden="true">
-          <span className="set-reps">Reps</span>
-          <span className="set-load">Weight, {units}</span>
-        </div>
-      )}
-      <ol>
-        {item.sets.map((set, i) => (
-          <SetRow
-            key={set.id}
-            exercise={item.exercise}
-            set={set}
-            number={i + 1}
-            previous={previous}
+        {workout.items.map((item, i) => (
+          <ExerciseBlock
+            key={item.id}
+            planner={planner}
+            workout={workout}
+            item={item}
             units={units}
-            onChange={(edit) =>
-              change((sets) =>
-                sets.map((other) =>
-                  other.id === set.id ? edit(other) : other,
-                ),
-              )
-            }
+            canLink={props.canLink ?? false}
+            onChange={onChange}
+            onMark={props.onMark}
             onRemove={() => {
-              focusNext(`.set:nth-child(${i + 1}) .set-remove`, '.add');
-              change(
-                (sets) => sets.filter(({ id }) => id !== set.id),
-                `${item.exercise}: set ${i + 1} removed`,
+              const next = `.exercises > li:nth-child(${i + 1})`;
+              focusNext(
+                `${next} .exercise-remove`,
+                `${next} .exercise-fold`,
+                '.exercise-picker input',
+              );
+              onChange?.(
+                (items) => items.filter(({ id }) => id !== item.id),
+                `${item.exercise} removed`,
               );
             }}
           />
         ))}
-      </ol>
-      <button
-        type="button"
-        className="add"
-        aria-label={`${item.exercise}: add a set`}
-        onClick={() => {
-          const id = uid();
-          change((sets) => [...sets, emptySet(id)]);
-        }}
-      >
-        <Icon name="plus" />
-        Add a set
-      </button>
+      </ul>
+      {totals && <p className="workout-totals">{totals}</p>}
+      {onChange && <ExercisePicker planner={planner} onPick={add} />}
     </div>
   );
 }

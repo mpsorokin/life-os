@@ -38,6 +38,36 @@ test('works offline after the first visit', async ({
   expect(fonts).toEqual([2, 2]);
 });
 
+test('a workout goes on offline after the page was closed', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  test.skip(
+    browserName !== 'chromium',
+    'Playwright supports service workers only in Chromium',
+  );
+  const start = new Date('2026-12-24T18:00:00+03:00');
+  await page.clock.setFixedTime(start);
+  await page.goto('/gym');
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  await context.setOffline(true);
+  await page.getByRole('button', { name: 'Start now' }).click();
+  await page.getByLabel('Dips, set 1, reps').fill('8');
+  await page.getByRole('checkbox', { name: 'Dips, set 1, done' }).click();
+  await page.getByRole('button', { name: 'Rest for 90 seconds' }).click();
+  await page.close();
+
+  const again = await context.newPage();
+  await again.clock.setFixedTime(new Date(start.getTime() + 75_000));
+  await again.goto('/gym');
+  const clock = again.getByRole('region', { name: 'Workout clock' });
+  await expect(clock).toContainText('1:15');
+  await expect(clock).toContainText('Rest 0:15');
+  await expect(again.getByLabel('Dips, set 1, reps')).toHaveValue('8');
+});
+
 test('manifest: all images and sections are in place', async ({ page }) => {
   await page.goto('/');
   const href = await page.locator('link[rel=manifest]').getAttribute('href');
