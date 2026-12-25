@@ -21,6 +21,7 @@ const LISTS = [
   'countdowns',
   'reviews',
   'templates',
+  'imports',
 ] as const;
 // One value for a day or, for the top three, for a week
 const BY_DAY = ['weights', 'notes', 'priorities', 'dayStarts'] as const;

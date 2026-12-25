@@ -9,6 +9,7 @@ import {
   findTask,
   habitShare,
   habitsOn,
+  importLabel,
   lastingChanges,
   lateWeekTasks,
   missedDeadlines,
@@ -174,6 +175,12 @@ function describe(
     return {
       what: event.done ? 'Workout finished' : 'Workout removed',
       title: dayAndMonth(event.date),
+      task: null,
+    };
+  if (event.kind === 'import')
+    return {
+      what: event.done ? 'Gym history imported' : 'Import taken back',
+      title: importLabel(event.workouts, event.weights),
       task: null,
     };
   if (event.kind === 'moved' || event.kind === 'reached') {

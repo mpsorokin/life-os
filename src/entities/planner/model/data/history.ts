@@ -10,6 +10,7 @@ import type {
   Deadline,
   Direction,
   Goal,
+  GymImport,
   Planner,
   Stage,
   Task,
@@ -46,6 +47,15 @@ export type PlanEvent =
       done: boolean;
     }
   | { kind: 'workout'; workout: string; date: string; done: boolean }
+  // Old workouts and weights were added at once, or taken back. They were not done now,
+  // so they have no events of their own.
+  | {
+      kind: 'import';
+      batch: string;
+      workouts: number;
+      weights: number;
+      done: boolean;
+    }
   // The date of a milestone was changed
   | {
       kind: 'moved';
@@ -218,11 +228,33 @@ function goalEvents(before: Goal[], after: Goal[]): PlanEvent[] {
   });
 }
 
+function importsBetween(before: Planner, after: Planner) {
+  if (before.imports === after.imports) return [];
+  const without = (list: GymImport[], other: GymImport[]) =>
+    list.filter(({ id }) => !other.some((batch) => batch.id === id));
+  const event = (done: boolean) => (batch: GymImport) => ({
+    kind: 'import' as const,
+    batch: batch.id,
+    workouts: batch.workouts.length,
+    weights: Object.keys(batch.weights).length,
+    done,
+  });
+  return [
+    ...without(after.imports, before.imports).map(event(true)),
+    ...without(before.imports, after.imports).map(event(false)),
+  ];
+}
+
 // Only finished workouts count: one in progress changes with every set.
 function workoutEvents(before: Planner, after: Planner): PlanEvent[] {
   if (before.workouts === after.workouts) return [];
+  const moved = new Set(
+    importsBetween(before, after).map(({ batch }) => batch),
+  );
   const finished = (planner: Planner) =>
-    planner.workouts.filter((workout) => workout.done);
+    planner.workouts.filter(
+      ({ done, source }) => done && !(source && moved.has(source.batch)),
+    );
   const old = finished(before);
   const now = finished(after);
   const without = (list: typeof old, other: typeof old) =>
@@ -246,6 +278,7 @@ function isMadeUp(event: PlanEvent, example: boolean): boolean {
     return event.of === 'goal' ? isExampleId(event.owner) : example;
   if (event.kind === 'moved' || event.kind === 'reached')
     return isExampleId(event.goal);
+  if (event.kind === 'import') return false;
   return isExampleId(event.kind === 'workout' ? event.workout : event.task);
 }
 
@@ -260,6 +293,7 @@ export function eventsBetween(before: Planner, after: Planner): PlanEvent[] {
     ...stepEvents('skill', skillsOf(before), skillsOf(after)),
     ...goalEvents(before.goals, after.goals),
     ...workoutEvents(before, after),
+    ...importsBetween(before, after),
   ].filter((event) => !isMadeUp(event, example));
 }
 
@@ -306,6 +340,8 @@ function isEvent(raw: unknown): boolean {
       return areTexts('goal');
     case 'workout':
       return areTexts('workout', 'date') && isDay(raw.date as string);
+    case 'import':
+      return areTexts('batch');
     default:
       return true;
   }

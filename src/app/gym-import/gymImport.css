@@ -1,0 +1,95 @@
+/* Import of the gym history: the past imports in the settings and the dialog */
+.gym-imports {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+
+.gym-imports li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+}
+
+dialog:has(> .dialog-body > .gym-import) {
+  width: min(640px, calc(100vw - 24px));
+}
+
+.gym-import section {
+  display: grid;
+  gap: 10px;
+}
+
+.gym-import h3 {
+  margin: 6px 0 0;
+  font-size: calc(16px * var(--text));
+  font-weight: 600;
+}
+
+.gym-import :is(b, li, p) {
+  overflow-wrap: anywhere;
+}
+
+.gym-damaged {
+  padding: 12px 14px;
+  border: 1.5px solid var(--accent);
+  border-radius: calc(14px * var(--round));
+}
+
+.gym-damaged > div {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+
+.gym-damaged .btn {
+  margin-top: 6px;
+}
+
+.gym-import :is(.gym-choices, .gym-exercises) {
+  gap: 0;
+  padding: 0;
+}
+
+.gym-import :is(.gym-choices, .gym-exercises) li {
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+
+.gym-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 10px 0;
+}
+
+.gym-choice > div:first-child {
+  flex: 1 1 220px;
+}
+
+.gym-import li > div > span {
+  display: block;
+  color: var(--soft);
+  font-size: calc(14.5px * var(--text));
+}
+
+.gym-exercises li {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  padding: 12px 0;
+}
+
+.gym-exercises li > div {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 480px) {
+  .gym-exercises li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

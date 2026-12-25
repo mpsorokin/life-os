@@ -325,6 +325,83 @@ describe('a change that did not fit, and one of another tab', () => {
   });
 });
 
+describe('a change that is stored or not made', () => {
+  const withTask = (planner: Planner, id: string) => ({
+    ...planner,
+    tasks: [...planner.tasks, task(id)],
+  });
+  async function started() {
+    const tab = await openTab();
+    add(tab, task('a'));
+    await settled();
+    return tab;
+  }
+
+  it('is seen once it is stored', async () => {
+    const tab = await started();
+    const before = plan(tab);
+    const answer = tab.storeOrNothing(before, withTask(before, 'b'));
+    expect(own(plan(tab))).toEqual(['a']);
+    expect(await answer).toBe('stored');
+    expect(own(plan(tab))).toEqual(['a', 'b']);
+    expect(inPlace()).toEqual(['a', 'b']);
+  });
+
+  it('leaves everything as it was if there is no room', async () => {
+    const tab = await started();
+    const before = plan(tab);
+    const text = localStorage.getItem(KEY);
+    const setItem = full();
+    expect(await tab.storeOrNothing(before, withTask(before, 'b'))).toBe(
+      'failed',
+    );
+    expect(plan(tab)).toBe(before);
+    expect(tab.unsavedStore.get()).toEqual([]);
+    expect(localStorage.getItem(KEY)).toBe(text);
+    setItem.mockRestore();
+    add(tab, task('c'));
+    await settled();
+    expect(inPlace()).toEqual(['a', 'c']);
+  });
+
+  it('is not put on top of what another tab has stored', async () => {
+    const [mine, other] = [await started(), await openTab()];
+    const before = plan(mine);
+    add(other, task('other'));
+    await settled();
+    expect(await mine.storeOrNothing(before, withTask(before, 'b'))).toBe(
+      'changed',
+    );
+    expect(own(plan(mine))).toEqual(['a', 'other']); // ready to be compared anew
+    expect(inPlace()).toEqual(['a', 'other']);
+    expect(await mine.storeOrNothing(before, withTask(before, 'b'))).toBe(
+      'changed',
+    );
+  });
+
+  it('keeps a change made on the page meanwhile', async () => {
+    const tab = await started();
+    const before = plan(tab);
+    const write = vi
+      .spyOn(Storage.prototype, 'setItem')
+      .mockImplementation((key, value) => {
+        if (key !== KEY) return;
+        write.mockRestore();
+        add(tab, task('c'));
+        localStorage.setItem(key, value);
+      });
+    expect(await tab.storeOrNothing(before, withTask(before, 'b'))).toBe(
+      'stored',
+    );
+    await settled();
+    expect(own(plan(tab))).toEqual(['a', 'b', 'c']);
+    expect(inPlace()).toEqual(['a', 'b', 'c']);
+    expect(Object.keys(localStorage).filter((k) => k.includes('late'))).toEqual(
+      [],
+    );
+  });
+});
+
 it('keeps the marks of this device apart from the settings', async () => {
   const { besidePlan } = await openTab();
   expect(besidePlan({ data: '{}', 'late:x': '{}', theme: '"dark"' })).toEqual({

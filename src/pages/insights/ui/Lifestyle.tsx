@@ -57,7 +57,9 @@ export default function Lifestyle(props: GroupProps) {
         title: name,
         note: [
           minutes ? `${minutes} min` : 'length not known',
-          ...items.map((item) => `${item.exercise} ${bestSet(item)}`),
+          ...items.map((item) =>
+            [item.exercise, bestSet(item) || null].filter(Boolean).join(' '),
+          ),
         ].join(', '),
         to: pathTo.workout(id),
       })),

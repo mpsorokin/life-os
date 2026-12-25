@@ -27,6 +27,7 @@ import type {
   GoalProgress,
   GoalRecord,
   GoalStep,
+  GymImport,
   Habit,
   Invoice,
   InvoiceLine,
@@ -54,6 +55,7 @@ import type {
   Workout,
   WorkoutItem,
   WorkoutSet,
+  WorkoutSource,
 } from '../types.ts';
 
 type Check = (value: unknown) => boolean;
@@ -190,6 +192,7 @@ const WORKOUT_ITEM: Fields<WorkoutItem> = {
   sets: (value) =>
     entries(SET)(value) &&
     (value as WorkoutSet[]).every((set) => !set.completed || isFilled(set)),
+  loadUnclear: maybe(isBoolean),
 };
 const COLUMN: Fields<BoardColumn> = {
   id,
@@ -330,6 +333,17 @@ const WORKOUT: Fields<Workout> = {
   done: isBoolean,
   items: entries(WORKOUT_ITEM),
   minutes: maybe(amount),
+  source: maybe(shape<WorkoutSource>({ key: id, batch: id })),
+};
+const IMPORT: Fields<GymImport> = {
+  id,
+  at: number,
+  workouts: listOf(id),
+  weights: mapOf(
+    day,
+    shape<GymImport['weights'][string]>({ was: orNull(amount), now: amount }),
+  ),
+  exercises: listOf(id),
 };
 const EXERCISE: Fields<ExerciseDefinition> = {
   id,
@@ -513,6 +527,7 @@ const LISTS = {
   countdowns: ['Countdown', COUNTDOWN],
   reviews: ['Weekly review', REVIEW],
   templates: ['Template', DAY_TEMPLATE],
+  imports: ['Gym import', IMPORT],
 } satisfies Partial<Record<keyof Planner, [string, Record<string, Check>]>>;
 
 const REST: Fields<Omit<Planner, keyof typeof LISTS>> = {

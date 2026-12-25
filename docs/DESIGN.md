@@ -72,6 +72,10 @@ A set is one row: its number, last time in grey, reps, weight, a round mark and 
 
 Journal and Exercises are a switch next to the title. The catalogue has the list on the left and the chosen exercise on the right, on a phone one of them at a time with a link back. In a workout the exercises found lie over what is below the field, so nothing moves. The chosen one has a tint and an outline, and Create comes last, after everything that was found.
 
+## Import of the gym history
+
+A dialog over the settings, like a restore, but wider. The numbers come first: to add, already here, left out. Files with errors stand above them in an outline of the accent colour, and nothing can be added until each is left out. What has to be decided is a row with the day on the left and a switch on the right, and what stands there at first never replaces anything. Each exercise has two lists under its name, one below the other on a phone. The main button says how much it adds. Imported weights that are not clear say so in words next to the sets, never by colour alone.
+
 ## Goals
 
 A goal takes its own colour for the heading, the bar and the checkboxes. Its page has the numbers and the buttons in one card across the top, then two columns, one from 1000px down: steps and skills first, then what is next. A section with nothing in it is not shown. The percentage is small, next to the bar. A milestone in the calendar has an outline and no fill, so that it is not taken for a task.

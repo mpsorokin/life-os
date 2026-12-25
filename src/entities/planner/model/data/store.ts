@@ -7,7 +7,7 @@ import {
 } from '@/shared/lib/index.ts';
 import { hideToast, showToast } from '@/shared/ui/index.ts';
 import { eventsBetween, type PlanChange } from './history.ts';
-import { exampleOn, planStore } from './planStore.ts';
+import { exampleOn, planStore, storeOrNothing } from './planStore.ts';
 import { openedBetween } from '../growth/skills.ts';
 import { startReview } from '../review/review.ts';
 import type { Planner } from '../types.ts';
@@ -100,6 +100,14 @@ export function changePlanner(change: Change, done = ''): void {
   record(before, after);
   const text = messageOf(before, after, done);
   if (text) showToast(text);
+}
+
+// A change made on `before` that has to be stored at once or not at all. What came of
+// it is for the page to say.
+export async function changeOrNothing(before: Planner, after: Planner) {
+  const result = await storeOrNothing(before, after);
+  if (result === 'stored') record(before, after);
+  return result;
 }
 
 // Removals and other changes that can be undone from the toast. Undoing puts the

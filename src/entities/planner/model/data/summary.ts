@@ -31,6 +31,7 @@ export function summaryOf(planner: Planner): Summary {
       ['Workouts', planner.workouts.length],
       ['Own and changed exercises', planner.exercises.length],
       ['Weight records', Object.keys(planner.weights).length],
+      ['Gym imports', planner.imports.length],
       ['Focus sessions', planner.focus.length],
       ['Projects', planner.projects.length],
       ['Time entries', planner.time.length],

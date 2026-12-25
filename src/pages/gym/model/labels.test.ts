@@ -20,6 +20,9 @@ it('adds up weights and other reps apart', () => {
     '10 reps without a weight.',
   );
   expect(totalsLabel({ ...workout, items: [] }, 'kg')).toBe('');
+  expect(
+    totalsLabel({ ...workout, items: [{ ...press, loadUnclear: true }] }, 'kg'),
+  ).toBe('Not counted: 2 sets whose weight is not clear.');
 });
 
 it('takes whole reps only', () => {

@@ -11,6 +11,7 @@ import {
   openSets,
   totalsOf,
 } from './sets.ts';
+import { bestSet } from './results.ts';
 import type { Workout, WorkoutItem, WorkoutSet } from '../types.ts';
 
 const set = (reps: number | null, loadKg: number | null, completed = true) => ({
@@ -40,8 +41,9 @@ it('adds up only the sets that were done', () => {
     volumeKg: 610,
     weighed: 2,
     otherReps: 0,
+    unclear: 0,
   });
-  const totals = { volumeKg: 610, weighed: 2, otherReps: 10 };
+  const totals = { volumeKg: 610, weighed: 2, otherReps: 10, unclear: 0 };
   expect(totalsOf(workout(press, pullUps))).toEqual(totals);
   const open = item('Dips', set(8, 100, false), set(9, null, false));
   expect(totalsOf(workout(press, pullUps, open))).toEqual(totals);
@@ -50,7 +52,25 @@ it('adds up only the sets that were done', () => {
     volumeKg: 0,
     weighed: 1,
     otherReps: 0,
+    unclear: 0,
   });
+});
+
+it('compares nothing with weights that are not clear', () => {
+  const press = item('Bench press', set(8, 42.5));
+  const pullUps = {
+    ...item('Pull-ups', set(12, 57), set(5, null)),
+    loadUnclear: true,
+  };
+  expect(totalsOf(workout(press, pullUps))).toEqual({
+    volumeKg: 340,
+    weighed: 1,
+    otherReps: 5,
+    unclear: 1,
+  });
+  expect(bestSet(pullUps)).toBe(0);
+  expect(isAhead(set(20, 80), pullUps)).toBe(false);
+  expect(isAhead(set(20, 80), { ...pullUps, loadUnclear: false })).toBe(true);
 });
 
 it('does not keep a mark without reps', () => {

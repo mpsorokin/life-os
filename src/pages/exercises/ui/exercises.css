@@ -69,6 +69,21 @@
   display: none;
 }
 
+.exercise-doubt {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: calc(14px * var(--round));
+  background: var(--tint);
+}
+
+.exercise-doubt p {
+  margin: 0 0 10px;
+}
+
+.exercise-doubt .btn {
+  background: var(--card);
+}
+
 .exercise-taken {
   padding: 12px 14px;
   border: 1.5px solid var(--accent);

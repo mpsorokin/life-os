@@ -51,7 +51,10 @@ export default function Journal(props: Props) {
         )}
       </div>
       {total === 0 && (
-        <p className="muted">Finished workouts will appear here.</p>
+        <p className="muted">
+          Finished workouts will appear here. Those of the old gym tracker are
+          imported in My account, Data and backup.
+        </p>
       )}
       {total > 0 && (
         <div className="gym-filters form">

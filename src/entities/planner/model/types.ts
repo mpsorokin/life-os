@@ -178,6 +178,9 @@ export interface WorkoutItem {
   exerciseId: string; // see growth/catalogue.ts
   exercise: string; // the name it had when it was added
   sets: WorkoutSet[];
+  // Imported, and nobody has said yet what the weights mean: the weight of the body
+  // may be in them. They are shown and not compared.
+  loadUnclear?: boolean;
 }
 
 export interface Workout {
@@ -187,6 +190,23 @@ export interface Workout {
   done: boolean;
   items: WorkoutItem[];
   minutes?: number; // how long it took, not set: nobody measured it
+  source?: WorkoutSource;
+}
+
+// Where an imported workout came from. A correction leaves it as it is, so the same
+// file does not bring the workout again.
+export interface WorkoutSource {
+  key: string; // made of what the file said, see imports/read.ts
+  batch: string; // the import that added it
+}
+
+// What one import has added, to take it back
+export interface GymImport {
+  id: string;
+  at: number; // milliseconds since the epoch
+  workouts: string[];
+  weights: Record<string, { was: number | null; now: number }>; // by the day
+  exercises: string[]; // those that were not in the catalogue
 }
 
 export interface Step {
@@ -469,4 +489,5 @@ export interface Planner {
   reviews: Review[];
   templates: Template[];
   dayStarts: Record<string, DayStart>;
+  imports: GymImport[];
 }

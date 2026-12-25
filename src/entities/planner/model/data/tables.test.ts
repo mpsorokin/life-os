@@ -79,8 +79,8 @@ it('lists every set that was done', () => {
     'Reps',
   ]);
   expect(table.slice(1)).toEqual([
-    [TODAY, 'Upper body', 'Dips', 1, 8, null, 'w', 'dips-0', 'dips'],
-    [TODAY, 'Upper body', 'Dips', 3, 6, null, 'w', 'dips-2', 'dips'],
+    [TODAY, 'Upper body', 'Dips', 1, 8, null, 'w', 'dips-0', 'dips', null],
+    [TODAY, 'Upper body', 'Dips', 3, 6, null, 'w', 'dips-2', 'dips', null],
     [
       TODAY,
       'Upper body',
@@ -91,6 +91,7 @@ it('lists every set that was done', () => {
       'w',
       'press-0',
       'bench-press',
+      null,
     ],
     [
       TODAY,
@@ -102,6 +103,7 @@ it('lists every set that was done', () => {
       'w',
       'press-1',
       'bench-press',
+      null,
     ],
   ]);
 });

@@ -15,6 +15,7 @@ export const setLabel = ({ reps, loadKg }: WorkoutSet, units: WeightUnit) =>
     ? String(reps ?? '–')
     : `${reps ?? '–'} × ${loadLabel(loadKg, units)}`;
 
+// “5 × 74 kg, 4 × 74 kg, weight not clear”
 export const setsLabel = (
   item: WorkoutItem,
   units: WeightUnit,
@@ -22,7 +23,7 @@ export const setsLabel = (
 ) =>
   doneSets(item)
     .map((set) => setLabel(set, units))
-    .join(between);
+    .join(between) + (item.loadUnclear ? ', weight not clear' : '');
 
 // “Chest, barbell. Last on 21 December 2026”
 export const aboutExercise = ({ exercise, last }: FoundExercise) =>

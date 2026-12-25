@@ -5,6 +5,7 @@ export {
   archiveExercise,
   canRemove,
   exercisesNamed,
+  exercisesOf,
   findExercise,
   MUSCLES,
   MUSCLE_IDS,
@@ -34,6 +35,13 @@ export {
   type PlanChange,
   type PlanEvent,
 } from './model/data/history.ts';
+export * from './model/imports/apply.ts';
+export * from './model/imports/compare.ts';
+export {
+  readGymFile,
+  type FoundWorkout,
+  type GymFile,
+} from './model/imports/read.ts';
 export * from './model/tasks/inbox.ts';
 export * from './model/work/invoices.ts';
 export { rowsBetween, type RowChanges } from './model/data/rows.ts';
@@ -71,6 +79,7 @@ export {
 } from './model/review/week.ts';
 export {
   beginReview,
+  changeOrNothing,
   changePlanner,
   changeWithUndo,
   currentPlanner,

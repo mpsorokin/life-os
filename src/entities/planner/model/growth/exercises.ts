@@ -11,6 +11,31 @@ export const exerciseLog = (planner: Planner, id: string) =>
       .map((item) => ({ workout, item })),
   );
 
+// How many workouts have it with weights that nobody has explained yet
+export const unclearLoads = (planner: Planner, id: string) =>
+  new Set(
+    exerciseLog(planner, id)
+      .filter(({ item }) => item.loadUnclear)
+      .map(({ workout }) => workout.id),
+  ).size;
+
+// Its weights mean what they say: they count from now on.
+export const settleLoads = (planner: Planner, id: string): Planner => ({
+  ...planner,
+  workouts: planner.workouts.map((workout) =>
+    workout.items.some((i) => i.exerciseId === id && i.loadUnclear)
+      ? {
+          ...workout,
+          items: workout.items.map(({ loadUnclear, ...item }) =>
+            loadUnclear && item.exerciseId !== id
+              ? { ...item, loadUnclear }
+              : item,
+          ),
+        }
+      : workout,
+  ),
+});
+
 export interface FoundExercise {
   exercise: ExerciseDefinition;
   last: string | null; // the day of the last finished workout with it

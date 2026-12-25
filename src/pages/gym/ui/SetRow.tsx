@@ -38,7 +38,10 @@ export default function SetRow(props: Props) {
     <li className="set" data-done={set.completed || undefined}>
       <span className="set-number">{props.number}</span>
       {last && (
-        <span className="set-last">Last time {setLabel(last, units)}</span>
+        <span className="set-last">
+          Last time {setLabel(last, units)}
+          {previous?.loadUnclear && ', weight not clear'}
+        </span>
       )}
       <SetField
         className="set-reps"
@@ -64,7 +67,7 @@ export default function SetRow(props: Props) {
         inputMode="decimal"
         hint={`A weight is a number like 42.5, up to ${formatLoad(1000, units)} ${units}.`}
         placeholder={
-          typeof last?.loadKg === 'number'
+          typeof last?.loadKg === 'number' && !previous?.loadUnclear
             ? formatLoad(last.loadKg, units)
             : '–'
         }

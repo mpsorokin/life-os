@@ -68,7 +68,8 @@ export function tasksTable(
   ];
 }
 
-// A row for every set that was done. A weight that was not written down is empty.
+// A row for every set that was done. A weight that was not written down is empty, one
+// that is not to be compared yet is marked.
 export const workoutsTable = (
   planner: Planner,
   from: string,
@@ -84,18 +85,19 @@ export const workoutsTable = (
     'Workout ID',
     'Set ID',
     'Exercise ID',
+    'Load not clear',
   ],
   ...planner.workouts
     .filter(({ done, date }) => done && date >= from && date <= to)
     .sort((a, b) => a.date.localeCompare(b.date))
     .flatMap(({ id: workout, date, name, items }) =>
-      items.flatMap(({ exerciseId, exercise, sets }) =>
+      items.flatMap(({ exerciseId, exercise, sets, loadUnclear }) =>
         sets.flatMap(({ id, reps, loadKg, completed }, i): Cell[][] =>
           completed
             ? [
                 [
                   ...[date, name, exercise, i + 1, reps, loadKg],
-                  ...[workout, id, exerciseId],
+                  ...[workout, id, exerciseId, loadUnclear ? 'yes' : null],
                 ],
               ]
             : [],

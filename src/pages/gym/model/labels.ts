@@ -5,11 +5,13 @@ import { counted } from '@/shared/lib/index.ts';
 
 // “Volume 610 kg in 2 sets. 10 reps without a weight.” Empty: nothing is done yet.
 export function totalsLabel(workout: Workout, units: WeightUnit): string {
-  const { volumeKg, weighed, otherReps } = totalsOf(workout);
+  const { volumeKg, weighed, otherReps, unclear } = totalsOf(workout);
   return [
     weighed > 0 &&
       `Volume ${loadLabel(volumeKg, units)} in ${counted(weighed, 'set')}.`,
     otherReps > 0 && `${counted(otherReps, 'rep')} without a weight.`,
+    unclear > 0 &&
+      `Not counted: ${counted(unclear, 'set')} whose weight is not clear.`,
   ]
     .filter(Boolean)
     .join(' ');

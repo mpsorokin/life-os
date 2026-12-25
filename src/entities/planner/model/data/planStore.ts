@@ -494,6 +494,63 @@ export async function openPlan(): Promise<void> {
   }
 }
 
+/* A change that is stored or not made */
+
+// changed: the plan is no longer the one that the change was made on
+export type Outcome = 'stored' | 'changed' | 'failed';
+
+async function writeOn(before: Planner, after: Planner): Promise<Outcome> {
+  const { text } = seen;
+  const done = await write((stored) =>
+    stored === text
+      ? {
+          text: planText(after),
+          planner: after,
+          changes: rowsBetween(before, after),
+        }
+      : null,
+  );
+  if (!done) return 'changed';
+  // Something may have changed on the page while it was written.
+  const later = current === before ? null : rowsBetween(before, shown(current));
+  seen = { text: done.text, planner: after, problem: null };
+  current = later ? applyRows(after, later) : after;
+  return 'stored';
+}
+
+// For a change that must not stay half done, such as an import. The pages see it only
+// once it is stored, and it is never put on top of what another tab has written.
+export async function storeOrNothing(
+  before: Planner,
+  after: Planner,
+): Promise<Outcome> {
+  // First what waits for its turn or for room
+  do if (!(await flush())) return 'failed';
+  while (writing);
+  if (current !== before) return 'changed';
+  const work = (async (): Promise<Outcome> => {
+    await Promise.resolve(); // `writing` is set before it is cleared
+    try {
+      return await writeOn(before, after);
+    } catch {
+      return 'failed'; // the transaction has left everything as it was
+    } finally {
+      writing = undefined;
+    }
+  })();
+  writing = work.then((outcome) => outcome === 'stored');
+  const outcome = await work;
+  if (outcome === 'changed') await lookAgain();
+  if (outcome === 'stored') {
+    notify();
+    channel?.postMessage('changed');
+  }
+  // Only if something waits: an idle round would miss a change made right after this.
+  if (current !== seen.planner) void flush();
+  noteLate();
+  return outcome;
+}
+
 /* Another plan in place of the whole one */
 
 // `also` goes into the same transaction. The queue starts anew: after this the first

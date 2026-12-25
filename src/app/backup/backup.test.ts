@@ -212,6 +212,25 @@ it('takes a file from before the catalogue, but not a damaged one', () => {
   expect(() => read(4, [own, own])).toThrow('Exercise 2 (Row) is there twice');
 });
 
+it('takes a file from before the imports, but not a damaged one', () => {
+  const read = (imports: unknown) =>
+    backup.readBackup(fileOf({ planner: { ...plan, imports } })).planner
+      .imports;
+  expect(read(undefined)).toEqual([]);
+  const batch = {
+    id: 'own-i',
+    at: 1,
+    workouts: ['own-w'],
+    weights: { '2025-12-01': { was: null, now: 73.9 } },
+    exercises: ['own:abs'],
+  };
+  expect(read([batch])).toEqual([batch]);
+  expect(() => read({})).toThrow('“imports”');
+  expect(() => read([{ ...batch, weights: { soon: {} } }])).toThrow(
+    'Gym import 1 has a wrong “weights”',
+  );
+});
+
 it('takes a file from before the reviews, but not a damaged one', () => {
   const read = (reviews: unknown) =>
     backup.readBackup(fileOf({ planner: { ...plan, reviews } })).planner;

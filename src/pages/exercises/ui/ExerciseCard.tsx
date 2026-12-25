@@ -5,8 +5,11 @@ import {
   canRemove,
   changeWithUndo,
   exerciseLog,
+  loadDoubt,
   MUSCLES,
   removeExercise,
+  settleLoads,
+  unclearLoads,
   workoutTitle,
   type ExerciseDefinition,
   type Planner,
@@ -17,6 +20,19 @@ import { counted, fullDate, useStoredValue } from '@/shared/lib/index.ts';
 import { Icon } from '@/shared/ui/index.ts';
 
 const SHOWN = 5;
+
+// What is asked about imported weights, and what the button says to it
+const DOUBTS = {
+  body: [
+    'the weight of your body may be in them, or a counterweight',
+    'It is only the added weight',
+  ],
+  pair: [
+    'they may be of one dumbbell or of both',
+    'It is the weight of one dumbbell',
+  ],
+  unknown: ['the file does not say', 'It is the weight lifted'],
+} as const;
 
 // Only where the list is not beside the card
 const BackToList = ({ path }: { path: string }) => (
@@ -39,6 +55,8 @@ export default function ExerciseCard(props: Props) {
   const { id, name, aliases, archived } = exercise;
   const { units } = useStoredValue(profileStore);
   const log = exerciseLog(planner, id);
+  const unclear = unclearLoads(planner, id);
+  const [doubt, answer] = DOUBTS[loadDoubt(planner, id) ?? 'unknown'];
   const about = [
     archived && 'Archived',
     exercise.muscle && MUSCLES[exercise.muscle],
@@ -89,6 +107,27 @@ export default function ExerciseCard(props: Props) {
             'workout',
           )}
         </Link>
+      )}
+      {unclear > 0 && (
+        <div className="exercise-doubt">
+          <p>
+            What the weights mean is not clear in{' '}
+            {counted(unclear, 'imported workout')}: {doubt}. They are shown as
+            they were written and are left out of the volume and the best sets.
+          </p>
+          <button
+            type="button"
+            className="btn soft"
+            onClick={() =>
+              changeWithUndo(
+                (p) => settleLoads(p, id),
+                `${name}: the weights count now`,
+              )
+            }
+          >
+            {answer}
+          </button>
+        </div>
       )}
       <div className="form-actions">
         <button type="button" className="btn soft" onClick={props.onEdit}>

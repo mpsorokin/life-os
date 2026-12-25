@@ -97,22 +97,26 @@ export interface Totals {
   volumeKg: number; // reps × weight, only of the sets with a known weight
   weighed: number; // how many sets that is
   otherReps: number; // reps of the sets without a weight
+  unclear: number; // sets that are left out: what their weight means is not known
 }
 
 export function totalsOf(workout: Workout): Totals {
-  const totals = { volumeKg: 0, weighed: 0, otherReps: 0 };
-  for (const { reps, loadKg } of doneItems(workout).flatMap((i) => i.sets))
-    if (loadKg === null) totals.otherReps += reps ?? 0;
-    else {
-      totals.volumeKg += (reps ?? 0) * loadKg;
-      totals.weighed++;
-    }
+  const totals = { volumeKg: 0, weighed: 0, otherReps: 0, unclear: 0 };
+  for (const { sets, loadUnclear } of doneItems(workout))
+    for (const { reps, loadKg } of sets)
+      if (loadKg === null) totals.otherReps += reps ?? 0;
+      else if (loadUnclear) totals.unclear++;
+      else {
+        totals.volumeKg += (reps ?? 0) * loadKg;
+        totals.weighed++;
+      }
   return { ...totals, volumeKg: Math.round(totals.volumeKg * 100) / 100 };
 }
 
 // Whether no set of last time had as much weight and as many reps
 export const isAhead = (set: WorkoutSet, previous: WorkoutItem | undefined) =>
   isFilled(set) &&
+  !previous?.loadUnclear &&
   doneSets(previous).every(
     ({ reps, loadKg }) =>
       (reps ?? 0) < (set.reps ?? 0) || (loadKg ?? 0) < (set.loadKg ?? 0),

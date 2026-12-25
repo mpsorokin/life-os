@@ -11,9 +11,12 @@ const GOALS = [
   { skill: 'squats', exercise: 'squats', reps: [30, 50] },
 ];
 
-// The most reps in a set, whatever the weight
+// The most reps in a set, whatever the weight, but not with one that may have made it
+// easier, such as a counterweight
 export const bestSet = (item: WorkoutItem | undefined) =>
-  Math.max(0, ...doneSets(item).map(({ reps }) => reps ?? 0));
+  item?.loadUnclear
+    ? 0
+    : Math.max(0, ...doneSets(item).map(({ reps }) => reps ?? 0));
 
 // Steps the exercise can still close, and the reps each of them takes
 export function openResults(planner: Planner, exerciseId: string) {
