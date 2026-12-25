@@ -36,7 +36,9 @@ const NOT_DELETED =
   'This browser did not let the planner delete it. Nothing has changed.';
 
 const readCopy = (name: CopyName) =>
-  inDatabase<Copy | undefined>('readonly', (use) => use('copies').get(name));
+  inDatabase<Copy | undefined>(['copies'], 'readonly', (use) =>
+    use('copies').get(name),
+  );
 
 // Puts the prepared copy in place. Done twice, it gives the same. The settings go
 // first, then the database switches the plan and the history at once.
@@ -78,7 +80,7 @@ async function replaceWith(
   const now = readAll();
   try {
     const previous: Copy = { at, values: now, history: await readHistory() };
-    await inDatabase('readwrite', (use) => {
+    await inDatabase(['copies'], 'readwrite', (use) => {
       use('copies').put(next, 'next');
       use('copies').put(previous, 'previous');
       return undefined;

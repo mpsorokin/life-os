@@ -45,65 +45,67 @@ export interface RowChanges {
   order: Partial<Record<List, string[]>>;
 }
 
-// Without the parts that `other` shares: nothing has changed in them.
-function* rowsOf(planner: Planner, other: Planner): Generator<Row> {
-  for (const table of LISTS)
-    if (planner[table] !== other[table])
-      for (const value of planner[table])
-        yield { table, key: [value.id], value };
-  for (const table of BY_DAY)
-    if (planner[table] !== other[table])
-      for (const [day, value] of Object.entries(planner[table]))
-        yield { table, key: [day], value };
-  if (planner.marks !== other.marks)
-    for (const [day, marks] of Object.entries(planner.marks))
-      for (const [habit, value] of Object.entries(marks))
-        yield { table: 'marks', key: [day, habit], value };
-  yield { table: 'settings', key: ['workoutGoal'], value: planner.workoutGoal };
-  yield { table: 'settings', key: ['example'], value: planner.example };
-}
+type Values = ReadonlyMap<string, unknown>;
 
-const nameOf = ({ table, key }: RowKey) => JSON.stringify([table, ...key]);
-
-const rowMap = (planner: Planner, other: Planner) =>
-  new Map([...rowsOf(planner, other)].map((row) => [nameOf(row), row]));
+const byId = (list: readonly { id: string }[]): Values =>
+  new Map(list.map((item) => [item.id, item]));
 
 // The new order, or null if it is the old one with the new rows at the end
-function newOrder(before: Planner, after: Planner, list: List) {
-  if (before[list] === after[list]) return null;
-  const now = after[list].map(({ id }) => id);
-  const left = new Set(now);
-  const old = new Set(before[list].map(({ id }) => id));
+function newOrder(old: Values, now: Values): string[] | null {
+  const ids = [...now.keys()];
   const expected = [
-    ...[...old].filter((id) => left.has(id)),
-    ...now.filter((id) => !old.has(id)),
+    ...[...old.keys()].filter((id) => now.has(id)),
+    ...ids.filter((id) => !old.has(id)),
   ];
-  return isSame(now, expected) ? null : now;
+  return ids.every((id, i) => id === expected[i]) ? null : ids;
 }
 
-// A change never edits the plan in place, so most rows are the same objects. Some
-// lists are made anew with the same content.
-const isUnchanged = (old: Row | undefined, now: Row) =>
-  old !== undefined &&
-  (old.value === now.value || isSame(old.value, now.value));
-
+// A change never edits the plan in place, so most rows are the same objects and are
+// passed over at once: this runs on every change, over all the years of the plan. Some
+// lists are made anew with the same content, so the rest is compared as text.
 export function rowsBetween(before: Planner, after: Planner): RowChanges {
-  const old = rowMap(before, after);
-  const now = rowMap(after, before);
-  return {
-    upsert: [...now].flatMap(([name, row]) =>
-      isUnchanged(old.get(name), row) ? [] : [row],
-    ),
-    remove: [...old].flatMap(([name, { table, key }]) =>
-      now.has(name) ? [] : [{ table, key }],
-    ),
-    order: Object.fromEntries(
-      LISTS.flatMap((list) => {
-        const ids = newOrder(before, after, list);
-        return ids ? [[list, ids]] : [];
-      }),
-    ),
+  const changes: RowChanges = { upsert: [], remove: [], order: {} };
+  const compare = (
+    table: RowKey['table'],
+    old: Values,
+    now: Values,
+    keyOf = (name: string) => [name],
+  ) => {
+    for (const [name, value] of now) {
+      const was = old.get(name);
+      if (was === value || (old.has(name) && isSame(was, value))) continue;
+      changes.upsert.push({ table, key: keyOf(name), value });
+    }
+    for (const name of old.keys())
+      if (!now.has(name)) changes.remove.push({ table, key: keyOf(name) });
   };
+  const valuesOf = (
+    record: Readonly<Record<string, unknown>> | undefined,
+  ): Values => new Map(Object.entries(record ?? {}));
+
+  for (const list of LISTS) {
+    if (before[list] === after[list]) continue;
+    const [old, now] = [byId(before[list]), byId(after[list])];
+    compare(list, old, now);
+    const ids = newOrder(old, now);
+    if (ids) changes.order[list] = ids;
+  }
+  for (const table of BY_DAY)
+    if (before[table] !== after[table])
+      compare(table, valuesOf(before[table]), valuesOf(after[table]));
+  if (before.marks !== after.marks)
+    for (const day of new Set([
+      ...Object.keys(before.marks),
+      ...Object.keys(after.marks),
+    ])) {
+      const [old, now] = [before.marks[day], after.marks[day]];
+      if (old !== now)
+        compare('marks', valuesOf(old), valuesOf(now), (habit) => [day, habit]);
+    }
+  const settingsOf = ({ workoutGoal, example }: Planner) =>
+    valuesOf({ workoutGoal, example });
+  compare('settings', settingsOf(before), settingsOf(after));
+  return changes;
 }
 
 export const isNothing = ({ upsert, remove, order }: RowChanges) =>

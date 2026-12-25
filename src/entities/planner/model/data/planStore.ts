@@ -1,5 +1,5 @@
 // Where the plan is stored: one text in IndexedDB, written in one transaction with
-// the queue of changed rows. The pages read it at once from memory, the database
+// the queue of changed rows and the history of changes. The pages read it at once from memory, the database
 // follows. If the browser has no database, the plan stays in localStorage, where it
 // was until 0.17, and has no queue.
 import {
@@ -23,6 +23,7 @@ import {
 } from '@/shared/lib/index.ts';
 import type { Planner } from '../types.ts';
 import { examplePlanner, isExampleId } from './example.ts';
+import { isHistory, type PlanChange } from './history.ts';
 import { planText, readPlanner, withSets } from './migrate.ts';
 import { withExercises } from '../growth/catalogue.ts';
 import {
@@ -82,6 +83,7 @@ let place: 'database' | 'browser' = 'browser';
 let seen = readText(null); // what was stored when this tab last looked
 let current: Planner | null = null; // with the changes that are not stored yet
 let theirs: Stored | null = null; // another tab wrote it, while this one could not
+let waiting: PlanChange[] = []; // the history of the changes that are not stored yet
 
 const listeners = new Set<() => void>();
 const notify = () => {
@@ -91,7 +93,10 @@ function take(stored: Stored): void {
   seen = stored;
   current = stored.planner;
   theirs = null;
+  waiting = []; // what they tell of is stored or given up
 }
+// There is something to store. A change and its undo leave only their history.
+const isBehind = () => current !== seen.planner || waiting.length > 0;
 
 /* Marks in localStorage */
 
@@ -106,13 +111,17 @@ const LATE = 'late:';
 const LATE_MS = 1000; // a note this old was left by a tab that is gone
 let tabId = ''; // given at the start
 
-const isChanges = (raw: unknown): raw is RowChanges =>
+interface LateNote extends RowChanges {
+  history?: PlanChange[]; // 1.6.0 and earlier did not leave it
+}
+
+const isChanges = (raw: unknown): raw is LateNote =>
   isRecord(raw) &&
   Array.isArray(raw.upsert) &&
   Array.isArray(raw.remove) &&
   isRecord(raw.order);
 
-function changesIn(text: string | null): RowChanges | null {
+function changesIn(text: string | null): LateNote | null {
   try {
     const raw: unknown = JSON.parse(text ?? 'null');
     if (!isChanges(raw)) return null;
@@ -120,7 +129,8 @@ function changesIn(text: string | null): RowChanges | null {
     const upsert = raw.upsert.map((row) =>
       row.table === 'workouts' ? { ...row, value: withSets(row.value) } : row,
     );
-    return { ...raw, upsert };
+    const history = isHistory(raw.history) ? raw.history : [];
+    return { ...raw, upsert, history };
   } catch {
     return null;
   }
@@ -136,8 +146,10 @@ function noteLate(): void {
   const key = LATE + tabId;
   try {
     const changes = waits && rowsBetween(shown(seen.planner), shown(current));
-    if (changes) writeText(key, JSON.stringify(changes));
-    else if (writtenText(key) !== null) writeText(key, null);
+    if (changes) {
+      const note: LateNote = { ...changes, history: waiting };
+      writeText(key, JSON.stringify(note));
+    } else if (writtenText(key) !== null) writeText(key, null);
   } catch {
     // Without a note the change is still on its way to the database
   }
@@ -152,41 +164,53 @@ interface Write {
 }
 type Decide = (stored: string | null) => Write | null;
 
-const putPlan = (store: UseStore, text: string | null) =>
+const putPlan = (store: UseStore<'plan'>, text: string | null) =>
   text === null ? store('plan').delete(LOCAL) : store('plan').put(text, LOCAL);
 
 const isMadeUp = ({ table, key: [first = ''] }: RowKey) =>
   table === 'settings' ? first === 'example' : isExampleId(first);
 
-// One entry for a row, the last one, so the queue never outgrows the plan. An entry
-// has an id of its own: sent twice, it is one change.
-function enqueue(store: UseStore, changes: RowChanges): void {
+// Only which rows have changed: what is in them now, or that they are gone, the plan
+// itself says. An entry has an id of its own: sent twice, it is one change.
+function enqueue(store: UseStore<'queue'>, changes: RowChanges): void {
   const at = Date.now();
-  const put = (row: string[], part: { value: unknown } | { gone: true }) =>
-    store('queue').put({ row, id: uid(), at, ...part });
-  for (const row of changes.remove)
-    if (!isMadeUp(row)) put([row.table, ...row.key], { gone: true });
-  for (const row of changes.upsert)
-    if (!isMadeUp(row)) put([row.table, ...row.key], { value: row.value });
-  for (const [list, ids] of Object.entries(changes.order))
-    put(['order', list], { value: ids.filter((id) => !isExampleId(id)) });
+  const put = (row: string[]) => store('queue').put({ row, id: uid(), at });
+  for (const row of [...changes.remove, ...changes.upsert])
+    if (!isMadeUp(row)) put([row.table, ...row.key]);
+  for (const list of Object.keys(changes.order)) put(['order', list]);
 }
 
+// Under its id, so a change that is written twice is still one.
+const putHistory = (store: UseStore<'history'>, history: PlanChange[]) => {
+  for (const change of history) store('history').put(change);
+};
+
 // All or nothing. Null: what is stored cannot be read, so nothing is written over it.
-async function write(decide: Decide): Promise<Write | null> {
+async function write(
+  decide: Decide,
+  history: PlanChange[],
+): Promise<Write | null> {
   if (place === 'browser') {
     const done = decide(writtenText(PLANNER_KEY));
-    if (done) writeText(PLANNER_KEY, done.text);
+    if (!done) return null;
+    writeText(PLANNER_KEY, done.text);
+    // Without a database the planner works as before, only with no history.
+    if (history.length > 0)
+      inDatabase(['history'], 'readwrite', (store) => {
+        putHistory(store, history);
+        return undefined;
+      }).catch(() => {});
     return done;
   }
   const result: { done: Write | null } = { done: null };
-  await inDatabase('readwrite', (store) => {
+  await inDatabase(['plan', 'queue', 'history'], 'readwrite', (store) => {
     const request = store('plan').get(LOCAL) as IDBRequest<string | undefined>;
     request.onsuccess = () => {
       result.done = decide(request.result ?? null);
       if (!result.done) return;
       putPlan(store, result.done.text);
       enqueue(store, result.done.changes);
+      putHistory(store, history);
     };
     return undefined;
   });
@@ -208,11 +232,12 @@ const decideOn =
   };
 
 async function writeChanges(): Promise<boolean> {
-  while (current !== seen.planner && !seen.problem && !theirs) {
+  while (isBehind() && !seen.problem && !theirs) {
     const after = current;
+    const history = waiting;
     let done: Write | null;
     try {
-      done = await write(decideOn(seen, after));
+      done = await write(decideOn(seen, after), history);
     } catch {
       if (current !== after) continue; // a newer change gets a try of its own
       markSaved(PLANNER_KEY, false);
@@ -224,6 +249,7 @@ async function writeChanges(): Promise<boolean> {
       notify();
       return false;
     }
+    waiting = waiting.filter((change) => !history.includes(change));
     const { text, planner } = done;
     const later =
       current === after ? null : rowsBetween(shown(after), shown(current));
@@ -258,7 +284,7 @@ let channel: BroadcastChannel | undefined;
 const readStored = async (): Promise<string | null> =>
   place === 'browser'
     ? writtenText(PLANNER_KEY)
-    : ((await inDatabase<string | undefined>('readonly', (store) =>
+    : ((await inDatabase<string | undefined>(['plan'], 'readonly', (store) =>
         store('plan').get(LOCAL),
       )) ?? null);
 
@@ -281,6 +307,7 @@ async function lookAgain(): Promise<void> {
     }
     theirs = same ? null : readText(text);
     markConflict(PLANNER_KEY, !same);
+    if (same) void flush(); // the history of it may still wait
     return;
   }
   take(readText(text));
@@ -305,19 +332,31 @@ function listen(): void {
 
 /* For the app */
 
+// `record` tells the history of the change, and is stored together with it. The answer
+// is about the changes before this one: the database takes its time.
+function change(value: Planner | null, record?: PlanChange): boolean {
+  current = value;
+  if (record) waiting = [...waiting, record];
+  noteLate();
+  void flush();
+  notify();
+  return !unsavedStore.get().includes(PLANNER_KEY);
+}
+
 export const planStore: StoredValue<Planner | null> & {
+  change: typeof change;
+  settled: () => Promise<void>; // what could be stored is stored
+  waiting: () => PlanChange[];
   problem: () => PlanProblem | null;
   written: () => Planner | null;
 } = {
   get: () => current,
-  // The answer is about the changes before this one: the database takes its time.
-  set: (value) => {
-    current = value;
-    noteLate();
-    void flush();
-    notify();
-    return !unsavedStore.get().includes(PLANNER_KEY);
+  set: (value) => change(value),
+  change,
+  settled: async () => {
+    while (writing) await writing;
   },
+  waiting: () => waiting,
   subscribe: (listener) => {
     listeners.add(listener);
     return () => listeners.delete(listener);
@@ -364,7 +403,7 @@ interface Found {
 
 async function readFound(): Promise<Found> {
   const found: Found = { text: null, moved: null };
-  await inDatabase('readonly', (store) => {
+  await inDatabase(['plan', 'copies'], 'readonly', (store) => {
     const text = store('plan').get(LOCAL) as IDBRequest<string | undefined>;
     text.onsuccess = () => (found.text = text.result ?? null);
     const moved = store('copies').get(MOVED) as IDBRequest<Moved | undefined>;
@@ -386,7 +425,7 @@ const inTime = <T>(work: Promise<T>): Promise<T> =>
 // letter, and so are its entries and links. Null: it stays where it is.
 async function move(text: string): Promise<Found | null> {
   try {
-    await inDatabase('readwrite', (store) => {
+    await inDatabase(['plan', 'copies'], 'readwrite', (store) => {
       const there = store('plan').count(LOCAL);
       there.onsuccess = () => {
         if (there.result > 0) return; // another tab has moved it just now
@@ -412,7 +451,7 @@ async function followOld(old: string | null, found: Found): Promise<Found> {
     if (was.problem || now.problem) return found;
     const changes = rowsBetween(shown(was.planner), shown(now.planner));
     const result = { ...found, moved: { ...moved, text: old } };
-    await inDatabase('readwrite', (store) => {
+    await inDatabase(['plan', 'queue', 'copies'], 'readwrite', (store) => {
       const request = store('plan').get(LOCAL) as IDBRequest<
         string | undefined
       >;
@@ -431,7 +470,7 @@ async function followOld(old: string | null, found: Found): Promise<Found> {
   }
   if (old !== null && Date.now() - moved.at < DAY_MS) return found;
   writeText(PLANNER_KEY, null);
-  await inDatabase('readwrite', (store) => {
+  await inDatabase(['copies'], 'readwrite', (store) => {
     store('copies').delete(MOVED);
     return undefined;
   });
@@ -465,13 +504,10 @@ async function findPlan(): Promise<void> {
 async function addLate(keys: string[]): Promise<void> {
   if (seen.problem || theirs) return;
   const notes = keys.map((key) => ({ key, text: writtenText(key) }));
+  const changes = notes.flatMap(({ text }) => changesIn(text) ?? []);
   const before = shown(current);
-  const after = withExercises(
-    notes.reduce((plan, { text }) => {
-      const changes = changesIn(text);
-      return changes ? applyRows(plan, changes) : plan;
-    }, before),
-  );
+  const after = withExercises(changes.reduce(applyRows, before));
+  waiting = [...waiting, ...changes.flatMap(({ history }) => history ?? [])];
   if (!isNothing(rowsBetween(before, after))) planStore.set(after);
   if (!(await flush())) return;
   for (const { key, text } of notes)
@@ -499,16 +535,22 @@ export async function openPlan(): Promise<void> {
 // changed: the plan is no longer the one that the change was made on
 export type Outcome = 'stored' | 'changed' | 'failed';
 
-async function writeOn(before: Planner, after: Planner): Promise<Outcome> {
+async function writeOn(
+  before: Planner,
+  after: Planner,
+  record?: PlanChange,
+): Promise<Outcome> {
   const { text } = seen;
-  const done = await write((stored) =>
-    stored === text
-      ? {
-          text: planText(after),
-          planner: after,
-          changes: rowsBetween(before, after),
-        }
-      : null,
+  const done = await write(
+    (stored) =>
+      stored === text
+        ? {
+            text: planText(after),
+            planner: after,
+            changes: rowsBetween(before, after),
+          }
+        : null,
+    record ? [record] : [],
   );
   if (!done) return 'changed';
   // Something may have changed on the page while it was written.
@@ -523,6 +565,7 @@ async function writeOn(before: Planner, after: Planner): Promise<Outcome> {
 export async function storeOrNothing(
   before: Planner,
   after: Planner,
+  record?: PlanChange,
 ): Promise<Outcome> {
   // First what waits for its turn or for room
   do if (!(await flush())) return 'failed';
@@ -531,7 +574,7 @@ export async function storeOrNothing(
   const work = (async (): Promise<Outcome> => {
     await Promise.resolve(); // `writing` is set before it is cleared
     try {
-      return await writeOn(before, after);
+      return await writeOn(before, after, record);
     } catch {
       return 'failed'; // the transaction has left everything as it was
     } finally {
@@ -546,7 +589,7 @@ export async function storeOrNothing(
     channel?.postMessage('changed');
   }
   // Only if something waits: an idle round would miss a change made right after this.
-  if (current !== seen.planner) void flush();
+  if (isBehind()) void flush();
   noteLate();
   return outcome;
 }
@@ -560,13 +603,17 @@ export async function replacePlan(
   also: (store: UseStore) => void = () => {},
 ): Promise<void> {
   await writing;
-  await inDatabase('readwrite', (store) => {
-    putPlan(store, text);
-    store('queue').clear();
-    store('copies').delete(MOVED);
-    also(store);
-    return undefined;
-  });
+  await inDatabase(
+    ['plan', 'queue', 'history', 'copies', 'library'],
+    'readwrite',
+    (store) => {
+      putPlan(store, text);
+      store('queue').clear();
+      store('copies').delete(MOVED);
+      also(store);
+      return undefined;
+    },
+  );
   place = 'database';
   take(readText(text));
   markConflict(PLANNER_KEY, false);

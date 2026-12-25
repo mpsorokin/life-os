@@ -18,7 +18,7 @@ export async function loadContent<T>(
     if (!response.ok) throw new Error('Unavailable');
     const text = await response.text();
     const data = parse(text);
-    const saved = await inDatabase('readwrite', (use) =>
+    const saved = await inDatabase(['library'], 'readwrite', (use) =>
       use('library').put(text, url),
     ).then(
       () => true,
@@ -27,7 +27,7 @@ export async function loadContent<T>(
     return { data, notice: saved ? '' : 'Offline storage unavailable.' };
   } catch (error) {
     if (signal.aborted) throw error;
-    const copy = await inDatabase<string>('readonly', (use) =>
+    const copy = await inDatabase<string>(['library'], 'readonly', (use) =>
       use('library').get(url),
     );
     if (!copy) throw error;

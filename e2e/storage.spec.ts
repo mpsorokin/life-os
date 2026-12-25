@@ -29,8 +29,7 @@ const old = (page: Page) => page.evaluate((k) => localStorage.getItem(k), KEY);
 interface Entry {
   row: string[];
   id: string;
-  gone?: true;
-  value?: { title?: string };
+  at: number;
 }
 const queue = async (page: Page) => (await rows(page, 'queue')) as Entry[];
 
@@ -163,7 +162,8 @@ test('a change and its place in the queue are stored together', async ({
   await expect.poll(() => storedPlan(page)).toContain('"done":true');
   const entries = await queue(page);
   expect(entries).toHaveLength(1); // two changes of one row
-  expect(entries[0]).toMatchObject({ value: { title: 'Dentist', done: true } });
+  // Only which row it is: the plan says what is in it.
+  expect(Object.keys(entries[0] ?? {}).sort()).toEqual(['at', 'id', 'row']);
   expect(entries[0]?.row[0]).toBe('tasks');
 
   await page
@@ -171,7 +171,10 @@ test('a change and its place in the queue are stored together', async ({
     .first()
     .click();
   await button(page, 'Delete').click();
-  await expect.poll(async () => (await queue(page))[0]?.gone).toBe(true);
+  await expect.poll(() => storedPlan(page)).not.toContain('Dentist');
+  const [removed] = await queue(page);
+  expect(removed?.row).toEqual(entries[0]?.row);
+  expect(removed?.id).not.toBe(entries[0]?.id); // a change of its own
   // The made-up entries are never sent.
   await button(page, 'Start fresh').click();
   await expect.poll(() => storedPlan(page)).toContain('"example":false');
@@ -186,6 +189,27 @@ test('a change and its place in the queue are stored together', async ({
   await add(page, 'Bread today 17:00');
   await expect(page.getByRole('alert')).toContainText('only in this tab');
   expect(await storedPlan(page)).toBe(before);
+});
+
+test('a change and its history are stored together', async ({ page }) => {
+  await page.goto('/');
+  await add(page, 'Dentist today 16:00');
+  await expect.poll(() => storedPlan(page)).toContain('Dentist');
+  expect(await rows(page, 'history')).toHaveLength(1);
+
+  const before = await storedPlan(page);
+  await fillUp(page, 'history');
+  await add(page, 'Bread today 17:00');
+  await expect(page.getByRole('alert')).toContainText('only in this tab');
+  expect(await storedPlan(page)).toBe(before);
+  expect(await rows(page, 'history')).toHaveLength(1);
+
+  // Once there is room, both come with the next change.
+  await page.evaluate(() => Object.assign(window, { room: true }));
+  await add(page, 'Milk today 18:00');
+  await expect.poll(() => storedPlan(page)).toContain('Milk');
+  expect(await storedPlan(page)).toContain('Bread');
+  expect(await rows(page, 'history')).toHaveLength(3);
 });
 
 test('two tabs keep the changes of both', async ({ page, context }) => {
@@ -209,6 +233,7 @@ test('a change made just before a reload is there', async ({ page }) => {
   await add(page, 'Dentist today 16:00');
   await page.reload(); // at once, without waiting for the database
   await expect(box(page, 'Dentist')).toBeVisible();
+  await expect.poll(async () => (await rows(page, 'history')).length).toBe(1); // and what the history says of it
   // A plan of a newer shape is not written over by the last page either.
   await putPlan(page, '{"plan":[]}');
   await page.reload();

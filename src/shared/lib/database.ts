@@ -1,14 +1,14 @@
 // IndexedDB: the plan with the queue of its changes, what grows (the history of
 // changes) and whole copies of the planner. Small settings are in storage.ts.
-const STORES = [
-  'plan', // the text of the plan, see planStore.ts of the planner
-  'queue', // rows of the plan that have changed, to be sent once there is a sync
-  'history', // changes of the plan
-  'copies', // the planner before and after a restore
-  'library', // public catalog and previously opened Markdown
-] as const;
-type StoreName = (typeof STORES)[number];
-export type UseStore = (name: StoreName) => IDBObjectStore;
+type StoreName =
+  | 'plan' // the text of the plan, see planStore.ts of the planner
+  | 'queue' // which rows of the plan have changed, to be sent once there is a sync
+  | 'history' // changes of the plan
+  | 'copies' // the planner before and after a restore
+  | 'library'; // public catalog and previously opened Markdown
+export type UseStore<S extends StoreName = StoreName> = (
+  name: S,
+) => IDBObjectStore;
 
 // One step for each version of the database. A step that was released never
 // changes: what comes later is a new step at the end.
@@ -59,14 +59,19 @@ const open = () =>
   }));
 
 // Does all of the work or none of it, and gives the result of the last request.
-// Rejects if the browser has no database or no room.
-export async function inDatabase<T = undefined>(
+// Rejects if the browser has no database or no room. It takes only the named stores,
+// so work on the others does not wait for it.
+export async function inDatabase<
+  T = undefined,
+  S extends StoreName = StoreName,
+>(
+  stores: readonly S[],
   mode: 'readonly' | 'readwrite',
-  work: (use: UseStore) => IDBRequest<T> | undefined,
+  work: (use: UseStore<S>) => IDBRequest<T> | undefined,
 ): Promise<T | undefined> {
   const database = await open();
   return new Promise((resolve, reject) => {
-    const transaction = database.transaction(STORES, mode);
+    const transaction = database.transaction(stores, mode);
     const fail = () =>
       reject(transaction.error ?? new Error('The database did not answer'));
     transaction.onabort = fail;

@@ -2,6 +2,7 @@
 // Without IndexedDB, as here, the plan stays in localStorage. The rules for two tabs
 // and for what does not fit are the same. The database itself is tested in e2e.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { PlanChange } from './history.ts';
 import type { Planner, Task } from '../types.ts';
 
 const KEY = 'planner:data';
@@ -100,6 +101,72 @@ it('puts a change on top of what another tab was faster to store', async () => {
   tell();
   await settled();
   expect(own(plan(one))).toEqual(['a', 'b']);
+});
+
+describe('the history of a change', () => {
+  const record = (id: string): PlanChange => ({
+    id,
+    at: 1,
+    day: '2026-12-24',
+    where: '',
+    events: [],
+  });
+  const change = (tab: Tab, id: string) =>
+    tab.planStore.change(
+      { ...plan(tab), tasks: [...plan(tab).tasks, task(id)] },
+      record(id),
+    );
+  const waiting = (tab: Tab) => tab.planStore.waiting().map(({ id }) => id);
+
+  it('waits with the change until there is room for both', async () => {
+    const tab = await openTab();
+    const setItem = full();
+    change(tab, 'a');
+    await tab.planStore.settled();
+    expect(waiting(tab)).toEqual(['a']);
+    setItem.mockRestore();
+    change(tab, 'b');
+    expect(waiting(tab)).toEqual(['a', 'b']);
+    await tab.planStore.settled();
+    expect(waiting(tab)).toEqual([]);
+    expect(inPlace()).toEqual(['a', 'b']);
+  });
+
+  it('is given up together with the change', async () => {
+    const [mine, other] = [await openTab(), await openTab()];
+    const setItem = full();
+    change(mine, 'mine');
+    await settled();
+    setItem.mockRestore();
+    add(other, task('other'));
+    await settled();
+    tell();
+    await settled();
+    expect(waiting(mine)).toEqual(['mine']);
+    expect(await mine.settleConflicts('other')).toBe(true);
+    expect(waiting(mine)).toEqual([]);
+  });
+
+  it('is left with the change by a tab that is closed', async () => {
+    const tab = await openTab();
+    change(tab, 'a');
+    const [key = ''] = Object.keys(localStorage).filter((k) =>
+      k.includes(':late:'),
+    );
+    expect(JSON.parse(localStorage.getItem(key) ?? '')).toMatchObject({
+      history: [{ id: 'a' }],
+    });
+  });
+
+  it('does not wait for ever after a change and its undo in one step', async () => {
+    const tab = await openTab();
+    const before = tab.planStore.get();
+    change(tab, 'a');
+    tab.planStore.change(before, record('undo'));
+    await tab.planStore.settled();
+    expect(waiting(tab)).toEqual([]);
+    expect(tab.planStore.get()).toBe(before);
+  });
 });
 
 describe('a tab that was closed before its change was stored', () => {

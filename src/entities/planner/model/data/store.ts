@@ -32,18 +32,22 @@ export const writtenPlanner = () =>
 export const usePlannerProblem = () =>
   useSyncExternalStore(planStore.subscribe, planStore.problem);
 
-function save(planner: Planner | null): void {
-  if (!planStore.problem()) planStore.set(planner);
+function save(planner: Planner | null, record?: PlanChange): void {
+  if (!planStore.problem()) planStore.change(planner, record);
 }
 
 /* The history of changes */
 
-// Without a database the planner works as before, only with no history.
-function record(before: Planner, after: Planner, undoes?: string) {
+// Stored together with the change it tells of. Undefined: nothing worth telling
+function recordOf(
+  before: Planner,
+  after: Planner,
+  undoes?: string,
+): PlanChange | undefined {
   const events = eventsBetween(before, after);
   if (events.length === 0) return undefined;
   const at = Date.now();
-  const change: PlanChange = {
+  return {
     id: uid(),
     at,
     day: planDay(at),
@@ -51,25 +55,31 @@ function record(before: Planner, after: Planner, undoes?: string) {
     events,
     ...(undoes && { undoes }),
   };
-  inDatabase('readwrite', (use) => {
-    use('history').add(change);
-    return undefined;
-  }).catch(() => {});
-  return change.id;
 }
+
+// Those that could not be stored yet: the plan on the page has their changes.
+async function notStored(): Promise<PlanChange[]> {
+  await planStore.settled();
+  return planStore.waiting();
+}
+const without = (changes: PlanChange[], others: PlanChange[]) =>
+  changes.filter(({ id }) => !others.some((other) => other.id === id));
 
 // Oldest first. Rejects if the browser does not keep the history.
 export async function readHistory(): Promise<PlanChange[]> {
-  const changes = await inDatabase<PlanChange[]>('readonly', (use) =>
-    use('history').index('at').getAll(),
-  );
-  return changes ?? [];
+  const waiting = await notStored();
+  const stored =
+    (await inDatabase<PlanChange[]>(['history'], 'readonly', (use) =>
+      use('history').index('at').getAll(),
+    )) ?? [];
+  return [...stored, ...without(waiting, stored)];
 }
 
 // The last changes, newest first, without reading the rest
 export async function readLatest(count: number): Promise<PlanChange[]> {
+  const waiting = await notStored();
   const changes: PlanChange[] = [];
-  await inDatabase('readonly', (use) => {
+  await inDatabase(['history'], 'readonly', (use) => {
     const request = use('history').index('at').openCursor(null, 'prev');
     request.onsuccess = () => {
       const cursor = request.result;
@@ -79,7 +89,7 @@ export async function readLatest(count: number): Promise<PlanChange[]> {
     };
     return undefined;
   });
-  return changes;
+  return [...without(waiting, changes).reverse(), ...changes].slice(0, count);
 }
 
 /* Changes of the plan */
@@ -96,19 +106,15 @@ function messageOf(before: Planner, after: Planner, done: string): string {
 export function changePlanner(change: Change, done = ''): void {
   const before = currentPlanner();
   const after = change(before);
-  save(after);
-  record(before, after);
+  save(after, recordOf(before, after));
   const text = messageOf(before, after, done);
   if (text) showToast(text);
 }
 
 // A change made on `before` that has to be stored at once or not at all. What came of
 // it is for the page to say.
-export async function changeOrNothing(before: Planner, after: Planner) {
-  const result = await storeOrNothing(before, after);
-  if (result === 'stored') record(before, after);
-  return result;
-}
+export const changeOrNothing = (before: Planner, after: Planner) =>
+  storeOrNothing(before, after, recordOf(before, after));
 
 // Removals and other changes that can be undone from the toast. Undoing puts the
 // whole planner back, so the offer goes away with the next change: otherwise that
@@ -117,15 +123,14 @@ export function changeWithUndo(change: Change, done: string): void {
   const stored = planStore.get();
   const before = currentPlanner();
   const after = change(before);
-  save(after);
-  const id = record(before, after);
+  const record = recordOf(before, after);
+  save(after, record);
   const stop = planStore.subscribe(() => {
     stop();
     hideToast();
   });
   showToast(messageOf(before, after, done), () => {
-    save(stored);
-    if (id) record(after, before, id);
+    save(stored, record && recordOf(after, before, record.id));
   });
 }
 

@@ -16,6 +16,8 @@ it('has nothing to write when nothing has changed', () => {
   // The same rows in new lists
   const copy = { ...PLANNER, tasks: [...PLANNER.tasks] };
   expect(rowsBetween(PLANNER, copy)).toEqual(none);
+  // The same content in new rows
+  expect(rowsBetween(PLANNER, structuredClone(PLANNER))).toEqual(none);
 });
 
 it('writes only the rows that have changed', () => {
