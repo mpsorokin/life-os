@@ -33,6 +33,7 @@ import {
 import DeadlineFields from './DeadlineFields.tsx';
 import EventFields from './EventFields.tsx';
 import RepeatFields from './RepeatFields.tsx';
+import TrainingField from './TrainingField.tsx';
 import { useTaskForm } from './useTaskForm.ts';
 import WhenFields from './WhenFields.tsx';
 
@@ -162,6 +163,14 @@ function TaskFields({ draft, extra, onValue }: FieldsProps) {
       )}
       <DeadlineFields due={task.due} onChange={(due) => patch({ due })} />
       <DirectionPicker value={task.dir} onChange={(dir) => patch({ dir })} />
+      {task.dir === 'gym' && (
+        <TrainingField
+          planner={planner}
+          title={task.title}
+          training={task.training}
+          onChange={patch}
+        />
+      )}
       {projects.length > 0 && (
         <label>
           Project

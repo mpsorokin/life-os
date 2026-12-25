@@ -54,7 +54,7 @@ function rowsOf(planner: Planner) {
       note:
         state === 'unknown'
           ? 'Workout, its length is not known'
-          : `Workout, ${minutesLabel(workout.minutes ?? 0)}${state === 'tracked' ? ', not added: this day has tracked time for the gym' : ''}`,
+          : `Workout, ${minutesLabel(workout.minutes ?? 0)}${state === 'tracked' ? ', not added: its time is tracked' : ''}`,
       to: pathTo.workout(workout.id),
     }),
     focus: ({ session, parts }: FocusItem, today: string): Row => {

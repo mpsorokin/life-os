@@ -3,7 +3,7 @@ import {
   workoutsInWeek,
   type Planner,
 } from '@/entities/planner/index.ts';
-import { weekdayShort, weekOf } from '@/shared/lib/index.ts';
+import { counted, weekdayShort, weekOf } from '@/shared/lib/index.ts';
 
 const GOALS = [1, 2, 3, 4, 5, 6, 7];
 
@@ -32,7 +32,8 @@ export default function WeekGoal(props: { planner: Planner; today: string }) {
         </label>
       </div>
       <p>
-        <b>{workoutsInWeek(planner, today)}</b> of {planner.workoutGoal}
+        <b>{workoutsInWeek(planner, today)}</b> of{' '}
+        {counted(planner.workoutGoal, 'training day')}
       </p>
       <div className="gym-days">
         {weekOf(today).map((day) => (

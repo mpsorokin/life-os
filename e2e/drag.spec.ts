@@ -66,6 +66,9 @@ test.describe('mouse', () => {
     await expect(page.getByText(/overlap by/)).toHaveCount(0);
     await button(page, 'Undo').click();
     await expect(gym).toHaveAccessibleName(/16:15–17:30$/);
+    await expect(region(page, 'Gym this week')).toContainText(
+      'Workout: upper body Today, 16:15–17:30',
+    );
   });
 
   test('day line: edge, Escape, keyboard, no time', async ({ page }) => {
@@ -85,6 +88,9 @@ test.describe('mouse', () => {
     await gym.focus();
     await page.keyboard.press('ArrowLeft');
     await expect(gym).toHaveAccessibleName(/18:45–20:45$/);
+    await expect(region(page, 'Gym this week')).toContainText(
+      'Today, 18:45–20:45',
+    );
     await page.keyboard.press('Shift+ArrowLeft');
     await expect(gym).toHaveAccessibleName(/18:45–20:30$/);
     await expect(gym).toBeFocused();

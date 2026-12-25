@@ -249,6 +249,57 @@ describe('planned and actual time', () => {
     expect(report.workouts[0]?.state).toBe('tracked');
   });
 
+  it('knows by the task which of two workouts was tracked', () => {
+    const DAY = '2027-01-15';
+    const did = (id: string, minutes: number, taskId?: string) => ({
+      ...{ id, minutes, date: DAY, name: id, done: true, items: [] },
+      ...(taskId && { taskId }),
+    });
+    const report = (
+      workouts: ReturnType<typeof did>[],
+      ...time: TimeEntry[]
+    ) => {
+      const plan = {
+        ...planner,
+        workouts,
+        time,
+        tasks: [
+          task('one', { dir: 'gym' }),
+          task('two', { dir: 'gym' }),
+          task('pass', { dir: 'gym' }),
+        ],
+      };
+      const { areas, workouts: found } = timeReport(plan, WEEK, ALL);
+      return [
+        areas.get('dir:gym')?.minutes,
+        ...found.map(({ state }) => state),
+      ];
+    };
+    const tracked = (id: string, minutes: number, at = DAY) =>
+      entry(id, at, '18:00', minutes, { task: `own-${id}` });
+    const both = [did('a', 40, 'own-one'), did('b', 25)];
+    expect(report(both, tracked('one', 40))).toEqual([
+      65,
+      'tracked',
+      'counted',
+    ]);
+    // Another task of the gym is not the workout that knows its own.
+    expect(report([did('a', 40, 'own-one')], tracked('pass', 10))).toEqual([
+      50,
+      'counted',
+    ]);
+    // Without a link two workouts or two tasks could be anything.
+    expect(report([did('a', 40), did('b', 25)], tracked('pass', 40))).toEqual([
+      105,
+      'counted',
+      'counted',
+    ]);
+    expect(
+      report([did('a', 40)], tracked('one', 40), tracked('two', 5)),
+    ).toEqual([85, 'counted']);
+    expect(report([did('a', 40)], tracked('one', 40))).toEqual([40, 'tracked']);
+  });
+
   it('keeps the estimate of the start and sets later tasks apart', () => {
     const changes = [
       FIRST,

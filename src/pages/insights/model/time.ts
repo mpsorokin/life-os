@@ -1,6 +1,7 @@
 // Where the time went: tracked entries, measured workouts and focus. Focus says how
 // concentrated the work was and never adds minutes to it.
 import {
+  findTask,
   runningEntry,
   type FocusSession,
   type Planner,
@@ -9,10 +10,12 @@ import {
 } from '@/entities/planner/index.ts';
 import {
   addDays,
+  groupBy,
   lengthOf,
   mergeSpans,
   minuteOf,
   momentAt,
+  planDay,
   toDay,
   type Span,
 } from '@/shared/lib/index.ts';
@@ -140,8 +143,36 @@ export interface FocusItem {
 
 export interface WorkoutTime {
   workout: Workout;
-  // 'tracked': that day has tracked time for the gym, so the length is not added
+  // 'tracked': the same time is among the entries, so the length is not added
   state: 'counted' | 'tracked' | 'unknown';
+}
+
+// Workouts whose time was tracked as well. The task they share says so. Without one an
+// entry of the gym belongs to a workout only if there is nothing else it could be: one
+// such task and one such workout on the day.
+function trackedWorkouts(planner: Planner, entries: TimeEntry[]): Set<string> {
+  const done = planner.workouts.filter((workout) => workout.done);
+  const byTask = groupBy(done, ({ taskId }) => taskId);
+  const dayOf = ({ start }: TimeEntry) => planDay(start);
+  const tracked = new Set<string>();
+  const loose = new Map<string, Set<string>>(); // day → tasks that no workout knows
+  for (const entry of entries) {
+    if (!entry.task) continue;
+    const own = byTask.get(entry.task);
+    if (own) {
+      for (const { id, date } of own)
+        if (own.length === 1 || date === dayOf(entry)) tracked.add(id);
+    } else if (findTask(planner, entry.task)?.dir === 'gym') {
+      const day = dayOf(entry);
+      loose.set(day, (loose.get(day) ?? new Set()).add(entry.task));
+    }
+  }
+  const byDay = groupBy(byTask.get(undefined) ?? [], ({ date }) => date);
+  for (const [day, tasks] of loose) {
+    const [first, ...others] = byDay.get(day) ?? [];
+    if (first && others.length === 0 && tasks.size === 1) tracked.add(first.id);
+  }
+  return tracked;
 }
 
 export interface TimeReport {
@@ -169,9 +200,7 @@ export function timeReport(
     .filter(({ belongs }) => fits(filter, belongs))
     .sort((a, b) => a.start - b.start);
 
-  const inGym = new Set(
-    pieces.filter(({ belongs }) => belongs.dir === 'gym').map(({ day }) => day),
-  );
+  const tracked = trackedWorkouts(planner, finished);
   const workouts = planner.workouts
     .filter(
       ({ done, date }) =>
@@ -181,7 +210,7 @@ export function timeReport(
       workout,
       state: !workout.minutes
         ? 'unknown'
-        : inGym.has(workout.date)
+        : tracked.has(workout.id)
           ? 'tracked'
           : 'counted',
     }));

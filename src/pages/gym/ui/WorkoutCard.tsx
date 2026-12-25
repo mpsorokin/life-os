@@ -12,6 +12,7 @@ import {
   minutesFrom,
   nextSet,
   startRest,
+  tasksToClose,
   withoutRest,
   workoutTitle,
   type Planner,
@@ -23,6 +24,7 @@ import Exercises from './Exercises.tsx';
 import FinishSummary from './FinishSummary.tsx';
 import MinutesField from './MinutesField.tsx';
 import OpenSets from './OpenSets.tsx';
+import PlannedAs from './PlannedAs.tsx';
 import SessionBar from './SessionBar.tsx';
 
 interface Props {
@@ -50,6 +52,8 @@ export default function WorkoutCard(props: Props) {
   // What the clock showed when Finish was pressed, and the length made of it
   const [ranMs, setRanMs] = useState<number | null>(null);
   const [minutes, setMinutes] = useState<number>();
+  // Another task to close than the one it was planned as, '' is none
+  const [picked, setPicked] = useState<string>();
 
   // The set that was marked last, and whether a rest after it is offered
   const [marked, setMarked] = useState<string | null>(null);
@@ -76,7 +80,11 @@ export default function WorkoutCard(props: Props) {
       const stored = p.workouts.find((w) => w.id === id);
       if (!stored) return p;
       const ready = all ? markFilled(stored) : stored;
-      return finishWorkout(p, stored.clock ? { ...ready, minutes } : ready);
+      return finishWorkout(p, {
+        ...ready,
+        ...(stored.clock && { minutes }),
+        ...(picked !== undefined && { taskId: picked || undefined }),
+      });
     }, 'Workout recorded');
     props.onFinished();
   };
@@ -173,6 +181,11 @@ export default function WorkoutCard(props: Props) {
       {workout.template && (
         <p className="muted">From the template “{workout.template.name}”</p>
       )}
+      <PlannedAs
+        planner={planner}
+        workout={workout}
+        onUnlink={() => root.current?.focus()}
+      />
       {done && workout.minutes !== undefined && (
         <p className="muted">It took {lengthLabel(workout.minutes)}</p>
       )}
@@ -191,6 +204,9 @@ export default function WorkoutCard(props: Props) {
             ranMs={ranMs}
             minutes={minutes}
             onMinutes={setMinutes}
+            tasks={tasksToClose(planner, workout)}
+            task={picked ?? workout.taskId ?? ''}
+            onTask={setPicked}
           />
         </OpenSets>
       )}

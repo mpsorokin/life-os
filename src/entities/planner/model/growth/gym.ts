@@ -1,12 +1,13 @@
 // Workouts and weight
 import { addDays, isSame, upsert, weekOf } from '@/shared/lib/index.ts';
 import { findExercise, withExercises } from './catalogue.ts';
-import { bestSet, openResults } from './results.ts';
+import { bestSet, isProved, openResults } from './results.ts';
 import { clockFrom, tidyGroups, tidySession, withoutClock } from './session.ts';
 import { doneItems, newItem } from './sets.ts';
-import { setStep } from './skills.ts';
-import type { Planner, Workout, WorkoutItem } from '../types.ts';
-import { saveTask, setMark, tasksOn } from '../planner.ts';
+import { findSkill, setStep } from './skills.ts';
+import { findTask } from '../tasks/repeats.ts';
+import type { Planner, Task, Workout, WorkoutItem } from '../types.ts';
+import { setMark, toggleTask } from '../planner.ts';
 
 const GYM_HABIT = 'gym';
 
@@ -175,14 +176,86 @@ export function correctWorkout(
   });
 }
 
-export const removeWorkout = (planner: Planner, id: string): Planner => ({
+/* The task a workout was planned as */
+
+// Steps that the task closes and that are still open
+function openSteps(planner: Planner, { step, goal }: Task): number {
+  const ofSkill =
+    step &&
+    findSkill(planner, step.skill)?.steps.find(({ id }) => id === step.step);
+  const ofGoal =
+    goal &&
+    planner.goals
+      .find(({ id }) => id === goal.goal)
+      ?.steps.find(({ id }) => id === goal.step);
+  return [ofSkill, ofGoal].filter((found) => found && !found.done).length;
+}
+
+// Closes the task of the workout and no other one. A skill step waits for the result,
+// a goal step is closed as the task itself does it. The task remembers the workout
+// only if all of it was closed here: otherwise there was another reason too.
+function closeTask(before: Planner, next: Planner, workout: Workout): Planner {
+  const { id, taskId } = workout;
+  const was = taskId === undefined ? undefined : findTask(before, taskId);
+  if (!was || was.done) return next;
+  const { step, goal } = was;
+  if (step && openSteps(next, { ...was, goal: undefined }) > 0) return next;
+  const closed = findTask(next, was.id)?.done ? next : toggleTask(next, was.id);
+  const links = Number(Boolean(step)) + Number(Boolean(goal));
+  return openSteps(before, was) < links
+    ? closed
+    : {
+        ...closed,
+        tasks: closed.tasks.map((task) =>
+          task.id === was.id ? { ...task, doneBy: id } : task,
+        ),
+      };
+}
+
+// The task that has no reason to be done without this workout
+export function taskOpenedWithout(
+  planner: Planner,
+  id: string,
+): Task | undefined {
+  const workout = planner.workouts.find((w) => w.id === id);
+  const task = workout?.taskId ? findTask(planner, workout.taskId) : undefined;
+  if (!task?.done || task.doneBy !== id) return undefined;
+  const left = {
+    ...planner,
+    workouts: planner.workouts.filter((w) => w !== workout),
+  };
+  const { step } = task;
+  return left.workouts.some((w) => w.done && w.taskId === task.id) ||
+    (step && isProved(left, step.skill, step.step))
+    ? undefined
+    : task;
+}
+
+// Without its result the task goes back to the plan, unless there is another reason
+// for it to be done.
+export function removeWorkout(planner: Planner, id: string): Planner {
+  const task = taskOpenedWithout(planner, id);
+  const next = {
+    ...planner,
+    workouts: planner.workouts.filter((w) => w.id !== id),
+  };
+  return task ? toggleTask(next, task.id) : next;
+}
+
+// Takes away the link to a task, one that was deleted for example.
+export const unlinkTask = (planner: Planner, id: string): Planner => ({
   ...planner,
-  workouts: planner.workouts.filter((w) => w.id !== id),
+  workouts: planner.workouts.map((workout) => {
+    if (workout.id !== id || workout.taskId === undefined) return workout;
+    const kept = { ...workout };
+    delete kept.taskId;
+    return kept;
+  }),
 });
 
-// Finishing a workout marks the gym habit and closes skill steps
-// and the day's tasks. A task with a step is closed only by the result. Sets that
-// are not marked as done are left out, and with none that is nothing is finished.
+// Finishing a workout marks the gym habit, closes skill steps and the task it was
+// planned as. Other tasks of the day stay open. Sets that are not marked as done are
+// left out, and with none that is nothing is finished.
 // The length is that of the workout: whoever finishes it has asked about the clock.
 export function finishWorkout(planner: Planner, workout: Workout): Planner {
   if (planner.workouts.some((w) => w.id === workout.id && w.done))
@@ -204,9 +277,7 @@ export function finishWorkout(planner: Planner, workout: Workout): Planner {
     for (const { skill, step, reps } of openResults(next, item.exerciseId))
       if (bestSet(item) >= reps) next = setStep(next, skill, step, true);
 
-  return tasksOn(next, workout.date)
-    .filter((task) => task.dir === 'gym' && !task.step)
-    .reduce((p, task) => saveTask(p, { ...task, done: true }), next);
+  return closeTask(planner, next, workout);
 }
 
 export function setWeight(

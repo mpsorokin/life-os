@@ -36,7 +36,7 @@ const LIST = {
   },
   gym: {
     name: 'Gym this week',
-    about: 'Days with a workout and the goal of the week',
+    about: 'Training days, the goal of the week and the next workout',
     sizes: ['S', 'M'],
   },
   steps: {

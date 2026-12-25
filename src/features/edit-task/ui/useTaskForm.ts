@@ -64,6 +64,7 @@ export function useTaskForm(
         night: (date !== null && task.time !== null && task.night) || undefined,
         created: task.id ? task.created : today,
         main: Boolean(date && task.main),
+        training: task.dir === 'gym' ? task.training : undefined,
       };
       const chosen = startOf(task) ? rule : null;
       const repeatId = uid();

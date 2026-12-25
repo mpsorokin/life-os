@@ -205,7 +205,7 @@ export function repeatTask(
   const ended = endRepeat(planner, task.id);
   const others = ended.tasks.filter((other) => other.id !== task.id);
   const start = task.date ?? task.week;
-  const { title, time, night, minutes, dir, project, due } = task;
+  const { title, time, night, minutes, dir, project, training, due } = task;
   const repeat: Repeat | null =
     rule && start
       ? {
@@ -224,7 +224,7 @@ export function repeatTask(
           ...(due && {
             due: { after: daysBetween(start, due.date), time: due.time },
           }),
-          task: { title, time, night, minutes, dir, project },
+          task: { title, time, night, minutes, dir, project, training },
         }
       : null;
   const day = repeat && firstDay(repeat, repeat.start);
@@ -255,6 +255,9 @@ export function repeatTask(
     repeats: repeat && day ? [...ended.repeats, repeat] : ended.repeats,
     time: ended.time.map((entry) =>
       entry.task === task.id ? { ...entry, task: first.id } : entry,
+    ),
+    workouts: ended.workouts.map((workout) =>
+      workout.taskId === task.id ? { ...workout, taskId: first.id } : workout,
     ),
     priorities: Object.fromEntries(
       Object.entries(ended.priorities).map(([monday, ids]) => [

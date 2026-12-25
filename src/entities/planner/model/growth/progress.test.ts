@@ -5,7 +5,7 @@ import { planItem } from '../tasks/steps.ts';
 import { momentOf } from '../work/time.ts';
 import { goalParts, lostSources, nextInTree, nextPart } from './goalParts.ts';
 import { completeGoal, saveGoal, setGoalStep } from './goals.ts';
-import { finishWorkout } from './gym.ts';
+import { finishWorkout, workoutsInWeek } from './gym.ts';
 import { planOfPart } from './milestones.ts';
 import { countGoal, goalEntries, goalShare, percentOf } from './progress.ts';
 import { findSkill, loopOf, removeSkill } from './skills.ts';
@@ -300,6 +300,27 @@ describe('a workout and goals', () => {
     expect(done(start)).toEqual([0, 0, 0]);
     expect(done(once)).toEqual([1, 1, 1]);
     expect(done(finishWorkout(once, workout))).toEqual([1, 1, 1]);
+  });
+
+  it('counts two of a day as one training day and two workouts', () => {
+    const both = finishWorkout(finishWorkout(start, workout), {
+      ...workout,
+      id: 'w2',
+    });
+    expect(workoutsInWeek(both, TODAY)).toBe(1);
+    expect(done(both)[2]).toBe(2);
+    // A planned one that did not take place adds nothing.
+    const planned = {
+      ...both,
+      tasks: [
+        ...both.tasks,
+        {
+          ...{ id: 'own-t', title: 'Workout', date: TODAY, time: null },
+          ...{ dir: 'gym' as const, done: false, training: {} },
+        },
+      ],
+    };
+    expect(done(planned)[2]).toBe(2);
   });
 
   it('keeps the step it has proved when a task is opened again', () => {

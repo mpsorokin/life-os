@@ -1,5 +1,6 @@
 // Goals for a year: a few steps, each may be put on a month and into the plan.
 import { fromDay, upsert } from '@/shared/lib/index.ts';
+import { withDone } from '../tasks/done.ts';
 import type { Goal, GoalRecord, Planner } from '../types.ts';
 
 // From November on, goals are about the next year.
@@ -92,7 +93,7 @@ export const setGoalStep = (
   ),
   tasks: planner.tasks.map((task) =>
     task.goal?.goal === goalId && task.goal.step === stepId
-      ? { ...task, done }
+      ? withDone(task, done)
       : task,
   ),
 });

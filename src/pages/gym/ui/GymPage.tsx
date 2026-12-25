@@ -12,6 +12,8 @@ import {
   currentPlanner,
   currentWorkout,
   draftsOf,
+  findTask,
+  nextTraining,
   removeWorkout,
   repeatWorkout,
   startWorkout,
@@ -32,9 +34,11 @@ import {
 import { Icon, PageHead, showToast } from '@/shared/ui/index.ts';
 import { GymTabs } from '@/widgets/section-tabs/index.ts';
 import { WorkoutTemplateEditor } from '@/widgets/workout-template-editor/index.ts';
+import DeleteWorkout from './DeleteWorkout.tsx';
 import Drafts from './Drafts.tsx';
 import Journal, { JOURNAL } from './Journal.tsx';
 import StartButtons from './StartButtons.tsx';
+import UpNext from './UpNext.tsx';
 import WeekGoal from './WeekGoal.tsx';
 import WorkoutCard from './WorkoutCard.tsx';
 import WorkoutEditor from './WorkoutEditor.tsx';
@@ -56,6 +60,7 @@ export default function GymPage() {
   const focusNext = useFocusNext(root);
   const [editing, setEditing] = useState<Workout | null>(null);
   const [saving, setSaving] = useState<Workout | null>(null); // as a template
+  const [deleting, setDeleting] = useState<Workout | null>(null);
 
   const asked = params.get('workout');
   const current = currentWorkout(planner, today);
@@ -94,8 +99,10 @@ export default function GymPage() {
     if (draft) void navigate(linkTo(draft.id));
   };
 
+  const next = nextTraining(planner, today);
   const starts = (
     <StartButtons
+      isMain={!next || (next.day !== null && next.day !== today)}
       onStart={() => {
         const now = Date.now();
         begin((p) => startWorkout(p, uid(), planDay(now), now));
@@ -115,6 +122,22 @@ export default function GymPage() {
     );
   };
 
+  // A finished one may have closed a task, so what becomes of it is said first.
+  const linked = (workout: Workout) =>
+    workout.done && workout.taskId
+      ? findTask(planner, workout.taskId)
+      : undefined;
+  const linkedTask = deleting && linked(deleting);
+
+  const upNext = (
+    <UpNext
+      planner={planner}
+      today={today}
+      onSkip={() => focusNext('.gym-next li button', '.gym-next')}
+    />
+  );
+  const isStart = !open && asked === null;
+
   const list = others.length > 0 && (
     <Drafts
       drafts={others}
@@ -131,6 +154,7 @@ export default function GymPage() {
       </PageHead>
       <div className="gym-main" ref={root}>
         <div className="gym-work">
+          {isStart && upNext}
           {/* What is unfinished stands above a past workout, below another draft */}
           {open?.done !== false && list}
           {asked !== null && open !== current && drafts.length === 0 && (
@@ -168,7 +192,9 @@ export default function GymPage() {
               onFinished={() =>
                 void navigate(linkTo(open.id), { replace: true })
               }
-              onDelete={() => void remove(open)}
+              onDelete={() =>
+                linked(open) ? setDeleting(open) : void remove(open)
+              }
             />
           ) : asked === null ? (
             <section className="card gym-start">
@@ -199,6 +225,7 @@ export default function GymPage() {
           {open?.done === false && list}
         </div>
         <div className="gym-side">
+          {!isStart && upNext}
           <WeekGoal planner={planner} today={today} />
           <Journal
             planner={planner}
@@ -215,6 +242,18 @@ export default function GymPage() {
           planner={planner}
           workout={editing}
           onClose={() => setEditing(null)}
+        />
+      )}
+      {deleting && linkedTask && (
+        <DeleteWorkout
+          planner={planner}
+          workout={deleting}
+          task={linkedTask}
+          onDelete={() => {
+            setDeleting(null);
+            void remove(deleting);
+          }}
+          onClose={() => setDeleting(null)}
         />
       )}
       {saving && (

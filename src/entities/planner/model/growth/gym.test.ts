@@ -66,6 +66,7 @@ it('a finished one marks the habit, the skill step and the linked task', () => {
 it('a task with a goal stays open without the result', () => {
   const next = finishWorkout(planner, {
     ...newWorkout(planner, 'w', TODAY),
+    taskId: 'd',
     items: [itemOf('Pull-ups', 'Pull-ups', [6])],
   });
   expect(next.tasks.find((t) => t.id === 'd')?.done).toBe(false);

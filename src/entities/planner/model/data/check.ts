@@ -15,6 +15,7 @@ import { isFilled } from '../growth/sets.ts';
 import { WORKOUT_CATEGORY_IDS } from '../growth/workoutTemplates.ts';
 import { DIRECTION_IDS } from '../planner.ts';
 import { MAX_PRIORITIES } from '../tasks/priorities.ts';
+import { findTask } from '../tasks/repeats.ts';
 import { CURRENCY_IDS } from '../work/projects.ts';
 import type {
   BoardColumn,
@@ -51,6 +52,7 @@ import type {
   TemplateItem,
   TemplateWhen,
   TimeEntry,
+  Training,
   Tree,
   WeekResult,
   WeekTemplate,
@@ -227,6 +229,7 @@ const ORIGIN: Fields<Origin> = {
   minutes: amount,
   byHand: maybe(isBoolean),
 };
+const TRAINING: Fields<Training> = { template: maybe(id) };
 const TASK: Fields<Task> = {
   id,
   title: isText,
@@ -248,6 +251,8 @@ const TASK: Fields<Task> = {
   due: maybe(shape<Task['due'] & {}>({ date: day, time })),
   created: maybe(day),
   origin: maybe(shape(ORIGIN)),
+  training: maybe(shape(TRAINING)),
+  doneBy: maybe(id),
 };
 const REPEAT: Fields<Repeat> = {
   id,
@@ -264,6 +269,7 @@ const REPEAT: Fields<Repeat> = {
     minutes: maybe(amount),
     dir: direction,
     project: maybe(id),
+    training: maybe(shape(TRAINING)),
   }),
 };
 const EVENT: Fields<CalendarEvent> = {
@@ -355,6 +361,7 @@ const WORKOUT: Fields<Workout> = {
   rest: maybe(shape<WorkoutRest>({ set: id, endsAt: number })),
   source: maybe(shape<WorkoutSource>({ key: id, batch: id })),
   template: maybe(shape<Workout['template'] & {}>({ id, name: isText })),
+  taskId: maybe(id),
 };
 const WORKOUT_TEMPLATE: Fields<WorkoutTemplate> = {
   id,
@@ -627,13 +634,15 @@ export function lostLinks(planner: Planner): number {
   const invoices = ids(planner.invoices);
   const templates = ids(planner.templates);
   const repeats = ids(planner.repeats);
+  const programs = ids(planner.workoutTemplates);
   const milestones = ids(
     planner.goals.flatMap((goal) => goal.milestones ?? []),
   );
   const isLost = (link: string | null | undefined, among: Set<string>) =>
     Boolean(link) && !among.has(link ?? '');
   return [
-    ...planner.tasks.flatMap(({ project, goal, step, prepares }) => [
+    ...planner.tasks.flatMap(({ project, goal, step, prepares, training }) => [
+      isLost(training?.template, programs),
       isLost(project, projects),
       isLost(prepares, milestones),
       isLost(goal && `${goal.goal}/${goal.step}`, steps),
@@ -645,7 +654,13 @@ export function lostLinks(planner: Planner): number {
         milestone.steps.map((step) => isLost(step, steps)),
       ),
     ]),
-    ...planner.repeats.map(({ task }) => isLost(task.project, projects)),
+    ...planner.repeats.flatMap(({ task }) => [
+      isLost(task.project, projects),
+      isLost(task.training?.template, programs),
+    ]),
+    ...planner.workouts.map(
+      ({ taskId }) => taskId !== undefined && !findTask(planner, taskId),
+    ),
     ...planner.events.map(({ project }) => isLost(project, projects)),
     ...planner.templates.flatMap((template) =>
       template.kind === 'week'

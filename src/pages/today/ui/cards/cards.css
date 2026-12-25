@@ -173,6 +173,18 @@
   color: #fff;
 }
 
+.card-plan {
+  margin-top: 10px;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+
+.card-plan b {
+  display: block;
+  color: var(--ink);
+  font-weight: 560;
+}
+
 .mini-days {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));

@@ -1,6 +1,7 @@
 // Skill trees. A skill is learned when all its steps are done, and open when all
 // skills in `requires` are learned.
 import { upsert } from '@/shared/lib/index.ts';
+import { withDone } from '../tasks/done.ts';
 import type { Planner, Skill, Task, Tree } from '../types.ts';
 
 export type SkillStatus = 'locked' | 'open' | 'started' | 'learned';
@@ -75,7 +76,7 @@ export const setStep = (
   ),
   tasks: planner.tasks.map((task) =>
     task.step?.skill === skillId && task.step.step === stepId
-      ? { ...task, done }
+      ? withDone(task, done)
       : task,
   ),
 });

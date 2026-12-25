@@ -12,6 +12,7 @@ import {
 } from '@/shared/lib/index.ts';
 import { setGoalStep } from './growth/goals.ts';
 import { isProved } from './growth/results.ts';
+import { byHand } from './tasks/done.ts';
 import {
   findTask,
   occurrencesDue,
@@ -148,10 +149,11 @@ export function isOverdueTask({ done, due }: Task, now: Date): boolean {
   );
 }
 
-// One main task per day: a new one takes the mark from the old one.
+// One main task per day: a new one takes the mark from the old one. A task that a
+// workout has closed is saved here only after a change by hand.
 export const saveTask = (planner: Planner, task: Task): Planner => ({
   ...planner,
-  tasks: upsert(planner.tasks, task).map((other) =>
+  tasks: upsert(planner.tasks, byHand(task)).map((other) =>
     task.main && other.main && other.id !== task.id && other.date === task.date
       ? { ...other, main: false }
       : other,

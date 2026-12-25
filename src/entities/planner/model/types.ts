@@ -9,6 +9,11 @@ export interface Deadline {
   time: string | null; // HH:MM, null: by the end of the day
 }
 
+// The task is a workout to do. Not every task of the gym is one: “buy a pass” is not.
+export interface Training {
+  template?: string; // what to do it by, it may be deleted before the start
+}
+
 export interface Task {
   id: string;
   title: string;
@@ -30,6 +35,8 @@ export interface Task {
   due?: Deadline;
   created?: string; // the day it was written down, older tasks do not know it
   origin?: Origin;
+  training?: Training;
+  doneBy?: string; // the workout that closed it. Any change by hand takes it away.
 }
 
 export interface RepeatRule {
@@ -49,7 +56,10 @@ export interface Repeat {
   skip: string[]; // days without an occurrence
   weekly: boolean; // each one is for a whole week, not for a day
   due?: { after: number; time: string | null }; // days from the occurrence
-  task: Pick<Task, 'title' | 'time' | 'night' | 'minutes' | 'dir' | 'project'>;
+  task: Pick<
+    Task,
+    'title' | 'time' | 'night' | 'minutes' | 'dir' | 'project' | 'training'
+  >;
 }
 
 // An event stands where it is until it is edited, a block keeps time for something,
@@ -205,6 +215,9 @@ export interface Workout {
   // The template it was started from, under the name of that moment. The template may
   // be changed or deleted later.
   template?: { id: string; name: string };
+  // The task it was planned as, an occurrence of a repeat too. The task may be deleted
+  // later, and its day says nothing about the day of the workout.
+  taskId?: string;
 }
 
 /* Templates of workouts. Those of days and weeks are above. */

@@ -7,7 +7,9 @@ import {
   goalShare,
   lengthLabel,
   linksTo,
+  nextTraining,
   reviewWeek,
+  trainingsOn,
   weightAverage,
   workoutsInWeek,
 } from '@/entities/planner/index.ts';
@@ -16,7 +18,11 @@ import {
   profileStore,
   weightLabel,
 } from '@/entities/account/index.ts';
-import { newTask, whenLabel } from '@/features/edit-task/index.ts';
+import { editTask, newTask, whenLabel } from '@/features/edit-task/index.ts';
+import {
+  StartTraining,
+  trainingWhen,
+} from '@/features/start-training/index.ts';
 import { PATHS, pathTo } from '@/shared/config/index.ts';
 import {
   addDays,
@@ -127,6 +133,13 @@ export function GymWeek({ planner, day, today }: CardProps) {
     planner.workouts.filter((w) => w.done).map((w) => w.date),
   );
   const [draft] = draftsOf(planner);
+  // On its own page a day shows its plan. Today comes the workout that goes on, then
+  // the one to start.
+  const isToday = day === today;
+  const next = isToday ? nextTraining(planner, today) : null;
+  const canStart = next !== null && (next.day === today || next.day === null);
+  const [planned] = isToday ? [] : trainingsOn(planner, day);
+  const shown = planned ?? (draft ? undefined : next?.task);
   return (
     <section className="card" aria-label="Gym this week">
       <div className="card-top">
@@ -135,7 +148,7 @@ export function GymWeek({ planner, day, today }: CardProps) {
       </div>
       <p className="card-number">
         <b>{workoutsInWeek(planner, day)}</b> of{' '}
-        {counted(planner.workoutGoal, 'workout')}
+        {counted(planner.workoutGoal, 'training day')}
       </p>
       <ul className="card-days">
         {weekOf(day).map((d) => (
@@ -145,10 +158,29 @@ export function GymWeek({ planner, day, today }: CardProps) {
           </li>
         ))}
       </ul>
-      <Link className="add" to={draft ? pathTo.workout(draft.id) : PATHS.gym}>
-        <Icon name="dumbbell" />
-        {draft ? 'Continue the workout' : 'Open the gym'}
-      </Link>
+      {shown && (
+        <p className="card-plan">
+          <b>{shown.title}</b> {trainingWhen(shown, today)}
+        </p>
+      )}
+      {planned ? (
+        <button type="button" className="add" onClick={() => editTask(planned)}>
+          <Icon name="calendar-days" />
+          Open the plan
+        </button>
+      ) : draft ? (
+        <Link className="add" to={pathTo.workout(draft.id)}>
+          <Icon name="dumbbell" />
+          Continue the workout
+        </Link>
+      ) : next && canStart ? (
+        <StartTraining planner={planner} task={next.task} isLink />
+      ) : (
+        <Link className="add" to={PATHS.gym}>
+          <Icon name="dumbbell" />
+          Open the gym
+        </Link>
+      )}
     </section>
   );
 }

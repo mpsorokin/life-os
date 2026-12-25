@@ -105,12 +105,12 @@ test('the gym follows the chosen week, relative time does not', async ({
   await page.goto('/');
   const gym = region(page, 'Gym this week');
   await expect(gym).toContainText('This week');
-  await expect(gym).toContainText('1 of 3 workouts');
+  await expect(gym).toContainText('1 of 3 training days');
   await expect(page.locator('.ribbon-next')).toContainText('in 1 h 50 min');
 
   await page.goto('/?day=2026-12-29');
   await expect(gym).toContainText('28 December – 3 January');
-  await expect(gym).toContainText('0 of 3 workouts');
+  await expect(gym).toContainText('0 of 3 training days');
   await expect(region(page, 'Day summary')).toContainText('5 things planned.');
   await expect(page.locator('.ribbon-next')).toHaveCount(0);
 

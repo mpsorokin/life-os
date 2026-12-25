@@ -88,6 +88,7 @@ function exampleTasks(today: string): Task[] {
     task('d', 0, '19:00', 'Workout: upper body', 'gym', {
       ...step('pullups', 1),
       minutes: 75,
+      training: {},
     }),
     task('e', 0, null, 'Pick up a parcel', 'life'),
     task('f', 1, '11:00', 'Call with a recruiter', 'life', { minutes: 30 }),
@@ -99,7 +100,7 @@ function exampleTasks(today: string): Task[] {
       'alg',
       step('recursion', 0),
     ),
-    task('h', 2, '12:00', 'Workout', 'gym'),
+    task('h', 2, '12:00', 'Workout', 'gym', { training: {} }),
     task(
       'i',
       3,
@@ -110,7 +111,7 @@ function exampleTasks(today: string): Task[] {
     ),
     task('j', -1, '10:00', 'Solve 5 traversal problems', 'alg', done),
     task('k', -1, null, 'Reply to emails', 'life', done),
-    task('l', -2, '19:00', 'Workout', 'gym', done),
+    task('l', -2, '19:00', 'Workout', 'gym', { ...done, training: {} }),
     task('m', -3, null, 'Make a plan for the week', 'life', done),
     task('n', null, null, 'Update my CV', 'life', {
       created: addDays(today, -12),
@@ -473,7 +474,11 @@ export const cleanStart = (planner: Planner, today: string): Planner => ({
   habits: planner.habits.map((habit) => ({ ...habit, since: today })),
   marks: {},
   weights: {},
-  workouts: planner.workouts.filter((w) => !isExampleId(w.id)),
+  workouts: planner.workouts
+    .filter((w) => !isExampleId(w.id))
+    .map((w) =>
+      w.taskId && isExampleId(w.taskId) ? { ...w, taskId: undefined } : w,
+    ),
   exercises: planner.exercises,
   goals: planner.goals
     .filter((goal) => !isExampleId(goal.id))
