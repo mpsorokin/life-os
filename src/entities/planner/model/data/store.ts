@@ -1,56 +1,34 @@
 import { useSyncExternalStore } from 'react';
-import {
-  inDatabase,
-  storedValue,
-  toDay,
-  uid,
-  useStoredValue,
-} from '@/shared/lib/index.ts';
+import { inDatabase, toDay, uid, useStoredValue } from '@/shared/lib/index.ts';
 import { hideToast, showToast } from '@/shared/ui/index.ts';
-import { examplePlanner } from './example.ts';
 import { eventsBetween, type PlanChange } from './history.ts';
-import { readPlanner } from './migrate.ts';
+import { exampleOn, planStore } from './planStore.ts';
 import { openedBetween } from '../growth/skills.ts';
 import { startReview } from '../review/review.ts';
 import type { Planner } from '../types.ts';
 
-// null until the first change: then we show the example relative to today. Data
-// that is there but was not read is another matter: see usePlannerProblem.
-const store = storedValue<Planner | null>('data', (raw) => {
-  const planner = readPlanner(raw);
-  if (!planner && raw !== null) throw new Error('Not a planner');
-  return planner;
-});
-
-export const PLANNER_KEY = store.key;
-
 type Change = (planner: Planner) => Planner;
 
-// One example per day for all components
-let example: { today: string; planner: Planner } | undefined;
-const exampleOn = (today: string): Planner => {
-  if (example?.today !== today)
-    example = { today, planner: examplePlanner(today) };
-  return example.planner;
-};
-
+// Nothing is stored until the first change: then we show the example relative to
+// today. Data that is there but was not read is another matter: see usePlannerProblem.
 export const usePlanner = (today: string): Planner =>
-  useStoredValue(store) ?? exampleOn(today);
+  useStoredValue(planStore) ?? exampleOn(today);
 
 // The plan on the screen: the stored one or the example
-export const currentPlanner = () => store.get() ?? exampleOn(toDay(Date.now()));
+export const currentPlanner = () =>
+  planStore.get() ?? exampleOn(toDay(Date.now()));
 
 // The plan another tab has stored, while the changes of this one are not
 export const writtenPlanner = () =>
-  store.written() ?? exampleOn(toDay(Date.now()));
+  planStore.written() ?? exampleOn(toDay(Date.now()));
 
 // While the stored data cannot be read, the app shows a way out instead of the
 // pages (src/app/Recovery.tsx), and nothing writes over the data.
 export const usePlannerProblem = () =>
-  useSyncExternalStore(store.subscribe, store.problem);
+  useSyncExternalStore(planStore.subscribe, planStore.problem);
 
 function save(planner: Planner | null): void {
-  if (!store.problem()) store.set(planner);
+  if (!planStore.problem()) planStore.set(planner);
 }
 
 /* The history of changes */
@@ -123,12 +101,12 @@ export function changePlanner(change: Change, done = ''): void {
 // whole planner back, so the offer goes away with the next change: otherwise that
 // change would be lost too.
 export function changeWithUndo(change: Change, done: string): void {
-  const stored = store.get();
+  const stored = planStore.get();
   const before = currentPlanner();
   const after = change(before);
   save(after);
   const id = record(before, after);
-  const stop = store.subscribe(() => {
+  const stop = planStore.subscribe(() => {
     stop();
     hideToast();
   });

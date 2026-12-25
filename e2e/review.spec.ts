@@ -3,7 +3,9 @@ import {
   expect,
   heading,
   noSideScroll,
+  putPlan,
   region,
+  storedPlan,
   test,
   type Page,
 } from './fixtures.ts';
@@ -28,10 +30,8 @@ interface Stored {
   reviews: { id: string; result: { tasks: unknown }; finished?: unknown }[];
   priorities: Record<string, string[]>;
 }
-const plan = (page: Page) =>
-  page.evaluate(
-    () => JSON.parse(localStorage.getItem('planner:data') ?? '{}') as Stored,
-  );
+const plan = async (page: Page) =>
+  JSON.parse((await storedPlan(page)) ?? '{}') as Stored;
 const task = (id: string, title: string, extra: object = {}) => ({
   id: `own-${id}`,
   title,
@@ -47,15 +47,10 @@ async function seed(page: Page, now: Date, parts: object) {
   await page.clock.setFixedTime(now);
   await page.goto('/');
   await button(page, 'Start fresh').click();
-  await page.evaluate((extra) => {
-    const data = JSON.parse(
-      localStorage.getItem('planner:data') ?? '{}',
-    ) as object;
-    localStorage.setItem(
-      'planner:data',
-      JSON.stringify({ ...data, habits: [], ...extra }),
-    );
-  }, parts);
+  await putPlan(
+    page,
+    JSON.stringify({ ...(await plan(page)), habits: [], ...parts }),
+  );
   await page.reload();
 }
 const thirtyOne = Array.from({ length: 31 }, (_, i) =>

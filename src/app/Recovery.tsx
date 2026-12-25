@@ -8,17 +8,46 @@ import {
 import { momentLabel } from '@/app/backup/momentLabel.ts';
 import RestoreButton from '@/app/backup/RestoreButton.tsx';
 import '@/app/backup/backup.css';
-import type { StoredProblem } from '@/shared/lib/index.ts';
+import type { PlanProblem } from '@/entities/planner/index.ts';
 
-const REASONS: Record<StoredProblem, string> = {
+const REASONS: Record<Exclude<PlanProblem, 'closed'>, string> = {
   broken: 'What is stored in this browser is damaged.',
   unknown:
     'What is stored in this browser has a form that this version does not know. It may come from a newer version.',
 };
 
+// The plan is there, but the browser does not open the place where it is.
+function Closed() {
+  return (
+    <main className="card recovery">
+      <h1>The planner did not open</h1>
+      <p>
+        This browser did not open the storage that holds the plan. Nothing has
+        been deleted. Reload the page. If that does not help, close the browser
+        and open it again.
+      </p>
+      <button
+        type="button"
+        className="btn"
+        onClick={() => window.location.reload()}
+      >
+        Reload
+      </button>
+    </main>
+  );
+}
+
 // Shown instead of the app when the stored plan cannot be read. The plan stays as
 // it is until the user decides.
-export default function Recovery({ problem }: { problem: StoredProblem }) {
+export default function Recovery({ problem }: { problem: PlanProblem }) {
+  return problem === 'closed' ? (
+    <Closed />
+  ) : (
+    <Unread reason={REASONS[problem]} />
+  );
+}
+
+function Unread({ reason: why }: { reason: string }) {
   const [file, setFile] = useState('');
   const [sure, setSure] = useState(false);
   const [previous, setPrevious] = useState<number | null>(null);
@@ -26,16 +55,16 @@ export default function Recovery({ problem }: { problem: StoredProblem }) {
   useEffect(() => {
     void previousSince().then(setPrevious);
   }, []);
-  const bringBack = () =>
-    void bringBackPrevious().catch((reason: unknown) =>
+  const orSay = (work: Promise<void>) =>
+    void work.catch((reason: unknown) =>
       setError(reason instanceof Error ? reason.message : 'It did not work.'),
     );
   return (
     <main className="card recovery">
       <h1>The planner cannot be read</h1>
       <p>
-        {REASONS[problem]} Nothing has been deleted or written over. First save
-        the data as it is: it may be possible to repair it.
+        {why} Nothing has been deleted or written over. First save the data as
+        it is: it may be possible to repair it.
       </p>
       <button
         type="button"
@@ -52,7 +81,11 @@ export default function Recovery({ problem }: { problem: StoredProblem }) {
       <h2>Then</h2>
       <RestoreButton hasPlanner={false} onDone={() => {}} />
       {previous !== null && (
-        <button type="button" className="btn soft" onClick={bringBack}>
+        <button
+          type="button"
+          className="btn soft"
+          onClick={() => orSay(bringBackPrevious())}
+        >
           Bring back the planner put aside on {momentLabel(previous)}
         </button>
       )}
@@ -63,7 +96,11 @@ export default function Recovery({ problem }: { problem: StoredProblem }) {
             This deletes the plan that cannot be read. The settings stay.
           </p>
           <div className="form-actions">
-            <button type="button" className="btn" onClick={startOver}>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => orSay(startOver())}
+            >
               Delete it and start over
             </button>
             <button

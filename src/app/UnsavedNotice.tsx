@@ -26,14 +26,16 @@ function TwoVersions({ onExport }: { onExport: (other: boolean) => void }) {
       <button
         type="button"
         className="btn soft"
-        onClick={() => setFull(!settleConflicts('this'))}
+        onClick={() =>
+          void settleConflicts('this').then((done) => setFull(!done))
+        }
       >
         Go on with this tab
       </button>
       <button
         type="button"
         className="btn soft"
-        onClick={() => settleConflicts('other')}
+        onClick={() => void settleConflicts('other')}
       >
         Go on with the other tab
       </button>

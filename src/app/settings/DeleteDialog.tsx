@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { deleteEverything } from '@/app/backup/restore.ts';
 import { useExport } from '@/app/backup/useExport.ts';
 import '@/app/backup/backup.css';
@@ -14,8 +15,15 @@ interface Props {
 export default function DeleteDialog({ planner, onClose, onDone }: Props) {
   const { start, answer, warning } = useExport();
   const total = summaryOf(planner).counts.reduce((sum, [, n]) => sum + n, 0);
+  const [error, setError] = useState('');
   const remove = async () => {
-    const all = await deleteEverything();
+    let all: boolean;
+    try {
+      all = await deleteEverything();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'It did not work.');
+      return;
+    }
     onClose();
     onDone();
     showToast(
@@ -49,6 +57,7 @@ export default function DeleteDialog({ planner, onClose, onDone }: Props) {
             {[answer, warning].filter(Boolean).join(' ')}
           </p>
         )}
+        {error && <p role="alert">{error}</p>}
         <div className="form-actions">
           <button type="button" className="btn" onClick={() => void remove()}>
             Delete everything

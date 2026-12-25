@@ -1,5 +1,6 @@
 // The plan as rows of a database: what one change has to write and delete there.
-// For the sync with Supabase, see docs/PLAN.md. Nothing in the app uses it yet.
+// The queue for the sync is made of them (planStore.ts), and a change is put on top
+// of what another tab has stored meanwhile.
 import { isSame } from '@/shared/lib/index.ts';
 import type { Planner } from '../types.ts';
 
@@ -34,8 +35,9 @@ export interface Row extends RowKey {
 export interface RowChanges {
   upsert: Row[];
   remove: RowKey[];
-  // The order of a list is not in its rows, and dragging a card changes only it.
-  reordered: List[];
+  // The ids of a list in their new order. The order is not in the rows, and dragging
+  // a card changes only it. A new row at the end needs no mention.
+  order: Partial<Record<List, string[]>>;
 }
 
 // Without the parts that `other` shares: nothing has changed in them.
@@ -53,6 +55,7 @@ function* rowsOf(planner: Planner, other: Planner): Generator<Row> {
       for (const [habit, value] of Object.entries(marks))
         yield { table: 'marks', key: [day, habit], value };
   yield { table: 'settings', key: ['workoutGoal'], value: planner.workoutGoal };
+  yield { table: 'settings', key: ['example'], value: planner.example };
 }
 
 const nameOf = ({ table, key }: RowKey) => JSON.stringify([table, ...key]);
@@ -60,13 +63,17 @@ const nameOf = ({ table, key }: RowKey) => JSON.stringify([table, ...key]);
 const rowMap = (planner: Planner, other: Planner) =>
   new Map([...rowsOf(planner, other)].map((row) => [nameOf(row), row]));
 
-function isReordered(before: Planner, after: Planner, list: List): boolean {
-  if (before[list] === after[list]) return false;
-  const ids = (planner: Planner) => planner[list].map(({ id }) => id);
-  const old = new Set(ids(before));
-  const now = new Set(ids(after));
-  const left = [...old].filter((id) => now.has(id));
-  return [...now].filter((id) => old.has(id)).some((id, i) => id !== left[i]);
+// The new order, or null if it is the old one with the new rows at the end
+function newOrder(before: Planner, after: Planner, list: List) {
+  if (before[list] === after[list]) return null;
+  const now = after[list].map(({ id }) => id);
+  const left = new Set(now);
+  const old = new Set(before[list].map(({ id }) => id));
+  const expected = [
+    ...[...old].filter((id) => left.has(id)),
+    ...now.filter((id) => !old.has(id)),
+  ];
+  return isSame(now, expected) ? null : now;
 }
 
 // A change never edits the plan in place, so most rows are the same objects. Some
@@ -85,6 +92,67 @@ export function rowsBetween(before: Planner, after: Planner): RowChanges {
     remove: [...old].flatMap(([name, { table, key }]) =>
       now.has(name) ? [] : [{ table, key }],
     ),
-    reordered: LISTS.filter((list) => isReordered(before, after, list)),
+    order: Object.fromEntries(
+      LISTS.flatMap((list) => {
+        const ids = newOrder(before, after, list);
+        return ids ? [[list, ids]] : [];
+      }),
+    ),
   };
+}
+
+export const isNothing = ({ upsert, remove, order }: RowChanges) =>
+  upsert.length + remove.length + Object.keys(order).length === 0;
+
+// Rows that the order does not name stay behind the ones they stood behind.
+function inOrder<T extends { id: string }>(rows: T[], ids: string[]): T[] {
+  const place = new Map(ids.map((id, i) => [id, i]));
+  let last = -1;
+  return rows
+    .map((row) => ({ row, at: (last = place.get(row.id) ?? last) }))
+    .sort((a, b) => a.at - b.at)
+    .map(({ row }) => row);
+}
+
+// Puts the changes into any version of the plan. Done twice, it gives the same.
+export function applyRows(planner: Planner, changes: RowChanges): Planner {
+  const next = { ...planner } as unknown as Record<string, unknown>;
+  const steps = [
+    ...changes.remove.map((row) => ({ ...row, gone: true, value: undefined })),
+    ...changes.upsert.map((row) => ({ ...row, gone: false })),
+  ];
+  const lists = new Map<List, Map<string, unknown>>();
+  const isList = (table: RowKey['table']): table is List =>
+    LISTS.some((list) => list === table);
+  for (const { table, key, gone, value } of steps) {
+    const [first = '', second = ''] = key;
+    if (table === 'settings') {
+      if (!gone) next[first] = value;
+    } else if (isList(table)) {
+      const rows =
+        lists.get(table) ??
+        new Map<string, unknown>(planner[table].map((row) => [row.id, row]));
+      lists.set(table, rows);
+      if (gone) rows.delete(first);
+      else rows.set(first, value);
+    } else {
+      const days = { ...(next[table] as Record<string, unknown>) };
+      const inside = table === 'marks';
+      const day = inside
+        ? { ...(days[first] as Record<string, unknown> | undefined) }
+        : days;
+      const name = inside ? second : first;
+      if (gone) delete day[name];
+      else day[name] = value;
+      if (inside) days[first] = day;
+      if (inside && Object.keys(day).length === 0) delete days[first];
+      next[table] = days;
+    }
+  }
+  for (const [list, rows] of lists) next[list] = [...rows.values()];
+  for (const list of LISTS) {
+    const ids = changes.order[list];
+    if (ids) next[list] = inOrder(next[list] as { id: string }[], ids);
+  }
+  return next as unknown as Planner;
 }

@@ -12,6 +12,7 @@ import {
   currentPlanner,
   damagedPart,
   isHistory,
+  PLAN_MARKS,
   PLANNER_KEY,
   plannerError,
   readHistory,
@@ -66,18 +67,26 @@ export const lastExportStore = storedValue<number | null>('lastExport', (raw) =>
 
 // Belongs to this browser and not to the user's data
 export const LEFT_OUT = [
+  ...PLAN_MARKS,
   'installDismissed',
   lastExportStore.key,
   'restoring',
   offerStore.key,
   'weekFolded',
 ];
-export const BACKED_UP = [
+// The user's own data: a sync will bring it to every device
+const { theme, accent, look, ...ofUser } = SETTINGS_STORES;
+export const FOR_ALL_DEVICES = [
   PLANNER_KEY,
-  timerStore.key,
   readingStore.key,
-  ...Object.values(SETTINGS_STORES).map(({ key }) => key),
+  ...Object.values(ofUser).map(({ key }) => key),
 ];
+// Goes into a backup, but every device keeps its own: a screen is dark or light, and
+// a focus session runs, where the user sits
+export const FOR_THIS_DEVICE = [timerStore, theme, accent, look].map(
+  ({ key }) => key,
+);
+export const BACKED_UP = [...FOR_ALL_DEVICES, ...FOR_THIS_DEVICE];
 
 // Which version goes into a copy: that of this tab or, while there are two, the
 // one that another tab has stored (conflictStore)

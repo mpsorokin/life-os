@@ -1,8 +1,8 @@
-import { expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { removeTask, saveTask } from '../planner.ts';
 import type { Planner } from '../types.ts';
-import { examplePlanner } from './example.ts';
-import { rowsBetween } from './rows.ts';
+import { cleanStart, examplePlanner } from './example.ts';
+import { applyRows, isNothing, rowsBetween } from './rows.ts';
 
 const PLANNER = examplePlanner('2026-12-24');
 
@@ -10,7 +10,7 @@ const first = PLANNER.tasks[0];
 if (!first) throw new Error('The example has no tasks');
 
 it('has nothing to write when nothing has changed', () => {
-  const none = { upsert: [], remove: [], reordered: [] };
+  const none = { upsert: [], remove: [], order: {} };
   expect(rowsBetween(PLANNER, PLANNER)).toEqual(none);
   // The same rows in new lists
   const copy = { ...PLANNER, tasks: [...PLANNER.tasks] };
@@ -22,7 +22,7 @@ it('writes only the rows that have changed', () => {
   expect(rowsBetween(PLANNER, saveTask(PLANNER, task))).toEqual({
     upsert: [{ table: 'tasks', key: [first.id], value: task }],
     remove: [],
-    reordered: [],
+    order: {},
   });
 });
 
@@ -34,12 +34,12 @@ it('deletes what is gone, and an undo writes it back', () => {
   expect(rowsBetween(before, after)).toEqual({
     upsert: [],
     remove: [key],
-    reordered: [],
+    order: {},
   });
   expect(rowsBetween(after, before)).toEqual({
     upsert: [{ ...key, value: task }],
     remove: [],
-    reordered: [],
+    order: {},
   });
   // The top three of the week lets go of its task in the same change.
   expect(rowsBetween(PLANNER, removeTask(PLANNER, 'b'))).toMatchObject({
@@ -70,10 +70,48 @@ it('tells when only the order has changed', () => {
   expect(rowsBetween(PLANNER, swapped)).toEqual({
     upsert: [],
     remove: [],
-    reordered: ['tasks'],
+    order: { tasks: swapped.tasks.map(({ id }) => id) },
   });
   // One less is not another order.
   expect(
-    rowsBetween(PLANNER, { ...PLANNER, tasks: [b, ...rest] }).reordered,
-  ).toEqual([]);
+    rowsBetween(PLANNER, { ...PLANNER, tasks: [b, ...rest] }).order,
+  ).toEqual({});
+});
+
+describe('a change put into a plan', () => {
+  const [a, b, ...rest] = PLANNER.tasks;
+  if (!a || !b) throw new Error('The example has too few tasks');
+  const own = { ...first, id: 'own', title: 'Own' };
+  const versions: [string, Planner][] = [
+    ['a new task', saveTask(PLANNER, own)],
+    ['a new task in the middle', { ...PLANNER, tasks: [a, own, b, ...rest] }],
+    ['a removal', removeTask(PLANNER, b.id)],
+    ['another order', { ...PLANNER, tasks: [...rest, b, a] }],
+    ['days', { ...PLANNER, marks: {}, notes: { '2026-12-24': 'x' } }],
+    ['a goal of the week', { ...PLANNER, workoutGoal: 6 }],
+    ['the end of the example', cleanStart(PLANNER, '2026-12-24')],
+  ];
+  it.each(versions)('leads to the new one and back: %s', (_, after) => {
+    const there = rowsBetween(PLANNER, after);
+    const back = rowsBetween(after, PLANNER);
+    expect(isNothing(there)).toBe(false);
+    expect(applyRows(PLANNER, there)).toEqual(after);
+    expect(applyRows(applyRows(PLANNER, there), there)).toEqual(after);
+    expect(applyRows(after, back)).toEqual(PLANNER);
+  });
+
+  it('keeps what another tab has done meanwhile', () => {
+    const theirs = removeTask(saveTask(PLANNER, own), b.id);
+    const renamed = saveTask(PLANNER, { ...a, title: 'Mine' });
+    const moved = {
+      ...renamed,
+      tasks: [...rest, ...renamed.tasks.slice(0, 2)],
+    };
+    const both = applyRows(theirs, rowsBetween(PLANNER, moved));
+    const ids = both.tasks.map(({ id }) => id);
+    expect(ids).toContain('own');
+    expect(ids).not.toContain(b.id);
+    expect(ids.indexOf(a.id)).toBeGreaterThan(0);
+    expect(both.tasks.find(({ id }) => id === a.id)?.title).toBe('Mine');
+  });
 });

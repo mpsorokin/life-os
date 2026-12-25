@@ -19,6 +19,7 @@ import { finishRestore } from '@/app/backup/restore.ts';
 import { watchKeyboard } from '@/app/keyboard.ts';
 import { router } from '@/app/router.tsx';
 import { startTheme } from '@/app/theme.ts';
+import { openPlan } from '@/entities/planner/index.ts';
 import {
   keepDataWhenInstalled,
   listenForInstallOffer,
@@ -54,10 +55,12 @@ registerSW({
 const root = document.getElementById('root');
 if (!root) throw new Error('No #root element');
 
-void finishRestore().then(() =>
-  createRoot(root).render(
-    <StrictMode>
-      <RouterProvider router={router} />
-    </StrictMode>,
-  ),
-);
+void openPlan()
+  .then(finishRestore)
+  .then(() =>
+    createRoot(root).render(
+      <StrictMode>
+        <RouterProvider router={router} />
+      </StrictMode>,
+    ),
+  );

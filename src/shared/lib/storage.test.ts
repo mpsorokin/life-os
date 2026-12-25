@@ -105,26 +105,26 @@ describe('a change from another tab over one that was not stored', () => {
     expect(n.get()).toBe(3);
   });
 
-  it('goes on with this one', () => {
+  it('goes on with this one', async () => {
     const n = conflict();
     const setItem = fail();
-    expect(settleConflicts('this')).toBe(false);
+    expect(await settleConflicts('this')).toBe(false);
     setItem.mockRestore();
     expect(conflictStore.get()).toEqual([n.key]);
-    expect(settleConflicts('this')).toBe(true);
+    expect(await settleConflicts('this')).toBe(true);
     expect([n.get(), inPlace(n)]).toEqual([1, '1']);
     expect(unsavedStore.get()).toEqual([]);
     expect(n.set(5)).toBe(true);
   });
 
-  it('goes on with the other one, even if it is a deletion', () => {
+  it('goes on with the other one, even if it is a deletion', async () => {
     const n = conflict();
-    expect(settleConflicts('other')).toBe(true);
+    expect(await settleConflicts('other')).toBe(true);
     expect([n.get(), inPlace(n)]).toEqual([2, '2']);
     expect(unsavedStore.get()).toEqual([]);
     const deleted = conflict(null);
     expect(deleted.get()).toBe(1);
-    settleConflicts('other');
+    await settleConflicts('other');
     expect([deleted.get(), inPlace(deleted)]).toEqual([0, null]);
   });
 

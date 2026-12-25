@@ -1,6 +1,6 @@
-// The only place where the app reads and writes small data on the device. What
-// grows without limit lives in database.ts.
-// Later Supabase goes behind the same interface (get, set, subscribe).
+// The only place where the app reads and writes small data on the device. The plan
+// and what grows without limit live in database.ts, with the same interface for the
+// pages (get, set, subscribe).
 import { useSyncExternalStore } from 'react';
 
 const PREFIX = 'planner:';
@@ -24,7 +24,7 @@ export interface DeviceValue<T> extends StoredValue<T> {
 // Keys of the values that could not be written. They are lost with the tab.
 export const unsavedStore = memoryValue<string[]>([]);
 
-function markSaved(key: string, saved: boolean): void {
+export function markSaved(key: string, saved: boolean): void {
   const others = unsavedStore.get().filter((other) => other !== key);
   if (saved && others.length === unsavedStore.get().length) return;
   unsavedStore.set(saved ? others : [...others, key]);
@@ -34,46 +34,56 @@ function markSaved(key: string, saved: boolean): void {
 // that version until the user chooses one of the two.
 export const conflictStore = memoryValue<string[]>([]);
 
-const endConflict = (key: string) =>
-  conflictStore.set(conflictStore.get().filter((other) => other !== key));
+export function markConflict(key: string, there: boolean): void {
+  const others = conflictStore.get().filter((other) => other !== key);
+  if (!there && others.length === conflictStore.get().length) return;
+  conflictStore.set(there ? [...others, key] : others);
+}
+
+export interface KnownValue {
+  key: string;
+  text: () => string | null; // null: there is nothing
+  write: () => boolean | Promise<boolean>; // what this tab has. False: no room
+  forget: () => void; // takes what is stored in place of what this tab has
+  notify: () => void;
+  // Not in localStorage: replaceAll leaves it alone
+  isApart?: () => boolean;
+}
 
 // All values of the app, to read and replace them together
-const known = new Set<{
-  key: string;
-  text: () => string;
-  forget: () => void;
-  notify: () => void;
-}>();
+const known = new Set<KnownValue>();
+export const addKnown = (value: KnownValue) => void known.add(value);
+
+// The stored text of one value, past its checks
+export const writtenKeys = (start: string) =>
+  Object.keys(localStorage)
+    .filter((key) => key.startsWith(PREFIX + start))
+    .map((key) => key.slice(PREFIX.length));
+export const writtenText = (key: string) => localStorage.getItem(PREFIX + key);
+export const writeText = (key: string, text: string | null) =>
+  text === null
+    ? localStorage.removeItem(PREFIX + key)
+    : localStorage.setItem(PREFIX + key, text);
 
 // There is room again: writes what did not fit before.
 function writeUnsaved(): void {
   const waiting = unsavedStore
     .get()
     .filter((key) => !conflictStore.get().includes(key));
-  for (const { key, text } of known) {
-    if (!waiting.includes(key)) continue;
-    try {
-      localStorage.setItem(PREFIX + key, text());
-      markSaved(key, true);
-    } catch {
-      // Still no room for this one
-    }
-  }
+  for (const { key, write } of known)
+    if (waiting.includes(key) && write() === true) markSaved(key, true);
 }
 
 // Ends the conflicts with what this tab has, or with what the other one wrote.
 // False: there is still no room for the values of this tab, so nothing is settled.
-export function settleConflicts(keep: 'this' | 'other'): boolean {
-  for (const { key, text, forget, notify } of known) {
+export async function settleConflicts(
+  keep: 'this' | 'other',
+): Promise<boolean> {
+  for (const { key, write, forget, notify } of known) {
     if (!conflictStore.get().includes(key)) continue;
     if (keep === 'other') forget();
-    else
-      try {
-        localStorage.setItem(PREFIX + key, text());
-      } catch {
-        continue;
-      }
-    endConflict(key);
+    else if (!(await write())) continue;
+    markConflict(key, false);
     markSaved(key, true);
     notify();
   }
@@ -115,18 +125,25 @@ export function storedValue<T>(
   const onStorage = (event: StorageEvent) => {
     if (event.key !== fullKey && event.key !== null) return;
     if (current && unsavedStore.get().includes(key)) {
-      const others = conflictStore.get().filter((other) => other !== key);
       const same = localStorage.getItem(fullKey) === JSON.stringify(get());
-      conflictStore.set(same ? others : [...others, key]);
+      markConflict(key, !same);
       if (same) markSaved(key, true);
       return;
     }
     current = undefined;
     notify();
   };
-  known.add({
+  addKnown({
     key,
     text: () => JSON.stringify(get()),
+    write: () => {
+      try {
+        localStorage.setItem(fullKey, JSON.stringify(get()));
+        return true;
+      } catch {
+        return false;
+      }
+    },
     forget: () => {
       current = undefined;
     },
@@ -183,20 +200,23 @@ const writtenNow = (): Snapshot =>
       ]),
   );
 
+const isApart = (value: KnownValue) => value.isApart?.() ?? false;
+
 // What is on the device, with the changes that did not fit there
 export function readAll(): Snapshot {
   const unsaved = unsavedStore.get();
-  return {
-    ...writtenNow(),
-    ...Object.fromEntries(
-      [...known]
-        .filter(({ key }) => unsaved.includes(key))
-        .map(({ key, text }) => [key, text()]),
-    ),
-  };
+  const values = writtenNow();
+  for (const value of known) {
+    if (!isApart(value) && !unsaved.includes(value.key)) continue;
+    const text = value.text();
+    if (text === null) delete values[value.key];
+    else values[value.key] = text;
+  }
+  return values;
 }
 
-// Leaves exactly these values. If they do not fit, puts everything back and throws.
+// Leaves exactly these values in localStorage. If they do not fit, puts everything
+// back and throws.
 export function replaceAll(next: Snapshot): void {
   const before = writtenNow();
   const drop = (keys: string[]) => {
@@ -215,22 +235,22 @@ export function replaceAll(next: Snapshot): void {
     write(before);
     throw error;
   }
-  unsavedStore.set([]);
-  conflictStore.set([]);
-  for (const value of known) value.forget();
-  for (const value of known) value.notify();
+  const apart = [...known].filter(isApart).map(({ key }) => key);
+  const here = [...known].filter((value) => !isApart(value));
+  unsavedStore.set(unsavedStore.get().filter((key) => apart.includes(key)));
+  conflictStore.set(conflictStore.get().filter((key) => apart.includes(key)));
+  for (const value of here) value.forget();
+  for (const value of here) value.notify();
 }
 
 // How much the planner takes on the device. Browsers count two bytes a character.
 export function storedBytes(): number {
   try {
-    return Object.keys(localStorage)
-      .filter((key) => key.startsWith(PREFIX))
-      .reduce(
-        (sum, key) =>
-          sum + 2 * (key.length + (localStorage.getItem(key)?.length ?? 0)),
-        0,
-      );
+    const texts = [
+      ...Object.entries(writtenNow()).map(([key, text]) => PREFIX + key + text),
+      ...[...known].filter(isApart).map((value) => value.text() ?? ''),
+    ];
+    return texts.reduce((sum, text) => sum + 2 * text.length, 0);
   } catch {
     return 0; // storage is blocked
   }

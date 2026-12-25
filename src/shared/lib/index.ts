@@ -12,7 +12,7 @@ export { groupBy } from './lists/groupBy.ts';
 export { indexBy } from './lists/indexBy.ts';
 export { counted } from './counted.ts';
 export { toCsv, type Cell } from './files/csv.ts';
-export { inDatabase } from './database.ts';
+export { inDatabase, type UseStore } from './database.ts';
 export { downloadFile } from './files/downloadFile.ts';
 export * from './time/moments.ts';
 export { printPage } from './files/printPage.ts';

@@ -5,6 +5,7 @@ import {
   noSideScroll,
   NOW,
   region,
+  storedPlan,
   test,
   type Page,
 } from './fixtures.ts';
@@ -18,13 +19,12 @@ const addGoal = async (page: Page, title: string) => {
   await button(page, 'Add goal').click();
   await page.getByLabel('What I want').fill(title);
 };
-const tasksCalled = (page: Page, title: string) =>
-  page.evaluate((name) => {
-    const data = JSON.parse(localStorage.getItem('planner:data') ?? '{}') as {
-      tasks: { title: string }[];
-    };
-    return data.tasks.filter((task) => task.title === name).length;
-  }, title);
+const tasksCalled = async (page: Page, title: string) => {
+  const data = JSON.parse((await storedPlan(page)) ?? '{}') as {
+    tasks: { title: string }[];
+  };
+  return data.tasks.filter((task) => task.title === title).length;
+};
 
 test('all four tabs and a goal fit the screen', async ({ page }) => {
   await page.goto('/goals');

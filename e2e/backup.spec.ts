@@ -2,10 +2,14 @@ import { readFile } from 'node:fs/promises';
 import {
   button,
   expect,
+  fillUp,
   heading,
   noSideScroll,
   NOW,
   openSettings,
+  putPlan,
+  rows,
+  storedPlan,
   test,
   type Page,
 } from './fixtures.ts';
@@ -33,26 +37,6 @@ interface Change {
   undoes?: string;
   events: { kind: string; to?: unknown }[];
 }
-// Everything in one store of the database, in the order it was made
-const rows = (page: Page, store: string) =>
-  page.evaluate(
-    (name) =>
-      new Promise<unknown[]>((resolve, reject) => {
-        const request = indexedDB.open('life-os');
-        request.onerror = () => reject(new Error('No database'));
-        request.onsuccess = () => {
-          const all = request.result
-            .transaction(name)
-            .objectStore(name)
-            .getAll();
-          all.onsuccess = () => {
-            request.result.close();
-            resolve(all.result);
-          };
-        };
-      }),
-    store,
-  );
 const history = async (page: Page) => (await rows(page, 'history')) as Change[];
 
 async function download(page: Page, name: string) {
@@ -92,6 +76,7 @@ test('a backup restores everything in an empty browser', async ({
   expect(name).toBe('life-os-2026-12-24-1410.json');
   await expect(page.getByText('download started on 24 December')).toBeVisible();
   const before = await values(page);
+  const plan = await storedPlan(page);
   const changes = await history(page);
   expect(changes).toHaveLength(3);
 
@@ -112,10 +97,10 @@ test('a backup restores everything in an empty browser', async ({
   await expect(other.getByRole('checkbox', { name: 'Dentist' })).toBeChecked();
 
   const after = await values(other);
-  for (const key of ['data', 'profile'])
-    expect(JSON.parse(after[`planner:${key}`] ?? '')).toEqual(
-      JSON.parse(before[`planner:${key}`] ?? ''),
-    );
+  expect(after['planner:profile']).toBe(before['planner:profile']);
+  expect(JSON.parse((await storedPlan(other)) ?? '')).toEqual(
+    JSON.parse(plan ?? ''),
+  );
   expect(after['planner:restoring']).toBeUndefined();
   expect(await history(other)).toEqual(changes);
 
@@ -123,7 +108,7 @@ test('a backup restores everything in an empty browser', async ({
   await openSettings(other, DATA);
   await button(other, 'Bring it back').click();
   await expect(heading(other, 'Good afternoon')).toBeVisible();
-  expect(await stored(other, 'data')).toBeUndefined();
+  expect(await storedPlan(other)).toBeUndefined();
   expect(await history(other)).toEqual([]);
   await context.close();
 });
@@ -162,13 +147,7 @@ test('changes that do not fit are announced until they do', async ({
   page,
 }) => {
   await page.goto('/');
-  await page.evaluate(() => {
-    const write = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (key, value) {
-      if (!('room' in window)) throw new Error('quota');
-      write.call(this, key, value);
-    };
-  });
+  await fillUp(page);
   await add(page, 'Dentist today 16:00');
   const notice = page.getByRole('alert');
   await expect(notice).toContainText('only in this tab');
@@ -179,27 +158,25 @@ test('changes that do not fit are announced until they do', async ({
   await page.evaluate(() => Object.assign(window, { room: true }));
   await add(page, 'Parcel today 17:00');
   await expect(notice).toHaveCount(0);
-  expect(await stored(page, 'data')).toContain('Dentist');
+  expect(await storedPlan(page)).toContain('Dentist');
+  expect(await storedPlan(page)).toContain('Parcel');
 });
 
 test('data that cannot be read is not written over', async ({ page }) => {
   for (const damaged of ['{"tasks":[', '{"plan":[]}']) {
     await page.goto('/');
-    await page.evaluate(
-      (text) => localStorage.setItem('planner:data', text),
-      damaged,
-    );
+    await putPlan(page, damaged);
     await page.reload();
     await expect(heading(page, 'The planner cannot be read')).toBeVisible();
     await expect(page.getByLabel('Quick add a task')).toHaveCount(0);
     const { text } = await download(page, 'Download the data as it is');
     expect((JSON.parse(text) as { data: string }).data).toBe(damaged);
-    expect(await stored(page, 'data')).toBe(damaged);
+    expect(await storedPlan(page)).toBe(damaged);
     expect(await noSideScroll(page)).toBe(true);
     await button(page, 'Start over without it').click();
     await button(page, 'Delete it and start over').click();
     await expect(page.getByText('This is an example')).toBeVisible();
-    expect(await stored(page, 'data')).toBeUndefined();
+    expect(await storedPlan(page)).toBeUndefined();
   }
 });
 
@@ -207,13 +184,10 @@ test('a restore cut short is finished at the next start', async ({ page }) => {
   await page.goto('/');
   await add(page, 'Dentist today 16:00');
   await expect.poll(async () => (await history(page)).length).toBe(1);
+  const plan = (await storedPlan(page)) ?? '';
   await page.evaluate(
-    () =>
+    (data) =>
       new Promise<void>((resolve) => {
-        const data = (localStorage.getItem('planner:data') ?? '').replace(
-          'Dentist',
-          'Restored',
-        );
         localStorage.setItem('planner:restoring', 'true');
         localStorage.setItem('planner:accent', '"pine"');
         const request = indexedDB.open('life-os');
@@ -229,6 +203,7 @@ test('a restore cut short is finished at the next start', async ({ page }) => {
           };
         };
       }),
+    plan.replace('Dentist', 'Restored'),
   );
   await page.reload();
   await expect(page.getByRole('checkbox', { name: 'Restored' })).toBeVisible();
@@ -300,7 +275,7 @@ test('everything can be deleted, after a warning', async ({ page }) => {
   await expect(dialog).toContainText('the history of changes');
   await expect(button(page, 'Cancel')).toBeFocused();
   await button(page, 'Cancel').click();
-  expect(await stored(page, 'data')).toContain('Dentist');
+  expect(await storedPlan(page)).toContain('Dentist');
   await button(page, 'Delete all local data').click();
   await button(page, 'Delete everything').click();
   await expect(page.getByText('This is an example')).toBeVisible();
@@ -318,14 +293,7 @@ test('a change in another tab does not push out what was not stored', async ({
   const other = await context.newPage();
   await other.clock.setFixedTime(NOW);
   await other.goto('/');
-  await page.evaluate(() => {
-    const write = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (key, value) {
-      if (key === 'planner:data' && !('room' in window))
-        throw new Error('quota');
-      write.call(this, key, value);
-    };
-  });
+  await fillUp(page);
   await add(page, 'Task A today');
   const notice = page.getByRole('alert');
   await expect(notice).toContainText('only in this tab');
@@ -348,10 +316,10 @@ test('a change in another tab does not push out what was not stored', async ({
   await expect(notice).toContainText('Nothing has changed');
   await page.evaluate(() => Object.assign(window, { room: true }));
   await add(page, 'Task C today');
-  expect(await stored(page, 'data')).not.toContain('Task C');
+  expect(await storedPlan(page)).not.toContain('Task C');
   await button(page, 'Go on with this tab').click();
   await expect(notice).toHaveCount(0);
-  const data = await stored(page, 'data');
+  const data = await storedPlan(page);
   expect(data).toContain('Task A');
   expect(data).toContain('Task C');
   expect(data).not.toContain('Task B');

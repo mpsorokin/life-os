@@ -49,13 +49,21 @@ export {
   changePlanner,
   changeWithUndo,
   currentPlanner,
-  PLANNER_KEY,
   readHistory,
   readLatest,
   usePlanner,
   usePlannerProblem,
   writtenPlanner,
 } from './model/data/store.ts';
+export {
+  besidePlan,
+  isPlanApart,
+  openPlan,
+  PLAN_MARKS,
+  PLANNER_KEY,
+  replacePlan,
+  type PlanProblem,
+} from './model/data/planStore.ts';
 export { summaryOf } from './model/data/summary.ts';
 export { tasksTable, workoutsTable } from './model/data/tables.ts';
 export * from './model/work/time.ts';

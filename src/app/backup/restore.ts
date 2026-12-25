@@ -2,8 +2,11 @@
 // the database and read back, then the stored values are switched. A mark says that
 // the switch has begun: if the tab is closed in the middle, the next start ends it.
 import {
+  besidePlan,
+  isPlanApart,
   PLANNER_KEY,
   readHistory,
+  replacePlan,
   type PlanChange,
 } from '@/entities/planner/index.ts';
 import {
@@ -29,22 +32,32 @@ const NO_ROOM =
 const NO_COPY =
   'This browser did not let the planner put a copy aside. Nothing has changed.';
 
+const NOT_DELETED =
+  'This browser did not let the planner delete it. Nothing has changed.';
+
 const readCopy = (name: CopyName) =>
   inDatabase<Copy | undefined>('readonly', (use) => use('copies').get(name));
 
-// Puts the prepared copy in place. Done twice, it gives the same.
+// Puts the prepared copy in place. Done twice, it gives the same. The settings go
+// first, then the database switches the plan and the history at once.
 async function switchTo(next: Copy, back: Snapshot): Promise<void> {
-  const old = without(back, markStore.key);
+  const plan = next.values[PLANNER_KEY] ?? null;
+  const beside = besidePlan(next.values);
+  const old = without(isPlanApart() ? besidePlan(back) : back, markStore.key);
+  // A plan that is still in localStorage stays there until the new one is in place.
+  const kept = isPlanApart() ? undefined : back[PLANNER_KEY];
   try {
     if (!markStore.set(true)) throw new Error('No room for the mark');
-    replaceAll({ ...next.values, [markStore.key]: 'true' });
-    await inDatabase('readwrite', (use) => {
+    replaceAll({
+      ...beside,
+      ...(kept !== undefined && { [PLANNER_KEY]: kept }),
+      [markStore.key]: 'true',
+    });
+    await replacePlan(plan, (use) => {
       use('history').clear();
       for (const change of next.history) use('history').add(change);
       use('copies').delete('next');
-      return undefined;
     });
-    replaceAll(next.values);
   } catch (error) {
     try {
       replaceAll(old);
@@ -53,6 +66,7 @@ async function switchTo(next: Copy, back: Snapshot): Promise<void> {
     }
     throw new Error(NO_ROOM, { cause: error });
   }
+  replaceAll(beside);
 }
 
 async function replaceWith(
@@ -109,21 +123,30 @@ export async function finishRestore(): Promise<void> {
 }
 
 // Forgets the plan that cannot be read. The settings stay.
-export function startOver(): void {
-  replaceAll(without(readAll(), PLANNER_KEY));
+export async function startOver(): Promise<void> {
+  const beside = without(readAll(), PLANNER_KEY);
+  try {
+    await replacePlan(null);
+  } catch (error) {
+    if (isPlanApart()) throw new Error(NOT_DELETED, { cause: error });
+  }
+  replaceAll(beside);
 }
 
-// Everything of the app on this device: values, history, copies. False: the
-// database did not open, so what may be in it stays.
+// Everything of the app on this device: values, history, copies. False: the plan was
+// not in the database, which did not open, so what may be in it stays.
 export async function deleteEverything(): Promise<boolean> {
+  try {
+    await replacePlan(null, (use) => {
+      use('history').clear();
+      use('copies').clear();
+      use('library').clear();
+    });
+  } catch (error) {
+    if (isPlanApart()) throw new Error(NOT_DELETED, { cause: error });
+    replaceAll({});
+    return false;
+  }
   replaceAll({});
-  return inDatabase('readwrite', (use) => {
-    use('history').clear();
-    use('copies').clear();
-    use('library').clear();
-    return undefined;
-  }).then(
-    () => true,
-    () => false,
-  );
+  return true;
 }

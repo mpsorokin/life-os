@@ -114,7 +114,9 @@ The avatar opens a menu with the dark theme, the profile and the settings. There
 - **History:** from this version on the planner records when tasks were added, moved, done, reopened and removed, and when steps and workouts were finished. Nothing is recorded about the example. When a task was done before that is not known.
 - **Starting again:** remove only the example, reset only the appearance, or delete all local data.
 
-If the browser has no room, a notice stays until the changes are stored. If another tab stores its own version meanwhile, nothing is written over it: save a copy of each and choose the one to go on with. If the stored plan cannot be read, the app offers to download it as it is and never writes over it by itself.
+The plan is kept in the browser's database (IndexedDB), the settings in localStorage. A plan of an earlier version moves by itself at the first start: the copy is compared with the original, and the original stays for a day. Changes made in two tabs at once are put together.
+
+If the browser has no room, a notice stays until the changes are stored. If another tab stores its own version meanwhile, nothing is written over it: save a copy of each and choose the one to go on with. If the stored plan cannot be read, the app offers to download it as it is and never writes over it by itself. If the browser does not open the database, the app says so and does not show an empty plan.
 
 ## Installing on a phone or computer
 

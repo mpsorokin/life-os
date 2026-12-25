@@ -1,11 +1,14 @@
-// IndexedDB: room for what grows (the history of changes) and for whole copies of
-// the planner. It is apart from storage.ts, so it never takes space from the plan.
+// IndexedDB: the plan with the queue of its changes, what grows (the history of
+// changes) and whole copies of the planner. Small settings are in storage.ts.
 const STORES = [
+  'plan', // the text of the plan, see planStore.ts of the planner
+  'queue', // rows of the plan that have changed, to be sent once there is a sync
   'history', // changes of the plan
   'copies', // the planner before and after a restore
   'library', // public catalog and previously opened Markdown
 ] as const;
 type StoreName = (typeof STORES)[number];
+export type UseStore = (name: StoreName) => IDBObjectStore;
 
 // One step for each version of the database. A step that was released never
 // changes: what comes later is a new step at the end.
@@ -19,6 +22,10 @@ const UPGRADES: ((db: IDBDatabase, upgrade: IDBTransaction) => void)[] = [
   },
   (db) => {
     db.createObjectStore('library');
+  },
+  (db) => {
+    db.createObjectStore('plan');
+    db.createObjectStore('queue', { keyPath: 'row' });
   },
 ];
 
@@ -55,9 +62,7 @@ const open = () =>
 // Rejects if the browser has no database or no room.
 export async function inDatabase<T = undefined>(
   mode: 'readonly' | 'readwrite',
-  work: (
-    store: (name: StoreName) => IDBObjectStore,
-  ) => IDBRequest<T> | undefined,
+  work: (use: UseStore) => IDBRequest<T> | undefined,
 ): Promise<T | undefined> {
   const database = await open();
   return new Promise((resolve, reject) => {

@@ -1,0 +1,242 @@
+// @vitest-environment jsdom
+// Without IndexedDB, as here, the plan stays in localStorage. The rules for two tabs
+// and for what does not fit are the same. The database itself is tested in e2e.
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Planner, Task } from '../types.ts';
+
+const KEY = 'planner:data';
+type Tab = typeof import('./planStore.ts') &
+  Pick<
+    typeof import('@/shared/lib/index.ts'),
+    'unsavedStore' | 'conflictStore'
+  > &
+  Pick<typeof import('@/shared/lib/index.ts'), 'settleConflicts'>;
+
+// Modules loaded anew are another tab: they share only the storage. Those of the
+// tests before are closed.
+const listeners: Parameters<typeof window.addEventListener>[] = [];
+const listen = window.addEventListener.bind(window);
+const closeTabs = () => {
+  for (const [type, listener] of listeners.splice(0))
+    window.removeEventListener(type, listener);
+};
+beforeEach(() => {
+  vi.restoreAllMocks();
+  closeTabs();
+  window.addEventListener = ((...args: (typeof listeners)[number]) => {
+    listeners.push(args);
+    listen(...args);
+  }) as typeof window.addEventListener;
+});
+
+async function openTab(): Promise<Tab> {
+  vi.resetModules();
+  const shared = await import('@/shared/lib/index.ts');
+  const store = await import('./planStore.ts');
+  await store.openPlan();
+  return { ...store, ...shared };
+}
+const task = (id: string, title = id): Task => ({
+  id: `own-${id}`,
+  title,
+  date: null,
+  time: null,
+  dir: 'life',
+  done: false,
+});
+const plan = (tab: Tab): Planner =>
+  tab.planStore.get() ?? tab.exampleOn('2026-12-24');
+const add = (tab: Tab, ...tasks: Task[]) =>
+  tab.planStore.set({
+    ...plan(tab),
+    tasks: [
+      ...plan(tab).tasks.filter(({ id }) => !tasks.some((t) => t.id === id)),
+      ...tasks,
+    ],
+  });
+const own = (planner: Planner | null) =>
+  planner?.tasks.filter(({ id }) => id.startsWith('own-')).map((t) => t.title);
+const inPlace = () =>
+  own(JSON.parse(localStorage.getItem(KEY) ?? 'null') as Planner | null);
+const settled = () => new Promise((resolve) => setTimeout(resolve, 5));
+const tell = () =>
+  window.dispatchEvent(new StorageEvent('storage', { key: KEY }));
+const full = () => {
+  const write = localStorage.setItem.bind(localStorage);
+  return vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (
+    this: Storage,
+    key,
+    value,
+  ) {
+    if (key === KEY) throw new Error('quota');
+    write(key, value);
+  });
+};
+
+it('stores several changes in a row and reads them at the next start', async () => {
+  const tab = await openTab();
+  expect(tab.planStore.get()).toBeNull();
+  add(tab, task('a'));
+  add(tab, task('b'));
+  expect(own(plan(tab))).toEqual(['a', 'b']); // at once
+  await settled();
+  expect(own((await openTab()).planStore.get())).toEqual(['a', 'b']);
+});
+
+it('puts a change on top of what another tab was faster to store', async () => {
+  const [one, two] = [await openTab(), await openTab()];
+  add(one, task('a'));
+  await settled();
+  add(two, task('b')); // it has not heard of the first one
+  await settled();
+  expect(inPlace()).toEqual(['a', 'b']);
+  expect(own(plan(two))).toEqual(['a', 'b']);
+  tell();
+  await settled();
+  expect(own(plan(one))).toEqual(['a', 'b']);
+});
+
+describe('a tab that was closed before its change was stored', () => {
+  const notes = () =>
+    Object.entries(localStorage as unknown as Record<string, string>).filter(
+      ([key]) => key.includes(':late:'),
+    );
+  // Leaves the storage as it was right after the change
+  async function closed() {
+    const tab = await openTab();
+    add(tab, task('a'));
+    const left = notes();
+    expect(left).toHaveLength(1);
+    await settled();
+    expect(notes()).toEqual([]);
+    closeTabs();
+    localStorage.clear();
+    return left;
+  }
+
+  it('leaves it to the next start, once', async () => {
+    for (const [key, text] of await closed()) localStorage.setItem(key, text);
+    const next = await openTab();
+    expect(own(plan(next))).toEqual(['a']);
+    expect(inPlace()).toEqual(['a']);
+    expect(notes()).toEqual([]);
+    next.planStore.set({ ...plan(next), tasks: [] });
+    await settled();
+    expect(own(plan(await openTab()))).toEqual([]);
+  });
+
+  it('leaves it to another open tab', async () => {
+    const [[key = '', text = ''] = []] = await closed();
+    const other = await openTab();
+    vi.useFakeTimers();
+    localStorage.setItem(key, text);
+    window.dispatchEvent(new StorageEvent('storage', { key, newValue: text }));
+    expect(own(plan(other))).toEqual([]);
+    await vi.advanceTimersByTimeAsync(1100);
+    vi.useRealTimers();
+    expect(own(plan(other))).toEqual(['a']);
+    expect(inPlace()).toEqual(['a']);
+    expect(notes()).toEqual([]);
+  });
+
+  it('is not counted on when there is no room', async () => {
+    const tab = await openTab();
+    full();
+    add(tab, task('a'));
+    await settled();
+    expect(tab.unsavedStore.get()).toEqual(['data']);
+    expect(notes()).toEqual([]);
+  });
+});
+
+it('does not write over a plan that it cannot read', async () => {
+  localStorage.setItem(KEY, '{oops');
+  expect((await openTab()).planStore.problem()).toBe('broken');
+  localStorage.setItem(KEY, '{"plan":[]}');
+  expect((await openTab()).planStore.problem()).toBe('unknown');
+
+  // A newer version of the app wrote it while this tab was open.
+  localStorage.removeItem(KEY);
+  const tab = await openTab();
+  localStorage.setItem(KEY, '{"plan":[]}');
+  add(tab, task('a'));
+  await settled();
+  expect(tab.planStore.problem()).toBe('unknown');
+  expect(localStorage.getItem(KEY)).toBe('{"plan":[]}');
+});
+
+it('says that the plan did not open if it was moved to the database', async () => {
+  localStorage.setItem('planner:planMoved', 'true');
+  expect((await openTab()).planStore.problem()).toBe('closed');
+});
+
+describe('a change that did not fit, and one of another tab', () => {
+  async function conflict() {
+    const [mine, other] = [await openTab(), await openTab()];
+    const setItem = full();
+    add(mine, task('mine'));
+    await settled();
+    expect(mine.unsavedStore.get()).toEqual(['data']);
+    setItem.mockRestore();
+    add(other, task('other'));
+    await settled();
+    tell();
+    await settled();
+    expect(mine.conflictStore.get()).toEqual(['data']);
+    return mine;
+  }
+
+  it('keeps both until one is chosen', async () => {
+    const tab = await conflict();
+    add(tab, task('more'));
+    await settled();
+    expect(inPlace()).toEqual(['other']);
+    expect(own(plan(tab))).toEqual(['mine', 'more']);
+    expect(own(tab.planStore.written())).toEqual(['other']);
+  });
+
+  it('goes on with this one, once there is room', async () => {
+    const tab = await conflict();
+    const setItem = full();
+    expect(await tab.settleConflicts('this')).toBe(false);
+    setItem.mockRestore();
+    expect(own(tab.planStore.written())).toEqual(['other']);
+    expect(await tab.settleConflicts('this')).toBe(true);
+    expect(inPlace()).toEqual(['mine']);
+    expect(tab.unsavedStore.get()).toEqual([]);
+  });
+
+  it('tries again with a change made during a try that fails', async () => {
+    const tab = await openTab();
+    const setItem = vi
+      .spyOn(Storage.prototype, 'setItem')
+      .mockImplementation((key) => {
+        if (key !== KEY) return;
+        setItem.mockRestore();
+        add(tab, task('b'));
+        throw new Error('quota');
+      });
+    add(tab, task('a'));
+    await settled();
+    expect(inPlace()).toEqual(['a', 'b']);
+    expect(tab.unsavedStore.get()).toEqual([]);
+  });
+
+  it('goes on with the other one', async () => {
+    const tab = await conflict();
+    expect(await tab.settleConflicts('other')).toBe(true);
+    expect(own(plan(tab))).toEqual(['other']);
+    add(tab, task('next'));
+    await settled();
+    expect(inPlace()).toEqual(['other', 'next']);
+  });
+});
+
+it('keeps the marks of this device apart from the settings', async () => {
+  const { besidePlan } = await openTab();
+  expect(besidePlan({ data: '{}', 'late:x': '{}', theme: '"dark"' })).toEqual({
+    theme: '"dark"',
+    planMoved: 'true',
+  });
+  expect(besidePlan({ planMoved: 'true' })).toEqual({});
+});

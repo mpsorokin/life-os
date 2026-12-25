@@ -46,3 +46,65 @@ export async function chooseColours(page: Page, name: string) {
   await button(page, 'Save').click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
 }
+
+/* The database of the app */
+
+// Everything in one store. Undefined: the app has not made it yet.
+export const rows = (page: Page, store: string) =>
+  page.evaluate(
+    (name) =>
+      new Promise<unknown[]>((resolve, reject) => {
+        const request = indexedDB.open('life-os');
+        request.onerror = () => reject(new Error('No database'));
+        request.onsuccess = () => {
+          const all = request.result
+            .transaction(name)
+            .objectStore(name)
+            .getAll();
+          all.onsuccess = () => {
+            request.result.close();
+            resolve(all.result);
+          };
+        };
+      }),
+    store,
+  );
+
+// The text of the stored plan, once the last change is there
+export const storedPlan = async (page: Page) => {
+  await page.waitForFunction(() =>
+    Object.keys(localStorage).every((key) => !key.startsWith('planner:late:')),
+  );
+  return (await rows(page, 'plan'))[0] as string | undefined;
+};
+
+// No room in one store of the database until the page has `room`
+export const fillUp = (page: Page, store = 'plan') =>
+  page.evaluate((name) => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (value: unknown, key) {
+      const request = put.call(this, value, key);
+      if (this.name === name && !('room' in window))
+        request.onsuccess = () => this.transaction.abort();
+      return request;
+    };
+  }, store);
+
+// Puts a text in its place, as if the app had left it there. Reload after it.
+export const putPlan = (page: Page, text: string) =>
+  page.evaluate(
+    (value) =>
+      new Promise<void>((resolve, reject) => {
+        const request = indexedDB.open('life-os');
+        request.onerror = () => reject(new Error('No database'));
+        request.onsuccess = () => {
+          const work = request.result.transaction('plan', 'readwrite');
+          work.objectStore('plan').put(value, 'local');
+          work.oncomplete = () => {
+            request.result.close();
+            resolve();
+          };
+        };
+      }),
+    text,
+  );

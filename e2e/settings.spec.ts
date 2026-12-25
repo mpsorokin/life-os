@@ -6,6 +6,7 @@ import {
   NOW,
   openSettings,
   region,
+  storedPlan,
   test,
   type Page,
 } from './fixtures.ts';
@@ -88,7 +89,7 @@ test('a reset touches neither the tasks nor the profile', async ({ page }) => {
   await page.getByLabel('Name', { exact: true }).fill('Alex');
   await save(page);
   const before = await looks(page);
-  const data = await stored(page, 'data');
+  const data = await storedPlan(page);
 
   await openSettings(page, 'Appearance');
   await button(page, 'Graphite').click();
@@ -103,7 +104,7 @@ test('a reset touches neither the tasks nor the profile', async ({ page }) => {
   await button(page, 'Reset the appearance').click();
   await save(page);
   expect(await looks(page)).toBe(before);
-  expect(await stored(page, 'data')).toBe(data);
+  expect(await storedPlan(page)).toBe(data);
   await expect(heading(page, 'Good afternoon, Alex')).toBeVisible();
 });
 
@@ -174,7 +175,7 @@ test('the 12-hour clock, the month first and pounds', async ({ page }) => {
   await page.getByLabel('Weight, lb').fill('176.4');
   await button(page, 'Record').click();
   await expect(page.locator('.weight-value')).toHaveText('176.4 lb');
-  expect(await stored(page, 'data')).toContain('"2026-12-24":80.01');
+  expect(await storedPlan(page)).toContain('"2026-12-24":80.01');
 });
 
 test('another time zone moves the day, not the entries', async ({ page }) => {

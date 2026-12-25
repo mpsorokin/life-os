@@ -1,10 +1,13 @@
 import {
   button,
   expect,
+  fillUp,
   heading,
   noSideScroll,
   NOW,
+  putPlan,
   region,
+  storedPlan,
   test,
   type Page,
 } from './fixtures.ts';
@@ -20,10 +23,8 @@ interface Stored {
   tasks: { id: string; title: string }[];
   countdowns: { id: string }[];
 }
-const plan = (page: Page) =>
-  page.evaluate(
-    () => JSON.parse(localStorage.getItem('planner:data') ?? '{}') as Stored,
-  );
+const plan = async (page: Page) =>
+  JSON.parse((await storedPlan(page)) ?? '{}') as Stored;
 const box = (page: Page, name: string) =>
   page.getByRole('checkbox', { name, exact: true });
 const quick = (page: Page) => page.getByLabel('Quick add a task');
@@ -221,23 +222,19 @@ test('the interview date of an older version becomes one event', async ({
 }) => {
   await page.goto('/');
   await add(page, 'Buy milk today');
-  await page.evaluate(() => {
-    const data = JSON.parse(
-      localStorage.getItem('planner:data') ?? '{}',
-    ) as Record<string, unknown>;
-    delete data.countdowns;
-    delete data.priorities;
-    delete data.notes;
-    localStorage.setItem(
-      'planner:data',
-      JSON.stringify({
-        ...data,
-        example: false,
-        goals: [], // their milestones are events too
-        interview: '2026-12-26',
-      }),
-    );
-  });
+  const data = { ...(await plan(page)) } as Record<string, unknown>;
+  delete data.countdowns;
+  delete data.priorities;
+  delete data.notes;
+  await putPlan(
+    page,
+    JSON.stringify({
+      ...data,
+      example: false,
+      goals: [], // their milestones are events too
+      interview: '2026-12-26',
+    }),
+  );
   const note = region(page, 'Countdown');
   for (let i = 0; i < 2; i++) {
     await page.reload();
@@ -348,11 +345,7 @@ test('a note is stored in time and outlives its card', async ({ page }) => {
 
 test('a note that does not fit says so', async ({ page }) => {
   await addCard(page, 'Quick notes');
-  await page.evaluate(() => {
-    Storage.prototype.setItem = () => {
-      throw new Error('quota');
-    };
-  });
+  await fillUp(page);
   await page.getByRole('textbox', { name: /^Note for/ }).fill('Lost?');
   await expect(region(page, 'Quick notes')).toContainText('only in this tab');
 });
