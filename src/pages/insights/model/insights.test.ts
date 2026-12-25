@@ -20,7 +20,8 @@ import { momentAt, toMinutes } from '@/shared/lib/index.ts';
 import type { Filter } from './areas.ts';
 import { signed, minutesLabel } from './facts.ts';
 import { forecastOf, goalReports } from './goals.ts';
-import { fourWeeks, meanWeight, bestSets } from './lifestyle.ts';
+import { gymReport, visitRows, visitsOf } from './gym.ts';
+import { fourWeeks, meanWeight } from './lifestyle.ts';
 import { bucketsOf, daysIn, isIn, periodOf, shifted } from './period.ts';
 import { comparePlan, planReport } from './plan.ts';
 import { readQuery } from './query.ts';
@@ -644,26 +645,111 @@ describe('lifestyle', () => {
     ]);
   });
 
-  it('compares the best sets of two halves', () => {
-    const workout = (id: string, date: string, reps: number) => ({
-      id,
-      date,
-      name: '',
-      done: true,
-      items: [itemOf('Dips', 'Dips', [reps, null])],
+  const press = (id: string, date: string, loadKg: number | null) => ({
+    id,
+    date,
+    name: '',
+    done: true,
+    items: [itemOf(`${id}-0`, 'Bench press', [8, 6], loadKg)],
+  });
+  const PERIOD = periodOf('week', MONDAY, TODAY, WEEK);
+
+  it('compares the exercises of a period with the one before', () => {
+    const planner = {
+      ...empty,
+      workouts: [
+        press('old', '2026-12-01', 50),
+        press('before', '2027-01-04', 40),
+        press('first', MONDAY, 45),
+        press('last', SUNDAY, 55),
+        press('after', '2027-01-18', 90),
+      ],
+    };
+    const { now, before, exercises } = gymReport(planner, PERIOD, 'load');
+    expect(now).toMatchObject({
+      days: 2,
+      workouts: 2,
+      sets: 4,
+      volumeKg: 1400,
     });
-    const workouts = [
-      workout('a', '2027-01-12', 9),
-      workout('b', '2026-12-10', 7),
-    ];
-    expect(bestSets({ ...empty, workouts }, SUNDAY)).toEqual([
-      { exercise: 'Dips', now: 9, before: 7 },
-    ]);
+    expect(before).toMatchObject({ workouts: 1, volumeKg: 560 });
+    expect(exercises).toHaveLength(1);
+    // 45 kg is no record next to the 50 kg of long ago, and later days do not count.
+    expect(exercises[0]).toMatchObject({
+      name: 'Bench press',
+      now: { value: 55, workoutId: 'last' },
+      before: { value: 40 },
+      records: [{ workoutId: 'last', best: 50 }],
+    });
     // Another name changes the label and not the comparison.
-    const dips = findExercise(empty, 'dips');
-    const renamed = dips && saveExercise(empty, { ...dips, name: 'Bar dips' });
-    expect(bestSets({ ...empty, ...renamed, workouts }, SUNDAY)).toEqual([
-      { exercise: 'Bar dips', now: 9, before: 7 },
+    const own = findExercise(planner, 'bench-press');
+    const renamed =
+      own && saveExercise(planner, { ...own, name: 'Flat press' });
+    expect(
+      gymReport({ ...planner, ...renamed }, PERIOD, 'load').exercises,
+    ).toEqual(exercises.map((row) => ({ ...row, name: 'Flat press' })));
+  });
+
+  it('has no comparison with an empty period and no zero for no weight', () => {
+    const planner = { ...empty, workouts: [press('a', MONDAY, null)] };
+    const { now, before, exercises } = gymReport(planner, PERIOD, 'load');
+    expect(before).toBeNull();
+    expect(now).toMatchObject({ sets: 2, volumeKg: null });
+    expect(exercises[0]).toMatchObject({
+      now: null,
+      before: null,
+      reps: { value: 8 },
+      records: [],
+    });
+  });
+
+  it('counts sets by the main group, those without one apart', () => {
+    const planner = {
+      ...empty,
+      workouts: [
+        press('before', '2027-01-05', 40),
+        {
+          ...press('now', MONDAY, 40),
+          items: [
+            itemOf('x', 'Something', [5, 5, 5]),
+            itemOf('y', 'Squats', [5]),
+          ],
+        },
+      ],
+    };
+    expect(gymReport(planner, PERIOD, 'reps').muscles).toEqual([
+      { muscle: 'legs', now: 1, before: 0 },
+      { muscle: 'chest', now: 0, before: 2 },
+      { muscle: null, now: 3, before: 0 },
+    ]);
+  });
+
+  it('shows the visits by days, and several years apart', () => {
+    const planner = {
+      ...empty,
+      workouts: [
+        press('a', '2025-03-05', 40),
+        press('b', '2027-01-12', 40),
+        press('c', '2027-01-12', 40),
+        { ...press('open', '2027-01-13', 40), done: false },
+      ],
+    };
+    const [week, ...others] = visitsOf(planner, WEEK);
+    expect(others).toEqual([]);
+    expect(week?.days.map(({ workouts }) => workouts)).toEqual([
+      0, 2, 0, 0, 0, 0, 0,
+    ]);
+    expect(visitRows(planner, WEEK)).toMatchObject([{ days: 1, workouts: 2 }]);
+    // The years before the first workout are left out.
+    const years = visitsOf(planner, { from: '2020-01-01', to: SUNDAY });
+    expect(years.map(({ name, days }) => [name, days.length])).toEqual([
+      ['2025', 365],
+      ['2026', 365],
+      ['2027', 17],
+    ]);
+    const leap = visitsOf(planner, { from: '2024-01-01', to: '2024-12-31' });
+    expect(leap.map(({ name, days }) => [name, days.length])).toEqual([
+      [null, 366],
     ]);
   });
 });

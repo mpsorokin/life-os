@@ -1,6 +1,6 @@
 /* What was planned is pale with an outline, what happened is filled, so the two
    differ without colour as well. */
-.insights {
+:root {
   --plan: color-mix(in oklab, var(--ring) 38%, var(--card));
   --plan-line: color-mix(in oklab, var(--ring) 80%, var(--ink));
 }
@@ -217,4 +217,53 @@ h2 + .legend {
   margin-top: 6px;
   color: var(--soft);
   font-size: calc(13px * var(--text));
+}
+
+/* Tables */
+.data-table table {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+}
+
+.data-table {
+  overflow-x: auto;
+}
+
+.data-table :is(th, td) {
+  white-space: nowrap;
+}
+
+.data-table tbody th {
+  min-width: 110px;
+  white-space: normal;
+}
+
+.as-table summary {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  color: var(--soft);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.as-table summary::before {
+  content: '+';
+  width: 18px;
+}
+
+.as-table[open] summary::before {
+  content: '−';
+}
+
+@media print {
+  .as-table:not([open]) {
+    display: none;
+  }
+
+  .data-table {
+    overflow: visible;
+  }
 }

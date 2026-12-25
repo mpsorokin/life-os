@@ -1,4 +1,8 @@
-import type { PlanChange, Planner } from '@/entities/planner/index.ts';
+import type {
+  GymMetric,
+  PlanChange,
+  Planner,
+} from '@/entities/planner/index.ts';
 import type { WeightUnit } from '@/entities/account/index.ts';
 import type { Filter } from '../model/areas.ts';
 import type { Period } from '../model/period.ts';
@@ -14,6 +18,8 @@ export interface GroupProps {
   today: string;
   now: Date;
   units: WeightUnit;
+  metric: GymMetric; // what exercises are compared by
+  onMetric: (metric: GymMetric) => void;
   show: string | null; // the opened list of entries
   onShow: (id: string | null) => void;
 }

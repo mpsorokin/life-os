@@ -8,10 +8,9 @@ import {
 } from '@/entities/planner/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
 import { counted, fullDate, monthName } from '@/shared/lib/index.ts';
-import { color, Icon } from '@/shared/ui/index.ts';
+import { color, Icon, DataTable } from '@/shared/ui/index.ts';
 import { minutesLabel, oneDigit, signed, type Fact } from '../model/facts.ts';
 import { goalReports, type GoalReport } from '../model/goals.ts';
-import { DataTable } from './charts.tsx';
 import Facts from './Facts.tsx';
 import type { GroupProps } from './props.ts';
 

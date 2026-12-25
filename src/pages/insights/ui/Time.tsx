@@ -1,6 +1,7 @@
 import { findTask, spanLabel, type Planner } from '@/entities/planner/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
 import { counted, hourLabel, minuteOf, type Span } from '@/shared/lib/index.ts';
+import { AsTable, Columns } from '@/shared/ui/index.ts';
 import { areaLook } from '../model/areas.ts';
 import { against, minutesLabel, type Fact, type Row } from '../model/facts.ts';
 import { comparePlan, planReport } from '../model/plan.ts';
@@ -10,7 +11,6 @@ import {
   type Piece,
   type WorkoutTime,
 } from '../model/time.ts';
-import { AsTable, Columns } from './charts.tsx';
 import Facts from './Facts.tsx';
 import PlanAndFact from './PlanAndFact.tsx';
 import type { GroupProps } from './props.ts';

@@ -110,17 +110,47 @@ export interface Totals {
   unclear: number; // sets that are left out: what their weight means is not known
 }
 
+// Reps × weight, in kilograms. Which sets have a weight to count is decided before.
+export const volumeOf = (sets: Pick<WorkoutSet, 'reps' | 'loadKg'>[]) =>
+  Math.round(
+    sets.reduce(
+      (sum, { reps, loadKg }) => sum + (reps ?? 0) * (loadKg ?? 0),
+      0,
+    ) * 100,
+  ) / 100;
+
 export function totalsOf(workout: Workout): Totals {
-  const totals = { volumeKg: 0, weighed: 0, otherReps: 0, unclear: 0 };
+  const totals = { otherReps: 0, unclear: 0 };
+  const known: WorkoutSet[] = [];
   for (const { sets, loadUnclear } of doneItems(workout))
-    for (const { reps, loadKg } of sets)
-      if (loadKg === null) totals.otherReps += reps ?? 0;
+    for (const set of sets)
+      if (set.loadKg === null) totals.otherReps += set.reps ?? 0;
       else if (loadUnclear) totals.unclear++;
-      else {
-        totals.volumeKg += (reps ?? 0) * loadKg;
-        totals.weighed++;
-      }
-  return { ...totals, volumeKg: Math.round(totals.volumeKg * 100) / 100 };
+      else known.push(set);
+  return { ...totals, volumeKg: volumeOf(known), weighed: known.length };
+}
+
+// Fills what is empty with last time, as something to change. Nothing is marked as done,
+// what was typed stays, and sets that are missing are added. A weight that nobody has
+// explained is not taken over: here it would count.
+export function copyLastTime(
+  sets: WorkoutSet[],
+  previous: WorkoutItem,
+  ids: string[], // for the sets that are added, one for each of last time
+): WorkoutSet[] {
+  const last = doneSets(previous);
+  const length = Math.max(sets.length, last.length);
+  return Array.from({ length }, (_, i) => {
+    const set = sets[i] ?? emptySet(ids[i] ?? '');
+    const from = last[i];
+    if (!from || set.completed || set.reps !== null || set.loadKg !== null)
+      return set;
+    return {
+      ...set,
+      reps: from.reps,
+      loadKg: previous.loadUnclear ? null : from.loadKg,
+    };
+  });
 }
 
 // Whether no set of last time had as much weight and as many reps

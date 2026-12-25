@@ -3,6 +3,7 @@ import { examplePlanner } from '../data/example.ts';
 import { applyRows, isNothing, rowsBetween } from '../data/rows.ts';
 import {
   canFinish,
+  copyLastTime,
   editSet,
   emptySet,
   isAhead,
@@ -54,6 +55,31 @@ it('adds up only the sets that were done', () => {
     weighed: 1,
     otherReps: 0,
     unclear: 0,
+  });
+});
+
+it('copies last time only into empty sets and marks nothing', () => {
+  const previous = item('Bench press', set(8, 40), set(7, 45), set(6, 45));
+  const typed = { ...emptySet('two'), reps: 12 };
+  expect(
+    copyLastTime([emptySet('one'), typed], previous, ['x', 'y', 'z']),
+  ).toEqual([
+    { id: 'one', reps: 8, loadKg: 40, completed: false },
+    typed,
+    { id: 'z', reps: 6, loadKg: 45, completed: false },
+  ]);
+  // A set more than last time stays empty.
+  expect(
+    copyLastTime([emptySet('one'), emptySet('two')], item('Dips', set(8, 5)), [
+      'x',
+    ])[1],
+  ).toEqual(emptySet('two'));
+  const unclear = { ...previous, loadUnclear: true };
+  expect(copyLastTime([emptySet('one')], unclear, ['x', 'y', 'z'])[0]).toEqual({
+    id: 'one',
+    reps: 8,
+    loadKg: null,
+    completed: false,
   });
 });
 

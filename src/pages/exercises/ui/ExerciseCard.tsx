@@ -12,12 +12,15 @@ import {
   unclearLoads,
   workoutTitle,
   type ExerciseDefinition,
+  type GymMetric,
   type Planner,
 } from '@/entities/planner/index.ts';
 import { setsLabel } from '@/features/pick-exercise/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
 import { counted, fullDate, useStoredValue } from '@/shared/lib/index.ts';
 import { Icon } from '@/shared/ui/index.ts';
+import ExerciseProgress from './ExerciseProgress.tsx';
+import MaxEstimator from './MaxEstimator.tsx';
 
 const SHOWN = 5;
 
@@ -46,6 +49,8 @@ interface Props {
   planner: Planner;
   exercise: ExerciseDefinition;
   listPath: string;
+  metric: GymMetric | undefined; // chosen, else the one that suits it
+  onMetric: (metric: GymMetric) => void;
   onEdit: () => void;
   onRemoved: () => void | Promise<void>; // leaves its address
 }
@@ -86,7 +91,7 @@ export default function ExerciseCard(props: Props) {
       {log.length === 0 ? (
         <p className="muted">No finished workout has it yet.</p>
       ) : (
-        <ul className="exercise-rows">
+        <ul className="exercise-rows" aria-label="Last results">
           {log.slice(0, SHOWN).map(({ workout, item }) => (
             <li key={`${workout.id}/${item.id}`}>
               <Link to={pathTo.workout(workout.id)}>
@@ -107,6 +112,15 @@ export default function ExerciseCard(props: Props) {
             'workout',
           )}
         </Link>
+      )}
+      {log.length > 0 && (
+        <ExerciseProgress
+          planner={planner}
+          id={id}
+          metric={props.metric}
+          units={units}
+          onMetric={props.onMetric}
+        />
       )}
       {unclear > 0 && (
         <div className="exercise-doubt">
@@ -129,6 +143,7 @@ export default function ExerciseCard(props: Props) {
           </button>
         </div>
       )}
+      <MaxEstimator units={units} />
       <div className="form-actions">
         <button type="button" className="btn soft" onClick={props.onEdit}>
           Edit

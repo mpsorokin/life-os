@@ -1,10 +1,10 @@
 import type { Planner } from '@/entities/planner/index.ts';
 import { counted, fullDate } from '@/shared/lib/index.ts';
+import { Bars, Legend } from '@/shared/ui/index.ts';
 import { areaLook } from '../model/areas.ts';
 import { minutesLabel, signed } from '../model/facts.ts';
 import type { Comparison, PlanReport } from '../model/plan.ts';
 import type { TimeReport } from '../model/time.ts';
-import { Bars, Legend } from './charts.tsx';
 
 interface Props {
   planner: Planner;

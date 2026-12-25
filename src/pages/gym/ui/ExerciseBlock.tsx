@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react';
 import type { WeightUnit } from '@/entities/account/index.ts';
 import {
+  copyLastTime,
   DIRECTIONS,
+  doneSets,
   emptySet,
   goalFor,
   groupOf,
@@ -48,6 +50,17 @@ export default function ExerciseBlock(props: Props) {
   );
   const [isLinking, setIsLinking] = useState(false);
 
+  // Only into a workout that is not finished, and while a set is still empty
+  const last = doneSets(previous);
+  const canCopy =
+    props.canLink &&
+    last.length > 0 &&
+    (item.sets.length === 0 ||
+      item.sets.some(
+        ({ reps, loadKg, completed }, i) =>
+          i < last.length && !completed && reps === null && loadKg === null,
+      ));
+
   const isDone = isItemDone(item);
   const canFold = onMark !== undefined && isDone;
   const [isOpen, setIsOpen] = useState(!canFold);
@@ -65,14 +78,14 @@ export default function ExerciseBlock(props: Props) {
 
   const changeSets = (
     next: (sets: WorkoutSet[]) => WorkoutSet[],
-    removed?: string,
+    done?: string, // with it the change can be taken back
   ) =>
     onChange?.(
       (all) =>
         all.map((other) =>
           other.id === item.id ? { ...other, sets: next(other.sets) } : other,
         ),
-      removed,
+      done,
     );
 
   const mark = (set: string, completed: boolean) => {
@@ -163,6 +176,24 @@ export default function ExerciseBlock(props: Props) {
               <Icon name="plus" />
               Add a set
             </button>
+            {canCopy && previous && (
+              <button
+                type="button"
+                className="add"
+                aria-label={`${item.exercise}: copy last time`}
+                onClick={() => {
+                  const ids = last.map(() => uid());
+                  focusNext('.set .check:not(:disabled)');
+                  changeSets(
+                    (sets) => copyLastTime(sets, previous, ids),
+                    `${item.exercise}: last time copied`,
+                  );
+                }}
+              >
+                <Icon name="copy" />
+                Copy last time
+              </button>
+            )}
             {props.canLink &&
               item.groupId !== undefined &&
               partners.length > 0 && (

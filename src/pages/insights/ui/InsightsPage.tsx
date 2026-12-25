@@ -23,7 +23,6 @@ import Time from './Time.tsx';
 import Tools from './Tools.tsx';
 import { useHistory } from './useHistory.ts';
 import './insights.css';
-import './charts.css';
 
 const VIEWS: Record<Group, (props: GroupProps) => React.ReactNode> = {
   productivity: Productivity,
@@ -121,6 +120,8 @@ export default function InsightsPage() {
                 today={today}
                 now={now}
                 units={units}
+                metric={query.metric}
+                onMetric={(metric) => change({ metric })}
                 show={query.show}
                 onShow={(show) => change({ show })}
               />

@@ -64,8 +64,7 @@
 }
 
 /* Tables */
-.plan-table,
-.data-table table {
+.plan-table {
   width: 100%;
   margin-top: 10px;
   border-collapse: collapse;
@@ -127,40 +126,8 @@
   text-decoration-color: currentColor;
 }
 
-.data-table {
-  overflow-x: auto;
-}
-
-.data-table :is(th, td) {
-  white-space: nowrap;
-}
-
-.data-table tbody th {
-  min-width: 110px;
-  white-space: normal;
-}
-
 .data-table .plan-table tbody th {
   min-width: 0;
-}
-
-.as-table summary {
-  display: flex;
-  align-items: center;
-  width: fit-content;
-  min-height: 44px;
-  color: var(--soft);
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.as-table summary::before {
-  content: '+';
-  width: 18px;
-}
-
-.as-table[open] summary::before {
-  content: '−';
 }
 
 .clashes {
@@ -176,6 +143,135 @@
 
 .clashes p {
   flex: 1 1 300px;
+}
+
+/* Workouts */
+.gym-metric {
+  flex-wrap: wrap;
+}
+
+.gym-exercises a {
+  display: grid;
+  align-content: center;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--ring);
+  text-underline-offset: 4px;
+}
+
+.gym-exercises a:hover {
+  text-decoration-color: currentColor;
+}
+
+.gym-exercises td a {
+  justify-items: end;
+}
+
+.gym-exercises :is(th, td) {
+  padding-block: calc(4px * var(--space));
+}
+
+/* The date and the set are whole, a line ends only between them. */
+.gym-exercises small span {
+  display: inline-block;
+}
+
+/* All four columns stay in sight on a phone: words wrap, nothing scrolls away. */
+@media (max-width: 640px) {
+  .gym-totals td:last-child,
+  .gym-exercises td {
+    white-space: normal;
+  }
+
+  .gym-totals tbody th,
+  .gym-exercises tbody th {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+}
+
+.visits h3 {
+  margin: 14px 0 0;
+  color: var(--soft);
+  font-size: calc(14.5px * var(--text));
+  font-weight: 600;
+}
+
+/* A column is a week. It gets narrower on a phone, so a year always fits. */
+.visits-days {
+  display: grid;
+  grid-template-rows: repeat(7, auto);
+  grid-auto-columns: minmax(0, 15px);
+  grid-auto-flow: column;
+  gap: clamp(1px, 0.25vw, 3px);
+  margin-top: 14px;
+}
+
+.visits-days i {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 22%;
+  box-shadow: inset 0 0 0 1px var(--ring);
+  font-style: normal;
+}
+
+.visits-days i:first-of-type {
+  grid-row-start: var(--first);
+}
+
+.visits-days i[data-on] {
+  background: var(--accent-ink);
+  box-shadow: none;
+}
+
+.visits-days i[data-more]::after {
+  position: absolute;
+  inset: 33%;
+  border-radius: 50%;
+  background: var(--card);
+  content: '';
+}
+
+/* A short period, with the dates */
+.visits-days[data-short] {
+  grid-template-rows: none;
+  grid-template-columns: repeat(7, minmax(0, 46px));
+  grid-auto-columns: auto;
+  grid-auto-flow: row;
+  gap: 5px;
+}
+
+.visits-days small {
+  color: var(--soft);
+  font-size: calc(13px * var(--text));
+  text-align: center;
+}
+
+.visits-days[data-short] i {
+  display: grid;
+  place-items: center;
+  aspect-ratio: auto;
+  height: 38px;
+  border-radius: calc(12px * var(--round));
+  color: var(--soft);
+  font-size: calc(14px * var(--text));
+}
+
+.visits-days[data-short] i:first-of-type {
+  grid-row-start: auto;
+  grid-column-start: var(--first);
+}
+
+.visits-days[data-short] i[data-on] {
+  color: var(--card);
+  font-weight: 650;
+}
+
+.visits-days[data-short] i[data-more]::after {
+  inset: auto auto 4px;
+  width: 5px;
+  height: 5px;
 }
 
 /* Goals */
@@ -344,14 +440,6 @@
 
   .facts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .as-table:not([open]) {
-    display: none;
-  }
-
-  .data-table {
-    overflow: visible;
   }
 
   .plan-table th button {

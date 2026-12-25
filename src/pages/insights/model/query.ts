@@ -1,6 +1,11 @@
 // What the page shows is kept in its address, so Back returns to the same period,
 // filters and opened list.
-import { DIRECTION_IDS, type Direction } from '@/entities/planner/index.ts';
+import {
+  DIRECTION_IDS,
+  GYM_METRICS,
+  type Direction,
+  type GymMetric,
+} from '@/entities/planner/index.ts';
 import { addDays, isDay } from '@/shared/lib/index.ts';
 import { PERIODS, type PeriodKind, type Range } from './period.ts';
 
@@ -19,6 +24,7 @@ export interface Query {
   project: string | null;
   dir: Direction | null;
   group: Group;
+  metric: GymMetric; // what exercises are compared by
   show: string | null; // the opened list of entries
 }
 
@@ -49,6 +55,11 @@ export function readQuery(params: URLSearchParams, today: string): Query {
         GROUPS.map(([id]) => id),
         params.get('group'),
       ) ?? 'productivity',
+    metric:
+      known(
+        GYM_METRICS.map(([id]) => id),
+        params.get('metric'),
+      ) ?? 'reps',
     show: params.get('show'),
   };
 }

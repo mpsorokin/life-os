@@ -60,6 +60,8 @@ One group of reports at a time on any screen, chosen with the usual switch. The 
 
 In the charts what was planned is pale with an outline and what happened is filled, so they differ without colour. Columns are for days, paired bars for plan and actual time, a line with dots for weight. The column under the pointer is read out above the chart, and every chart has the same numbers as a table. A bar takes the colour of its project or direction, other charts use the accent.
 
+The days with a workout are a page of a calendar for up to six weeks, and a column for a week in a longer period, so a year fits a phone. A filled day had a workout, a dot in it says there were more. Reps, Load and Volume are the usual switch above the exercises. A record is named in words, and what has nothing to stand next to says No comparison in place of a number.
+
 ## Templates and Start my day
 
 The button next to the date is a small pale pill on the red card, never a second filled one. The draft has the list on the left and the hours on the right, on a phone the list alone, with the hours folded under it. What does not fit comes first, in an outline of the accent colour. What is in the plan already is grey and has no pencil; what is new has its colour. The numbers of changes and the only filled button stay in sight at the bottom. In the editor an item is one line until it is opened, and a contradiction stands under it in words with a sign.
@@ -75,6 +77,8 @@ A workout that goes on has its clock in an outlined box that stays at the top wh
 Up next is a white card with one planned workout: its name, the day with the hours, the template. It stands above the start of a workout while nothing is open and above the goal of the week otherwise. The filled button is Start planned workout, only on its day, and then Start now is a pale one. Those of the last week that were not started stand below in rows with Move and Skip: a plan is never shown as a result. On Today the same workout is one name and one line under the days, and the link at the bottom changes with it: go on, start, open the gym, or open the plan on the page of another day. The week is counted in training days, and two workouts of a day are one. An open workout names the task it was planned as; before Finish the task to close can be chosen, and a deletion says first what becomes of it.
 
 Journal, Exercises and Templates are a switch next to the title. The catalogue has the list on the left and the chosen exercise on the right, on a phone one of them at a time with a link back. In a workout the exercises found lie over what is below the field, so nothing moves. The chosen one has a tint and an outline, and Create comes last, after everything that was found.
+
+The progress of an exercise comes after its last results: the switch, three best results, each a link to its workout, then columns for the last workouts and the same as a list. The estimate of a one-rep max is folded under them and says that it is an estimate. Copy last time stands next to Add a set, only while a set is empty.
 
 A template of a workout is a white card like that of a day: the name, how much is in it and when it was used, the first exercises with their targets, then Start as the filled button. While a workout is unfinished there is no Start, and one card above them all has Resume. In the editor every set is a row with the target reps and weight, and an exercise has two arrows for its place. A superset moves as a whole. An archived exercise says so in words and offers to replace it.
 

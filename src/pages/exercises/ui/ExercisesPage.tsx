@@ -14,6 +14,7 @@ import { PATHS, pathTo } from '@/shared/config/index.ts';
 import { useReveal, useToday } from '@/shared/lib/index.ts';
 import { PageHead } from '@/shared/ui/index.ts';
 import { GymTabs } from '@/widgets/section-tabs/index.ts';
+import { readMetric } from '../model/filters.ts';
 import ExerciseCard, { NoExercise } from './ExerciseCard.tsx';
 import ExerciseEditor from './ExerciseEditor.tsx';
 import ExerciseList from './ExerciseList.tsx';
@@ -43,6 +44,7 @@ export default function ExercisesPage() {
 
   const filters = new URLSearchParams(params);
   filters.delete('exercise');
+  filters.delete('metric'); // each exercise begins with its own
   const kept = filters.toString();
   const list = `${PATHS.exercises}${kept && `?${kept}`}`;
   const linkTo = (id: string) => pathTo.exercise(id) + (kept && `&${kept}`);
@@ -87,6 +89,8 @@ export default function ExercisesPage() {
             planner={planner}
             exercise={exercise}
             listPath={list}
+            metric={readMetric(params)}
+            onMetric={(metric) => filter({ metric })}
             onEdit={() => setEditing({ exercise })}
             onRemoved={() => navigate(list, { replace: true, flushSync: true })}
           />

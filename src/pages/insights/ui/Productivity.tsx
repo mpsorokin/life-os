@@ -6,6 +6,7 @@ import {
   planDay,
   WEEKDAY_LABELS,
 } from '@/shared/lib/index.ts';
+import { AsTable, Columns, Legend } from '@/shared/ui/index.ts';
 import {
   against,
   coverage,
@@ -22,7 +23,6 @@ import {
   weekdaysOf,
   type PlannedTask,
 } from '../model/tasks.ts';
-import { AsTable, Columns, Legend } from './charts.tsx';
 import Facts from './Facts.tsx';
 import type { GroupProps } from './props.ts';
 

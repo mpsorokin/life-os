@@ -14,16 +14,16 @@ import { uid, useFocusNext, useStoredValue } from '@/shared/lib/index.ts';
 import { totalsLabel } from '../model/labels.ts';
 import ExerciseBlock from './ExerciseBlock.tsx';
 
-// `removed` says what has gone, so that it can be brought back.
+// `done` says what has happened, so that it can be taken back.
 export type ChangeItems = (
   change: (items: WorkoutItem[]) => WorkoutItem[],
-  removed?: string,
+  done?: string,
 ) => void;
 
 interface Props {
   planner: Planner;
   workout: Workout;
-  canLink?: boolean; // into supersets
+  canLink?: boolean; // into supersets, only while it is not finished
   onChange?: ChangeItems; // without it the sets are only read
   onMark?: (set: string, completed: boolean) => void; // while the workout goes on
 }

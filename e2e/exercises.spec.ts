@@ -177,13 +177,14 @@ test('the catalogue shows the last results and keeps its place', async ({
   await list.getByRole('link', { name: /^Pull-ups/ }).click();
   const card = region(page, 'Exercise');
   await expect(card).toBeFocused();
-  await expect(card.getByRole('listitem')).toHaveText([
+  const last = card.getByRole('list', { name: 'Last results' });
+  await expect(last.getByRole('listitem')).toHaveText([
     '10 / 820 December 2026. Second',
     '610 December 2026. First',
   ]);
   expect(await noSideScroll(page)).toBe(true);
 
-  await card.getByRole('link', { name: /First/ }).click();
+  await last.getByRole('link', { name: /First/ }).click();
   await expect(page).toHaveURL('/gym?workout=own-First');
   await expect(region(page, 'Workout')).toBeFocused();
   await page.goBack();
@@ -221,7 +222,10 @@ test('a new name keeps the past, the archive hides an exercise', async ({
   await expect(card).toContainText('Pull-ups');
   await expect(card).toContainText('20 December 2026');
 
-  await card.getByRole('link', { name: /Back/ }).click();
+  await card
+    .getByRole('list', { name: 'Last results' })
+    .getByRole('link', { name: /Back/ })
+    .click();
   await expect(region(page, 'Workout')).toContainText('Pull-ups');
   await expect(page.getByLabel('Exercise', { exact: true })).toContainText(
     'Chins',

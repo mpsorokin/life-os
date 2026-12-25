@@ -1,5 +1,6 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import { color, shareStyle } from '@/shared/ui/index.ts';
+import { color, shareStyle } from './color.ts';
+import './charts.css';
 
 /* The same numbers as a table */
 
@@ -57,6 +58,7 @@ export const Legend = ({ names }: { names: [plan: string, fact: string] }) => (
 /* Columns */
 
 export interface Column {
+  id?: string; // needed if two of them have one title
   name: string; // under the column
   title: string;
   value: number;
@@ -102,9 +104,9 @@ export function Columns({ label, columns, scale, children }: ColumnsProps) {
         onPointerLeave={() => setAt(null)}
       >
         <span className="columns-most">{scale(most)}</span>
-        {columns.map(({ title, name, value, plan }, i) => (
+        {columns.map(({ id, title, name, value, plan }, i) => (
           <div
-            key={title}
+            key={id ?? title}
             data-at={i === at || undefined}
             onPointerEnter={() => setAt(i)}
             onPointerDown={() => setAt(i)}

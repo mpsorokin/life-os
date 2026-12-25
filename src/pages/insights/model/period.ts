@@ -130,10 +130,11 @@ export interface Bucket extends Range {
   title: string; // in full
 }
 
-// Days, weeks or months of the period, so that a chart has at most 31 columns
-export function bucketsOf(range: Range): Bucket[] {
+// Days, weeks or months of the period, so that a chart has at most 31 columns. Without
+// `byDay` a short period is cut into weeks too.
+export function bucketsOf(range: Range, byDay = true): Bucket[] {
   const length = daysIn(range);
-  if (length <= 31)
+  if (byDay && length <= 31)
     return eachDay(range).map((day) => ({
       from: day,
       to: day,

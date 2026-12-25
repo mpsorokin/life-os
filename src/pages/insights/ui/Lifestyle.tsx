@@ -2,9 +2,10 @@ import { weightLabel } from '@/entities/account/index.ts';
 import { bestSet, percentOf } from '@/entities/planner/index.ts';
 import { PATHS, pathTo } from '@/shared/config/index.ts';
 import { counted } from '@/shared/lib/index.ts';
-import { against, pointsLabel, signed, type Fact } from '../model/facts.ts';
+import { AsTable, Bars, DataTable } from '@/shared/ui/index.ts';
+import { fits } from '../model/areas.ts';
+import { against, pointsLabel, type Fact } from '../model/facts.ts';
 import {
-  bestSets,
   fourWeeks,
   habitRows,
   habitsShare,
@@ -14,8 +15,8 @@ import {
   workoutDays,
 } from '../model/lifestyle.ts';
 import { isIn, rangeLabel } from '../model/period.ts';
-import { AsTable, Bars, DataTable } from './charts.tsx';
 import Facts from './Facts.tsx';
+import Gym from './Gym.tsx';
 import WeightChart from './WeightChart.tsx';
 import type { GroupProps } from './props.ts';
 
@@ -24,6 +25,7 @@ const share = (value: number) => `${percentOf(value)}%`;
 export default function Lifestyle(props: GroupProps) {
   const { planner, period, filter, units, today } = props;
   const { before } = period;
+  const hasGym = fits(filter, { dir: 'gym' });
   const kilos = (kg: number) => weightLabel(kg, units);
   const workouts = planner.workouts.filter(
     ({ done, date }) => done && isIn(period, date),
@@ -33,12 +35,8 @@ export default function Lifestyle(props: GroupProps) {
   const habits = habitRows(planner, period);
   const marked = habitsShare(habits);
   const markedBefore = habitsShare(habitRows(planner, before));
-  // Before the first workout there is nothing to compare with.
-  const hadWorkouts = planner.workouts.some(
-    ({ done, date }) => done && date <= before.to,
-  );
+  const daysBefore = workoutDays(planner, before);
   const weeks = fourWeeks(planner, period.to);
-  const sets = bestSets(planner, period.to);
 
   const facts: Fact[] = [
     {
@@ -48,7 +46,7 @@ export default function Lifestyle(props: GroupProps) {
         ? String(workoutDays(planner, period))
         : null,
       none: 'No workouts yet',
-      about: `${against(workoutDays(planner, period), hadWorkouts ? workoutDays(planner, before) : null)}. The goal is ${planner.workoutGoal} a week`,
+      about: `${daysBefore > 0 ? against(workoutDays(planner, period), daysBefore) : 'No comparison'}. The goal is ${planner.workoutGoal} a week`,
       formula:
         'Days of the period with a finished workout. Two on one day count once.',
       rows: workouts.map(({ id, date, name, items, minutes }) => ({
@@ -106,9 +104,17 @@ export default function Lifestyle(props: GroupProps) {
   return (
     <>
       {(filter.project || filter.dir) && (
-        <p className="muted">The filters do not change this group.</p>
+        <p className="muted">
+          {hasGym ? '' : 'Workouts belong to Gym and to no project. '}
+          The filters do not change weight, habits and the last four weeks.
+        </p>
       )}
-      <Facts facts={facts} show={props.show} onShow={props.onShow} />
+      <Facts
+        facts={facts.filter(({ id }) => hasGym || id !== 'workouts')}
+        show={props.show}
+        onShow={props.onShow}
+      />
+      {hasGym && <Gym {...props} />}
       <section className="card" aria-label="Weight">
         <h2>Weight</h2>
         {weights.length < 2 ? (
@@ -160,27 +166,6 @@ export default function Lifestyle(props: GroupProps) {
         {period.to === today && (
           <p className="muted">The first one is not over yet.</p>
         )}
-      </section>
-      <section className="card" aria-label="Best sets">
-        <h2>Best sets</h2>
-        {sets.length === 0 ? (
-          <p className="muted">No workouts in the last four weeks.</p>
-        ) : (
-          <DataTable
-            label="The most reps in a set"
-            head={['Exercise', '4 weeks', 'Before', 'Change']}
-            rows={sets.map(({ exercise, now, before: then }) => [
-              exercise,
-              now,
-              then ?? '–',
-              then === null ? '–' : signed(now - then),
-            ])}
-          />
-        )}
-        <p className="muted">
-          The last four weeks of the period and the four before them, in reps,
-          whatever the weight was.
-        </p>
       </section>
     </>
   );
