@@ -20,3 +20,6 @@ supabase/.branches/
 
 # Personal ideas and drafts, local only
 /ideas/
+
+# Personal files for an import, local only
+/data/
