@@ -1,16 +1,22 @@
+import { useRef, useState } from 'react';
 import {
-  bestSet,
+  canFinish,
   changeDraft,
   changePlanner,
+  changeWithUndo,
   finishWorkout,
   lengthLabel,
+  markFilled,
+  openSets,
   workoutTitle,
   type Planner,
   type Workout,
 } from '@/entities/planner/index.ts';
-import { isDay, shortDate } from '@/shared/lib/index.ts';
+import { isDay, shortDate, useFocusNext } from '@/shared/lib/index.ts';
+import { hasWrongField } from '../model/wrongField.ts';
 import Exercises from './Exercises.tsx';
 import MinutesField from './MinutesField.tsx';
+import OpenSets from './OpenSets.tsx';
 
 interface Props {
   planner: Planner;
@@ -28,16 +34,24 @@ export default function WorkoutCard(props: Props) {
   const change = (next: (workout: Workout) => Workout) =>
     changePlanner((p) => changeDraft(p, id, next));
 
-  const finish = () => {
+  const root = useRef<HTMLElement>(null);
+  const focusNext = useFocusNext(root);
+  const [asks, setAsks] = useState(false);
+  const { filled, empty } = openSets(workout);
+  const hasOpen = filled.length + empty.length > 0;
+
+  const finish = (mark: boolean) => {
+    if (hasWrongField(root.current)) return;
     changePlanner((p) => {
       const stored = p.workouts.find((w) => w.id === id);
-      return stored ? finishWorkout(p, stored) : p;
+      return stored ? finishWorkout(p, mark ? markFilled(stored) : stored) : p;
     }, 'Workout recorded');
     props.onFinished();
   };
 
   return (
     <section
+      ref={root}
       id={id}
       tabIndex={-1}
       className="card"
@@ -78,7 +92,12 @@ export default function WorkoutCard(props: Props) {
         onChange={
           done
             ? undefined
-            : (next) => change((w) => ({ ...w, items: next(w.items) }))
+            : (next, removed) => {
+                const edit = (w: Workout) => ({ ...w, items: next(w.items) });
+                if (removed)
+                  changeWithUndo((p) => changeDraft(p, id, edit), removed);
+                else change(edit);
+              }
         }
       />
       {!done && (
@@ -89,6 +108,17 @@ export default function WorkoutCard(props: Props) {
       )}
       {done && workout.minutes !== undefined && (
         <p className="muted">It took {lengthLabel(workout.minutes)}</p>
+      )}
+      {!done && asks && hasOpen && (
+        <OpenSets
+          workout={workout}
+          verb="Finish"
+          onGo={finish}
+          onCancel={() => {
+            focusNext('.workout-finish');
+            setAsks(false);
+          }}
+        />
       )}
       <div className="form-actions">
         {done ? (
@@ -103,14 +133,19 @@ export default function WorkoutCard(props: Props) {
             )}
           </>
         ) : (
-          <button
-            type="button"
-            className="btn"
-            disabled={!workout.items.some((item) => bestSet(item) > 0)}
-            onClick={finish}
-          >
-            Finish the workout
-          </button>
+          !(asks && hasOpen) && (
+            <button
+              type="button"
+              className="btn workout-finish"
+              disabled={!canFinish(workout)}
+              onClick={() => {
+                if (!hasOpen) finish(false);
+                else if (!hasWrongField(root.current)) setAsks(true);
+              }}
+            >
+              Finish the workout
+            </button>
+          )
         )}
         <button type="button" className="btn soft" onClick={props.onDelete}>
           Delete

@@ -73,7 +73,7 @@ describe('refuses', () => {
       expect(error(fileOf({ format }))).toContain('not a backup');
   });
   it('a newer format', () => {
-    expect(error(fileOf({ format: 3, version: '9.1.0' }))).toContain('9.1.0');
+    expect(error(fileOf({ format: 4, version: '9.1.0' }))).toContain('9.1.0');
   });
 });
 
@@ -110,6 +110,71 @@ it('takes a file from before the countdowns', () => {
     { title: 'Technical interview', date: '2027-01-14' },
   ]);
   expect(read.planner).toMatchObject({ priorities: {}, notes: {} });
+});
+
+describe('sets', () => {
+  const workout = {
+    id: 'own',
+    date: '2026-12-20',
+    name: 'Legs',
+    done: true,
+    minutes: 40,
+  };
+  const read = (format: number, items: unknown) =>
+    backup.readBackup(
+      fileOf({
+        format,
+        planner: { ...plan, workouts: [{ ...workout, items }] },
+      }),
+    );
+  const old = [{ exercise: 'Squats', sets: [10, null] }];
+
+  it('of the first two formats are converted and stay so in the third', () => {
+    for (const format of [1, 2]) {
+      const first = read(format, old);
+      expect(first.planner.workouts).toEqual([
+        {
+          ...workout,
+          items: [
+            {
+              id: 'own-0',
+              exercise: 'Squats',
+              sets: [
+                { id: 'own-0-0', reps: 10, loadKg: null, completed: true },
+                { id: 'own-0-1', reps: null, loadKg: null, completed: false },
+              ],
+            },
+          ],
+        },
+      ]);
+      const again = backup.readBackup(JSON.stringify(first));
+      expect(again.format).toBe(3);
+      expect(again.planner).toEqual(first.planner);
+    }
+  });
+
+  it('that are damaged stop the restore', () => {
+    const set = { id: 's', reps: 8, loadKg: 42.5, completed: true };
+    const item = { id: 'i', exercise: 'Squats', sets: [set] };
+    expect(read(3, [item]).planner.workouts[0]?.items).toEqual([item]);
+    const wrong = [
+      old,
+      [item, item],
+      [{ ...item, sets: [set, set] }],
+      ...[
+        { reps: 8.5 },
+        { reps: '8' },
+        { reps: null },
+        { reps: 0 },
+        { loadKg: -5 },
+        { loadKg: undefined },
+        { completed: undefined },
+        { id: '' },
+      ].map((part) => [{ ...item, sets: [{ ...set, ...part }] }]),
+    ];
+    for (const items of wrong)
+      expect(() => read(3, items)).toThrow('Workout 1 (Legs) has a wrong');
+  });
 });
 
 it('takes a file from before the events, but not a damaged one', () => {

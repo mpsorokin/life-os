@@ -1,8 +1,9 @@
 // Workouts and weight
 import { addDays, isSame, upsert, weekOf } from '@/shared/lib/index.ts';
 import { bestSet, openResults } from './results.ts';
+import { doneItems, newItem } from './sets.ts';
 import { setStep } from './skills.ts';
-import type { Exercise, Planner, Workout } from '../types.ts';
+import type { Planner, Workout } from '../types.ts';
 import { saveTask, setMark, tasksOn } from '../planner.ts';
 
 const GYM_HABIT = 'gym';
@@ -33,12 +34,6 @@ export const currentWorkout = (planner: Planner, today: string) =>
   draftsOf(planner)[0] ?? pastWorkouts(planner).find((w) => w.date === today);
 
 export const workoutTitle = ({ name }: Workout) => name.trim() || 'Workout';
-
-// Only what was done: no empty sets and no exercises without a set
-export const doneItems = ({ items }: Workout): Exercise[] =>
-  items
-    .map((item) => ({ ...item, sets: item.sets.filter((reps) => reps) }))
-    .filter((item) => item.sets.length > 0);
 
 /* The journal */
 
@@ -76,7 +71,7 @@ export const previousOf = (
     .flatMap((w) => w.items)
     .find((item) => item.exercise === exercise);
 
-// A new workout copies the last one's exercises with empty reps.
+// A new workout copies the last one's exercises with empty sets.
 export const newWorkout = (
   planner: Planner,
   id: string,
@@ -86,10 +81,9 @@ export const newWorkout = (
   date,
   name: 'Workout',
   done: false,
-  items: (pastWorkouts(planner)[0]?.items ?? []).map(({ exercise }) => ({
-    exercise,
-    sets: [null, null, null],
-  })),
+  items: (pastWorkouts(planner)[0]?.items ?? []).map(({ exercise }, i) =>
+    newItem(`${id}-${i}`, exercise),
+  ),
 });
 
 export const saveWorkout = (planner: Planner, workout: Workout): Planner => ({
@@ -122,18 +116,20 @@ export const changeDraft = (
 
 // Corrects a finished workout. It was finished once, so the habit, the steps and
 // the tasks stay as they are. `before` is what the correction was made from: if
-// something else is stored by now, nothing changes.
+// something else is stored by now, nothing changes. Without a set that was done it
+// would be no workout.
 export function correctWorkout(
   planner: Planner,
   before: Workout | undefined,
   workout: Workout,
 ): Planner {
   const stored = planner.workouts.find(({ id }) => id === workout.id);
-  if (!isSame(stored, before)) return planner;
+  const items = doneItems(workout);
+  if (!isSame(stored, before) || items.length === 0) return planner;
   return saveWorkout(planner, {
     ...workout,
     name: workoutTitle(workout),
-    items: doneItems(workout),
+    items,
   });
 }
 
@@ -143,11 +139,13 @@ export const removeWorkout = (planner: Planner, id: string): Planner => ({
 });
 
 // Finishing a workout marks the gym habit and closes skill steps
-// and the day's tasks. A task with a step is closed only by the result.
+// and the day's tasks. A task with a step is closed only by the result. Sets that
+// are not marked as done are left out, and with none that is nothing is finished.
 export function finishWorkout(planner: Planner, workout: Workout): Planner {
   if (planner.workouts.some((w) => w.id === workout.id && w.done))
     return planner;
   const items = doneItems(workout);
+  if (items.length === 0) return planner;
   const name = workoutTitle(workout);
   let next = saveWorkout(planner, { ...workout, name, items, done: true });
 

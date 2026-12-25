@@ -107,7 +107,7 @@
 }
 
 /* Workout */
-.sets input,
+.sets input:not([type]),
 .workout-name,
 .workout-minutes input,
 .exercise-new input {
@@ -161,14 +161,25 @@
   margin-top: 10px;
 }
 
-.exercises li {
+.exercises > li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.exercise-top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px 14px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
+}
+
+.exercise-top:has(.icon-button) {
+  flex-wrap: nowrap;
+}
+
+.exercise-top > div {
+  min-width: 0;
 }
 
 .exercises b,
@@ -179,32 +190,151 @@
   font-weight: 560;
 }
 
-.exercises span,
+.exercise-top span,
 .gym-drafts span,
 .gym-log span {
   color: var(--soft);
   font-size: calc(14.5px * var(--text));
 }
 
-.exercises p {
+.exercise-top p {
   font-size: calc(19px * var(--text));
   font-weight: 560;
 }
 
+/* A row for a set: its number, reps, weight, the mark and the cross. Last time is
+   under the fields, and beside them where the card is wide. */
 .sets {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
+  container-type: inline-size;
+  margin-top: 6px;
 }
 
-.sets input {
-  flex: none;
-  width: 56px;
+.sets ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.set {
+  display: grid;
+  grid-template-columns: 20px repeat(2, minmax(0, 1fr)) 44px 44px;
+  align-items: center;
+  gap: 2px 8px;
+  padding: 4px 0;
+}
+
+.set > * {
+  grid-row: 1;
+}
+
+.set-number,
+.set-last,
+.set-head {
+  color: var(--soft);
+  font-size: calc(14.5px * var(--text));
+}
+
+.set-number {
+  grid-column: 1;
+}
+
+.set-reps {
+  grid-column: 2;
+}
+
+.set-load {
+  grid-column: 3;
+}
+
+.set-head {
+  padding: 0;
+  text-align: center;
+}
+
+.set .check {
+  grid-column: 4;
+  margin: 0;
+}
+
+.set-remove {
+  grid-column: 5;
+}
+
+.set > .set-last {
+  grid-row: 2;
+  grid-column: 2 / -1;
+}
+
+.set > .set-hint {
+  grid-row: auto;
+  grid-column: 2 / -1;
+  color: var(--accent-ink, var(--accent));
+  font-size: calc(14.5px * var(--text));
+}
+
+@container (min-width: 480px) {
+  .set {
+    grid-template-columns: 20px minmax(0, 1fr) 84px 104px 44px 44px;
+  }
+
+  .set > .set-last {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .set-reps {
+    grid-column: 3;
+  }
+
+  .set-load {
+    grid-column: 4;
+  }
+
+  .set .check {
+    grid-column: 5;
+  }
+
+  .set-remove {
+    grid-column: 6;
+  }
+}
+
+.sets input:not([type]) {
+  width: 100%;
   padding: 0;
   font-size: calc(19px * var(--text));
   font-weight: 560;
   text-align: center;
+}
+
+.sets [data-done] input:not([type]) {
+  border-color: var(--c-ink);
+}
+
+.sets input[aria-invalid='true']:not([type]) {
+  border-color: var(--accent);
+}
+
+.workout-totals {
+  margin-top: 12px;
+  color: var(--soft);
+  font-size: calc(15px * var(--text));
+}
+
+.workout-ask {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border: 1.5px solid var(--field);
+  border-radius: calc(14px * var(--round));
+}
+
+.workout-ask li {
+  overflow-wrap: anywhere;
+  font-weight: 560;
+}
+
+.workout-ask .form-actions {
+  margin-top: 10px;
 }
 
 .sets input::placeholder {
@@ -212,7 +342,7 @@
   font-weight: 400;
 }
 
-.sets [data-up] {
+.sets input[data-up]:not([type]) {
   border-color: var(--note-hand);
   background: var(--day-c);
 }
@@ -223,7 +353,8 @@
   margin: 12px 0 16px;
 }
 
-.exercises + .form-actions {
+.exercises + .form-actions,
+div:has(> .exercises) + .form-actions {
   margin-top: 16px;
 }
 
@@ -281,8 +412,7 @@
   color: var(--accent-ink, var(--accent));
 }
 
-/* Correcting a finished workout. Fields in a dialog are as wide as it is, sets
-   are not. */
+/* Correcting a finished workout */
 .workout-editor {
   margin-top: 8px;
 }
@@ -291,12 +421,6 @@
   display: flex;
   gap: 8px;
   margin: 12px 0 16px;
-}
-
-.workout-editor .sets input:not([type]) {
-  width: 56px;
-  padding: 0;
-  font-size: calc(19px * var(--text));
 }
 
 .workout-conflict {
@@ -313,21 +437,5 @@
 @media (max-width: 1000px) {
   .gym-main {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 640px) {
-  .sets {
-    width: 100%;
-  }
-
-  .sets input {
-    flex: 1;
-    width: 0;
-    min-width: 44px;
-  }
-
-  .workout-editor .sets input:not([type]) {
-    width: 0;
   }
 }

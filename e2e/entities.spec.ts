@@ -3,6 +3,7 @@ import {
   expect,
   noSideScroll,
   NOW,
+  openSettings,
   putPlan,
   region,
   rows,
@@ -81,13 +82,14 @@ test('a new habit', async ({ page }) => {
 test('a workout and the weight', async ({ page }) => {
   await page.goto('/gym');
   await button(page, 'Start a workout').click();
-  await page.getByLabel('Pull-ups, set 1').fill('10');
+  await page.getByLabel('Pull-ups, set 1, reps').fill('10');
   await page.getByLabel('New exercise').fill('Plank');
   await page.keyboard.press('Enter');
-  await page.getByLabel('Plank, set 1').fill('60');
+  await page.getByLabel('Plank, set 1, reps').fill('60');
   await page.reload();
-  await expect(page.getByLabel('Pull-ups, set 1')).toHaveValue('10');
+  await expect(page.getByLabel('Pull-ups, set 1, reps')).toHaveValue('10');
   await button(page, 'Finish the workout').click();
+  await button(page, 'Mark as done and finish').click();
   await expect(page.getByRole('status')).toContainText(
     'Workout recorded. Ready to start: Weighted pull-ups',
   );
@@ -137,12 +139,13 @@ test('a workout is resumed after a reload and finished once', async ({
   await expect(region(page, 'New workout')).toBeFocused();
   await page.getByLabel('New exercise').fill('Pull-ups');
   await page.keyboard.press('Enter');
-  await page.getByLabel('Pull-ups, set 1').fill('5');
+  await page.getByLabel('Pull-ups, set 1, reps').fill('5');
   await page.getByLabel('Name of the workout').fill('Back');
   await page.goto('/');
   await page.goto('/gym');
-  await expect(page.getByLabel('Pull-ups, set 1')).toHaveValue('5');
+  await expect(page.getByLabel('Pull-ups, set 1, reps')).toHaveValue('5');
   await button(page, 'Finish the workout').click();
+  await button(page, 'Mark as done and finish').click();
   await expect(
     page.getByRole('heading', { name: 'Back, Thu, 24 December' }),
   ).toBeVisible();
@@ -151,7 +154,7 @@ test('a workout is resumed after a reload and finished once', async ({
   await expect(rows).toHaveText(['BackThu, 24 December. 1 exercise, 1 set']);
 
   await button(page, 'New workout').click();
-  await expect(page.getByLabel('Pull-ups, set 1')).toHaveValue('');
+  await expect(page.getByLabel('Pull-ups, set 1, reps')).toHaveValue('');
   await expect(rows).toHaveCount(1);
 });
 
@@ -175,7 +178,7 @@ test('a past workout is corrected beside an unfinished one', async ({
   const dialog = page.getByRole('dialog');
   await button(page, 'Edit').click();
   await dialog.getByLabel('Name', { exact: true }).fill('Wrong');
-  await dialog.getByLabel('Dips, set 1').fill('99');
+  await dialog.getByLabel('Dips, set 1, reps').fill('99');
   await button(page, 'Cancel').click();
   await expect(dialog).toHaveCount(0);
   // Safari does not focus a pressed button, so there is nothing to return to.
@@ -190,7 +193,7 @@ test('a past workout is corrected beside an unfinished one', async ({
   await button(page, 'Edit').click();
   await expect(dialog.getByLabel('Name', { exact: true })).toHaveValue('Old');
   await dialog.getByLabel('Name', { exact: true }).fill('Arms');
-  await dialog.getByLabel('Dips, set 2').fill('9');
+  await dialog.getByLabel('Dips, set 2, reps').fill('9');
   expect(await noSideScroll(page)).toBe(true);
   await button(page, 'Save').click();
   await expect(region(page, 'Workout')).toContainText('Arms, Thu, 10 December');
@@ -261,6 +264,159 @@ test('a correction does not write over another tab', async ({
   await button(page, 'Save').click();
   await expect(region(page, 'Workout')).toContainText('Mine');
   await other.close();
+});
+
+const mark = (page: Page, set: string) =>
+  page.getByRole('checkbox', { name: `${set}, done`, exact: true });
+
+test('sets with weights, without them and not done', async ({ page }) => {
+  await seedWorkouts(page, [
+    workout('Before', '2026-12-20', {
+      items: [{ exercise: 'Bench press', sets: [8, 7] }],
+    }),
+  ]);
+  await button(page, 'Start a workout').click();
+  const card = region(page, 'New workout');
+  await expect(card).toContainText('Last time 8');
+  await expect(card).not.toContainText('Volume');
+  // Last time is a hint and no result.
+  await expect(mark(page, 'Bench press, set 1')).toBeDisabled();
+  await expect(button(page, 'Finish the workout')).toBeDisabled();
+
+  const reps = (set: number) =>
+    page.getByLabel(`Bench press, set ${set}, reps`);
+  const load = (set: number) =>
+    page.getByLabel(`Bench press, set ${set}, weight, kg`);
+  await reps(1).fill('8');
+  await load(1).pressSequentially('42,');
+  await expect(load(1)).toHaveValue('42,');
+  await load(1).pressSequentially('5');
+  await load(1).blur();
+  await expect(load(1)).toHaveValue('42.5');
+  await reps(2).fill('5');
+  await reps(3).fill('6');
+  await load(3).fill('45');
+  await mark(page, 'Bench press, set 1').click();
+  await mark(page, 'Bench press, set 3').click();
+  await expect(card).toContainText('Volume 610 kg in 2 sets.');
+
+  // Other reps keep the mark, and so does a field that was empty on the way.
+  await reps(3).fill('');
+  await reps(3).fill('6');
+  await expect(mark(page, 'Bench press, set 3')).toBeChecked();
+  // One that was taken away does not come back with them.
+  await mark(page, 'Bench press, set 3').click();
+  await reps(3).fill('7');
+  await reps(3).fill('6');
+  await expect(mark(page, 'Bench press, set 3')).not.toBeChecked();
+  await mark(page, 'Bench press, set 3').click();
+
+  // The middle row goes, and comes back with Undo.
+  await button(page, 'Remove: Bench press, set 2').click();
+  await expect(load(2)).toHaveValue('45');
+  await expect(button(page, 'Remove: Bench press, set 2')).toBeFocused();
+  await button(page, 'Undo').click();
+  await expect(reps(2)).toHaveValue('5');
+
+  await page.getByLabel('New exercise').fill('Pull-ups');
+  await page.keyboard.press('Enter');
+  await page.getByLabel('Pull-ups, set 1, reps').fill('10');
+  await mark(page, 'Pull-ups, set 1').click();
+  await expect(card).toContainText(
+    'Volume 610 kg in 2 sets. 10 reps without a weight.',
+  );
+  expect(await noSideScroll(page)).toBe(true);
+
+  // A text that is no number is not left out in silence.
+  await load(2).fill('-5');
+  await button(page, 'Finish the workout').click();
+  await expect(load(2)).toBeFocused();
+  await expect(card.getByRole('alert')).toContainText('number like 42.5');
+  await load(2).fill('0');
+  await reps(2).fill('5,5');
+  await reps(2).blur();
+  await expect(card.getByRole('alert')).toContainText('whole number');
+  await reps(2).fill('5');
+
+  await button(page, 'Finish the workout').click();
+  const ask = page.getByRole('group', { name: 'Sets that are not done' });
+  await expect(ask).toBeFocused();
+  await expect(ask).toContainText('Bench press, set 2: 5 × 0 kg');
+  await expect(ask).toContainText('2 sets without reps will be removed');
+  await button(page, 'Back to the sets').click();
+  await expect(button(page, 'Finish the workout')).toBeFocused();
+  await button(page, 'Finish the workout').click();
+  await button(page, 'Finish without them').click();
+
+  const done = region(page, 'Workout');
+  await expect(done).toContainText('8 × 42.5 kg / 6 × 45 kg');
+  await expect(done).toContainText('Volume 610 kg in 2 sets. 10 reps');
+  await expect(page.getByRole('status')).toContainText('Weighted pull-ups');
+  await expect
+    .poll(async () => (await storedWorkouts(page)).at(-1)?.items)
+    .toMatchObject([
+      {
+        exercise: 'Bench press',
+        sets: [
+          { reps: 8, loadKg: 42.5, completed: true },
+          { reps: 6, loadKg: 45, completed: true },
+        ],
+      },
+      { exercise: 'Pull-ups', sets: [{ reps: 10, loadKg: null }] },
+    ]);
+});
+
+test('other units change what is shown and not what is stored', async ({
+  page,
+}) => {
+  const choose = async (units: string) => {
+    await openSettings(page, 'My profile');
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: units, exact: true })
+      .click();
+    await button(page, 'Save').click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  };
+  const set = { id: 's', reps: 8, loadKg: 42.5, completed: true };
+  await seedWorkouts(page, [
+    workout('Draft', '2026-12-24', {
+      done: false,
+      items: [{ id: 'i', exercise: 'Bench press', sets: [set] }],
+    }),
+  ]);
+  const before = await storedPlan(page);
+  await choose('Pounds');
+  const load = page.getByLabel('Bench press, set 1, weight, lb');
+  await expect(load).toHaveValue('93.7');
+  await load.focus();
+  await load.blur();
+  await choose('Kilograms');
+  await expect(page.getByLabel('Bench press, set 1, weight, kg')).toHaveValue(
+    '42.5',
+  );
+  expect(await storedPlan(page)).toBe(before);
+
+  await choose('Pounds');
+  await load.fill('45,25');
+  await load.blur();
+  await expect(load).toHaveValue('45.25');
+  await page.reload();
+  await expect(load).toHaveValue('45.25');
+});
+
+test('a correction asks about a set without a mark', async ({ page }) => {
+  await seedWorkouts(page, [workout('Legs', '2026-12-10')]);
+  await page.getByRole('link', { name: /^Legs/ }).click();
+  await button(page, 'Edit').click();
+  const dialog = page.getByRole('dialog');
+  await button(page, 'Dips: add a set').click();
+  await dialog.getByLabel('Dips, set 3, reps').fill('6');
+  await button(page, 'Save').click();
+  await expect(dialog).toContainText('Dips, set 3: 6');
+  await button(page, 'Mark as done and save').click();
+  await expect(dialog).toHaveCount(0);
+  await expect(region(page, 'Workout')).toContainText('8 / 7 / 6');
 });
 
 test('a tree, a skill and a step', async ({ page }) => {

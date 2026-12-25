@@ -1,0 +1,99 @@
+import { expect, it } from 'vitest';
+import { examplePlanner } from '../data/example.ts';
+import { applyRows, isNothing, rowsBetween } from '../data/rows.ts';
+import {
+  canFinish,
+  editSet,
+  emptySet,
+  isAhead,
+  itemOf,
+  markFilled,
+  openSets,
+  totalsOf,
+} from './sets.ts';
+import type { Workout, WorkoutItem, WorkoutSet } from '../types.ts';
+
+const set = (reps: number | null, loadKg: number | null, completed = true) => ({
+  id: `${reps}-${loadKg}`,
+  reps,
+  loadKg,
+  completed,
+});
+const item = (exercise: string, ...sets: WorkoutSet[]): WorkoutItem => ({
+  id: exercise,
+  exercise,
+  sets,
+});
+const workout = (...items: WorkoutItem[]): Workout => ({
+  id: 'own-w',
+  date: '2026-12-24',
+  name: 'Workout',
+  done: false,
+  items,
+});
+
+it('adds up only the sets that were done', () => {
+  const press = item('Bench press', set(8, 42.5), set(6, 45));
+  const pullUps = item('Pull-ups', set(10, null));
+  expect(totalsOf(workout(press))).toEqual({
+    volumeKg: 610,
+    weighed: 2,
+    otherReps: 0,
+  });
+  const totals = { volumeKg: 610, weighed: 2, otherReps: 10 };
+  expect(totalsOf(workout(press, pullUps))).toEqual(totals);
+  const open = item('Dips', set(8, 100, false), set(9, null, false));
+  expect(totalsOf(workout(press, pullUps, open))).toEqual(totals);
+  // Zero is a known weight
+  expect(totalsOf(workout(item('Dips', set(8, 0))))).toEqual({
+    volumeKg: 0,
+    weighed: 1,
+    otherReps: 0,
+  });
+});
+
+it('does not keep a mark without reps', () => {
+  const done = set(8, 42.5);
+  expect(editSet(done, { reps: null }).completed).toBe(false);
+  expect(editSet(done, { reps: 9 })).toEqual({ ...done, reps: 9 });
+  expect(editSet(done, { loadKg: null }).completed).toBe(true);
+  expect(editSet(emptySet('s'), { completed: true }).completed).toBe(false);
+});
+
+it('tells filled sets from empty ones before finishing', () => {
+  const mixed = workout(
+    item('Dips', set(8, null), set(7, null, false), emptySet('s')),
+  );
+  const { filled, empty } = openSets(mixed);
+  expect(filled.map(({ number }) => number)).toEqual([2]);
+  expect(empty.map(({ number }) => number)).toEqual([3]);
+  expect(openSets(markFilled(mixed)).filled).toEqual([]);
+  expect(canFinish(mixed)).toBe(true);
+  expect(canFinish(workout(item('Dips', set(8, null, false))))).toBe(true);
+  expect(canFinish(workout(item('Dips', set(null, 40, false))))).toBe(false);
+});
+
+it('is ahead with more reps or with more weight', () => {
+  const previous = item('Bench press', set(8, 42.5), set(20, 20));
+  expect(isAhead(set(9, 42.5), previous)).toBe(true);
+  expect(isAhead(set(6, 45), previous)).toBe(true);
+  expect(isAhead(set(8, 42.5), previous)).toBe(false);
+  expect(isAhead(set(15, 20), previous)).toBe(false);
+  expect(isAhead(set(5, null), itemOf('p', 'Pull-ups', [4, 5]))).toBe(false);
+  expect(isAhead(set(6, null), itemOf('p', 'Pull-ups', [4, 5]))).toBe(true);
+});
+
+it('travels between tabs inside its workout', () => {
+  const before = {
+    ...examplePlanner('2026-12-24'),
+    workouts: [workout(item('Dips', set(8, 5), set(7, null)))],
+  };
+  const after = {
+    ...before,
+    workouts: [workout(item('Dips', set(8, 7.5)))],
+  };
+  const changes = rowsBetween(before, after);
+  const next = applyRows(before, changes);
+  expect(next.workouts).toEqual(after.workouts);
+  expect(isNothing(rowsBetween(next, applyRows(next, changes)))).toBe(true);
+});

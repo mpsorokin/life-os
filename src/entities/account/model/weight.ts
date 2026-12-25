@@ -1,7 +1,7 @@
 // Weight is stored in kilograms whatever the units on the screen are.
 import type { WeightUnit } from './profile.ts';
 
-const KG_IN = { kg: 1, lb: 0.45359237 };
+export const KG_IN = { kg: 1, lb: 0.45359237 };
 
 export const formatWeight = (kg: number, units: WeightUnit = 'kg') =>
   (kg / KG_IN[units]).toFixed(1);

@@ -18,6 +18,7 @@ import {
 import { findSkill } from './skills.ts';
 import { eventsBetween } from '../data/history.ts';
 import type { Workout } from '../types.ts';
+import { itemOf, markFilled } from './sets.ts';
 
 const TODAY = '2026-12-24';
 const planner = examplePlanner(TODAY);
@@ -27,7 +28,7 @@ const workout = (id: string, date: string, more: Partial<Workout> = {}) => ({
   date,
   name: 'Workout',
   done: true,
-  items: [{ exercise: 'Dips', sets: [8] }],
+  items: [itemOf('Dips', 'Dips', [8])],
   ...more,
 });
 const withWorkouts = (...workouts: Workout[]) => ({ ...planner, workouts });
@@ -38,22 +39,24 @@ it('a new workout takes the exercises of the last one without reps', () => {
   expect(workout.items.map((i) => i.exercise)).toEqual(
     pastWorkouts(planner)[0]?.items.map((i) => i.exercise),
   );
-  expect(workout.items.flatMap((i) => i.sets).every((s) => s === null)).toBe(
-    true,
-  );
+  const sets = workout.items.flatMap((i) => i.sets);
+  expect(sets).not.toHaveLength(0);
+  for (const set of sets)
+    expect(set).toMatchObject({ reps: null, loadKg: null, completed: false });
+  expect(new Set(sets.map(({ id }) => id)).size).toBe(sets.length);
 });
 
 it('a finished one marks the habit, the skill step and the linked task', () => {
   const next = finishWorkout(planner, {
     ...newWorkout(planner, 'w', TODAY),
     items: [
-      { exercise: 'Pull-ups', sets: [10, null, 8] },
-      { exercise: 'Dips', sets: [null, null, null] },
+      itemOf('Pull-ups', 'Pull-ups', [10, null, 8]),
+      itemOf('Dips', 'Dips', [null, null, null]),
     ],
   });
   expect(next.workouts.find((w) => w.id === 'w')).toMatchObject({
     done: true,
-    items: [{ exercise: 'Pull-ups', sets: [10, 8] }],
+    items: [{ exercise: 'Pull-ups', sets: [{ reps: 10 }, { reps: 8 }] }],
   });
   expect(next.marks[TODAY]?.gym).toBe(1);
   expect(findSkill(next, 'pullups')?.steps.every((s) => s.done)).toBe(true);
@@ -63,7 +66,7 @@ it('a finished one marks the habit, the skill step and the linked task', () => {
 it('a task with a goal stays open without the result', () => {
   const next = finishWorkout(planner, {
     ...newWorkout(planner, 'w', TODAY),
-    items: [{ exercise: 'Pull-ups', sets: [6] }],
+    items: [itemOf('Pull-ups', 'Pull-ups', [6])],
   });
   expect(next.tasks.find((t) => t.id === 'd')?.done).toBe(false);
 });
@@ -129,15 +132,21 @@ it('corrects a finished workout without finishing it again', () => {
     ...before,
     name: ' Legs ',
     items: [
-      { exercise: 'Pull-ups', sets: [null, 10] },
-      { exercise: 'Dips', sets: [null] },
+      itemOf('Pull-ups', 'Pull-ups', [null, 10]),
+      itemOf('Dips', 'Dips', [null]),
     ],
   });
   expect(next.workouts).toEqual([
     {
       ...before,
       name: 'Legs',
-      items: [{ exercise: 'Pull-ups', sets: [10] }],
+      items: [
+        {
+          id: 'Pull-ups',
+          exercise: 'Pull-ups',
+          sets: [{ id: 'Pull-ups-1', reps: 10, loadKg: null, completed: true }],
+        },
+      ],
     },
   ]);
   expect({ ...next, workouts: [] }).toEqual({ ...plan, workouts: [] });
@@ -159,12 +168,12 @@ it('looks through the journal by name, exercise and period', () => {
   const plan = withWorkouts(
     workout('legs', '2026-12-01', {
       name: 'Legs',
-      items: [{ exercise: 'Squats', sets: [20] }],
+      items: [itemOf('Squats', 'Squats', [20])],
     }),
     workout('first', '2026-12-10', { name: 'Upper body' }),
     workout('second', '2026-12-10', {
       name: 'Upper body',
-      items: [{ exercise: 'dips', sets: [9] }],
+      items: [itemOf('dips', 'dips', [9])],
     }),
     workout('draft', TODAY, { name: 'Legs', done: false }),
   );
@@ -177,4 +186,20 @@ it('looks through the journal by name, exercise and period', () => {
   expect(find({ from: '2026-12-10' })).toEqual(['second', 'first']);
   expect(find({ from: '2026-12-02', name: 'legs' })).toEqual([]);
   expect(pastExercises(plan)).toEqual(['dips', 'Squats']);
+});
+
+it('finishes nothing without a set that was done', () => {
+  const [item] = [itemOf('Dips', 'Dips', [15])];
+  const draft = workout('w', TODAY, {
+    done: false,
+    items: [
+      { ...item, sets: item.sets.map((s) => ({ ...s, completed: false })) },
+    ],
+  });
+  const plan = withWorkouts(draft);
+  expect(finishWorkout(plan, draft)).toBe(plan);
+  expect(finishWorkout(plan, markFilled(draft)).workouts[0]?.done).toBe(true);
+  const done = workout('w', TODAY);
+  const finished = withWorkouts(done);
+  expect(correctWorkout(finished, done, { ...done, items: [] })).toBe(finished);
 });

@@ -59,6 +59,14 @@
   stroke-width: 3.5;
 }
 
+.check:disabled {
+  opacity: 0.45;
+}
+
+.check:disabled:hover span {
+  border-color: var(--ring);
+}
+
 input[type='date'] {
   height: 44px;
   padding: 0 12px;

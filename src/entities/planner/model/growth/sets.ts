@@ -1,0 +1,110 @@
+// The sets of a workout. What counts as done is decided only here (doneSets).
+import type { Workout, WorkoutItem, WorkoutSet } from '../types.ts';
+
+export const doneSets = (item: WorkoutItem | undefined): WorkoutSet[] =>
+  item?.sets.filter(({ completed }) => completed) ?? [];
+
+// Reps are enough, a weight is not needed.
+export const isFilled = ({ reps }: WorkoutSet) =>
+  Number.isInteger(reps) && Number(reps) >= 1;
+
+export const emptySet = (id: string): WorkoutSet => ({
+  id,
+  reps: null,
+  loadKg: null,
+  completed: false,
+});
+
+// Sets of one weight. The ids are those that a workout stored before the weights
+// gets (migrate.ts).
+export const itemOf = (
+  id: string,
+  exercise: string,
+  reps: (number | null)[],
+  loadKg: number | null = null,
+): WorkoutItem => ({
+  id,
+  exercise,
+  sets: reps.map((n, i) => ({
+    id: `${id}-${i}`,
+    reps: n,
+    loadKg,
+    completed: n !== null,
+  })),
+});
+
+export const newItem = (id: string, exercise: string) =>
+  itemOf(id, exercise, [null, null, null]);
+
+// A set without reps cannot stay done.
+export function editSet(
+  set: WorkoutSet,
+  patch: Partial<Omit<WorkoutSet, 'id'>>,
+): WorkoutSet {
+  const next = { ...set, ...patch };
+  return { ...next, completed: next.completed && isFilled(next) };
+}
+
+// Only what was done: no other sets and no exercises without a set
+export const doneItems = ({ items }: Workout): WorkoutItem[] =>
+  items
+    .map((item) => ({ ...item, sets: doneSets(item) }))
+    .filter(({ sets }) => sets.length > 0);
+
+export const markFilled = (workout: Workout): Workout => ({
+  ...workout,
+  items: workout.items.map((item) => ({
+    ...item,
+    sets: item.sets.map((set) =>
+      isFilled(set) ? editSet(set, { completed: true }) : set,
+    ),
+  })),
+});
+
+// Something was done, or will be once it is marked
+export const canFinish = (workout: Workout) =>
+  doneItems(markFilled(workout)).length > 0;
+
+export interface OpenSet {
+  exercise: string;
+  number: number; // its place among the sets, from 1
+  set: WorkoutSet;
+}
+
+// What finishing would leave out: sets with reps but no mark, and empty ones
+export function openSets({ items }: Workout) {
+  const open = items.flatMap(({ exercise, sets }) =>
+    sets.flatMap((set, i): OpenSet[] =>
+      set.completed ? [] : [{ exercise, number: i + 1, set }],
+    ),
+  );
+  return {
+    filled: open.filter(({ set }) => isFilled(set)),
+    empty: open.filter(({ set }) => !isFilled(set)),
+  };
+}
+
+export interface Totals {
+  volumeKg: number; // reps × weight, only of the sets with a known weight
+  weighed: number; // how many sets that is
+  otherReps: number; // reps of the sets without a weight
+}
+
+export function totalsOf(workout: Workout): Totals {
+  const totals = { volumeKg: 0, weighed: 0, otherReps: 0 };
+  for (const { reps, loadKg } of doneItems(workout).flatMap((i) => i.sets))
+    if (loadKg === null) totals.otherReps += reps ?? 0;
+    else {
+      totals.volumeKg += (reps ?? 0) * loadKg;
+      totals.weighed++;
+    }
+  return { ...totals, volumeKg: Math.round(totals.volumeKg * 100) / 100 };
+}
+
+// Whether no set of last time had as much weight and as many reps
+export const isAhead = (set: WorkoutSet, previous: WorkoutItem | undefined) =>
+  isFilled(set) &&
+  doneSets(previous).every(
+    ({ reps, loadKg }) =>
+      (reps ?? 0) < (set.reps ?? 0) || (loadKg ?? 0) < (set.loadKg ?? 0),
+  );

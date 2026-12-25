@@ -1,6 +1,7 @@
 // Results in the gym that close the steps of a skill, in the order of the steps.
+import { doneSets } from './sets.ts';
 import { findSkill } from './skills.ts';
-import type { Exercise, Planner } from '../types.ts';
+import type { Planner, WorkoutItem } from '../types.ts';
 
 // Names are compared in lower case.
 const GOALS = [
@@ -21,8 +22,9 @@ const GOALS = [
 const isOneOf = (names: string[], exercise: string) =>
   names.includes(exercise.trim().toLowerCase());
 
-export const bestSet = (item: Exercise | undefined) =>
-  Math.max(0, ...(item?.sets ?? []).map((reps) => reps ?? 0));
+// The most reps in a set, whatever the weight
+export const bestSet = (item: WorkoutItem | undefined) =>
+  Math.max(0, ...doneSets(item).map(({ reps }) => reps ?? 0));
 
 // Steps the exercise can still close, and the reps each of them takes
 export function openResults(planner: Planner, exercise: string) {

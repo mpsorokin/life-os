@@ -143,9 +143,19 @@ export interface Habit {
   remind?: string; // HH:MM on its days, while it is not done
 }
 
-export interface Exercise {
+export interface WorkoutSet {
+  id: string;
+  reps: number | null; // null: not filled in yet
+  // The weight as it was entered. The weight of the body or of a second dumbbell is
+  // not added. null: not written down, while 0 is an answer.
+  loadKg: number | null;
+  completed: boolean; // needs reps
+}
+
+export interface WorkoutItem {
+  id: string;
   exercise: string;
-  sets: (number | null)[]; // null: the set is not logged yet
+  sets: WorkoutSet[];
 }
 
 export interface Workout {
@@ -153,7 +163,7 @@ export interface Workout {
   date: string;
   name: string;
   done: boolean;
-  items: Exercise[];
+  items: WorkoutItem[];
   minutes?: number; // how long it took, not set: nobody measured it
 }
 

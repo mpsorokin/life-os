@@ -10,6 +10,7 @@ import { planOfPart } from './milestones.ts';
 import { countGoal, goalEntries, goalShare, percentOf } from './progress.ts';
 import { findSkill, loopOf, removeSkill } from './skills.ts';
 import type { Goal, Planner, Skill, TimeEntry } from '../types.ts';
+import { itemOf } from './sets.ts';
 
 const TODAY = '2026-12-24';
 const empty: Planner = {
@@ -289,7 +290,7 @@ describe('a workout and goals', () => {
     date: TODAY,
     name: '',
     done: false,
-    items: [{ exercise: 'Pull-ups', sets: [6] }],
+    items: [itemOf('Pull-ups', 'Pull-ups', [6])],
   };
   const done = (planner: Planner) =>
     planner.goals.map((other) => countGoal(planner, other).done);

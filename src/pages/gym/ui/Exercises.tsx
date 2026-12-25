@@ -1,29 +1,44 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { profileStore, type WeightUnit } from '@/entities/account/index.ts';
 import {
-  bestSet,
+  DIRECTIONS,
+  emptySet,
   goalFor,
+  newItem,
   previousOf,
-  type Exercise,
   type Planner,
   type Workout,
+  type WorkoutItem,
+  type WorkoutSet,
 } from '@/entities/planner/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
+import { uid, useFocusNext, useStoredValue } from '@/shared/lib/index.ts';
+import { color, Icon } from '@/shared/ui/index.ts';
+import { setsLabel, totalsLabel } from '../model/labels.ts';
+import SetRow from './SetRow.tsx';
 
-type Change = (items: Exercise[]) => Exercise[];
+// `removed` says what has gone, so that it can be brought back.
+export type ChangeItems = (
+  change: (items: WorkoutItem[]) => WorkoutItem[],
+  removed?: string,
+) => void;
 
 interface Props {
   planner: Planner;
   workout: Workout;
-  onChange?: (change: Change) => void; // without it the sets are only read
+  onChange?: ChangeItems; // without it the sets are only read
 }
 
 // The exercises of a workout with their sets, last time and the goal of the skill
 export default function Exercises({ planner, workout, onChange }: Props) {
-  const about = (item: Exercise) => {
-    const previous = previousOf(planner, workout, item.exercise);
+  const { units } = useStoredValue(profileStore);
+  const root = useRef<HTMLDivElement>(null);
+  const focusNext = useFocusNext(root);
+  const totals = totalsLabel(workout, units);
+  const about = (item: WorkoutItem, previous: WorkoutItem | undefined) => {
     const goal = goalFor(planner, item.exercise);
     return [
-      previous ? `Last time ${previous.sets.join(', ')}` : 'First time',
+      !previous && 'First time',
+      previous && !onChange && `Last time ${setsLabel(previous, units)}`,
       goal && `Skill goal: ${goal}`,
     ]
       .filter(Boolean)
@@ -31,90 +46,128 @@ export default function Exercises({ planner, workout, onChange }: Props) {
   };
 
   return (
-    <>
+    <div ref={root}>
       <ul className="exercises">
-        {workout.items.map((item) => (
-          <li key={item.exercise}>
-            <div>
-              <b>{item.exercise}</b>
-              <span>{about(item)}</span>
-            </div>
-            {onChange ? (
-              <Sets
-                item={item}
-                previous={previousOf(planner, workout, item.exercise)}
-                onChange={onChange}
-              />
-            ) : (
-              <p>{item.sets.join(' / ')}</p>
-            )}
-          </li>
-        ))}
+        {workout.items.map((item, i) => {
+          const previous = previousOf(planner, workout, item.exercise);
+          return (
+            <li key={item.id}>
+              <div className="exercise-top">
+                <div>
+                  <b>{item.exercise}</b>
+                  <span>{about(item, previous)}</span>
+                </div>
+                {onChange ? (
+                  <button
+                    type="button"
+                    className="icon-button exercise-remove"
+                    aria-label={`Remove: ${item.exercise}`}
+                    onClick={() => {
+                      focusNext(
+                        `.exercises > li:nth-child(${i + 1}) .exercise-remove`,
+                        '.exercise-new input',
+                      );
+                      onChange(
+                        (items) => items.filter(({ id }) => id !== item.id),
+                        `${item.exercise} removed`,
+                      );
+                    }}
+                  >
+                    <Icon name="x" />
+                  </button>
+                ) : (
+                  <p>{setsLabel(item, units, ' / ')}</p>
+                )}
+              </div>
+              {onChange && (
+                <Sets
+                  item={item}
+                  previous={previous}
+                  units={units}
+                  onChange={onChange}
+                />
+              )}
+            </li>
+          );
+        })}
       </ul>
+      {totals && <p className="workout-totals">{totals}</p>}
       {onChange && <NewExercise onChange={onChange} />}
-    </>
+    </div>
   );
 }
 
 function Sets(props: {
-  item: Exercise;
-  previous: Exercise | undefined;
-  onChange: (change: Change) => void;
+  item: WorkoutItem;
+  previous: WorkoutItem | undefined;
+  units: WeightUnit;
+  onChange: ChangeItems;
 }) {
-  const { item, previous, onChange } = props;
-  const { exercise } = item;
-  const changeSets = (change: (sets: Exercise['sets']) => Exercise['sets']) =>
-    onChange((items) =>
-      items.map((other) =>
-        other.exercise === exercise
-          ? { ...other, sets: change(other.sets) }
-          : other,
-      ),
+  const { item, previous, units, onChange } = props;
+  const root = useRef<HTMLDivElement>(null);
+  const focusNext = useFocusNext(root);
+  const change = (
+    next: (sets: WorkoutSet[]) => WorkoutSet[],
+    removed?: string,
+  ) =>
+    onChange(
+      (items) =>
+        items.map((other) =>
+          other.id === item.id ? { ...other, sets: next(other.sets) } : other,
+        ),
+      removed,
     );
   return (
-    <div className="sets">
-      {item.sets.map((reps, i) => (
-        <input
-          // Sets differ only by their place in the list
-          key={i}
-          inputMode="numeric"
-          aria-label={`${exercise}, set ${i + 1}`}
-          value={reps ?? ''}
-          placeholder={String(previous?.sets[i] ?? '–')}
-          data-up={(reps ?? 0) > bestSet(previous) || undefined}
-          onChange={(event) => {
-            const digits = event.target.value.replace(/\D/g, '').slice(0, 3);
-            changeSets((sets) =>
-              sets.map((old, j) => (j === i ? Number(digits) || null : old)),
-            );
-          }}
-        />
-      ))}
+    <div ref={root} className="sets tinted" style={color(DIRECTIONS.gym.color)}>
+      {item.sets.length > 0 && (
+        <div className="set set-head" aria-hidden="true">
+          <span className="set-reps">Reps</span>
+          <span className="set-load">Weight, {units}</span>
+        </div>
+      )}
+      <ol>
+        {item.sets.map((set, i) => (
+          <SetRow
+            key={set.id}
+            exercise={item.exercise}
+            set={set}
+            number={i + 1}
+            previous={previous}
+            units={units}
+            onChange={(edit) =>
+              change((sets) =>
+                sets.map((other) =>
+                  other.id === set.id ? edit(other) : other,
+                ),
+              )
+            }
+            onRemove={() => {
+              focusNext(`.set:nth-child(${i + 1}) .set-remove`, '.add');
+              change(
+                (sets) => sets.filter(({ id }) => id !== set.id),
+                `${item.exercise}: set ${i + 1} removed`,
+              );
+            }}
+          />
+        ))}
+      </ol>
       <button
         type="button"
-        className="icon-button"
-        aria-label={`${exercise}: add a set`}
-        onClick={() => changeSets((sets) => [...sets, null])}
+        className="add"
+        aria-label={`${item.exercise}: add a set`}
+        onClick={() => {
+          const id = uid();
+          change((sets) => [...sets, emptySet(id)]);
+        }}
       >
         <Icon name="plus" />
-      </button>
-      <button
-        type="button"
-        className="icon-button"
-        aria-label={`Remove: ${exercise}`}
-        onClick={() =>
-          onChange((items) =>
-            items.filter((other) => other.exercise !== exercise),
-          )
-        }
-      >
-        <Icon name="x" />
+        Add a set
       </button>
     </div>
   );
 }
 
-function NewExercise({ onChange }: { onChange: (change: Change) => void }) {
+function NewExercise({ onChange }: { onChange: ChangeItems }) {
   const [name, setName] = useState('');
   return (
     <form
@@ -123,12 +176,13 @@ function NewExercise({ onChange }: { onChange: (change: Change) => void }) {
         event.preventDefault();
         const exercise = name.trim();
         if (!exercise) return;
+        const id = uid();
         onChange((items) =>
           items.some(
             (item) => item.exercise.toLowerCase() === exercise.toLowerCase(),
           )
             ? items
-            : [...items, { exercise, sets: [null, null, null] }],
+            : [...items, newItem(id, exercise)],
         );
         setName('');
       }}

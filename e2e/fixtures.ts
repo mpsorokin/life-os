@@ -70,12 +70,22 @@ export const rows = (page: Page, store: string) =>
     store,
   );
 
+// The plan without the format it is stored under. A text of another form stays.
+function planIn(text: string | undefined) {
+  try {
+    const { format, plan } = JSON.parse(text ?? '') as Record<string, unknown>;
+    return format === undefined ? text : JSON.stringify(plan);
+  } catch {
+    return text;
+  }
+}
+
 // The text of the stored plan, once the last change is there
 export const storedPlan = async (page: Page) => {
   await page.waitForFunction(() =>
     Object.keys(localStorage).every((key) => !key.startsWith('planner:late:')),
   );
-  return (await rows(page, 'plan'))[0] as string | undefined;
+  return planIn((await rows(page, 'plan'))[0] as string | undefined);
 };
 
 // No room in one store of the database until the page has `room`
@@ -90,7 +100,8 @@ export const fillUp = (page: Page, store = 'plan') =>
     };
   }, store);
 
-// Puts a text in its place, as if the app had left it there. Reload after it.
+// Puts a text in its place, as if the app had left it there. A plan alone is what
+// the versions before 0.25 stored. Reload after it.
 export const putPlan = (page: Page, text: string) =>
   page.evaluate(
     (value) =>

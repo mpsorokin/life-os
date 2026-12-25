@@ -3,6 +3,7 @@ import {
   cleanStart,
   doneTimes,
   examplePlanner,
+  itemOf,
   plannerError,
   type Goal,
   type Plan,
@@ -596,7 +597,7 @@ describe('lifestyle', () => {
       date,
       name: '',
       done: true,
-      items: [{ exercise: 'Dips', sets: [reps, null] }],
+      items: [itemOf('Dips', 'Dips', [reps, null])],
     });
     const workouts = [
       workout('a', '2027-01-12', 9),

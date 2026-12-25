@@ -13,9 +13,11 @@ import {
   currentPlanner,
   damagedPart,
   isHistory,
+  PLAN_FORMAT,
   PLAN_MARKS,
   PLANNER_KEY,
   plannerError,
+  planText,
   readHistory,
   readPlanner,
   runningEntry,
@@ -44,9 +46,8 @@ import {
 } from '@/shared/lib/index.ts';
 
 const APP = 'life-os';
-// Grows when an older app could no longer read the file.
-// 2: countdowns in place of the date of the interview.
-const FORMAT = 2;
+// Grows when an older app could no longer read the file: with the form of the plan
+const FORMAT = PLAN_FORMAT;
 
 export interface Backup {
   app: typeof APP;
@@ -132,7 +133,8 @@ function plannerFrom(raw: unknown, format: number): Planner {
     throw new Error(`The file is damaged. “${part}” is missing or damaged.`);
   let planner: Planner | null = null;
   try {
-    planner = readPlanner(raw);
+    // Without a format it is an older plan, whose sets are converted.
+    planner = readPlanner(format < 3 ? raw : { format, plan: raw });
   } catch {
     // Not even close to a planner: the same answer as below
   }
@@ -218,7 +220,7 @@ export function valuesOf(backup: Backup): Snapshot {
         JSON.stringify(backup.settings[part as keyof Draft]),
       ]),
     ),
-    [PLANNER_KEY]: JSON.stringify(backup.planner),
+    [PLANNER_KEY]: planText(backup.planner),
     ...(backup.reading && {
       [readingStore.key]: JSON.stringify(backup.reading),
     }),

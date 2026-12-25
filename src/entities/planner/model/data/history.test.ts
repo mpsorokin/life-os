@@ -14,6 +14,7 @@ import { removeTask, saveTask, toggleTask } from '../planner.ts';
 import { repeatTask } from '../tasks/repeats.ts';
 import { placeTask } from '../tasks/schedule.ts';
 import type { Planner, Task } from '../types.ts';
+import { itemOf } from '../growth/sets.ts';
 
 const TODAY = '2026-12-24';
 const TOMORROW = '2026-12-25';
@@ -120,7 +121,7 @@ describe('events of a change', () => {
       date: '2026-12-23',
       name: 'Workout',
       done: false,
-      items: [{ exercise: 'Dips', sets: [15] }],
+      items: [itemOf('Dips', 'Dips', [15])],
     };
     const events = eventsBetween(empty, finishWorkout(empty, workout));
     expect(events).toContainEqual({

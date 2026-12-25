@@ -57,7 +57,13 @@ const add = (tab: Tab, ...tasks: Task[]) =>
 const own = (planner: Planner | null) =>
   planner?.tasks.filter(({ id }) => id.startsWith('own-')).map((t) => t.title);
 const inPlace = () =>
-  own(JSON.parse(localStorage.getItem(KEY) ?? 'null') as Planner | null);
+  own(
+    (
+      JSON.parse(localStorage.getItem(KEY) ?? 'null') as {
+        plan: Planner;
+      } | null
+    )?.plan ?? null,
+  );
 const settled = () => new Promise((resolve) => setTimeout(resolve, 5));
 const tell = () =>
   window.dispatchEvent(new StorageEvent('storage', { key: KEY }));
@@ -163,6 +169,72 @@ it('does not write over a plan that it cannot read', async () => {
   await settled();
   expect(tab.planStore.problem()).toBe('unknown');
   expect(localStorage.getItem(KEY)).toBe('{"plan":[]}');
+});
+
+describe('a plan of version 0.24', () => {
+  const workout = (sets: unknown[]) => ({
+    id: 'own-w',
+    date: '2026-12-20',
+    name: 'Workout',
+    done: false,
+    items: [{ exercise: 'Dips', sets }],
+  });
+  const setsIn = (tab: Tab) =>
+    plan(tab)
+      .workouts.find(({ id }) => id === 'own-w')
+      ?.items[0]?.sets.map(({ id, reps, completed }) => [id, reps, completed]);
+  const old = async () => ({
+    ...plan(await openTab()),
+    workouts: [workout([10, null])],
+  });
+
+  it('is stored in the new form with the first change', async () => {
+    const text = JSON.stringify(await old());
+    localStorage.setItem(KEY, text);
+    const tab = await openTab();
+    const sets = [
+      ['own-w-0-0', 10, true],
+      ['own-w-0-1', null, false],
+    ];
+    expect(setsIn(tab)).toEqual(sets);
+    expect(localStorage.getItem(KEY)).toBe(text);
+    add(tab, task('a'));
+    await settled();
+    expect(JSON.parse(localStorage.getItem(KEY) ?? '')).toMatchObject({
+      format: 3,
+    });
+    expect(setsIn(await openTab())).toEqual(sets);
+  });
+
+  it('takes a change that a closed tab of that version has left', async () => {
+    localStorage.setItem(KEY, JSON.stringify(await old()));
+    const row = {
+      table: 'workouts',
+      key: ['own-w'],
+      value: workout([10, 9]),
+    };
+    localStorage.setItem(
+      'planner:late:x',
+      JSON.stringify({ upsert: [row], remove: [], order: {} }),
+    );
+    expect(setsIn(await openTab())).toEqual([
+      ['own-w-0-0', 10, true],
+      ['own-w-0-1', 9, true],
+    ]);
+  });
+});
+
+it('does not write over a format that comes later', async () => {
+  const tab = await openTab();
+  add(tab, task('a'));
+  await settled();
+  const later = JSON.stringify({ format: 4, plan: plan(tab) });
+  localStorage.setItem(KEY, later);
+  add(tab, task('b'));
+  await settled();
+  expect(tab.planStore.problem()).toBe('unknown');
+  expect(localStorage.getItem(KEY)).toBe(later);
+  expect((await openTab()).planStore.problem()).toBe('unknown');
 });
 
 it('says that the plan did not open if it was moved to the database', async () => {

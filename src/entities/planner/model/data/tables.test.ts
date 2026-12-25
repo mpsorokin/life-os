@@ -4,6 +4,7 @@ import { cleanStart, examplePlanner } from './example.ts';
 import { saveTask } from '../planner.ts';
 import { tasksTable, workoutsTable } from './tables.ts';
 import type { Task } from '../types.ts';
+import { itemOf } from '../growth/sets.ts';
 
 const TODAY = '2026-12-24';
 const task: Task = {
@@ -45,20 +46,42 @@ it('lists the tasks of the days and of the weeks', () => {
 });
 
 it('lists every set that was done', () => {
+  const dips = itemOf('dips', 'Dips', [8, null, 6]);
+  const press = itemOf('press', 'Bench press', [8, 5], 42.5);
+  const [first, second] = press.sets;
+  if (!first || !second) throw new Error('no sets');
+  const items = [
+    dips,
+    { ...press, sets: [{ ...first, loadKg: 0 }, second] },
+    {
+      ...itemOf('open', 'Squats', [5]),
+      sets: [{ ...first, completed: false }],
+    },
+  ];
   const workout = {
     id: 'w',
     date: TODAY,
     name: 'Upper body',
     done: true,
-    items: [{ exercise: 'Dips', sets: [8, null, 6] }],
+    items,
   };
   const table = workoutsTable(
     { ...planner, workouts: [workout, { ...workout, id: 'x', done: false }] },
     TODAY,
     TODAY,
   );
+  // The columns of before stand where they were.
+  expect(table[0]?.slice(0, 5)).toEqual([
+    'Date',
+    'Workout',
+    'Exercise',
+    'Set',
+    'Reps',
+  ]);
   expect(table.slice(1)).toEqual([
-    [TODAY, 'Upper body', 'Dips', 1, 8],
-    [TODAY, 'Upper body', 'Dips', 3, 6],
+    [TODAY, 'Upper body', 'Dips', 1, 8, null, 'w', 'dips-0'],
+    [TODAY, 'Upper body', 'Dips', 3, 6, null, 'w', 'dips-2'],
+    [TODAY, 'Upper body', 'Bench press', 1, 8, 0, 'w', 'press-0'],
+    [TODAY, 'Upper body', 'Bench press', 2, 5, 42.5, 'w', 'press-1'],
   ]);
 });

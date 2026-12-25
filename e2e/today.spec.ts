@@ -124,12 +124,12 @@ test('the gym card leads to the unfinished workout', async ({ page }) => {
   await button(page, 'Start a workout').click();
   await expect(page).toHaveURL(/workout=/);
   const address = page.url();
-  await page.getByLabel('Pull-ups, set 1').fill('5');
+  await page.getByLabel('Pull-ups, set 1, reps').fill('5');
   await page.goto('/');
   const card = region(page, 'Gym this week');
   await card.getByRole('link', { name: 'Continue the workout' }).click();
   await expect(page).toHaveURL(address);
-  await expect(page.getByLabel('Pull-ups, set 1')).toHaveValue('5');
+  await expect(page.getByLabel('Pull-ups, set 1, reps')).toHaveValue('5');
   await page.goBack();
   await expect(card).toBeVisible();
 });

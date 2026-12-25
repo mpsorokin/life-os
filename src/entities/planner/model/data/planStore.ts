@@ -23,7 +23,7 @@ import {
 } from '@/shared/lib/index.ts';
 import type { Planner } from '../types.ts';
 import { examplePlanner, isExampleId } from './example.ts';
-import { readPlanner } from './migrate.ts';
+import { planText, readPlanner, withSets } from './migrate.ts';
 import {
   applyRows,
   isNothing,
@@ -114,7 +114,12 @@ const isChanges = (raw: unknown): raw is RowChanges =>
 function changesIn(text: string | null): RowChanges | null {
   try {
     const raw: unknown = JSON.parse(text ?? 'null');
-    return isChanges(raw) ? raw : null;
+    if (!isChanges(raw)) return null;
+    // A tab with an older version may have left it.
+    const upsert = raw.upsert.map((row) =>
+      row.table === 'workouts' ? { ...row, value: withSets(row.value) } : row,
+    );
+    return { ...raw, upsert };
   } catch {
     return null;
   }
@@ -194,11 +199,11 @@ const decideOn =
   (stored) => {
     const changes = rowsBetween(shown(before.planner), shown(after));
     if (stored === before.text)
-      return { text: after && JSON.stringify(after), planner: after, changes };
+      return { text: after && planText(after), planner: after, changes };
     const now = readText(stored);
     if (now.problem) return null;
     const planner = applyRows(shown(now.planner), changes);
-    return { text: JSON.stringify(planner), planner, changes };
+    return { text: planText(planner), planner, changes };
   };
 
 async function writeChanges(): Promise<boolean> {
@@ -268,7 +273,7 @@ async function lookAgain(): Promise<void> {
   // A change made meanwhile compares by itself.
   if (writing || text === (theirs ?? seen).text) return;
   if (unsavedStore.get().includes(PLANNER_KEY)) {
-    const same = text === (current && JSON.stringify(current));
+    const same = text === (current && planText(current));
     if (same) {
       seen = { text, planner: current, problem: null };
       markSaved(PLANNER_KEY, true);
@@ -325,7 +330,7 @@ export const isPlanApart = () => place === 'database';
 addKnown({
   key: PLANNER_KEY,
   text: () =>
-    current === seen.planner ? seen.text : current && JSON.stringify(current),
+    current === seen.planner ? seen.text : current && planText(current),
   // Over the version of another tab only if the user has chosen this one
   write: async () => {
     const other = theirs;
@@ -414,7 +419,7 @@ async function followOld(old: string | null, found: Found): Promise<Found> {
         const there = readText(request.result ?? null);
         if (there.problem) return;
         const planner = applyRows(shown(there.planner), changes);
-        result.text = JSON.stringify(planner);
+        result.text = planText(planner);
         putPlan(store, result.text);
         enqueue(store, changes);
         store('copies').put(result.moved, MOVED);

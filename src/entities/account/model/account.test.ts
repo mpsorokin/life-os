@@ -9,6 +9,7 @@ import {
   readCalendar,
   shownDays,
 } from './calendar.ts';
+import { formatLoad, parseLoad } from './load.ts';
 import { DEFAULT_PROFILE, initialsOf, readProfile } from './profile.ts';
 import { formatWeight, parseWeight } from './weight.ts';
 
@@ -62,6 +63,29 @@ describe('weight', () => {
       expect(formatWeight(parseWeight(text, 'lb') ?? 0, 'lb')).toBe(text);
     }
     expect(parseWeight('176.4', 'lb')).toBe(80.01);
+  });
+});
+
+describe('the weight on a bar', () => {
+  it('is read with a comma, a dot or an unfinished comma', () => {
+    const read = { '42,5': 42.5, '42,': 42, ' 2.5 ': 2.5, '0': 0, ',5': 0.5 };
+    for (const [text, kg] of Object.entries(read))
+      expect(parseLoad(text)).toBe(kg);
+    expect(parseLoad('1.25')).toBe(1.25);
+    for (const text of ['', ',', '-5', '1e2', '4,2,5', 'abc', '1001'])
+      expect(parseLoad(text)).toBeNull();
+  });
+
+  it('comes back as typed in both units', () => {
+    for (const units of ['kg', 'lb'] as const)
+      for (let hundredths = 0; hundredths <= 100_000; hundredths += 5) {
+        const text = String(hundredths / 100);
+        const kg = parseLoad(text, units);
+        if (kg === null || formatLoad(kg, units) !== text)
+          expect(kg === null ? null : formatLoad(kg, units)).toBe(text);
+      }
+    expect(parseLoad('45', 'lb')).toBe(20.4117);
+    expect(formatLoad(42.5, 'lb')).toBe('93.7');
   });
 });
 

@@ -4,6 +4,7 @@ import { saveTask, toggleTask } from './planner.ts';
 import { repeatTask } from './tasks/repeats.ts';
 import { searchPlanner } from './search.ts';
 import type { Planner, Task } from './types.ts';
+import { itemOf } from './growth/sets.ts';
 
 const TODAY = '2026-12-24';
 const empty: Planner = {
@@ -146,7 +147,7 @@ it('finds an exercise once, in the last workout with it', () => {
     date,
     name: 'Workout',
     done: true,
-    items: [{ exercise, sets: [5] }],
+    items: [itemOf(exercise, exercise, [5])],
   });
   const planner = {
     ...empty,

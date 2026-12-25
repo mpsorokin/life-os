@@ -44,7 +44,7 @@ A task is planned for a day (with or without a time), for a whole week, or waits
 - **Inbox:** open tasks without a day or a week. Send each to today, this week, a chosen day or Someday, or choose several and look at the move before making it. The project, the step and the deadline stay. Tasks in Someday are not counted, but their deadlines still remind of themselves.
 - **Top three:** up to three results for a week, picked from tasks, the inbox and the steps of goals and roadmaps. A step without a task gets one. The share done is of what was picked: one of two is 50%. If a result moves to another week, it can be pinned there or give up its place.
 - **Time:** the play button on a task starts its timer. The task dialog lists when it was worked on. The focus timer can be given a task too, or takes the one whose timer is running.
-- **Workouts** may have a name and a length in minutes, which counts in Insights. An unfinished one is resumed from Gym or from its card on Today, and no second one starts beside it. The journal is searched by name, exercise and period. Correcting a finished workout changes the workout alone: the habit, the steps and the tasks it closed stay as they are.
+- **Workouts** may have a name and a length in minutes, which counts in Insights. A set has reps, a weight if there is one, and a mark that it is done: only marked sets count. The weight is what you enter, in the units of the profile; the weight of the body or of a second dumbbell is not added. Finishing first asks about sets that are filled in without a mark and about empty ones. The volume is reps × weight over the sets with a weight, other reps are counted apart. An unfinished one is resumed from Gym or from its card on Today, and no second one starts beside it. The journal is searched by name, exercise and period. Correcting a finished workout changes the workout alone: the habit, the steps and the tasks it closed stay as they are.
 
 ## Events and free time
 
@@ -114,7 +114,7 @@ If a task was changed after the choice, on another device or in another tab, it 
 - **Productivity:** tasks done, open and overdue, how often tasks were put off, deadlines kept and the days of the week.
 - **Time:** planned and actual time, focus, and the hours of the day.
 - **Goals:** what moved in the period and by month, goals with nothing for 14 days, and a rough date by the pace of the last 8 weeks.
-- **Lifestyle:** workouts, weight and habits, the last four weeks, and the best sets in reps.
+- **Lifestyle:** workouts, weight and habits, the last four weeks, and the best sets in reps, whatever the weight.
 
 Every number opens the entries it is made of and says how it is counted. "Not enough data" is not a zero: it means there is nothing to count from yet. Moves, moments of completion and earlier plans are known only since the history of changes began.
 
@@ -176,7 +176,7 @@ The avatar opens a menu with the dark theme, the profile and the settings. There
 
 - **Export all data** downloads one JSON file with the plan, the settings, the cards of Today, the picture and the history of changes. It is not encrypted and holds personal details and invoices.
 - **Restore from a file** checks the file, shows what there is now and what there will be, and replaces everything only after a confirmation. A damaged file or one from a newer version changes nothing. A timer that was running in the copy can be stopped at that moment or kept running. The planner that was here before is put aside and can be brought back.
-- **Tables** are CSV files of tasks and workouts for a period, only for reading.
+- **Tables** are CSV files of tasks and workouts for a period, only for reading. Weights in sets are in kilograms, and one that was not written down is empty.
 - **History:** from this version on the planner records when tasks were added, moved, done, reopened and removed, and when steps and workouts were finished. Nothing is recorded about the example. When a task was done before that is not known.
 - **Starting again:** remove only the example, reset only the appearance, or delete all local data.
 

@@ -68,6 +68,8 @@ The button next to the date is a small pale pill on the red card, never a second
 
 The open workout is on the left, the goal of the week and the journal on the right. On a phone they follow in that order. Another unfinished workout is a white card with Resume: above a past workout, where Resume is the filled button, and below an unfinished one, where Finish is. The journal has one line of name and one of numbers for a workout, and the open one has its name in the accent colour. A finished workout is corrected in a dialog, so nothing changes until Save.
 
+A set is one row: its number, last time in grey, reps, weight, a round mark and a cross. On a phone and in the dialog last time goes under the fields. Last time is also the pale hint in an empty field, never a value. A done set has a green outline, and reps are filled with green when last time had no set with as much weight and as many reps. What is wrong is said under the row in words. Before finishing, sets without a mark are listed in an outlined box in place of the button.
+
 ## Goals
 
 A goal takes its own colour for the heading, the bar and the checkboxes. Its page has the numbers and the buttons in one card across the top, then two columns, one from 1000px down: steps and skills first, then what is next. A section with nothing in it is not shown. The percentage is small, next to the bar. A milestone in the calendar has an outline and no fill, so that it is not taken for a task.

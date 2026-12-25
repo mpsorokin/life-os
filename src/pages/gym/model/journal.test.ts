@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { itemOf } from '@/entities/planner/index.ts';
 import { readJournal, ROWS, sizeLabel } from './journal.ts';
 
 const TODAY = '2026-12-24';
@@ -34,8 +35,8 @@ it('counts only the sets that were done', () => {
     name: 'Legs',
     done: false,
     items: [
-      { exercise: 'Squats', sets: [20, null, 15] },
-      { exercise: 'Plank', sets: [null] },
+      itemOf('Squats', 'Squats', [20, null, 15]),
+      itemOf('Plank', 'Plank', [null]),
     ],
   };
   expect(sizeLabel(workout)).toBe('2 exercises, 2 sets');

@@ -88,8 +88,8 @@ export interface ExerciseRow {
   before: number | null;
 }
 
-// The best set of the last four weeks and of the four before. Sets know only their
-// reps: weights are not recorded yet.
+// The best set of the last four weeks and of the four before, by reps alone,
+// whatever the weight was.
 export function bestSets(planner: Planner, to: string): ExerciseRow[] {
   const best = (range: Range) => {
     const sets = new Map<string, { exercise: string; reps: number }>();

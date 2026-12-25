@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { cleanStart, examplePlanner } from './example.ts';
-import { readPlanner } from './migrate.ts';
+import { plannerError } from './check.ts';
+import { PLAN_FORMAT, planText, readPlanner } from './migrate.ts';
+import { itemOf } from '../growth/sets.ts';
 import { findSkill } from '../growth/skills.ts';
 import type { Planner } from '../types.ts';
 
@@ -109,6 +111,102 @@ describe('the interview date of version 0.12', () => {
   });
 });
 
+describe('sets of version 0.24, which were only reps', () => {
+  const workout = (id: string, done: boolean, ...sets: unknown[][]) => ({
+    id,
+    date: '2026-12-20',
+    name: 'Workout',
+    done,
+    items: sets.map((reps) => ({ exercise: 'Dips', sets: reps })),
+  });
+  const old = {
+    ...planner,
+    workouts: [
+      { ...workout('done', true, [10, null, 8]), minutes: 40 },
+      workout('empty', false, [null, null], []),
+      workout('part', false, [5, null]),
+    ],
+  };
+  const set = (id: string, reps: number | null) => ({
+    id,
+    reps,
+    loadKg: null,
+    completed: reps !== null,
+  });
+
+  it('get ids, marks and no weight', () => {
+    const next = readPlanner(old);
+    expect(next?.workouts).toEqual([
+      {
+        ...{ id: 'done', date: '2026-12-20', name: 'Workout', done: true },
+        minutes: 40,
+        items: [
+          {
+            id: 'done-0',
+            exercise: 'Dips',
+            sets: [
+              set('done-0-0', 10),
+              set('done-0-1', null),
+              set('done-0-2', 8),
+            ],
+          },
+        ],
+      },
+      {
+        ...{ id: 'empty', date: '2026-12-20', name: 'Workout', done: false },
+        items: [
+          {
+            id: 'empty-0',
+            exercise: 'Dips',
+            sets: [set('empty-0-0', null), set('empty-0-1', null)],
+          },
+          { id: 'empty-1', exercise: 'Dips', sets: [] },
+        ],
+      },
+      {
+        ...{ id: 'part', date: '2026-12-20', name: 'Workout', done: false },
+        items: [
+          {
+            id: 'part-0',
+            exercise: 'Dips',
+            sets: [set('part-0-0', 5), set('part-0-1', null)],
+          },
+        ],
+      },
+    ]);
+    expect(next && plannerError(next)).toBeNull();
+  });
+
+  it('are converted the same way however often they are read', () => {
+    const once = readPlanner(old);
+    if (!once) throw new Error('not read');
+    expect(readPlanner(old)).toEqual(once);
+    expect(readPlanner(once)).toEqual(once);
+    expect(readPlanner(JSON.parse(planText(once)))).toEqual(once);
+  });
+
+  it('keep what is no number, and a file with it is refused', () => {
+    for (const bad of ['10', 8.5, true, -3]) {
+      const next = readPlanner({
+        ...old,
+        workouts: [workout('bad', true, [5, bad])],
+      });
+      expect(next?.workouts[0]?.items[0]?.sets[1]?.reps).toBe(bad);
+      expect(next && plannerError(next)).toContain('has a wrong “items”');
+    }
+  });
+});
+
+it('reads the plan only under the format it knows', () => {
+  const stored = JSON.parse(planText(planner)) as object;
+  expect(readPlanner(stored)).toEqual(JSON.parse(JSON.stringify(planner)));
+  for (const format of [PLAN_FORMAT + 1, 2, '3', null])
+    expect(readPlanner({ ...stored, format })).toBeNull();
+  // A tab of version 0.24 looks for these at the top, so it does not take the plan.
+  expect(stored).not.toHaveProperty('tasks');
+  expect(stored).not.toHaveProperty('workouts');
+});
+
 it('does not take a damaged part for an empty one', () => {
   expect(readPlanner({ ...planner, goals: {} })).toBeNull();
   expect(readPlanner({ ...planner, invoices: null })).toBeNull();
@@ -157,7 +255,7 @@ describe('data of version 0.6, with built-in texts in another language', () => {
         {
           ...workout,
           id: 'own',
-          items: [{ exercise: old('Pull-ups'), sets: [5] }],
+          items: [itemOf('i', old('Pull-ups'), [5])],
         },
       ],
       projects: [

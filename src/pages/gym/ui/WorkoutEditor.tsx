@@ -1,17 +1,21 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
-  bestSet,
+  canFinish,
   changePlanner,
   correctWorkout,
+  markFilled,
+  openSets,
   workoutTitle,
   type Planner,
   type Workout,
 } from '@/entities/planner/index.ts';
-import { isSame, shortDate } from '@/shared/lib/index.ts';
+import { isSame, shortDate, useFocusNext } from '@/shared/lib/index.ts';
 import { Dialog } from '@/shared/ui/index.ts';
 import { sizeLabel } from '../model/journal.ts';
+import { hasWrongField } from '../model/wrongField.ts';
 import Exercises from './Exercises.tsx';
 import MinutesField from './MinutesField.tsx';
+import OpenSets from './OpenSets.tsx';
 
 interface Props {
   planner: Planner;
@@ -27,14 +31,23 @@ export default function WorkoutEditor({ planner, workout, onClose }: Props) {
   const stored = planner.workouts.find(({ id }) => id === workout.id);
   const hasChanged = !isSame(stored, before);
 
-  const save = () => {
-    changePlanner((p) => correctWorkout(p, before, value), 'Workout saved');
+  const root = useRef<HTMLDivElement>(null);
+  const focusNext = useFocusNext(root);
+  const [asks, setAsks] = useState(false);
+  const { filled, empty } = openSets(value);
+  const hasOpen = filled.length + empty.length > 0;
+  const isAsking = asks && hasOpen && !hasChanged;
+
+  const save = (mark: boolean) => {
+    if (hasWrongField(root.current)) return;
+    const next = mark ? markFilled(value) : value;
+    changePlanner((p) => correctWorkout(p, before, next), 'Workout saved');
     onClose();
   };
 
   return (
     <Dialog title={`Workout, ${shortDate(workout.date)}`} onClose={onClose}>
-      <div className="workout-editor">
+      <div ref={root} className="workout-editor">
         <label>
           Name
           <input
@@ -87,17 +100,31 @@ export default function WorkoutEditor({ planner, workout, onClose }: Props) {
             </div>
           </div>
         )}
+        {isAsking && (
+          <OpenSets
+            workout={value}
+            verb="Save"
+            onGo={save}
+            onCancel={() => {
+              focusNext('.workout-save');
+              setAsks(false);
+            }}
+          />
+        )}
         <div className="form-actions">
-          <button
-            type="button"
-            className="btn"
-            disabled={
-              hasChanged || !value.items.some((item) => bestSet(item) > 0)
-            }
-            onClick={save}
-          >
-            Save
-          </button>
+          {!isAsking && (
+            <button
+              type="button"
+              className="btn workout-save"
+              disabled={hasChanged || !canFinish(value)}
+              onClick={() => {
+                if (!hasOpen) save(false);
+                else if (!hasWrongField(root.current)) setAsks(true);
+              }}
+            >
+              Save
+            </button>
+          )}
           <button type="button" className="btn soft" onClick={onClose}>
             Cancel
           </button>

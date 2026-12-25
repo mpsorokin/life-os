@@ -11,6 +11,7 @@ export * from './model/growth/gym.ts';
 export * from './model/growth/milestones.ts';
 export * from './model/growth/progress.ts';
 export { bestSet } from './model/growth/results.ts';
+export * from './model/growth/sets.ts';
 export {
   doneTimes,
   isHistory,
@@ -22,7 +23,12 @@ export {
 export * from './model/tasks/inbox.ts';
 export * from './model/work/invoices.ts';
 export { rowsBetween, type RowChanges } from './model/data/rows.ts';
-export { damagedPart, readPlanner } from './model/data/migrate.ts';
+export {
+  damagedPart,
+  PLAN_FORMAT,
+  planText,
+  readPlanner,
+} from './model/data/migrate.ts';
 export * from './model/tasks/notes.ts';
 export { parseQuick } from './model/tasks/parseQuick.ts';
 export * from './model/planner.ts';

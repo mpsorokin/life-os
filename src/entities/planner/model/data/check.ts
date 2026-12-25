@@ -10,6 +10,7 @@ import {
   oneOf,
 } from '@/shared/lib/index.ts';
 import { lostSources } from '../growth/goalParts.ts';
+import { isFilled } from '../growth/sets.ts';
 import { DIRECTION_IDS } from '../planner.ts';
 import { MAX_PRIORITIES } from '../tasks/priorities.ts';
 import { CURRENCY_IDS } from '../work/projects.ts';
@@ -19,7 +20,6 @@ import type {
   DayStart,
   DayTemplate,
   Countdown,
-  Exercise,
   FocusSession,
   Goal,
   GoalProgress,
@@ -50,6 +50,8 @@ import type {
   WeekResult,
   WeekTemplate,
   Workout,
+  WorkoutItem,
+  WorkoutSet,
 } from '../types.ts';
 
 type Check = (value: unknown) => boolean;
@@ -173,9 +175,18 @@ const SKILL: Fields<Skill> = {
   requires: listOf(id),
   steps: entries(STEP),
 };
-const EXERCISE: Fields<Exercise> = {
+const SET: Fields<WorkoutSet> = {
+  id,
+  reps: orNull(count),
+  loadKg: orNull(amount),
+  completed: isBoolean,
+};
+const EXERCISE: Fields<WorkoutItem> = {
+  id,
   exercise: isText,
-  sets: listOf(orNull(amount)),
+  sets: (value) =>
+    entries(SET)(value) &&
+    (value as WorkoutSet[]).every((set) => !set.completed || isFilled(set)),
 };
 const COLUMN: Fields<BoardColumn> = {
   id,
@@ -314,7 +325,7 @@ const WORKOUT: Fields<Workout> = {
   date: day,
   name: isText,
   done: isBoolean,
-  items: listOf(shape(EXERCISE)),
+  items: entries(EXERCISE),
   minutes: maybe(amount),
 };
 const TREE: Fields<Tree> = {

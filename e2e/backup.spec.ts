@@ -122,7 +122,7 @@ test('a wrong file changes nothing', async ({ page }) => {
   const alert = page.getByRole('alert');
   await choose(page, text.slice(0, -50));
   await expect(alert).toContainText('cut short');
-  await choose(page, text.replace('"format":2', '"format":3'));
+  await choose(page, text.replace('"format":3', '"format":4'));
   await expect(alert).toContainText('newer version');
   await choose(page, text.replaceAll('"date":"2026-12-24"', '"date":"soon"'));
   await expect(alert).toContainText('has a wrong “date”');

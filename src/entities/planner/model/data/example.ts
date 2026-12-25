@@ -3,6 +3,7 @@
 import { addDays, mondayOf, weekdayOf } from '@/shared/lib/index.ts';
 import { EXAMPLE_TREES } from './exampleTrees.ts';
 import { goalYear } from '../growth/goals.ts';
+import { itemOf } from '../growth/sets.ts';
 import { STARTER_TEMPLATES } from '../templates/starters.ts';
 import { momentOf } from '../work/time.ts';
 import type {
@@ -405,9 +406,10 @@ export function examplePlanner(today: string): Planner {
         name: 'Upper body',
         done: true,
         items: [
-          { exercise: 'Pull-ups', sets: [5 + up, 5 + up, 4 + up] },
-          { exercise: 'Dips', sets: [8 + up, 7 + up, 6 + up] },
-          { exercise: 'Push-ups', sets: [30, 26 + up, 22 + up] },
+          itemOf(`d${ago}-0`, 'Pull-ups', [5 + up, 5 + up, 4 + up]),
+          itemOf(`d${ago}-1`, 'Dips', [8 + up, 7 + up, 6 + up]),
+          itemOf(`d${ago}-2`, 'Push-ups', [30, 26 + up, 22 + up]),
+          itemOf(`d${ago}-3`, 'Bench press', [8, 8, 6], 40 + 2.5 * up),
         ],
       });
     }

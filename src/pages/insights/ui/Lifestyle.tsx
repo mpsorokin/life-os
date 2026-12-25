@@ -176,8 +176,8 @@ export default function Lifestyle(props: GroupProps) {
           />
         )}
         <p className="muted">
-          The last four weeks of the period and the four before them, in reps:
-          working weights are not recorded yet.
+          The last four weeks of the period and the four before them, in reps,
+          whatever the weight was.
         </p>
       </section>
     </>

@@ -163,10 +163,66 @@ function withCurrentMoney(planner: Planner): Planner {
   };
 }
 
+/* Sets of a workout */
+
+// Until format 3 a set was only its reps, null was one not done yet. The ids come
+// from the places, so old data gets the same ones however often it is read. A value
+// that is no number stays as it is: the check of a file refuses it.
+const setFrom = (raw: unknown, id: string): unknown =>
+  isRecord(raw)
+    ? raw
+    : {
+        id,
+        reps: raw,
+        loadKg: null,
+        completed: typeof raw === 'number' && raw > 0,
+      };
+
+export const withSets = (workout: unknown): unknown =>
+  isRecord(workout) && Array.isArray(workout.items)
+    ? {
+        ...workout,
+        items: workout.items.map((item: unknown, i) => {
+          if (!isRecord(item) || !Array.isArray(item.sets)) return item;
+          const id =
+            typeof item.id === 'string'
+              ? item.id
+              : `${String(workout.id)}-${i}`;
+          const sets = item.sets.map((set: unknown, j) =>
+            setFrom(set, `${id}-${j}`),
+          );
+          return { ...item, id, sets };
+        }),
+      }
+    : workout;
+
+/* Reading */
+
+// Grows when an older app could no longer read the plan, on the device as in a
+// backup. 2: countdowns in place of the date of the interview. 3: sets with weights.
+export const PLAN_FORMAT = 3;
+
+// The plan as it is stored. It stands under its format, so a tab with an older
+// version finds no plan in it and says so, and does not write over it.
+export const planText = (plan: Planner) =>
+  JSON.stringify({ format: PLAN_FORMAT, plan });
+
 const LISTS = ['tasks', 'habits', 'workouts'];
 const RECORDS = ['marks', 'weights'];
 
+// Takes what planText makes, or a plan alone, as it was stored before format 3.
 export function readPlanner(raw: unknown): Planner | null {
+  if (!isRecord(raw)) return null;
+  if (raw.format !== undefined)
+    return raw.format === PLAN_FORMAT ? readPlan(raw.plan) : null;
+  return readPlan(
+    Array.isArray(raw.workouts)
+      ? { ...raw, workouts: raw.workouts.map(withSets) }
+      : raw,
+  );
+}
+
+function readPlan(raw: unknown): Planner | null {
   if (damagedPart(raw)) return null;
   if (hasShape(raw, [...LISTS, 'trees'], RECORDS))
     return withCurrentMoney(withCurrentTexts(withNewParts(raw as Planner)));

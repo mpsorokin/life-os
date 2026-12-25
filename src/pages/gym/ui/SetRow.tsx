@@ -1,0 +1,95 @@
+import { useRef } from 'react';
+import {
+  formatLoad,
+  parseLoad,
+  type WeightUnit,
+} from '@/entities/account/index.ts';
+import {
+  doneSets,
+  editSet,
+  isAhead,
+  isFilled,
+  type WorkoutItem,
+  type WorkoutSet,
+} from '@/entities/planner/index.ts';
+import { CheckButton, Icon } from '@/shared/ui/index.ts';
+import { parseReps, setLabel } from '../model/labels.ts';
+import SetField from './SetField.tsx';
+
+interface Props {
+  exercise: string;
+  set: WorkoutSet;
+  number: number;
+  previous: WorkoutItem | undefined;
+  units: WeightUnit;
+  onChange: (change: (set: WorkoutSet) => WorkoutSet) => void;
+  onRemove: () => void;
+}
+
+export default function SetRow(props: Props) {
+  const { set, previous, units, onChange } = props;
+  const name = `${props.exercise}, set ${props.number}`;
+  const last = doneSets(previous)[props.number - 1];
+  // Typing other reps into a done set clears the field on the way. The mark comes
+  // back with the new reps, but not one that the user has taken away.
+  const wasDone = useRef(false);
+  return (
+    <li className="set" data-done={set.completed || undefined}>
+      <span className="set-number">{props.number}</span>
+      {last && (
+        <span className="set-last">Last time {setLabel(last, units)}</span>
+      )}
+      <SetField
+        className="set-reps"
+        label={`${name}, reps`}
+        inputMode="numeric"
+        hint="Reps are a whole number from 1 to 999."
+        placeholder={String(last?.reps ?? '–')}
+        value={set.reps}
+        isAhead={isAhead(set, previous)}
+        parse={parseReps}
+        format={String}
+        onFocus={() => {
+          wasDone.current = set.completed;
+        }}
+        onChange={(reps) => {
+          const completed = wasDone.current;
+          onChange((now) => editSet(now, { reps, completed }));
+        }}
+      />
+      <SetField
+        className="set-load"
+        label={`${name}, weight, ${units}`}
+        inputMode="decimal"
+        hint={`A weight is a number like 42.5, up to ${formatLoad(1000, units)} ${units}.`}
+        placeholder={
+          typeof last?.loadKg === 'number'
+            ? formatLoad(last.loadKg, units)
+            : '–'
+        }
+        value={set.loadKg}
+        parse={(text) => parseLoad(text, units)}
+        format={(kg) => formatLoad(kg, units)}
+        onChange={(loadKg) => onChange((now) => editSet(now, { loadKg }))}
+      />
+      <CheckButton
+        checked={set.completed}
+        disabled={!isFilled(set)}
+        label={`${name}, done`}
+        onToggle={() => {
+          const completed = !set.completed;
+          wasDone.current = completed;
+          onChange((now) => editSet(now, { completed }));
+        }}
+      />
+      <button
+        type="button"
+        className="icon-button set-remove"
+        aria-label={`Remove: ${name}`}
+        onClick={props.onRemove}
+      >
+        <Icon name="x" />
+      </button>
+    </li>
+  );
+}
