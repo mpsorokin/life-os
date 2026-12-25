@@ -263,10 +263,11 @@ export function eventsBetween(before: Planner, after: Planner): PlanEvent[] {
   ].filter((event) => !isMadeUp(event, example));
 }
 
-// Oldest first, without the changes that were undone
+// Oldest first, without the changes that were undone. One that was delivered twice
+// counts once.
 export function lastingChanges(changes: PlanChange[]): PlanChange[] {
   const undone = new Set(changes.flatMap(({ undoes }) => undoes ?? []));
-  return changes
+  return [...new Map(changes.map((change) => [change.id, change])).values()]
     .filter(({ id, undoes }) => !undoes && !undone.has(id))
     .sort((a, b) => a.at - b.at);
 }

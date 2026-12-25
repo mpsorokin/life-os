@@ -46,6 +46,12 @@ One white card with the tasks to sort out, Someday in a second one below. The bu
 
 The offer is one line of text under the menu, never a dialog. The four steps are a switch like the tabs of a section, any of them can be opened. The two weeks are a plain table with thin lines: the reviewed week in bold, the change in words and signs, not in colour. What will happen to a task is chosen in its row, on a phone under its title, and the bar for several tasks stays in sight at the bottom. Too much for a day and a choice to make again are in the accent colour. The filled button is for the next step only.
 
+## Insights
+
+One group of reports at a time on any screen, chosen with the usual switch. The period and the filters stand in one row above everything they apply to. A main number is large and thin, with the comparison in small text and one link to its entries. The difference is written with a sign, never in green or red: less time is not always worse.
+
+In the charts what was planned is pale with an outline and what happened is filled, so they differ without colour. Columns are for days, paired bars for plan and actual time, a line with dots for weight. The column under the pointer is read out above the chart, and every chart has the same numbers as a table. A bar takes the colour of its project or direction, other charts use the accent.
+
 ## Templates and Start my day
 
 The button next to the date is a small pale pill on the red card, never a second filled one. The draft has the list on the left and the hours on the right, on a phone the list alone, with the hours folded under it. What does not fit comes first, in an outline of the accent colour. What is in the plan already is grey and has no pencil; what is new has its colour. The numbers of changes and the only filled button stay in sight at the bottom. In the editor an item is one line until it is opened, and a contradiction stands under it in words with a sign.

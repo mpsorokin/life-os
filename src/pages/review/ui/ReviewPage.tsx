@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { useLocation, useSearchParams } from 'react-router';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import {
   beginReview,
   isEmptyWeek,
@@ -8,6 +8,7 @@ import {
   usePlanner,
   weekResult,
 } from '@/entities/planner/index.ts';
+import { pathTo } from '@/shared/config/index.ts';
 import {
   addDays,
   isDay,
@@ -18,7 +19,7 @@ import {
   useNow,
   weekLabel,
 } from '@/shared/lib/index.ts';
-import { PageHead, WeekSwitch } from '@/shared/ui/index.ts';
+import { Icon, PageHead, WeekSwitch } from '@/shared/ui/index.ts';
 import { PlannerTabs } from '@/widgets/section-tabs/index.ts';
 import { STEPS } from '../model/labels.ts';
 import Draft from './Draft.tsx';
@@ -133,6 +134,12 @@ export default function ReviewPage() {
         />
       </PageHead>
       <div className="review">{content()}</div>
+      {monday <= thisWeek && (
+        <Link className="add" to={pathTo.insights('week', monday)}>
+          <Icon name="chart" />
+          Insights for this week
+        </Link>
+      )}
     </div>
   );
 }

@@ -153,6 +153,7 @@ export interface Workout {
   name: string;
   done: boolean;
   items: Exercise[];
+  minutes?: number; // how long it took, not set: nobody measured it
 }
 
 export interface Step {
@@ -254,7 +255,13 @@ export interface Goal {
 export interface FocusSession {
   id: string;
   date: string;
-  minutes: number;
+  minutes: number; // without the pauses
+  task?: string;
+  // From the first start to the end, milliseconds since the epoch. Older sessions
+  // do not know it. The tracked time it falls into is found by these, so editing
+  // an entry breaks no link.
+  start?: number;
+  end?: number;
 }
 
 export type Currency = 'USD' | 'EUR';

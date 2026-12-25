@@ -1,0 +1,361 @@
+.insights-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: calc(16px * var(--space));
+}
+
+.insights-tools select {
+  height: 44px;
+  max-width: 210px;
+  padding: 0 12px;
+  border: 1.5px solid var(--field);
+  border-radius: calc(14px * var(--round));
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: calc(16px * var(--text));
+  text-overflow: ellipsis;
+}
+
+.insights-tools .btn {
+  min-height: 44px;
+}
+
+.insights-cards {
+  display: grid;
+  gap: calc(16px * var(--space));
+}
+
+.insights-since {
+  margin: 14px 4px 0;
+}
+
+/* The main numbers */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: calc(16px * var(--space));
+}
+
+.facts .card {
+  display: flex;
+  flex-direction: column;
+}
+
+.facts .add {
+  margin-top: auto;
+}
+
+.fact-value {
+  font-size: calc(38px * var(--text));
+  font-weight: 200;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+}
+
+.fact-value[data-none] {
+  padding: 8px 0;
+  color: var(--soft);
+  font-size: calc(20px * var(--text));
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* Tables */
+.plan-table,
+.data-table table {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+}
+
+.insights :is(th, td) {
+  padding: calc(10px * var(--space)) 0 calc(10px * var(--space)) 14px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  vertical-align: baseline;
+}
+
+.insights :is(th, td):first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.insights thead th {
+  color: var(--soft);
+  font-size: calc(15px * var(--text));
+}
+
+.insights td small {
+  display: block;
+  color: var(--soft);
+  font-size: calc(13.5px * var(--text));
+}
+
+.insights tfoot :is(th, td) {
+  border: 0;
+  font-weight: 600;
+}
+
+/* Numbers stay whole, a narrow screen scrolls the table instead. */
+.plan-table td {
+  white-space: nowrap;
+}
+
+.plan-table td small {
+  white-space: normal;
+}
+
+.plan-table th:has(button) {
+  padding-block: calc(3px * var(--space));
+}
+
+.plan-table th button {
+  min-height: 44px;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--ring);
+  text-underline-offset: 4px;
+  overflow-wrap: break-word;
+}
+
+.plan-table th button:hover {
+  text-decoration-color: currentColor;
+}
+
+.data-table {
+  overflow-x: auto;
+}
+
+.data-table :is(th, td) {
+  white-space: nowrap;
+}
+
+.data-table tbody th {
+  min-width: 110px;
+  white-space: normal;
+}
+
+.data-table .plan-table tbody th {
+  min-width: 0;
+}
+
+.as-table summary {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  color: var(--soft);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.as-table summary::before {
+  content: '+';
+  width: 18px;
+}
+
+.as-table[open] summary::before {
+  content: '−';
+}
+
+.clashes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin: 12px 0;
+  padding: 14px 18px;
+  border: 1.5px solid var(--accent-ink);
+  border-radius: calc(18px * var(--round));
+}
+
+.clashes p {
+  flex: 1 1 300px;
+}
+
+/* Goals */
+.goal-reports li {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  break-inside: avoid;
+}
+
+.goal-reports li:last-child {
+  padding-bottom: 0;
+  border: 0;
+}
+
+.goal-reports h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font-size: calc(16px * var(--text));
+  font-weight: 560;
+}
+
+.goal-reports h3 a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.goal-reports h3 a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.goal-reports i {
+  display: block;
+  height: 7px;
+  margin-bottom: 8px;
+  border-radius: 99px;
+  background: linear-gradient(var(--c-ink) 0 0) no-repeat 0 / var(--p) 100%
+    var(--c-fill);
+}
+
+.goal-reports p {
+  max-width: 72ch;
+  margin-top: 3px;
+  color: var(--soft);
+  font-size: calc(15px * var(--text));
+}
+
+.goal-reports .goal-idle {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+/* The entries behind a number */
+.records-value {
+  margin-top: 4px;
+  font-size: calc(22px * var(--text));
+  font-weight: 400;
+}
+
+.records h3 {
+  margin: 16px 0 2px;
+  color: var(--soft);
+  font-size: calc(14px * var(--text));
+  font-weight: 600;
+}
+
+.records li {
+  border-bottom: 1px solid var(--line);
+}
+
+.records li > * {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 0;
+  color: var(--ink);
+  text-align: left;
+  text-decoration: none;
+}
+
+.records li b {
+  display: block;
+  overflow-wrap: anywhere;
+  font-weight: 540;
+  line-height: 1.25;
+}
+
+.records li :is(a, button):hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.records li :is(a, button):hover {
+  color: var(--ink);
+}
+
+.records li span {
+  color: var(--soft);
+  font-size: calc(14.5px * var(--text));
+  overflow-wrap: anywhere;
+}
+
+.records li p {
+  margin: 0;
+}
+
+@media (min-width: 1001px) {
+  .insights-cards > .card {
+    padding-inline: calc(26px * var(--space));
+  }
+}
+
+@media (max-width: 640px) {
+  .insights .head-actions {
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+
+  .insights .head-actions .segment {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .insights .head-actions .segment button {
+    flex: 1 0 auto;
+    padding: 0 6px;
+    font-size: calc(14px * var(--text));
+  }
+
+  .insights-tools select {
+    flex: 1 1 140px;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .insights-tools input {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .insights :is(th, td) {
+    padding-left: 8px;
+    font-size: calc(14px * var(--text));
+  }
+
+  .plan-table :is(th, td) {
+    padding-left: 6px;
+  }
+}
+
+@media print {
+  .insights .card {
+    padding: 0;
+    break-inside: avoid;
+  }
+
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .as-table:not([open]) {
+    display: none;
+  }
+
+  .data-table {
+    overflow: visible;
+  }
+
+  .plan-table th button {
+    min-height: 0;
+    text-decoration: none;
+  }
+}

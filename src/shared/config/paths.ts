@@ -21,6 +21,7 @@ export const PATHS = {
   gym: '/lifestyle/gym',
   weight: '/lifestyle/weight',
   reading: '/reading',
+  insights: '/insights',
 } as const;
 
 // Addresses of one thing. A day that is today has no parameter, so the page moves
@@ -35,6 +36,11 @@ export const pathTo = {
     day === today ? PATHS.planner : `${PATHS.planner}?day=${day}`,
   // Always with a day: without one the page opens the last week that is over.
   review: (day: string) => `${PATHS.review}?day=${day}`,
+  // The report for the week of a day or for the last days up to it
+  insights: (period: 'week' | '7', day: string) =>
+    `${PATHS.insights}?period=${period}&day=${day}`,
+  // Opens the entry among the others of its week
+  entry: (id: string, day: string) => `${PATHS.time}?day=${day}&entry=${id}`,
   project: (id: string) => `${PATHS.work}?project=${id}`,
   invoice: (id: string) => `${PATHS.invoices}/${id}`,
   // With a step or a milestone, the page shows it and moves the focus there.

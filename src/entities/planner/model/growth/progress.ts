@@ -68,7 +68,7 @@ export function goalEntries(planner: Planner, goal: Goal): TimeEntry[] {
 }
 
 // How many times something happened, by days
-function eventsOf(
+export function eventsOf(
   planner: Planner,
   progress: GoalProgress & { kind: 'frequency' },
 ): [day: string, times: number][] {

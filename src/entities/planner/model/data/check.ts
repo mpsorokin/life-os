@@ -314,6 +314,7 @@ const WORKOUT: Fields<Workout> = {
   name: isText,
   done: isBoolean,
   items: listOf(shape(EXERCISE)),
+  minutes: maybe(amount),
 };
 const TREE: Fields<Tree> = {
   id,
@@ -339,7 +340,14 @@ const GOAL: Fields<Goal> = {
     shape<Goal['completed'] & {}>({ date: day, result: isText, share: amount }),
   ),
 };
-const FOCUS: Fields<FocusSession> = { id, date: day, minutes: amount };
+const FOCUS: Fields<FocusSession> = {
+  id,
+  date: day,
+  minutes: amount,
+  task: maybe(id),
+  start: maybe(number),
+  end: maybe(number),
+};
 const PROJECT: Fields<Project> = {
   id,
   name: isText,

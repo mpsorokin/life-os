@@ -31,7 +31,7 @@ The date and the day summary are always on top. The ring shows how much of the d
 
 ## Search
 
-The magnifier or Ctrl+Shift+F looks through the titles of tasks, projects, goals, milestones, skills and steps, the names of exercises and the text of notes. Arrows choose a result, Enter opens it on its page, a task on its day. Completed ones are folded away. Of a repeating task only the nearest occurrence is listed, of an exercise the last workout with it. A note opens on its day even if its card is hidden.
+The magnifier or Ctrl+Shift+F opens Insights by its name and looks through the titles of tasks, projects, goals, milestones, skills and steps, the names of exercises and the text of notes. Arrows choose a result, Enter opens it on its page, a task on its day. Completed ones are folded away. Of a repeating task only the nearest occurrence is listed, of an exercise the last workout with it. A note opens on its day even if its card is hidden.
 
 ## Tasks
 
@@ -41,7 +41,8 @@ A task is planned for a day (with or without a time), for a whole week, or waits
 - **Quick entry** (Ctrl+K): `gym tue 19:00`, `report by fri 18:00`, `clean up this week`, `stand-up every mon 10:00`, `dentist fri 4:30pm`, `mail every weekday`, `water the plants every week`. Before saving, it shows where the task goes: a day, a week or the inbox. The deadline is on a line of its own. Esc clears the field.
 - **Inbox:** open tasks without a day or a week. Send each to today, this week, a chosen day or Someday, or choose several and look at the move before making it. The project, the step and the deadline stay. Tasks in Someday are not counted, but their deadlines still remind of themselves.
 - **Top three:** up to three results for a week, picked from tasks, the inbox and the steps of goals and roadmaps. A step without a task gets one. The share done is of what was picked: one of two is 50%. If a result moves to another week, it can be pinned there or give up its place.
-- **Time:** the play button on a task starts its timer. The task dialog lists when it was worked on.
+- **Time:** the play button on a task starts its timer. The task dialog lists when it was worked on. The focus timer can be given a task too, or takes the one whose timer is running.
+- **Workouts** may have a length in minutes, which counts in Insights.
 
 ## Events and free time
 
@@ -83,6 +84,19 @@ A second start shows only what differs. What you have changed by hand or done st
 4. **Finish** lists what will change and does it all at once. Until then the choices are kept in a draft, which can be continued later or deleted. A finished review stays as it was, and Undo takes it back right after.
 
 If a task was changed after the choice, on another device or in another tab, it asks to choose again.
+
+## Insights
+
+**Insights** opens from the day summary, the weekly review and search. It shows 7, 30 or 90 days, a week, a month, a year or your own dates, next to a period of the same length before. An unfinished week is compared with the same days of the last one. The project and the direction narrow the reports down, and Back returns to the same period, filters and list.
+
+- **Productivity:** tasks done, open and overdue, how often tasks were put off, deadlines kept and the days of the week.
+- **Time:** planned and actual time, focus, and the hours of the day.
+- **Goals:** what moved in the period and by month, goals with nothing for 14 days, and a rough date by the pace of the last 8 weeks.
+- **Lifestyle:** workouts, weight and habits, the last four weeks, and the best sets in reps.
+
+Every number opens the entries it is made of and says how it is counted. "Not enough data" is not a zero: it means there is nothing to count from yet. Moves, moments of completion and earlier plans are known only since the history of changes began.
+
+**Planned and actual time.** The plan is what stood there when each week began, or right after a weekly review finished on that Monday. Tasks added later stand apart. Without a history it is named Current plan. The actual time is tracked time and workouts with a length. Focus inside tracked time shows how concentrated it was and adds no minutes. Each entry belongs to one area: its project, else the direction of its task, else Unassigned. Entries that overlap are named, so that they can be corrected in Work, Time.
 
 ## Goals
 

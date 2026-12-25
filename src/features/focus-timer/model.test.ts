@@ -1,10 +1,13 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import {
+  chooseFocusTask,
   finishTimer,
   idleTimer,
   leftOf,
+  pauseTimer,
   saveFocusSettings,
+  sessionOf,
   startTimer,
   timerStore,
 } from './model.ts';
@@ -71,4 +74,26 @@ it('explains wrong lengths', () => {
   expect(error([25, 25, 90])).toMatch('differ');
   expect(error([0, 25, 90])).toMatch('from 1');
   expect(error([1.5, 25, 90])).toMatch('whole');
+});
+
+it('remembers what a session was for and when it ended before a pause', () => {
+  const start = Date.now();
+  chooseFocusTask('own-task');
+  startTimer();
+  pass(10);
+  pauseTimer();
+  pass(30);
+  expect(sessionOf(timerStore.get(), Date.now())).toMatchObject({
+    minutes: 10,
+    task: 'own-task',
+    start,
+    end: start + 10 * MINUTE,
+  });
+  startTimer();
+  pass(15);
+  expect(sessionOf(timerStore.get(), Date.now())).toMatchObject({
+    minutes: 25,
+    start,
+    end: start + 55 * MINUTE,
+  });
 });

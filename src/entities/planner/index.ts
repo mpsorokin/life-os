@@ -15,6 +15,7 @@ export {
   doneTimes,
   isHistory,
   lastingChanges,
+  type Plan,
   type PlanChange,
   type PlanEvent,
 } from './model/data/history.ts';

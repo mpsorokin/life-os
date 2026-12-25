@@ -12,6 +12,7 @@ The main difference from the planners it was modelled on: the parts are connecte
 | "If only one thing" | The one main task of the day in plain sight |
 | Top three of the week | A few results to aim at, taken from the same tasks and steps |
 | A weekly review | In a few minutes shows what the week came to, and nothing left is forgotten or moved silently |
+| Insights, planned and actual time | Shows where the hours went and how estimates differ from facts, with the entries behind every number |
 | Countdowns with a pace | Shows how much to do a day to be ready in time |
 | A note for each day | A thought is kept and becomes a task when needed |
 | The day line with dragging | Shows what is next, where there is free time and what overlaps |
@@ -23,7 +24,7 @@ The main difference from the planners it was modelled on: the parts are connecte
 | Cards of Today to choose and arrange | The first screen shows what matters to its user, not everything at once |
 | A backup, a restore and a history of changes | The plan survives a lost browser, and reports will have facts |
 | Search by title | Opens a task on its day, a goal or a step among its neighbours |
-| Focus timer for 25, 50 and 90 minutes | Interview preparation without distractions |
+| Focus timer for 25, 50 and 90 minutes, with a task | Interview preparation without distractions |
 | Tasks for a day, for a week and with a deadline | Not everything is tied to an hour, and deadlines do not get lost |
 | Repeating tasks | Write it down once. Habits remain for what matters not to miss |
 | A board with project lanes and custom columns | Shows what is started and not finished. The tasks are the same as in the plan |
@@ -36,10 +37,6 @@ The main difference from the planners it was modelled on: the parts are connecte
 | Gym: goal of the week, sets, last time | A base for the future full tracker |
 | Weight: 7-day average | Daily jumps do not mislead |
 | Year: colour of the day, filter by habit | The whole year at a glance |
-
-## Later, if wanted
-
-- Link the focus timer to a task.
 
 ## Leaving out
 

@@ -21,7 +21,35 @@ import { PATHS, pathTo } from '@/shared/config/index.ts';
 import { fullDate, MONTH_NAMES, useToday } from '@/shared/lib/index.ts';
 import { color, Dialog, Icon } from '@/shared/ui/index.ts';
 
-const GROUPS: { name: string; kinds: Found['kind'][] }[] = [
+// A page that has no place in the menu
+interface Page {
+  kind: 'page';
+  id: string;
+  title: string;
+  words: string; // what else it is found by
+  done: false;
+}
+type Item = Found | Page;
+const PAGES: Page[] = [
+  {
+    kind: 'page',
+    id: PATHS.insights,
+    title: 'Insights',
+    words: 'insights reports statistics planned vs actual',
+    done: false,
+  },
+];
+// By the beginning of a word, and last in the list: a task matters more.
+const pagesFor = (query: string) => {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  return PAGES.filter(
+    (page) =>
+      query.trim().length > 2 &&
+      words.every((word) => ` ${page.words}`.includes(` ${word}`)),
+  );
+};
+
+const GROUPS: { name: string; kinds: Item['kind'][] }[] = [
   { name: 'Tasks', kinds: ['task'] },
   { name: 'Events', kinds: ['event'] },
   { name: 'Projects', kinds: ['project'] },
@@ -31,12 +59,15 @@ const GROUPS: { name: string; kinds: Found['kind'][] }[] = [
   { name: 'Steps', kinds: ['goal-step', 'skill-step'] },
   { name: 'Notes', kinds: ['note'] },
   { name: 'Exercises', kinds: ['exercise'] },
+  { name: 'Pages', kinds: ['page'] },
 ];
 const SHOWN = 20; // in a group
 
 // The date and the place of a result
-function contextOf(found: Found, planner: Planner, today: string): string {
+function contextOf(found: Item, planner: Planner, today: string): string {
   switch (found.kind) {
+    case 'page':
+      return 'Plan and fact, time, goals and habits over a period';
     case 'task': {
       const { task } = found;
       const year = (task.date ?? task.week ?? today).slice(0, 4);
@@ -74,7 +105,8 @@ function contextOf(found: Found, planner: Planner, today: string): string {
   }
 }
 
-function colorOf(found: Found): string {
+function colorOf(found: Item): string {
+  if (found.kind === 'page') return 'var(--accent)';
   if (found.kind === 'task') return DIRECTIONS[found.task.dir].color;
   if (found.kind === 'event') return DIRECTIONS[found.event.dir].color;
   if (found.kind === 'project') return found.project.color;
@@ -85,8 +117,10 @@ function colorOf(found: Found): string {
 }
 
 // The page that shows the result among its neighbours
-function pathOf(found: Found, today: string): string {
+function pathOf(found: Item, today: string): string {
   switch (found.kind) {
+    case 'page':
+      return found.id;
     case 'task': {
       const { date, week } = found.task;
       if (date) return pathTo.day(date, today);
@@ -123,7 +157,10 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
   const [chosen, setChosen] = useState(0);
 
   const title = query.trim();
-  const found = searchPlanner(planner, query, today);
+  const found: Item[] = [
+    ...searchPlanner(planner, query, today),
+    ...pagesFor(query),
+  ];
   const done = found.filter((item) => item.done).length;
   const groups = GROUPS.map(({ name, kinds }) => {
     const all = found.filter(
@@ -141,7 +178,7 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
       document.getElementById(activeId)?.scrollIntoView({ block: 'nearest' });
   }, [activeId]);
 
-  const open = (item: Found) => {
+  const open = (item: Item) => {
     onClose();
     void navigate(pathOf(item, today));
     if (item.kind === 'task') editTask(item.task);

@@ -101,6 +101,7 @@
 
 /* Workout */
 .sets input,
+.workout-minutes input,
 .exercise-new input {
   flex: 1;
   min-width: 0;
@@ -112,6 +113,20 @@
   color: var(--ink);
   font: inherit;
   font-size: calc(16px * var(--text));
+}
+
+.workout-minutes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 14px 0;
+  color: var(--soft);
+  font-size: calc(15px * var(--text));
+}
+
+.workout-minutes input {
+  flex: 0 1 150px;
 }
 
 .gym-start {

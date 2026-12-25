@@ -177,7 +177,7 @@ test('search: a goal of another year, a skill and a completed step', async ({
   await page.goto('/');
   await button(page, 'Search').click();
   await search(page).fill('sourdough');
-  await expect(page.getByRole('option')).toHaveCount(0);
+  await expect(page.getByRole('dialog').getByRole('option')).toHaveCount(0);
   await button(page, 'Show completed: 1').click();
   await page.getByRole('option', { name: /^Bake a sourdough/ }).click();
   await expect(heading(page, 'Roadmaps')).toBeVisible();

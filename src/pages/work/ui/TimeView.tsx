@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 import {
   activeProjects,
   entriesBetween,
@@ -42,6 +43,12 @@ const VIEWS = [
 ] as const;
 type View = (typeof VIEWS)[number][0];
 
+const draftOf = (entry: TimeEntry): EntryDraft => ({
+  ...entry,
+  from: clockOf(entry.start),
+  to: clockOf(entry.end ?? entry.start),
+});
+
 export default function TimeView() {
   const now = useNow();
   const { today, day, openDay } = useDayParam();
@@ -49,7 +56,19 @@ export default function TimeView() {
   const [view, setView] = useState<View>('week');
   const monthly = view === 'month';
   const [project, setProject] = useState<string | null>(null);
-  const [edited, setEdited] = useState<EntryDraft | null>(null);
+  // ?entry=id comes from a report: the entry opens at once.
+  const [params, setParams] = useSearchParams();
+  const [edited, setEdited] = useState<EntryDraft | null>(() => {
+    const asked = planner.time.find(({ id }) => id === params.get('entry'));
+    return asked && asked.end !== null ? draftOf(asked) : null;
+  });
+  const closeEditor = () => {
+    setEdited(null);
+    if (!params.has('entry')) return;
+    const rest = new URLSearchParams(params);
+    rest.delete('entry');
+    void setParams(rest, { replace: true, preventScrollReset: true });
+  };
 
   const week = weekOf(day);
   const from = monthly ? monthStart(day) : (week[0] ?? day);
@@ -64,12 +83,7 @@ export default function TimeView() {
   const colorOf = (id: string | null) =>
     findProject(planner, id)?.color ?? 'var(--ring)';
 
-  const edit = (entry: TimeEntry) =>
-    setEdited({
-      ...entry,
-      from: clockOf(entry.start),
-      to: clockOf(entry.end ?? entry.start),
-    });
+  const edit = (entry: TimeEntry) => setEdited(draftOf(entry));
   const add = (date: string, start: string, end: string) =>
     setEdited({
       project,
@@ -155,11 +169,7 @@ export default function TimeView() {
         )}
       </div>
       {edited && (
-        <EntryEditor
-          draft={edited}
-          planner={planner}
-          onClose={() => setEdited(null)}
-        />
+        <EntryEditor draft={edited} planner={planner} onClose={closeEditor} />
       )}
     </>
   );

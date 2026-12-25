@@ -41,6 +41,25 @@
   width: fit-content;
 }
 
+.focus select {
+  width: 100%;
+  height: 44px;
+  margin-bottom: 10px;
+  padding: 0 12px;
+  border: 1.5px solid var(--field);
+  border-radius: calc(14px * var(--round));
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: calc(16px * var(--text));
+  text-overflow: ellipsis;
+}
+
+.focus-task {
+  margin: -6px 0 4px;
+  overflow-wrap: anywhere;
+}
+
 .focus-strip {
   display: flex;
   align-items: center;

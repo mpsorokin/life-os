@@ -66,6 +66,11 @@ export const router = createBrowserRouter(
           ],
         },
         {
+          // Opened from the pages it reports on, so no section is highlighted.
+          path: 'insights',
+          lazy: page(() => import('@/pages/insights/index.ts')),
+        },
+        {
           path: 'reading/:id?',
           ...inSection('reading'),
           lazy: page(() => import('@/pages/reading/index.ts')),

@@ -1,0 +1,630 @@
+import { describe, expect, it } from 'vitest';
+import {
+  cleanStart,
+  doneTimes,
+  examplePlanner,
+  plannerError,
+  type Goal,
+  type Plan,
+  type PlanChange,
+  type PlanEvent,
+  type Planner,
+  type Project,
+  type Task,
+  type TimeEntry,
+} from '@/entities/planner/index.ts';
+import { momentAt, toMinutes } from '@/shared/lib/index.ts';
+import type { Filter } from './areas.ts';
+import { signed, minutesLabel } from './facts.ts';
+import { forecastOf, goalReports } from './goals.ts';
+import { fourWeeks, meanWeight, bestSets } from './lifestyle.ts';
+import { bucketsOf, daysIn, isIn, periodOf, shifted } from './period.ts';
+import { comparePlan, planReport } from './plan.ts';
+import { readQuery } from './query.ts';
+import {
+  deadlinesIn,
+  movesIn,
+  overdueIn,
+  tasksIn,
+  weekdaysOf,
+} from './tasks.ts';
+import { timeReport } from './time.ts';
+
+const MONDAY = '2027-01-11';
+const SUNDAY = '2027-01-17';
+const TODAY = '2027-01-20';
+const WEEK = { from: MONDAY, to: SUNDAY };
+const ALL: Filter = { project: null, dir: null };
+const NONE = new Map<string, number>();
+const at = (day: string, time = '12:00') => momentAt(day, toMinutes(time));
+
+const empty: Planner = {
+  ...cleanStart(examplePlanner(MONDAY), MONDAY),
+  habits: [],
+};
+const project = (id: string, name: string): Project => ({
+  id,
+  name,
+  client: '',
+  color: '#000',
+  rate: null,
+  currency: 'USD',
+  archived: false,
+});
+const task = (id: string, extra: Partial<Task> = {}): Task => ({
+  id: `own-${id}`,
+  title: id,
+  date: '2027-01-12',
+  time: null,
+  dir: 'life',
+  done: false,
+  ...extra,
+});
+const entry = (
+  id: string,
+  day: string,
+  from: string,
+  minutes: number,
+  extra: Partial<TimeEntry> = {},
+): TimeEntry => ({
+  id,
+  project: null,
+  note: id,
+  date: day,
+  start: at(day, from),
+  end: at(day, from) + minutes * 60_000,
+  ...extra,
+});
+const plan = (extra: Partial<Plan> = {}): Plan => ({
+  date: '2027-01-12',
+  week: null,
+  time: null,
+  minutes: 60,
+  due: null,
+  ...extra,
+});
+const change = (
+  id: string,
+  day: string,
+  events: PlanEvent[],
+  extra: Partial<PlanChange> = {},
+): PlanChange => ({ id, at: at(day), day, where: '', events, ...extra });
+const FIRST = change('first', '2026-12-01', []);
+
+const compare = (planner: Planner, changes: PlanChange[], range = WEEK) => {
+  const since = changes[0]?.day ?? null;
+  const report = planReport(
+    planner,
+    changes,
+    since,
+    range,
+    ALL,
+    doneTimes(changes),
+  );
+  return { report, ...comparePlan(report, timeReport(planner, range, ALL)) };
+};
+
+describe('period', () => {
+  const own = { from: MONDAY, to: MONDAY };
+
+  it('compares an unfinished week with the same days of the week before', () => {
+    expect(periodOf('week', TODAY, TODAY, own)).toMatchObject({
+      from: '2027-01-18',
+      to: '2027-01-20',
+      end: '2027-01-24',
+      before: { from: MONDAY, to: '2027-01-13' },
+    });
+  });
+
+  it('compares periods of the same length', () => {
+    for (const kind of ['7', '30', '90', 'week', 'month', 'year'] as const)
+      for (const day of ['2027-01-20', '2026-12-31', '2027-03-30']) {
+        const period = periodOf(kind, day, '2027-03-30', own);
+        expect(daysIn(period.before)).toBe(daysIn(period));
+        expect(period.before.to < period.from).toBe(true);
+      }
+  });
+
+  it('counts no days ahead and knows a period that has not begun', () => {
+    expect(periodOf('month', TODAY, TODAY, own).to).toBe(TODAY);
+    expect(periodOf('week', '2027-02-10', TODAY, own).ahead).toBe(true);
+    expect(periodOf('7', '2027-02-10', TODAY, own)).toMatchObject({
+      to: TODAY,
+      ahead: false,
+    });
+  });
+
+  it('goes back and forth by whole periods', () => {
+    const month = periodOf('month', '2027-01-20', TODAY, own);
+    expect(shifted(month, -1).day).toBe('2026-12-01');
+    const days = periodOf('custom', TODAY, TODAY, WEEK);
+    expect(shifted(days, -1)).toMatchObject({
+      from: '2027-01-04',
+      to: '2027-01-10',
+    });
+  });
+
+  it('puts every day into one column', () => {
+    for (const from of ['2027-01-01', '2026-11-05', '2026-02-10']) {
+      const range = { from, to: '2027-01-20' };
+      const buckets = bucketsOf(range);
+      expect(buckets.length).toBeLessThanOrEqual(33);
+      expect(buckets.reduce((sum, bucket) => sum + daysIn(bucket), 0)).toBe(
+        daysIn(range),
+      );
+    }
+  });
+
+  it('takes the usual period for a damaged address', () => {
+    const query = readQuery(
+      new URLSearchParams('period=x&day=2027-02-31&dir=no&group=1&from=2'),
+      TODAY,
+    );
+    expect(query).toMatchObject({
+      period: '7',
+      day: TODAY,
+      dir: null,
+      group: 'productivity',
+    });
+  });
+});
+
+describe('planned and actual time', () => {
+  // The table of the specification: 59 h planned, 59 h 05 min spent
+  const planner: Planner = {
+    ...empty,
+    projects: [
+      project('w', 'Work'),
+      project('i', 'Interview preparation'),
+      project('p', 'Personal projects'),
+    ],
+    tasks: [
+      task('work', { project: 'w', minutes: 40 * 60 }),
+      task('interview', { project: 'i', minutes: 10 * 60 }),
+      task('personal', { project: 'p', minutes: 5 * 60 }),
+      task('gym', { dir: 'gym', minutes: 4 * 60 }),
+    ],
+    time: [
+      entry('w1', '2027-01-11', '00:00', 20 * 60, { project: 'w' }),
+      entry('w2', '2027-01-12', '00:00', 18 * 60 + 20, { project: 'w' }),
+      entry('i1', '2027-01-13', '10:00', 6 * 60 + 45, { project: 'i' }),
+      entry('p1', '2027-01-14', '08:00', 12 * 60 + 30, { project: 'p' }),
+    ],
+    workouts: [
+      {
+        id: 'own-w',
+        date: '2027-01-15',
+        name: 'Workout',
+        done: true,
+        items: [],
+        minutes: 90,
+      },
+    ],
+  };
+
+  it('gives +5 minutes in total, though the areas differ by hours', () => {
+    const { rows, total } = compare(planner, [FIRST]);
+    const differences = Object.fromEntries(
+      rows.map(({ area, plan: planned, actual }) => [
+        area,
+        signed(actual - planned, minutesLabel),
+      ]),
+    );
+    expect(differences).toEqual({
+      'project:w': '−1 h 40 min',
+      'project:i': '−3 h 15 min',
+      'project:p': '+7 h 30 min',
+      'dir:gym': '−2 h 30 min',
+    });
+    expect(total.actual - total.plan).toBe(5);
+  });
+
+  it('leaves a workout that nobody measured unknown', () => {
+    const { rows } = compare(
+      {
+        ...planner,
+        workouts: planner.workouts.map((w) => ({ ...w, minutes: undefined })),
+      },
+      [FIRST],
+    );
+    expect(rows.find(({ area }) => area === 'dir:gym')).toMatchObject({
+      actual: 0,
+      unknown: 1,
+    });
+  });
+
+  it('does not add a workout to the time tracked for it', () => {
+    const report = timeReport(
+      {
+        ...planner,
+        time: [entry('g', '2027-01-15', '18:00', 80, { task: 'own-gym' })],
+      },
+      WEEK,
+      ALL,
+    );
+    expect(report.areas.get('dir:gym')?.minutes).toBe(80);
+    expect(report.workouts[0]?.state).toBe('tracked');
+  });
+
+  it('keeps the estimate of the start and sets later tasks apart', () => {
+    const changes = [
+      FIRST,
+      change('longer', '2027-01-13', [
+        {
+          kind: 'planned',
+          task: 'own-work',
+          from: plan({ minutes: 120 }),
+          to: plan({ minutes: 180 }),
+        },
+      ]),
+      change('new', '2027-01-13', [
+        { kind: 'added', task: 'own-new', plan: plan(), stage: 'todo' },
+      ]),
+      // Put off to the next week, still a part of what was planned
+      change('away', '2027-01-14', [
+        {
+          kind: 'planned',
+          task: 'own-away',
+          from: plan({ minutes: 30 }),
+          to: plan({ date: '2027-01-19', minutes: 30 }),
+        },
+      ]),
+    ];
+    const { total, report } = compare(
+      {
+        ...empty,
+        tasks: [
+          task('work', { minutes: 180 }),
+          task('new', { minutes: 45 }),
+          task('away', { date: '2027-01-19', minutes: 30 }),
+        ],
+      },
+      changes,
+    );
+    expect(report.source).toBe('all');
+    expect(total).toMatchObject({ plan: 150, later: 45 });
+  });
+
+  it('remembers a deleted task by its last plan', () => {
+    const removed: PlanEvent = {
+      kind: 'removed',
+      task: 'own-gone',
+      title: 'Gone',
+      dir: 'alg',
+    };
+    const added: PlanEvent = {
+      kind: 'added',
+      task: 'own-gone',
+      plan: plan({ minutes: 50 }),
+      stage: 'todo',
+    };
+    const known = compare(empty, [
+      change('a', '2027-01-05', [added]),
+      change('r', '2027-01-13', [removed]),
+    ]);
+    expect(known.rows).toMatchObject([{ area: 'dir:alg', plan: 50 }]);
+    const lost = compare(empty, [
+      change('a', '2027-01-05', []),
+      change('r', '2027-01-13', [removed]),
+    ]);
+    expect(lost.rows).toEqual([]);
+    expect(lost.report.lost).toBe(1);
+  });
+
+  it('counts a plan made in the review of that Monday from the start', () => {
+    const finished = at(MONDAY, '09:00');
+    const added = change('review', MONDAY, [
+      { kind: 'added', task: 'own-new', plan: plan(), stage: 'todo' },
+    ]);
+    const changes = [FIRST, { ...added, at: finished + 20 }];
+    const tasks = [task('new', { minutes: 60 })];
+    expect(compare({ ...empty, tasks }, changes).total).toMatchObject({
+      plan: 0,
+      later: 60,
+    });
+    const review = {
+      id: '2027-01-04',
+      finished: { at: finished, next: MONDAY },
+    } as Planner['reviews'][number];
+    expect(
+      compare({ ...empty, tasks, reviews: [review] }, changes).total,
+    ).toMatchObject({ plan: 60, later: 0 });
+  });
+
+  it('says when only the current plan is known', () => {
+    const { report, total } = compare({ ...empty, tasks: [task('a')] }, []);
+    expect(report.source).toBe('none');
+    expect(total).toMatchObject({ plan: 60, later: 0 });
+  });
+});
+
+describe('time', () => {
+  it('60 minutes with a focus of 25 are 60 of work and 25 of focus', () => {
+    const start = at('2027-01-12', '10:10');
+    const report = timeReport(
+      {
+        ...empty,
+        time: [entry('e', '2027-01-12', '10:00', 60)],
+        focus: [
+          {
+            id: 'own-f',
+            date: '2027-01-12',
+            minutes: 25,
+            start,
+            end: start + 25 * 60_000,
+          },
+        ],
+      },
+      WEEK,
+      ALL,
+    );
+    expect(report.total).toBe(60);
+    expect(report.areas.get('unassigned')).toEqual({ minutes: 60, focus: 25 });
+    expect(report).toMatchObject({ focusTotal: 25, focusInside: 25 });
+  });
+
+  it('keeps a focus out of tracked time apart', () => {
+    const report = timeReport(
+      { ...empty, focus: [{ id: 'own-f', date: MONDAY, minutes: 25 }] },
+      WEEK,
+      ALL,
+    );
+    expect(report).toMatchObject({ total: 0, focusTotal: 25, focusInside: 0 });
+  });
+
+  it('divides an entry at midnight and at the edge of the period', () => {
+    const planner = {
+      ...empty,
+      time: [entry('night', SUNDAY, '23:30', 90)],
+    };
+    expect(timeReport(planner, WEEK, ALL).total).toBe(30);
+    const next = { from: '2027-01-18', to: '2027-01-24' };
+    expect(timeReport(planner, next, ALL).total).toBe(60);
+    const { hours } = timeReport(planner, { ...WEEK, to: next.to }, ALL);
+    expect([hours[23], hours[0]]).toEqual([30, 60]);
+  });
+
+  it('names overlapping entries and the time without them', () => {
+    const report = timeReport(
+      {
+        ...empty,
+        time: [
+          entry('a', MONDAY, '10:00', 60),
+          entry('b', MONDAY, '10:40', 60),
+          entry('c', MONDAY, '11:40', 30),
+        ],
+      },
+      WEEK,
+      ALL,
+    );
+    expect(report.clashes).toMatchObject([{ minutes: 20 }]);
+    expect(report).toMatchObject({ total: 150, net: 130 });
+  });
+
+  it('leaves a running timer out and filters by the direction', () => {
+    const planner = {
+      ...empty,
+      tasks: [task('alg', { dir: 'alg' })],
+      time: [
+        entry('a', MONDAY, '10:00', 60, { task: 'own-alg' }),
+        entry('b', MONDAY, '12:00', 60),
+        { ...entry('c', MONDAY, '14:00', 60), end: null },
+      ],
+    };
+    expect(timeReport(planner, WEEK, ALL).total).toBe(120);
+    expect(timeReport(planner, WEEK, { ...ALL, dir: 'alg' }).total).toBe(60);
+  });
+});
+
+describe('tasks', () => {
+  const tasks = [
+    task('in', { date: '2027-01-12', done: true }),
+    task('before', { date: '2027-01-05', done: true }),
+    task('week', { date: null, week: MONDAY }),
+  ];
+
+  it('holds nothing of another period', () => {
+    const planner = { ...empty, tasks };
+    const ids = (range: typeof WEEK) =>
+      tasksIn(planner, range, NONE, ALL).map((item) => item.task.id);
+    expect(ids(WEEK)).toEqual(['own-in', 'own-week']);
+    expect(ids({ from: '2027-01-04', to: '2027-01-10' })).toEqual([
+      'own-before',
+    ]);
+  });
+
+  it('invents no moment for a task that was done long ago', () => {
+    const [item] = tasksIn({ ...empty, tasks }, WEEK, NONE, ALL);
+    expect(item?.task.done).toBe(true);
+    expect(item).not.toHaveProperty('doneAt');
+    expect(deadlinesIn({ ...empty, tasks }, NONE, WEEK, ALL)).toEqual([]);
+  });
+
+  it('counts a move once, and not at all if it was undone', () => {
+    const move = change('m1', '2027-01-12', [
+      {
+        kind: 'planned',
+        task: 'own-in',
+        from: plan(),
+        to: plan({ date: '2027-01-14' }),
+      },
+    ]);
+    const back: PlanEvent = {
+      kind: 'planned',
+      task: 'own-in',
+      from: plan({ date: '2027-01-14' }),
+      to: plan(),
+    };
+    const count = (...changes: PlanChange[]) =>
+      movesIn({ ...empty, tasks }, changes, WEEK, ALL).length;
+    expect(count(move, move)).toBe(1);
+    expect(count(move, change('m2', '2027-01-12', [back]))).toBe(1);
+    expect(
+      count(move, change('m2', '2027-01-12', [back], { undoes: 'm1' })),
+    ).toBe(0);
+    // Another time of the same day is not a delay.
+    const hour = change('m3', '2027-01-12', [
+      {
+        kind: 'planned',
+        task: 'own-in',
+        from: plan(),
+        to: plan({ time: '10:00' }),
+      },
+    ]);
+    expect(count(hour)).toBe(0);
+  });
+
+  it('compares a deadline with the moment the task was done', () => {
+    const due = { date: '2027-01-13', time: '18:00' };
+    const planner = {
+      ...empty,
+      tasks: [
+        task('kept', { done: true, due }),
+        task('late', { done: true, due }),
+      ],
+    };
+    const times = new Map([
+      ['own-kept', at('2027-01-13', '18:00')],
+      ['own-late', at('2027-01-13', '18:02')],
+    ]);
+    expect(
+      deadlinesIn(planner, times, WEEK, ALL).map(({ inTime }) => inTime),
+    ).toEqual([true, false]);
+  });
+
+  it('lists an open task with a missed deadline once', () => {
+    const planner = {
+      ...empty,
+      tasks: [
+        task('a', { due: { date: '2027-01-13', time: null } }),
+        task('b', { date: null, due: { date: '2027-01-14', time: null } }),
+      ],
+    };
+    const planned = tasksIn(planner, WEEK, NONE, ALL);
+    const now = new Date(at(TODAY));
+    expect(
+      overdueIn(planner, planned, WEEK, ALL, now).map(({ task: t }) => t.id),
+    ).toEqual(['own-a', 'own-b']);
+  });
+
+  it('names no best day of the week without enough tasks', () => {
+    expect(weekdaysOf([], { from: '2026-12-01', to: SUNDAY })).toBeNull();
+  });
+});
+
+describe('goals', () => {
+  const goal: Goal = {
+    id: 'own-goal',
+    year: 2027,
+    title: 'Read',
+    why: '',
+    color: '#000',
+    steps: [],
+    progress: { kind: 'numeric', target: 20, unit: 'books' },
+    records: [
+      { id: '1', date: '2026-12-28', value: 1 },
+      { id: '2', date: '2027-01-04', value: 1 },
+      { id: '3', date: '2027-01-11', value: 2 },
+    ],
+  };
+  const forecast = (value: Goal, since: string | null = null) =>
+    forecastOf({ ...empty, goals: [value] }, value, [], since, TODAY);
+
+  it('divides what is left by the pace of a week', () => {
+    // 4 books in 8 weeks, 16 are left: 32 weeks
+    expect(forecast(goal)).toMatchObject({
+      pace: 0.5,
+      weeks: 8,
+      date: '2027-09-01',
+    });
+  });
+
+  it('gives no date without records or without a pace', () => {
+    expect(forecast({ ...goal, records: goal.records?.slice(1) })).toBeNull();
+    const value: Goal = {
+      ...goal,
+      progress: {
+        kind: 'value',
+        source: 'records',
+        start: 80,
+        target: 70,
+        unit: 'kg',
+      },
+      records: goal.records?.map((record, i) => ({ ...record, value: 81 + i })),
+    };
+    expect(forecast(value)).toBeNull();
+  });
+
+  it('does not take unknown steps for zero', () => {
+    const steps: Goal = {
+      ...goal,
+      progress: undefined,
+      steps: [{ id: 's', text: 'Step', month: null, done: true }],
+    };
+    const [report] = goalReports(
+      { ...empty, goals: [steps] },
+      [],
+      null,
+      NONE,
+      { ...WEEK, before: WEEK },
+      ALL,
+      TODAY,
+    );
+    expect(report).toMatchObject({ now: null, idle: 'unknown' });
+  });
+});
+
+describe('lifestyle', () => {
+  it('has no average without measurements', () => {
+    const planner = {
+      ...empty,
+      weights: { '2027-01-12': 80, '2027-01-14': 82 },
+    };
+    expect(meanWeight(planner, WEEK)).toBe(81);
+    expect(meanWeight(empty, WEEK)).toBeNull();
+    expect(fourWeeks(planner, SUNDAY).map(({ weight }) => weight)).toEqual([
+      81,
+      null,
+      null,
+      null,
+    ]);
+  });
+
+  it('compares the best sets of two halves', () => {
+    const workout = (id: string, date: string, reps: number) => ({
+      id,
+      date,
+      name: '',
+      done: true,
+      items: [{ exercise: 'Dips', sets: [reps, null] }],
+    });
+    const workouts = [
+      workout('a', '2027-01-12', 9),
+      workout('b', '2026-12-10', 7),
+    ];
+    expect(bestSets({ ...empty, workouts }, SUNDAY)).toEqual([
+      { exercise: 'Dips', now: 9, before: 7 },
+    ]);
+  });
+});
+
+it('the new fields pass the check of a backup', () => {
+  const planner: Planner = {
+    ...empty,
+    focus: [
+      { id: 'own-f', date: MONDAY, minutes: 25, task: 'x', start: 1, end: 2 },
+    ],
+    workouts: [
+      {
+        id: 'own-w',
+        date: MONDAY,
+        name: '',
+        done: true,
+        items: [],
+        minutes: 60,
+      },
+    ],
+  };
+  expect(plannerError(planner)).toBeNull();
+  expect(isIn(WEEK, MONDAY)).toBe(true);
+});

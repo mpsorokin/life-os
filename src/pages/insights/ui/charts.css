@@ -1,0 +1,220 @@
+/* What was planned is pale with an outline, what happened is filled, so the two
+   differ without colour as well. */
+.insights {
+  --plan: color-mix(in oklab, var(--ring) 38%, var(--card));
+  --plan-line: color-mix(in oklab, var(--ring) 80%, var(--ink));
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: var(--soft);
+  font-size: calc(14.5px * var(--text));
+}
+
+.legend i {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--accent-ink);
+}
+
+.legend i:not(:first-child) {
+  margin-left: 10px;
+}
+
+.legend i[data-plan] {
+  background: var(--plan);
+  box-shadow: inset 0 0 0 1.5px var(--plan-line);
+}
+
+.legend i[data-line] {
+  height: 2px;
+  border-radius: 0;
+}
+
+.legend i[data-dot] {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--plan-line);
+}
+
+h2 + .legend {
+  margin: 8px 0 4px;
+}
+
+/* Columns */
+.columns-top {
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+  margin-top: 6px;
+  color: var(--soft);
+  font-size: calc(15px * var(--text));
+}
+
+.columns-top b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.columns-plot {
+  position: relative;
+  display: flex;
+  height: 190px;
+  margin: 18px 0 30px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--ring);
+}
+
+.columns-most {
+  position: absolute;
+  top: -20px;
+  left: 0;
+  color: var(--soft);
+  font-size: calc(13px * var(--text));
+  font-variant-numeric: tabular-nums;
+}
+
+.columns-plot > div {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.columns-plot > div[data-at] {
+  background: var(--tint);
+}
+
+.columns-plot i {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(62%, 24px);
+  height: var(--p);
+  border-radius: 4px 4px 0 0;
+  background: var(--accent-ink);
+  translate: -50% 0;
+}
+
+.columns-plot i[data-plan] {
+  width: min(86%, 32px);
+  background: var(--plan);
+  box-shadow: inset 0 0 0 1px var(--plan-line);
+}
+
+.columns-plot small {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  color: var(--soft);
+  font-size: calc(13px * var(--text));
+  white-space: nowrap;
+  translate: -50% 0;
+}
+
+/* The outer names stay inside the card. */
+.columns-plot > :first-of-type small {
+  left: max(50%, 21px);
+}
+
+.columns-plot > :last-child small {
+  left: min(50%, 100% - 21px);
+}
+
+/* Bars */
+.bars li {
+  display: grid;
+  gap: 5px;
+  padding: 11px 0;
+  break-inside: avoid;
+}
+
+.bars b {
+  font-weight: 540;
+  overflow-wrap: anywhere;
+}
+
+.bars span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--soft);
+  font-size: calc(14px * var(--text));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bars i {
+  flex: none;
+  width: calc((100% - 120px) * var(--share, 1));
+  height: 10px;
+  border-radius: 0 4px 4px 0;
+  background: var(--c-ink);
+}
+
+.bars i[data-plan] {
+  background: var(--plan);
+  box-shadow: inset 0 0 0 1px var(--plan-line);
+}
+
+/* The line of the weight */
+.line-plot {
+  position: relative;
+  height: 210px;
+  margin: 22px 4px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--ring);
+  touch-action: pan-y;
+}
+
+.line-plot .line-low {
+  top: auto;
+  bottom: 2px;
+}
+
+.line-plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.line-plot path {
+  fill: none;
+  stroke: var(--accent-ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.line-plot i {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--plan-line);
+  box-shadow: 0 0 0 2px var(--card);
+  translate: -50% -50%;
+}
+
+.line-plot u {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--soft);
+}
+
+.line-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  color: var(--soft);
+  font-size: calc(13px * var(--text));
+}

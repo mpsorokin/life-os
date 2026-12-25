@@ -5,6 +5,7 @@ import {
   changeWithUndo,
   finishWorkout,
   goalFor,
+  lengthLabel,
   previousOf,
   removeWorkout,
   saveWorkout,
@@ -152,6 +153,24 @@ export default function WorkoutCard(props: Props) {
             Add
           </button>
         </form>
+      )}
+      {workout.done ? (
+        workout.minutes !== undefined && (
+          <p className="muted">It took {lengthLabel(workout.minutes)}</p>
+        )
+      ) : (
+        <label className="workout-minutes">
+          How long it took, min
+          <input
+            inputMode="numeric"
+            placeholder="Not measured"
+            value={workout.minutes ?? ''}
+            onChange={(event) => {
+              const digits = event.target.value.replace(/\D/g, '').slice(0, 3);
+              save({ minutes: Number(digits) || undefined });
+            }}
+          />
+        </label>
       )}
       <div className="form-actions">
         {workout.done ? (

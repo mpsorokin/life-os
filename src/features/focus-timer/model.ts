@@ -2,6 +2,8 @@
 // on other pages, after a reload and with the app closed.
 import {
   changePlanner,
+  currentPlanner,
+  runningEntry,
   saveFocus,
   type FocusSession,
 } from '@/entities/planner/index.ts';
@@ -16,6 +18,9 @@ export interface FocusTimer {
   left: number; // ms, while paused
   endsAt: number | null; // null while paused
   rest?: true; // a break: it is not recorded
+  task?: string; // what the session is for
+  startedAt?: number; // the first start of the session
+  pausedAt?: number; // the last pause, while it lasts
 }
 
 const MINUTE = 60_000;
@@ -48,25 +53,52 @@ export const leftOf = (timer: FocusTimer, now: number) =>
 // What to record if the timer is stopped at this moment: the whole minutes that
 // passed, or null for a break and for less than a minute.
 export function sessionOf(timer: FocusTimer, now: number): FocusSession | null {
-  const { id, length, endsAt, rest } = timer;
+  const { id, length, endsAt, rest, task, startedAt, pausedAt } = timer;
   const minutes = Math.floor((length * MINUTE - leftOf(timer, now)) / MINUTE);
   if (!id || rest || minutes < 1) return null;
   // The app may be opened long after the end: count the day it ended.
-  return { id, date: planDay(Math.min(now, endsAt ?? now)), minutes };
+  const end = Math.min(now, endsAt ?? pausedAt ?? now);
+  return {
+    id,
+    date: planDay(Math.min(now, endsAt ?? now)),
+    minutes,
+    ...(task && { task }),
+    ...(startedAt !== undefined && { start: startedAt, end }),
+  };
 }
 
+// Without a task of its own a new session belongs to the one that is being tracked.
 export function startTimer(): void {
   const timer = timerStore.get();
+  const now = Date.now();
+  const isNew = timer.id === null;
+  const task = isNew
+    ? (timer.task ?? runningEntry(currentPlanner())?.task)
+    : timer.task;
   timerStore.set({
     ...timer,
     id: timer.id ?? uid(),
-    endsAt: Date.now() + timer.left,
+    endsAt: now + timer.left,
+    pausedAt: undefined,
+    ...(isNew && { startedAt: now }),
+    ...(task && { task }),
   });
+}
+
+// What the next session is for, null: nothing in particular
+export function chooseFocusTask(id: string | null): void {
+  timerStore.set({ ...timerStore.get(), task: id ?? undefined });
 }
 
 export function pauseTimer(): void {
   const timer = timerStore.get();
-  timerStore.set({ ...timer, left: leftOf(timer, Date.now()), endsAt: null });
+  const now = Date.now();
+  timerStore.set({
+    ...timer,
+    left: leftOf(timer, now),
+    endsAt: null,
+    pausedAt: now,
+  });
 }
 
 // The length for the next session: the last one if it is still offered
