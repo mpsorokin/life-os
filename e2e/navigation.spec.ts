@@ -39,6 +39,7 @@ test('old addresses lead to the new ones', async ({ page }) => {
 
   // One step back, not to the old address
   await page.goto('/');
+  await expect(page.locator('.hero')).toBeVisible();
   await page.goto('/week/hours?day=2027-01-13');
   await expect(heading(page, '11–17 January')).toBeVisible();
   await expect(page).toHaveURL(/\/planner\/hours\?day=2027-01-13$/);

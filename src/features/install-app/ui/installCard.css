@@ -8,7 +8,7 @@
 
 .install > .icon {
   color: var(--accent-ink);
-  font-size: 24px;
+  font-size: calc(24px * var(--text));
 }
 
 .install p .icon {

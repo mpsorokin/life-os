@@ -6,7 +6,7 @@ import {
   dayAndMonth,
   dayLink,
   monthName,
-  toDay,
+  pad2,
   WEEKDAY_LABELS,
   weekdayOf,
 } from '@/shared/lib/index.ts';
@@ -22,7 +22,7 @@ interface Props {
 
 export default function MonthCard(props: Props) {
   const { planner, year, month, today, selected, only } = props;
-  const first = toDay(new Date(year, month, 1));
+  const first = `${year}-${pad2(month + 1)}-01`;
   const length = new Date(year, month + 1, 0).getDate();
   const days = Array.from({ length }, (_, i) => addDays(first, i));
 

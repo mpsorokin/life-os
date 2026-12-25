@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 360px;
   align-items: start;
-  gap: 16px;
+  gap: calc(16px * var(--space));
 }
 
 .tree-tabs {
@@ -46,7 +46,7 @@
   display: grid;
   justify-items: center;
   gap: 5px;
-  font-size: 15px;
+  font-size: calc(15px * var(--text));
   font-weight: 540;
   line-height: 1.15;
   text-align: center;
@@ -66,13 +66,13 @@
     ),
     conic-gradient(var(--c-ink) var(--p), var(--empty) 0);
   color: var(--c-ink);
-  font-size: 22px;
+  font-size: calc(22px * var(--text));
 }
 
 .skill-node span {
   max-width: 154px;
   padding: 2px 8px;
-  border-radius: 8px;
+  border-radius: calc(8px * var(--round));
   background: var(--card);
   overflow-wrap: anywhere;
 }
@@ -86,7 +86,7 @@
   border: 2px dashed var(--ring);
   background: color-mix(in oklab, var(--empty) 55%, var(--card));
   color: var(--soft);
-  font-size: 17px;
+  font-size: calc(17px * var(--text));
 }
 
 .skill-node[data-status='locked'] span {
@@ -111,9 +111,9 @@
   gap: 9px;
   margin-top: 12px;
   padding: 11px 14px;
-  border-radius: 14px;
+  border-radius: calc(14px * var(--round));
   background: var(--tint);
-  font-size: 15px;
+  font-size: calc(15px * var(--text));
 }
 
 .skill ul {
@@ -148,7 +148,7 @@
 
 .skill li div > span {
   color: var(--soft);
-  font-size: 14.5px;
+  font-size: calc(14.5px * var(--text));
 }
 
 .skill li div > button {
@@ -157,7 +157,7 @@
   gap: 7px;
   min-height: 44px;
   color: color-mix(in oklab, var(--c-ink) 82%, var(--ink));
-  font-size: 15px;
+  font-size: calc(15px * var(--text));
   font-weight: 560;
 }
 
@@ -174,7 +174,7 @@
   height: 48px;
   padding: 0 14px;
   border: 1.5px solid var(--field);
-  border-radius: 14px;
+  border-radius: calc(14px * var(--round));
   background: var(--card);
   color: var(--ink);
   font: inherit;
@@ -207,8 +207,8 @@
   display: grid;
   place-items: center;
   height: 44px;
-  border-radius: 12px;
-  font-size: 18px;
+  border-radius: calc(12px * var(--round));
+  font-size: calc(18px * var(--text));
 }
 
 .icon-picker button:hover {

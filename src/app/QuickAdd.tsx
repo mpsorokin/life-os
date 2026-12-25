@@ -8,8 +8,8 @@ import {
   ruleLabel,
   saveTask,
 } from '@/entities/planner/index.ts';
-import { whenLabel } from '@/features/edit-task/index.ts';
-import { toDay, uid, useNow } from '@/shared/lib/index.ts';
+import { newTaskLength, whenLabel } from '@/features/edit-task/index.ts';
+import { timeLabel, toDay, uid, useNow } from '@/shared/lib/index.ts';
 import { color, Icon } from '@/shared/ui/index.ts';
 
 // Quick task entry from any page. Ctrl+K or ⌘K focuses it.
@@ -20,7 +20,7 @@ export default function QuickAdd() {
   const { rule, ...parsed } = parseQuick(text, today);
   const details = [
     whenLabel({ ...parsed, time: null }),
-    parsed.time,
+    parsed.time && timeLabel(parsed.time),
     parsed.due && dueLabel(parsed.due),
     rule && ruleLabel(rule),
   ]
@@ -40,7 +40,7 @@ export default function QuickAdd() {
   const submit = (event: SubmitEvent) => {
     event.preventDefault();
     if (!parsed.title) return;
-    const task = { ...parsed, id: uid(), done: false };
+    const task = { ...parsed, ...newTaskLength(), id: uid(), done: false };
     const id = uid();
     changePlanner(
       (planner) =>

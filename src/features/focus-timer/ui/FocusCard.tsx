@@ -10,14 +10,12 @@ import {
   finishTimer,
   idleTimer,
   leftOf,
-  LENGTHS,
   pauseTimer,
   startTimer,
   timerStore,
 } from '../model.ts';
+import { focusSettings } from '../settings.ts';
 import './focusCard.css';
-
-const OPTIONS = LENGTHS.map((length) => [length, `${length} min`] as const);
 
 const clock = (ms: number) => {
   const seconds = Math.ceil(ms / 1000);
@@ -32,6 +30,7 @@ export function FocusCard({
   today: string;
 }) {
   const timer = useStoredValue(timerStore);
+  const { lengths } = useStoredValue(focusSettings);
   const [now, setNow] = useState(() => Date.now());
   const running = timer.endsAt !== null;
   useEffect(() => {
@@ -46,7 +45,7 @@ export function FocusCard({
   return (
     <section className="card focus" style={shareStyle(1 - left / total)}>
       <div className="card-top">
-        <h2>Focus</h2>
+        <h2>{timer.rest ? 'Break' : 'Focus'}</h2>
         <span>
           {spent > 0 ? `${lengthLabel(spent)} today` : 'No distractions'}
         </span>
@@ -58,7 +57,13 @@ export function FocusCard({
         <button
           type="button"
           className="focus-play"
-          aria-label={running ? 'Pause' : 'Start focus'}
+          aria-label={
+            running
+              ? 'Pause'
+              : timer.rest
+                ? 'Go on with the break'
+                : 'Start focus'
+          }
           onClick={() => {
             setNow(Date.now());
             if (running) pauseTimer();
@@ -72,12 +77,12 @@ export function FocusCard({
       {timer.id ? (
         <button type="button" className="add" onClick={finishTimer}>
           <Icon name="check" />
-          Finish and record
+          {timer.rest ? 'End the break' : 'Finish and record'}
         </button>
       ) : (
         <Segment
           label="How many minutes"
-          options={OPTIONS}
+          options={lengths.map((length) => [length, `${length} min`] as const)}
           value={timer.length}
           onChange={(length) => timerStore.set(idleTimer(length))}
         />

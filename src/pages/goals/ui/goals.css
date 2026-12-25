@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 390px), 1fr));
   align-items: start;
-  gap: 16px;
+  gap: calc(16px * var(--space));
 }
 
 .goals-empty {
@@ -13,7 +13,7 @@
 }
 
 .goals-empty .icon {
-  font-size: 24px;
+  font-size: calc(24px * var(--text));
 }
 
 .goal {
@@ -22,7 +22,7 @@
 
 .goal .hand {
   color: var(--c-ink);
-  font-size: 24px;
+  font-size: calc(24px * var(--text) * var(--hand));
 }
 
 .goal .card-top h2 {
@@ -35,7 +35,7 @@
   align-items: center;
   gap: 12px;
   margin: 12px 0 6px;
-  font-size: 14px;
+  font-size: calc(14px * var(--text));
   font-weight: 600;
 }
 
@@ -67,7 +67,7 @@
   display: block;
   margin-top: 2px;
   color: var(--soft);
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--text));
 }
 
 .goal [data-done] .goal-step span {
@@ -79,11 +79,11 @@
   height: 44px;
   padding: 0 8px;
   border: 0;
-  border-radius: 12px;
+  border-radius: calc(12px * var(--round));
   background: var(--c-wash);
   color: var(--ink);
   font: inherit;
-  font-size: 14px;
+  font-size: calc(14px * var(--text));
 }
 
 .goal li .icon-button {
@@ -111,7 +111,7 @@
 }
 
 .goal form:focus-within {
-  border-radius: 12px;
+  border-radius: calc(12px * var(--round));
   box-shadow: 0 0 0 3px var(--accent-ink);
   padding-inline: 10px;
 }

@@ -1,4 +1,6 @@
-:root {
+/* On the page itself and on the preview in the settings, whatever the page has */
+:root,
+[data-theme] {
   color-scheme: light;
   --ink: #2b211d;
   --soft: #74665f;
@@ -29,6 +31,65 @@
   --life: #75628f;
   --nav: #33231d;
   --nav-ink: #e0cdc3;
+}
+
+/* The looks from the settings. Every size in the styles is multiplied by these. */
+:root {
+  --space: 1;
+  --text: 1;
+  --round: 1;
+  --hand: 1;
+}
+
+[data-density='compact'] {
+  --space: 0.7;
+}
+
+[data-density='comfortable'] {
+  --space: 1;
+}
+
+[data-density='spacious'] {
+  --space: 1.35;
+}
+
+[data-text='normal'] {
+  --text: 1;
+}
+
+[data-text='large'] {
+  --text: 1.1;
+}
+
+[data-text='largest'] {
+  --text: 1.2;
+}
+
+[data-corners='round'] {
+  --round: 1;
+}
+
+[data-corners='soft'] {
+  --round: 0.55;
+}
+
+[data-corners='sharp'] {
+  --round: 0.2;
+}
+
+[data-notes='hand'] {
+  --hand: 1;
+}
+
+/* The handwriting is small for its size, so plain letters need less */
+[data-notes='plain'] {
+  --hand: 0.62;
+}
+
+[data-notes='plain'] .hand {
+  font-family: inherit;
+  font-weight: 450;
+  line-height: 1.25;
 }
 
 /* Warm dark theme: same hues, direction colours lightened for contrast */
@@ -129,7 +190,7 @@ body {
     var(--page);
   color: var(--ink);
   font:
-    400 16px/1.4 'Onest Variable',
+    400 calc(16px * var(--text)) / 1.4 'Onest Variable',
     system-ui,
     sans-serif;
   -webkit-text-size-adjust: 100%;
@@ -158,14 +219,14 @@ body {
 }
 
 h1 {
-  font-size: 40px;
+  font-size: calc(40px * var(--text));
   font-weight: 350;
   line-height: 1.1;
   letter-spacing: -0.03em;
 }
 
 h2 {
-  font-size: 18px;
+  font-size: calc(18px * var(--text));
   font-weight: 620;
   letter-spacing: -0.01em;
 }
@@ -178,8 +239,8 @@ h2 {
 
 .card {
   min-width: 0;
-  padding: 20px 22px;
-  border-radius: 24px;
+  padding: calc(20px * var(--space)) calc(22px * var(--space));
+  border-radius: calc(24px * var(--round));
   background: var(--card);
   box-shadow: var(--shadow);
 }
@@ -217,12 +278,17 @@ button:disabled {
 
 @media (max-width: 640px) {
   h1 {
-    font-size: 32px;
+    font-size: calc(32px * var(--text));
   }
 
   .card {
-    padding: 16px;
+    padding: calc(16px * var(--space));
   }
+}
+
+[data-motion='less'] * {
+  transition: none !important;
+  animation: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

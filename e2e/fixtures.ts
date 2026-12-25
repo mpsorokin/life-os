@@ -29,3 +29,20 @@ export const heading = (page: Page, name: string) =>
   page.getByRole('heading', { level: 1, name, exact: true });
 export const noSideScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+
+// Opens a section of the settings from any page
+export async function openSettings(page: Page, section: string) {
+  await button(page, 'My account').click();
+  await button(page, 'Settings').click();
+  await page
+    .getByRole('navigation', { name: 'Settings' })
+    .getByRole('button', { name: section })
+    .click();
+}
+
+export async function chooseColours(page: Page, name: string) {
+  await openSettings(page, 'Appearance');
+  await button(page, name).click();
+  await button(page, 'Save').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+}

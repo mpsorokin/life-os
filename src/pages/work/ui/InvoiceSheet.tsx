@@ -4,9 +4,7 @@ import {
   money,
   type Invoice,
 } from '@/entities/planner/index.ts';
-import { dayAndMonth } from '@/shared/lib/index.ts';
-
-const fullDate = (day: string) => `${dayAndMonth(day)} ${day.slice(0, 4)}`;
+import { fullDate } from '@/shared/lib/index.ts';
 
 // White paper in any theme: it looks the same on the screen and in print.
 export default function InvoiceSheet({ invoice }: { invoice: Invoice }) {

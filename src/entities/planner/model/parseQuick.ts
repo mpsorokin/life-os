@@ -1,6 +1,6 @@
 // Quick entry: “gym tue 19:00”, “call tomorrow at 11”, “report by fri 18:00”,
 // “clean up this week”, “standup every mon 10:00”.
-import { addDays, mondayOf, weekdayOf } from '@/shared/lib/index.ts';
+import { addDays, mondayOf, pad2, weekdayOf } from '@/shared/lib/index.ts';
 import type { Deadline, Direction, RepeatRule } from './types.ts';
 
 export interface QuickTask {
@@ -61,6 +61,12 @@ function dayFrom(word: string, today: string): string | null {
 }
 
 function timeFrom(word: string, hourOnly: boolean): string | null {
+  // “7pm”, “7:30am”
+  const half = /^(1[0-2]|0?[1-9])(?::([0-5]\d))?(am|pm)$/.exec(word);
+  if (half) {
+    const hour = (Number(half[1]) % 12) + (half[3] === 'pm' ? 12 : 0);
+    return `${pad2(hour)}:${half[2] ?? '00'}`;
+  }
   const full = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(word);
   if (full) return `${full[1]?.padStart(2, '0')}:${full[2]}`;
   return hourOnly && /^([01]?\d|2[0-3])$/.test(word)

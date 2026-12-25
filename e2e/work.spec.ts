@@ -1,5 +1,6 @@
 import {
   button,
+  chooseColours,
   expect,
   heading,
   noSideScroll,
@@ -142,7 +143,7 @@ test('an invoice from tracked time: editing, printing, removal', async ({
   await expect(page.getByRole('link', { name: /2026-002/ })).toBeVisible();
 });
 
-for (const accent of ['Terracotta', 'Violet'])
+for (const accent of ['Terracotta', 'Lavender', 'Sakura'])
   test(`print is always light, even from the dark theme: ${accent}`, async ({
     page,
   }) => {
@@ -170,8 +171,8 @@ for (const accent of ['Terracotta', 'Violet'])
     };
     const dark = button(page, 'Dark theme');
     await page.goto('/');
-    await button(page, 'Profile').click();
-    await button(page, accent).click();
+    // Terracotta is there from the start.
+    if (accent !== 'Terracotta') await chooseColours(page, accent);
     for (const path of [
       '/',
       '/planner',
@@ -185,12 +186,12 @@ for (const accent of ['Terracotta', 'Violet'])
       await expect(page.locator('h1').first()).toBeVisible();
       const light = await printed();
       expect(light.length).toBeGreaterThan(20);
-      await button(page, 'Profile').click();
+      await button(page, 'My account').click();
       await dark.click();
       await expect(dark).toHaveAttribute('aria-pressed', 'true');
       await button(page, 'Close').click();
       expect(await printed(), path).toEqual(light);
-      await button(page, 'Profile').click();
+      await button(page, 'My account').click();
       await dark.click();
     }
   });

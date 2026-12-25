@@ -8,7 +8,7 @@
 .habit-week .habit-week-head {
   min-height: 30px;
   color: var(--soft);
-  font-size: 14.5px;
+  font-size: calc(14.5px * var(--text));
   font-weight: 500;
 }
 
@@ -42,7 +42,7 @@
     color-mix(in oklab, var(--c-ink) 55%, var(--card)) var(--p),
     var(--empty) 0
   );
-  font-size: 15px;
+  font-size: calc(15px * var(--text));
   font-weight: 600;
 }
 
@@ -71,8 +71,8 @@
 .habit-cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 16px;
+  gap: calc(14px * var(--space));
+  margin-top: calc(16px * var(--space));
 }
 
 .habit-cards h2 {
@@ -105,7 +105,7 @@
   gap: 10px;
   min-height: 120px;
   border: 2px dashed var(--field);
-  border-radius: 24px;
+  border-radius: calc(24px * var(--round));
   color: var(--menu-ink);
   font-weight: 560;
 }

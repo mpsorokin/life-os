@@ -1,15 +1,6 @@
 import { weightAverage, type Planner } from '@/entities/planner/index.ts';
 import { addDays } from '@/shared/lib/index.ts';
 
-export const formatKg = (kg: number) => kg.toFixed(1);
-
-// “80,25” and “80.25” → 80.3; null if it is not a weight
-export function parseKg(text: string): number | null {
-  if (!/^\d+([.,]\d+)?$/.test(text.trim())) return null;
-  const kg = Math.round(Number(text.replace(',', '.')) * 10) / 10;
-  return kg >= 20 && kg <= 400 ? kg : null;
-}
-
 const DAYS = 42;
 const MARGIN = 0.4;
 

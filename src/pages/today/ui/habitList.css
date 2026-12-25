@@ -11,7 +11,7 @@
   gap: 8px;
   min-height: 54px;
   padding: 5px 14px 5px 16px;
-  border-radius: 16px;
+  border-radius: calc(16px * var(--round));
   background: linear-gradient(90deg, var(--c-fill) var(--p), var(--c-wash) 0);
 }
 
@@ -27,7 +27,7 @@
 
 .habits div > span {
   color: color-mix(in oklab, var(--ink) 78%, var(--card));
-  font-size: 14.5px;
+  font-size: calc(14.5px * var(--text));
 }
 
 .step {
@@ -35,7 +35,7 @@
   height: 44px;
   border-radius: 50%;
   background: var(--card);
-  font-size: 21px;
+  font-size: calc(21px * var(--text));
   line-height: 1;
 }
 

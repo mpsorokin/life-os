@@ -2,7 +2,7 @@
   max-width: 62ch;
   margin-top: 6px;
   color: var(--soft);
-  font-size: 15px;
+  font-size: calc(15px * var(--text));
 }
 
 .card-top {
@@ -20,7 +20,7 @@
 .card-top > span {
   overflow: hidden;
   color: var(--soft);
-  font-size: 15px;
+  font-size: calc(15px * var(--text));
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -43,7 +43,7 @@
   border: 2px solid var(--ring);
   border-radius: 50%;
   color: var(--on-mark);
-  font-size: 14px;
+  font-size: calc(14px * var(--text));
 }
 
 .check:hover span {
@@ -63,11 +63,11 @@ input[type='date'] {
   height: 44px;
   padding: 0 12px;
   border: 1.5px solid var(--field);
-  border-radius: 12px;
+  border-radius: calc(12px * var(--round));
   background: var(--card);
   color: var(--ink);
   font: inherit;
-  font-size: 16px;
+  font-size: calc(16px * var(--text));
 }
 
 .dot {
@@ -96,7 +96,7 @@ input[type='date'] {
   flex: 1;
   min-width: 0;
   min-height: 44px;
-  padding: 10px 0;
+  padding: calc(10px * var(--space)) 0;
 }
 
 .task-title b {
@@ -119,7 +119,7 @@ input[type='date'] {
   display: block;
   margin-top: 2px;
   color: var(--soft);
-  font-size: 14.5px;
+  font-size: calc(14.5px * var(--text));
 }
 
 /* A deadline and a repeat mark, on rows and on board cards */
@@ -184,7 +184,7 @@ input[type='date'] {
   align-items: end;
   justify-content: space-between;
   gap: 14px;
-  margin: 10px 4px 20px;
+  margin: 10px 4px calc(20px * var(--space));
 }
 
 .head-actions {
@@ -209,7 +209,7 @@ input[type='date'] {
   padding: 0 15px;
   border-radius: 99px;
   color: var(--ink);
-  font-size: 15px;
+  font-size: calc(15px * var(--text));
   font-weight: 500;
   text-decoration: none;
 }
@@ -239,7 +239,7 @@ input[type='date'] {
   border: 1.5px solid var(--line);
   border-radius: 99px;
   background: var(--card);
-  font-size: 15px;
+  font-size: calc(15px * var(--text));
   font-weight: 500;
 }
 
@@ -279,7 +279,7 @@ input[type='date'] {
   padding: 11px 16px;
   overflow: hidden;
   border: 1.5px solid var(--c-ink);
-  border-radius: 14px;
+  border-radius: calc(14px * var(--round));
   background: var(--c-fill);
   box-shadow:
     0 5px 0 color-mix(in oklab, var(--c) 70%, var(--card)),
@@ -295,6 +295,6 @@ input[type='date'] {
   display: block;
   margin-top: 2px;
   color: var(--ink);
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--text));
   font-weight: 450;
 }

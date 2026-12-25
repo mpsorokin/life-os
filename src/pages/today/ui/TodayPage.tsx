@@ -13,8 +13,7 @@ import { newTask, TaskItem } from '@/features/edit-task/index.ts';
 import { FocusCard } from '@/features/focus-timer/index.ts';
 import { InstallCard } from '@/features/install-app/index.ts';
 import { TimerButton } from '@/features/track-time/index.ts';
-import { appVersion } from '@/shared/config/index.ts';
-import { mondayOf, useDayParam } from '@/shared/lib/index.ts';
+import { minuteOf, mondayOf, useDayParam } from '@/shared/lib/index.ts';
 import { Icon } from '@/shared/ui/index.ts';
 import DayHero from './DayHero.tsx';
 import DayRibbon from './DayRibbon.tsx';
@@ -60,7 +59,7 @@ export default function TodayPage() {
           planner={planner}
           day={day}
           today={today}
-          hour={now.getHours()}
+          hour={Math.floor(minuteOf(now) / 60)}
           onOpen={openDay}
           onToggleTask={(id) => changePlanner((p) => toggleTask(p, id))}
         />
@@ -121,7 +120,6 @@ export default function TodayPage() {
         </div>
       </div>
       <InstallCard />
-      <p className="today-version">Version {appVersion}</p>
     </>
   );
 }

@@ -1,9 +1,12 @@
 import { pad2 } from './clock.ts';
+import { formatsStore } from './formats.ts';
 
 // A date in the planner is the user's local day as a YYYY-MM-DD string.
 // No toISOString() here: it converts to UTC, so the day shifts in the evening or at night.
+// The day of a moment, such as now, comes from toDay() in moments.ts.
 
-export const toDay = (d: Date) =>
+// The day in the fields of a Date, for counting in the calendar
+export const toLocalDay = (d: Date) =>
   `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 
 export function fromDay(day: string): Date {
@@ -14,12 +17,12 @@ export function fromDay(day: string): Date {
 export const isDay = (value: string | null): value is string =>
   value !== null &&
   /^\d{4}-\d{2}-\d{2}$/.test(value) &&
-  toDay(fromDay(value)) === value;
+  toLocalDay(fromDay(value)) === value;
 
 export function addDays(day: string, n: number): string {
   const d = fromDay(day);
   d.setDate(d.getDate() + n);
-  return toDay(d);
+  return toLocalDay(d);
 }
 
 export const daysBetween = (from: string, to: string) =>
@@ -74,14 +77,16 @@ export const monthTitle = (day: string) =>
 // First day of the month, `offset` months away
 export function monthStart(day: string, offset = 0): string {
   const d = fromDay(day);
-  return toDay(new Date(d.getFullYear(), d.getMonth() + offset, 1));
+  return toLocalDay(new Date(d.getFullYear(), d.getMonth() + offset, 1));
 }
 
 // The given date in the month of `day`, or its last day if the month is shorter
 export function dateInMonth(day: string, date: number): string {
   const d = fromDay(day);
   const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
-  return toDay(new Date(d.getFullYear(), d.getMonth(), Math.min(date, last)));
+  return toLocalDay(
+    new Date(d.getFullYear(), d.getMonth(), Math.min(date, last)),
+  );
 }
 
 // All weeks that touch the month, Monday to Sunday
@@ -93,9 +98,19 @@ export function monthWeeks(day: string): string[][] {
   return weeks;
 }
 
-// “24 December”
-export const dayAndMonth = (day: string) =>
-  `${fromDay(day).getDate()} ${monthName(day)}`;
+const isDayFirst = () => formatsStore.get().date === 'day';
+
+// “24 December” or “December 24”
+export function dayAndMonth(day: string): string {
+  const date = fromDay(day).getDate();
+  return isDayFirst()
+    ? `${date} ${monthName(day)}`
+    : `${monthName(day)} ${date}`;
+}
+
+// “24 December 2026” or “December 24, 2026”
+export const fullDate = (day: string) =>
+  `${dayAndMonth(day)}${isDayFirst() ? '' : ','} ${day.slice(0, 4)}`;
 
 // “Thu, 24 December”
 export const shortDate = (day: string) =>
@@ -105,11 +120,20 @@ export const shortDate = (day: string) =>
 export const longDate = (day: string) =>
   `${weekdayName(day)}, ${dayAndMonth(day)}`;
 
-// “21–27 December”, “28 December – 3 January”
+// “21–27 December” or “December 21–27”, “28 December – 3 January”
 export function weekLabel(day: string): string {
   const from = mondayOf(day);
   const to = addDays(from, 6);
-  return from.slice(0, 7) === to.slice(0, 7)
+  if (from.slice(0, 7) !== to.slice(0, 7))
+    return `${dayAndMonth(from)} – ${dayAndMonth(to)}`;
+  return isDayFirst()
     ? `${fromDay(from).getDate()}–${dayAndMonth(to)}`
-    : `${dayAndMonth(from)} – ${dayAndMonth(to)}`;
+    : `${dayAndMonth(from)}–${fromDay(to).getDate()}`;
+}
+
+// ISO week: the first one of a year holds its first Thursday
+export function weekNumber(day: string): number {
+  const thursday = addDays(mondayOf(day), 3);
+  const newYear = `${thursday.slice(0, 4)}-01-01`;
+  return Math.floor(daysBetween(newYear, thursday) / 7) + 1;
 }

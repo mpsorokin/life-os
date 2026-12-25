@@ -25,7 +25,7 @@ The magnifier or Ctrl+Shift+F looks through the titles of tasks, projects, goals
 A task is planned for a day (with or without a time), for a whole week, or has no date at all. Any task may also have a deadline: a date and a time to finish by. A deadline is shown on its day, and on Today until the task is done.
 
 - **Repeats:** every few days, weeks (on chosen weekdays), months or years, with an optional last day. An occurrence can be done, moved, changed or removed alone, or together with all later ones.
-- **Quick entry** (Ctrl+K): `gym tue 19:00`, `report by fri 18:00`, `clean up this week`, `stand-up every mon 10:00`, `mail every weekday`, `water the plants every week`. Before saving, it shows where the task goes: a day, a week or the inbox.
+- **Quick entry** (Ctrl+K): `gym tue 19:00`, `report by fri 18:00`, `clean up this week`, `stand-up every mon 10:00`, `dentist fri 4:30pm`, `mail every weekday`, `water the plants every week`. Before saving, it shows where the task goes: a day, a week or the inbox.
 - **Time:** the play button on a task starts its timer. The task dialog lists when it was worked on.
 
 ## Dragging tasks
@@ -47,13 +47,19 @@ Overlapping tasks are highlighted while you drag, and every move can be undone f
 
 The plan, the time report and invoices have a print button. Choose "Save as PDF" in the browser's dialog. Printing always uses the light theme.
 
-## Colours
+## My account
 
-There are four colours and a dark theme, both switched in the profile, behind the avatar. Violet changes the whole palette: lavender in the light theme, plum in the dark one.
+The avatar opens a menu with the dark theme, the profile and the settings. There is no sign-in: all of it stays on the device. Settings apply with Save, and Cancel or Esc leaves everything as it was.
+
+- **My profile:** a name for the greeting, a picture, a location, a line for Today, the time zone, the 12- or 24-hour clock, the order of the date, kilograms or pounds, and the currency of new projects. Weight is always stored in kilograms. Tasks keep the time they were written with when the time zone changes.
+- **Appearance:** light, dark or as in the system, and eight palettes: Terracotta, Raspberry, Forest, Lavender, Ocean, Espresso, Graphite and Sakura. Spacing, text size, corners, handwriting, the colours of weekdays and motion are here too, with a reset.
+- **Calendar:** the view the planner opens with, the hours on the screen, the length of a new task, the step of dragging, working hours, week numbers, and whether to show empty weekends, completed tasks and overlaps.
+- **Focus:** three lengths, the one chosen at first, a break and a sound. A running session is not affected.
+- **Data, Keyboard shortcuts, About:** where the data is and how much there is, the keys, the version, updates and installing.
 
 ## Installing on a phone or computer
 
-A card at the bottom of Today offers to install the planner as an app. Chrome and Edge get a button, iPhone and iPad get steps for Safari. After the first visit the planner works offline and updates itself.
+A card at the bottom of Today offers to install the planner as an app. Chrome and Edge get a button, iPhone and iPad get steps for Safari. It can also be installed later from the settings, About. After the first visit the planner works offline and updates itself.
 
 On iPhone the installed app has its own storage: entries made in Safari do not move into it.
 
@@ -80,11 +86,12 @@ A push to `main` runs the checks and publishes the site to GitHub Pages (`.githu
 
 ## Layout
 
-- `src/app`: startup, routes, menu, search, profile, colours, shared styles
+- `src/app`: startup, routes, menu, search, account menu and settings, palettes, shared styles
 - `src/pages`: one folder per page
 - `src/widgets`: tabs shared by the pages of a section
 - `src/features`: task and habit dialogs, the focus timer, time tracking, the install card
 - `src/entities/planner`: planner data, rules and the example
-- `src/shared`: dates, dragging, on-device storage, icons
+- `src/entities/account`: the profile and the calendar settings
+- `src/shared`: dates, time zones, dragging, on-device storage, icons
 - `docs`: vision, plan and design
 - `supabase`: a migration for later, not applied yet

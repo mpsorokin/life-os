@@ -25,13 +25,17 @@ import {
   type Place,
   type Task,
 } from '@/entities/planner/index.ts';
+import { offHours, shownDays } from '@/entities/account/index.ts';
 import { editTask, moveTask, newTask } from '@/features/edit-task/index.ts';
 import {
   addDays,
   dayAndMonth,
   dayLink,
   fromDay,
+  minuteOf,
   mondayOf,
+  timeLabel,
+  toMinutes,
   toTime,
   weekdayShort,
   weekOf,
@@ -42,16 +46,24 @@ import { useTaskDrag } from '../model/useTaskDrag.ts';
 import type { ViewProps } from '../model/viewProps.ts';
 import TaskGhost from './TaskGhost.tsx';
 
-export default function HoursView({ planner, day, today, now }: ViewProps) {
+export default function HoursView(props: ViewProps) {
+  const { planner, day, today, now, calendar, visible, hasPlans } = props;
+  const { step } = calendar;
   const field = useRef<HTMLDivElement>(null);
   const { dragged, drag } = useTaskDrag();
-  const days = weekOf(day);
+  const days = shownDays(
+    weekOf(day),
+    calendar,
+    (d) => d === day || hasPlans(d),
+  );
   const monday = mondayOf(day);
+  const workStart = calendar.work ? toMinutes(calendar.workFrom) - 60 : 8 * 60;
 
   const scale = hourScale(
     days
-      .flatMap((date) => tasksOn(planner, date))
+      .flatMap((date) => visible(tasksOn(planner, date)))
       .flatMap((task) => spanOf(task) ?? []),
+    { start: calendar.shownFrom, end: calendar.shownTo },
   );
 
   // While a task is dragged, the grid shows the week as if it were dropped.
@@ -62,7 +74,7 @@ export default function HoursView({ planner, day, today, now }: ViewProps) {
   const onGrid = Boolean(place?.date && place.time);
 
   const blocks = days.flatMap((date, column) => {
-    const timed = tasksOn(shown, date).flatMap((task) => {
+    const timed = visible(tasksOn(shown, date)).flatMap((task) => {
       const span = spanOf(task);
       return span ? [{ task, column, ...span }] : [];
     });
@@ -77,12 +89,12 @@ export default function HoursView({ planner, day, today, now }: ViewProps) {
   // A stable order keeps the focus and lets the blocks glide.
   blocks.sort((a, b) => a.task.id.localeCompare(b.task.id));
 
-  const clash = overlapsOf(place?.date ? tasksOn(shown, place.date) : []).find(
-    ({ first, second }) => isDragged(first) || isDragged(second),
-  );
+  const clash = overlapsOf(
+    calendar.overlaps && place?.date ? tasksOn(shown, place.date) : [],
+  ).find(({ first, second }) => isDragged(first) || isDragged(second));
 
   const spotUnder = (point: DragPoint) =>
-    spotAt(field.current, day, scale, point);
+    spotAt(field.current, days, scale, point);
 
   const grab = (event: PointerEvent, task: Task) => {
     const span = task.date ? spanOf(task) : null;
@@ -103,6 +115,7 @@ export default function HoursView({ planner, day, today, now }: ViewProps) {
         minutes,
         scale.from,
         scale.to,
+        step,
       );
       return { date: spot.date, time: toTime(start), minutes };
     });
@@ -123,7 +136,11 @@ export default function HoursView({ planner, day, today, now }: ViewProps) {
           spot && {
             date: task.date,
             time: task.time,
-            minutes: snapLength(spot.minute - offset - span.start, span.start),
+            minutes: snapLength(
+              spot.minute - offset - span.start,
+              span.start,
+              step,
+            ),
           }
         );
       },
@@ -134,7 +151,7 @@ export default function HoursView({ planner, day, today, now }: ViewProps) {
   // Arrows move a task by time and by day, Shift with arrows changes its length.
   const onKeyDown = (event: KeyboardEvent, task: Task) => {
     const span = spanOf(task);
-    const down = { ArrowUp: -SNAP, ArrowDown: SNAP }[event.key] ?? 0;
+    const down = { ArrowUp: -step, ArrowDown: step }[event.key] ?? 0;
     const side = { ArrowLeft: -1, ArrowRight: 1 }[event.key] ?? 0;
     if (!span || !task.date || (!down && !side)) return;
     event.preventDefault();
@@ -144,47 +161,53 @@ export default function HoursView({ planner, day, today, now }: ViewProps) {
     moveTask(task, {
       date,
       time: toTime(
-        event.shiftKey ? span.start : snapStart(span.start + down, minutes),
+        event.shiftKey
+          ? span.start
+          : snapStart(span.start + down, minutes, 0, 24 * 60, step),
       ),
       minutes: event.shiftKey
-        ? snapLength(minutes + down, span.start)
+        ? snapLength(minutes + down, span.start, step)
         : minutes,
     });
   };
 
   const chips = (tasks: Task[], deadline = false) =>
-    tasks.sort(byTime).map((task) => (
-      <button
-        type="button"
-        key={task.id}
-        className="hours-chip tinted"
-        style={color(DIRECTIONS[task.dir].color)}
-        data-drag=""
-        data-done={task.done || undefined}
-        data-moving={isDragged(task) || undefined}
-        onPointerDown={(event) => grab(event, task)}
-        onClick={() => editTask(task)}
-      >
-        {deadline && (
-          <i role="img" aria-label="Deadline:">
-            <Icon name="flag" />
-          </i>
-        )}
-        {deadline && task.due?.time} {task.title}
-      </button>
-    ));
+    visible(tasks)
+      .sort(byTime)
+      .map((task) => (
+        <button
+          type="button"
+          key={task.id}
+          className="hours-chip tinted"
+          style={color(DIRECTIONS[task.dir].color)}
+          data-drag=""
+          data-done={task.done || undefined}
+          data-moving={isDragged(task) || undefined}
+          onPointerDown={(event) => grab(event, task)}
+          onClick={() => editTask(task)}
+        >
+          {deadline && (
+            <i role="img" aria-label="Deadline:">
+              <Icon name="flag" />
+            </i>
+          )}
+          {deadline && task.due?.time && timeLabel(task.due.time)} {task.title}
+        </button>
+      ));
 
   return (
     <>
       <HourGrid
         label="Week by the hour"
         field={field}
+        days={days}
         day={day}
         now={now}
         today={today}
         scale={scale}
         // The present or the start of the working day
-        openAt={Math.max(now.getHours() - 1, 8) * 60}
+        openAt={Math.max((Math.floor(minuteOf(now) / 60) - 1) * 60, workStart)}
+        offHours={(date) => offHours(calendar, date)}
         onAdd={({ date, minute }) =>
           newTask(date, { time: toTime(slotAt(minute)) })
         }

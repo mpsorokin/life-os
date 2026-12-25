@@ -6,7 +6,7 @@ import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { minimal2023Preset } from '@vite-pwa/assets-generator/config';
 
-// Shown at the bottom of Today; the post-commit hook bumps it.
+// Shown in the settings, About; the post-commit hook bumps it.
 const { version } = JSON.parse(readFileSync('package.json', 'utf8')) as {
   version: string;
 };

@@ -1,13 +1,13 @@
 .plan-month {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
   gap: 8px;
 }
 
 .plan-month > small {
   padding-left: 12px;
   color: var(--soft);
-  font-size: 14px;
+  font-size: calc(14px * var(--text));
 }
 
 .plan-day {
@@ -18,7 +18,7 @@
   min-height: 134px;
   padding: 7px 7px 9px;
   border: 2px solid transparent;
-  border-radius: 18px;
+  border-radius: calc(18px * var(--round));
   background: var(--card);
   box-shadow: var(--shadow);
 }
@@ -36,7 +36,7 @@
 .plan-day a::after {
   position: absolute;
   inset: 0;
-  border-radius: 16px;
+  border-radius: calc(16px * var(--round));
   content: '';
 }
 
@@ -50,7 +50,7 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  font-size: 15px;
+  font-size: calc(15px * var(--text));
   font-weight: 560;
 }
 
@@ -74,9 +74,9 @@
   min-height: 27px;
   padding: 2px 9px;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: calc(8px * var(--round));
   background: var(--c-fill);
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--text));
   font-weight: 500;
   text-align: left;
   text-overflow: ellipsis;
@@ -89,7 +89,7 @@
 
 .plan-task small {
   margin-right: 6px;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--text));
   font-variant-numeric: tabular-nums;
 }
 
@@ -109,10 +109,19 @@
   opacity: 0.35;
 }
 
+/* In the corner of a Monday */
+.plan-week {
+  position: absolute;
+  top: 13px;
+  right: 11px;
+  color: var(--soft);
+  font-size: calc(13px * var(--text));
+}
+
 .plan-more {
   padding-left: 9px;
   color: var(--soft);
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
 }
 
 .plan-bars {
@@ -134,7 +143,7 @@
     align-items: center;
     min-height: 76px;
     padding: 5px 4px;
-    border-radius: 14px;
+    border-radius: calc(14px * var(--round));
   }
 
   .plan-day a {
@@ -149,6 +158,12 @@
     display: none;
   }
 
+  .plan-week {
+    position: static;
+    order: 1;
+    font-size: calc(12px * var(--text));
+  }
+
   .plan-bars {
     display: grid;
     gap: 3px;
@@ -157,7 +172,7 @@
 
   .plan-bars i {
     height: 5px;
-    border-radius: 9px;
+    border-radius: calc(9px * var(--round));
     background: var(--c-ink);
   }
 }
@@ -166,7 +181,7 @@
   .plan-day {
     min-height: 100px;
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: calc(10px * var(--round));
     break-inside: avoid;
   }
 }

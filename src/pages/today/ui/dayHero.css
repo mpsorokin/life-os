@@ -4,15 +4,16 @@
   justify-content: space-between;
   gap: 26px;
   min-width: 0;
-  padding: 28px 30px 24px;
-  border-radius: 28px;
+  padding: calc(28px * var(--space)) 30px calc(24px * var(--space));
+  border-radius: calc(28px * var(--round));
   background: var(--accent);
   color: #fff;
 }
 
 /* Darker, so the white text on the day tiles stays readable */
 @media screen {
-  [data-theme='dark'] .hero {
+  :is([data-theme='dark'], [data-accent='ocean'], [data-accent='sakura'])
+    .hero {
     background: color-mix(in oklab, var(--accent) 88%, #000);
   }
 }
@@ -46,25 +47,25 @@
 
 .hero-text h1 {
   margin: 2px 0 8px;
-  font-size: 33px;
+  font-size: calc(33px * var(--text));
   font-weight: 400;
 }
 
 .hero-text .hand {
   color: #fff;
-  font-size: 29px;
+  font-size: calc(29px * var(--text) * var(--hand));
 }
 
 .hero-main {
   width: 270px;
   padding: 16px 18px;
-  border-radius: 20px;
+  border-radius: calc(20px * var(--round));
   background: #0000002b;
 }
 
 .hero-main span {
   color: #ffffffd9;
-  font-size: 14.5px;
+  font-size: calc(14.5px * var(--text));
 }
 
 .hero-main b {
@@ -81,7 +82,7 @@
 
 .hero-main p {
   margin-top: 3px;
-  font-size: 15px;
+  font-size: calc(15px * var(--text));
 }
 
 .hero-main button {
@@ -90,7 +91,7 @@
   border-radius: 99px;
   background: #fff;
   color: #2b211d;
-  font-size: 15px;
+  font-size: calc(15px * var(--text));
   font-weight: 600;
 }
 
@@ -106,7 +107,7 @@
   display: grid;
   place-items: center;
   height: 60px;
-  border-radius: 12px;
+  border-radius: calc(12px * var(--round));
 }
 
 .hero-arrow:hover {
@@ -118,9 +119,9 @@
   justify-items: center;
   gap: 1px;
   padding: 10px 0 9px;
-  border-radius: 15px;
+  border-radius: calc(15px * var(--round));
   background: #ffffff24;
-  font-size: 14px;
+  font-size: calc(14px * var(--text));
 }
 
 .hero-day:hover {
@@ -128,7 +129,7 @@
 }
 
 .hero-day b {
-  font-size: 20px;
+  font-size: calc(20px * var(--text));
   font-weight: 600;
 }
 
@@ -174,7 +175,7 @@
   .hero {
     gap: 18px;
     padding: 20px 14px 16px;
-    border-radius: 26px;
+    border-radius: calc(26px * var(--round));
   }
 
   .hero-top {
@@ -189,16 +190,16 @@
   }
 
   .hero-text p {
-    font-size: 15px;
+    font-size: calc(15px * var(--text));
   }
 
   .hero-text h1 {
     margin-bottom: 5px;
-    font-size: 23px;
+    font-size: calc(23px * var(--text));
   }
 
   .hero-text .hand {
-    font-size: 24px;
+    font-size: calc(24px * var(--text) * var(--hand));
   }
 
   .hero-main {
@@ -217,7 +218,7 @@
 
   .hero-main b {
     margin: 2px 0 0;
-    font-size: 15.5px;
+    font-size: calc(15.5px * var(--text));
   }
 
   .hero-week {
@@ -247,12 +248,12 @@
   }
 
   .hero-day {
-    border-radius: 13px;
-    font-size: 13px;
+    border-radius: calc(13px * var(--round));
+    font-size: calc(13px * var(--text));
   }
 
   .hero-day b {
-    font-size: 18px;
+    font-size: calc(18px * var(--text));
   }
 
   .hero-day i {

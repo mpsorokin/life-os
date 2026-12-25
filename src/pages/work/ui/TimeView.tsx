@@ -21,6 +21,7 @@ import {
   monthStart,
   monthTitle,
   shortDate,
+  timeLabel,
   useDayParam,
   weekLabel,
   weekOf,
@@ -222,8 +223,8 @@ export default function TimeView() {
                           </button>
                           <span className="time-span">
                             <b>{lengthLabel(entryMinutes(entry))}</b>
-                            {clockOf(entry.start)}–
-                            {clockOf(entry.end ?? entry.start)}
+                            {timeLabel(clockOf(entry.start))}–
+                            {timeLabel(clockOf(entry.end ?? entry.start))}
                           </span>
                           <button
                             type="button"

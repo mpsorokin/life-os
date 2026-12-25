@@ -21,7 +21,7 @@ const exampleOn = (today: string): Planner => {
 export const usePlanner = (today: string): Planner =>
   useStoredValue(store) ?? exampleOn(today);
 
-const read = () => store.get() ?? exampleOn(toDay(new Date()));
+const read = () => store.get() ?? exampleOn(toDay(Date.now()));
 
 // Changes the planner and announces opened skills. `done` is an extra message.
 export function changePlanner(change: Change, done = ''): void {

@@ -1,8 +1,10 @@
 import {
   button,
+  chooseColours,
   expect,
   heading,
   noSideScroll,
+  openSettings,
   test,
   type Page,
 } from './fixtures.ts';
@@ -85,14 +87,11 @@ test('all sections open and fit the screen', async ({ page }) => {
 
 test('the colour survives a reload', async ({ page }) => {
   await page.goto('/');
-  await button(page, 'Profile').click();
-  await button(page, 'Pine').click();
+  await chooseColours(page, 'Forest');
   await page.reload();
-  await button(page, 'Profile').click();
-  await expect(page.getByRole('button', { name: 'Pine' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
+  await openSettings(page, 'Appearance');
+  await expect(button(page, 'Forest')).toHaveAttribute('aria-pressed', 'true');
+  await button(page, 'Cancel').click();
   const pine = 'rgb(47, 102, 85)';
   await expect(page.locator('.hero')).toHaveCSS('background-color', pine);
   await page.goto('/lifestyle/gym');
@@ -105,9 +104,13 @@ test('violet changes the whole palette, day and night', async ({ page }) => {
       getComputedStyle(document.documentElement).getPropertyValue('--page'),
     );
   await page.goto('/');
-  await button(page, 'Profile').click();
-  await button(page, 'Violet').click();
+  // Stored before the palettes were renamed
+  await page.evaluate(() =>
+    localStorage.setItem('planner:accent', JSON.stringify('violet')),
+  );
+  await page.reload();
   expect(await pageColor()).toBe('#f6f2fd');
+  await button(page, 'My account').click();
   await page.getByRole('button', { name: 'Dark theme' }).click();
   expect(await pageColor()).toBe('#1c0a21');
   await page.reload();

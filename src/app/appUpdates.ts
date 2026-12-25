@@ -4,10 +4,17 @@
 // on every return and once an hour. The new version opens with the next page,
 // so the screen never reloads while in use.
 import type { router as appRouter } from '@/app/router.tsx';
+import { memoryValue } from '@/shared/lib/index.ts';
 
 const CHECK_EVERY_MS = 60 * 60 * 1000;
 
 type Router = Pick<typeof appRouter, 'state' | 'subscribe' | 'createHref'>;
+
+// For the settings. No registration: there is no service worker here.
+export const updateStore = memoryValue<{
+  registration?: ServiceWorkerRegistration;
+  ready?: boolean; // the next page opens in the new version
+}>({});
 
 export function checkForUpdates(
   registration: Pick<ServiceWorkerRegistration, 'update'>,

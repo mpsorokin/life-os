@@ -5,12 +5,18 @@ import { registerSW } from 'virtual:pwa-register';
 import '@fontsource-variable/onest/index.css';
 import '@fontsource/caveat/600.css';
 import '@/app/styles/base.css';
+import '@/app/styles/palettes.css';
 import '@/app/styles/hours.css';
 import '@/app/styles/layout.css';
 import '@/app/styles/controls.css';
 import '@/app/styles/dialog.css';
+import '@/app/styles/settings.css';
 import '@/app/styles/print.css';
-import { checkForUpdates, loadNextPageInFull } from '@/app/appUpdates.ts';
+import {
+  checkForUpdates,
+  loadNextPageInFull,
+  updateStore,
+} from '@/app/appUpdates.ts';
 import { watchKeyboard } from '@/app/keyboard.ts';
 import { router } from '@/app/router.tsx';
 import { startTheme } from '@/app/theme.ts';
@@ -34,11 +40,14 @@ keepDataWhenInstalled();
 let updated = false;
 registerSW({
   onRegisteredSW: (_url, registration) => {
-    if (registration) checkForUpdates(registration);
+    if (!registration) return;
+    updateStore.set({ ...updateStore.get(), registration });
+    checkForUpdates(registration);
   },
   onNeedReload: () => {
     if (updated) return;
     updated = true;
+    updateStore.set({ ...updateStore.get(), ready: true });
     loadNextPageInFull(router);
   },
 });

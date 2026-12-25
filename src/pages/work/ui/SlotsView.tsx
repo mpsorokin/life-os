@@ -13,6 +13,7 @@ import {
 import {
   dayAndMonth,
   fromDay,
+  timeLabel,
   toTime,
   weekdayShort,
   weekOf,
@@ -35,7 +36,8 @@ export default function SlotsView(props: Props) {
   const field = useRef<HTMLDivElement>(null);
 
   // An entry over midnight takes a slot on both days.
-  const slots = weekOf(day).map((date, column) =>
+  const days = weekOf(day);
+  const slots = days.map((date, column) =>
     laneOut(
       entries.flatMap((entry) => {
         const span = daySpan(entry, date, now.getTime());
@@ -50,6 +52,7 @@ export default function SlotsView(props: Props) {
     <HourGrid
       label="Time by the hour"
       field={field}
+      days={days}
       day={day}
       now={now}
       today={today}
@@ -85,7 +88,7 @@ export default function SlotsView(props: Props) {
         const title = entry.note || nameOf(entry.project);
         const running = entry.end === null;
         const when = running
-          ? `${toTime(slot.start)}, running`
+          ? `${timeLabel(toTime(slot.start))}, running`
           : spanLabel(slot);
         return (
           <button

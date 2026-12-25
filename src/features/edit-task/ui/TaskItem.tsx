@@ -11,6 +11,7 @@ import {
   type Planner,
   type Task,
 } from '@/entities/planner/index.ts';
+import { timeLabel } from '@/shared/lib/index.ts';
 import { CheckButton, color } from '@/shared/ui/index.ts';
 import { editTask } from '../model.ts';
 
@@ -53,7 +54,7 @@ export function TaskItem(props: Props) {
         <b>{task.title}</b>
         <span>
           <i className="dot" />
-          {[span ? spanLabel(span) : task.time, place]
+          {[span ? spanLabel(span) : task.time && timeLabel(task.time), place]
             .filter(Boolean)
             .join(', ')}
           <TaskMarks planner={planner} task={task} now={now} />

@@ -9,7 +9,7 @@
 
 .hours-grid {
   display: grid;
-  grid-template-columns: 58px repeat(7, minmax(122px, 1fr));
+  grid-template-columns: 58px repeat(var(--days), minmax(122px, 1fr));
 }
 
 .hours-corner,
@@ -41,9 +41,9 @@
   gap: 8px;
   min-height: 44px;
   padding: 0 7px;
-  border-radius: 12px;
+  border-radius: calc(12px * var(--round));
   color: var(--soft);
-  font-size: 15px;
+  font-size: calc(15px * var(--text));
   text-decoration: none;
 }
 
@@ -58,7 +58,7 @@
   height: 36px;
   border-radius: 50%;
   color: var(--ink);
-  font-size: 21px;
+  font-size: calc(21px * var(--text));
   font-weight: 400;
 }
 
@@ -77,9 +77,9 @@
   padding: 4px 10px;
   overflow: hidden;
   border: 1.5px dashed var(--c-ink);
-  border-radius: 10px;
+  border-radius: calc(10px * var(--round));
   background: var(--c-wash);
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--text));
   font-weight: 500;
   text-align: left;
   text-overflow: ellipsis;
@@ -117,7 +117,7 @@
   height: 62px;
   padding: 3px 9px 0 0;
   color: var(--soft);
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -131,16 +131,25 @@
     repeating-linear-gradient(
       90deg,
       var(--line) 0 1px,
-      transparent 1px calc(100% / 7)
+      transparent 1px calc(100% / var(--days))
     );
+}
+
+/* Outside working hours */
+.hours-off {
+  position: absolute;
+  left: calc(var(--column) * 100% / var(--days));
+  width: calc(100% / var(--days));
+  background: color-mix(in oklab, var(--empty) 62%, transparent);
+  pointer-events: none;
 }
 
 .hours-today {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: calc(var(--column) * 100% / 7);
-  width: calc(100% / 7);
+  left: calc(var(--column) * 100% / var(--days));
+  width: calc(100% / var(--days));
   background: color-mix(in oklab, var(--accent) 9%, transparent);
   pointer-events: none;
 }
@@ -167,10 +176,12 @@
 }
 
 .hours-task {
-  --step: calc((100% / 7 - 8px) / var(--lanes));
+  --step: calc((100% / var(--days) - 8px) / var(--lanes));
 
   position: absolute;
-  left: calc(var(--column) * 100% / 7 + 4px + var(--lane) * var(--step));
+  left: calc(
+    var(--column) * 100% / var(--days) + 4px + var(--lane) * var(--step)
+  );
   z-index: 1;
   display: flex;
   flex-direction: column;
@@ -179,10 +190,10 @@
   padding: 6px 10px;
   overflow: hidden;
   border: 1.5px solid var(--c-ink);
-  border-radius: 13px;
+  border-radius: calc(13px * var(--round));
   background: var(--c-fill);
   box-shadow: 0 3px 14px color-mix(in oklab, var(--c) 24%, transparent);
-  font-size: 14px;
+  font-size: calc(14px * var(--text));
   line-height: 1.2;
   text-align: left;
   transition:
@@ -204,7 +215,7 @@
 
 .hours-task small {
   flex: none;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--text));
   font-variant-numeric: tabular-nums;
 }
 
@@ -291,7 +302,7 @@
   border-radius: 99px;
   background: #ffd166;
   color: #3a2600;
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
   font-style: normal;
   font-weight: 650;
   white-space: nowrap;
@@ -305,7 +316,7 @@
   margin-top: 14px;
   padding: 10px 18px;
   border: 2px dashed var(--field);
-  border-radius: 22px;
+  border-radius: calc(22px * var(--round));
 }
 
 .hours-inbox[data-over] {
@@ -319,7 +330,7 @@
   gap: 9px;
   margin-right: 8px;
   color: var(--note-ink);
-  font-size: 16px;
+  font-size: calc(16px * var(--text));
   font-weight: 500;
 }
 
@@ -327,7 +338,7 @@
   min-height: 44px;
   max-width: 100%;
   padding: 0 15px;
-  font-size: 15px;
+  font-size: calc(15px * var(--text));
 }
 
 @media (max-width: 1000px) {
@@ -349,7 +360,7 @@
   }
 
   .hours-grid {
-    grid-template-columns: 50px repeat(7, minmax(0, 1fr));
+    grid-template-columns: 50px repeat(var(--days), minmax(0, 1fr));
   }
 
   .hours :is(.hours-corner, .hours-head, .hours-scale) {

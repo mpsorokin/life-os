@@ -2,23 +2,26 @@ import { describe, expect, it } from 'vitest';
 import {
   addDays,
   dayAndMonth,
+  fullDate,
   isDay,
   monthName,
   monthStart,
   monthWeeks,
   shortDate,
-  toDay,
+  toLocalDay,
   weekLabel,
+  weekNumber,
   weekOf,
   weekdayName,
   weekdayOf,
   weekdayShort,
 } from './dates.ts';
+import { DEFAULT_FORMATS, formatsStore } from './formats.ts';
 
 describe('dates', () => {
   it('takes the local day late in the evening and right after midnight', () => {
-    expect(toDay(new Date(2026, 11, 31, 23, 59))).toBe('2026-12-31');
-    expect(toDay(new Date(2027, 0, 1, 0, 1))).toBe('2027-01-01');
+    expect(toLocalDay(new Date(2026, 11, 31, 23, 59))).toBe('2026-12-31');
+    expect(toLocalDay(new Date(2027, 0, 1, 0, 1))).toBe('2027-01-01');
   });
 
   it('goes over the new year and a leap February', () => {
@@ -69,4 +72,22 @@ describe('dates', () => {
     expect(december.at(-1)?.at(-1)).toBe('2027-01-03');
     expect(monthWeeks('2027-02-10')).toHaveLength(4); // Monday to Sunday exactly
   });
+});
+
+it('writes the month first if asked to', () => {
+  expect(fullDate('2026-12-24')).toBe('24 December 2026');
+  formatsStore.set({ ...DEFAULT_FORMATS, date: 'month' });
+  expect(fullDate('2026-12-24')).toBe('December 24, 2026');
+  expect(shortDate('2026-12-24')).toBe('Thu, December 24');
+  expect(weekLabel('2026-12-24')).toBe('December 21–27');
+  expect(weekLabel('2026-12-31')).toBe('December 28 – January 3');
+  formatsStore.set(DEFAULT_FORMATS);
+});
+
+it('numbers the weeks over the new year', () => {
+  expect(
+    ['2026-01-01', '2026-12-27', '2026-12-31', '2027-01-03', '2027-01-04'].map(
+      weekNumber,
+    ),
+  ).toEqual([1, 52, 53, 53, 1]);
 });

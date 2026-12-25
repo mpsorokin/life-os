@@ -1,6 +1,6 @@
 .task-time {
   padding: 6px 6px 6px 16px;
-  border-radius: 16px;
+  border-radius: calc(16px * var(--round));
   background: var(--tint);
 }
 
@@ -13,13 +13,13 @@
 .task-time h3 {
   flex: 1;
   margin: 0;
-  font-size: 15px;
+  font-size: calc(15px * var(--text));
   font-weight: 560;
 }
 
 .task-time > div span {
   color: var(--menu-ink);
-  font-size: 14.5px;
+  font-size: calc(14.5px * var(--text));
 }
 
 .task-time .icon-button {
@@ -33,7 +33,7 @@
   gap: 12px;
   padding: 6px 12px 6px 0;
   border-top: 1px solid var(--field);
-  font-size: 14.5px;
+  font-size: calc(14.5px * var(--text));
   font-variant-numeric: tabular-nums;
 }
 

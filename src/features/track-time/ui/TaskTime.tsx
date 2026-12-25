@@ -7,7 +7,13 @@ import {
   usePlanner,
   type Task,
 } from '@/entities/planner/index.ts';
-import { clockOf, shortDate, toDay, useNow } from '@/shared/lib/index.ts';
+import {
+  clockOf,
+  shortDate,
+  timeLabel,
+  toDay,
+  useNow,
+} from '@/shared/lib/index.ts';
 import { TimerButton } from './TimerButton.tsx';
 import './taskTime.css';
 
@@ -33,8 +39,8 @@ export function TaskTime({ task }: { task: Task }) {
         {(all ? entries : entries.slice(0, SHOWN)).map((entry) => (
           <li key={entry.id}>
             <span>
-              {shortDate(entry.date)}, {clockOf(entry.start)}–
-              {entry.end !== null && clockOf(entry.end)}
+              {shortDate(entry.date)}, {timeLabel(clockOf(entry.start))}–
+              {entry.end !== null && timeLabel(clockOf(entry.end))}
             </span>
             <b>
               {entry.end === null

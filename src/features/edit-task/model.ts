@@ -1,5 +1,6 @@
 import {
   changeWithUndo,
+  DEFAULT_MINUTES,
   minutesOf,
   placeTask,
   spanLabel,
@@ -7,6 +8,7 @@ import {
   type Place,
   type Task,
 } from '@/entities/planner/index.ts';
+import { calendarStore } from '@/entities/account/index.ts';
 import { memoryValue, shortDate, weekLabel } from '@/shared/lib/index.ts';
 
 // A task without an id is not saved yet.
@@ -16,6 +18,12 @@ export const editedTask = memoryValue<TaskDraft | null>(null);
 
 export const editTask = (draft: TaskDraft) => editedTask.set(draft);
 
+// The length from the settings. A task without one takes an hour.
+export function newTaskLength(): Pick<Task, 'minutes'> {
+  const { taskMinutes } = calendarStore.get();
+  return taskMinutes === DEFAULT_MINUTES ? {} : { minutes: taskMinutes };
+}
+
 export const newTask = (date: string | null, extra: Partial<TaskDraft> = {}) =>
   editedTask.set({
     title: '',
@@ -23,6 +31,7 @@ export const newTask = (date: string | null, extra: Partial<TaskDraft> = {}) =>
     time: null,
     dir: 'life',
     done: false,
+    ...newTaskLength(),
     ...extra,
   });
 

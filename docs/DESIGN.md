@@ -6,7 +6,7 @@ A light, warm planner: a large thin date, white cards, handwritten notes.
 
 | Role | Value |
 |---|---|
-| Accent: header, "now", algorithms | `#b8432b`, or by choice `#a3263f`, `#2f6655` or violet `#5b3fa6` |
+| Accent: header, "now", algorithms | `#b8432b`, or one of the palettes below |
 | Green: the Gym area, interview day in the year | `#22604f` |
 | Ochre: frontend | `#a8701a` |
 | Lilac: personal | `#75628f` |
@@ -32,15 +32,34 @@ A colour stands for an area and is the same everywhere: in tasks, on the day lin
 
 ## Header
 
-Five sections, the quick entry field that takes the rest of the width, search and the avatar. The theme and the accent are in the profile, behind the avatar. Search opens at the top of the screen, so the field does not move while the list below it changes.
+Five sections, the quick entry field that takes the rest of the width, search and the avatar: a picture, initials or a neutral figure. The theme switch and the settings are behind the avatar. Search opens at the top of the screen, so the field does not move while the list below it changes.
 
 ## Phone
 
 One column. Quick entry, search and the avatar at the top, five equal buttons at the bottom. The on-screen keyboard covers the menu, while dialogs and the message stay above it. The inbox is an icon with a number, hidden at zero. Order on Today: header, day summary, tasks, then the rest. Unfinished items go above finished ones.
 
-## Violet
+## Palettes
 
-Changes the whole palette, not only the accent: a lavender background by day, plum by night. Personal turns pink so that it does not blend with the accent. The values are in `src/app/styles/base.css`, blocks `[data-accent='violet']`.
+| Name | Accent | Key |
+|---|---|---|
+| Terracotta | `#b8432b` | `brick` |
+| Raspberry | `#a3263f` | `berry` |
+| Forest | `#2f6655` | `pine` |
+| Lavender | `#5b3fa6` | `violet` |
+| Ocean | `#3269a8` | `ocean` |
+| Espresso | `#765143` | `espresso` |
+| Graphite | `#41454d` | `graphite` |
+| Sakura | `#b05577` | `sakura` |
+
+The keys are stored on devices and do not change. Terracotta, Raspberry and Forest share the warm background and change only the accent. The others change the whole palette, by day and by night. In Lavender, Personal turns pink so that it does not blend with the accent. White text on an accent has a contrast of at least 4.5; in Ocean and Sakura the Today header is a shade darker for the same reason. The values are in `src/app/styles/base.css` (Lavender) and `src/app/styles/palettes.css`. Colours of areas and projects stay the same.
+
+## Looks from the settings
+
+Sizes in the styles are multiplied by variables: `--space` for the space between and inside cards, `--text` for text, `--round` for corners, `--hand` for handwritten notes. New styles use them too: `calc(16px * var(--text))`. Tap targets stay at 44px in any density. Printing ignores all of them.
+
+## Settings
+
+A dialog with the sections on the left. On a phone there is a list of sections, then one section with a Back button. The preview at the top of Appearance shows the choice, the planner itself changes only after Save.
 
 ## Dragging
 
@@ -60,4 +79,4 @@ Always the light theme, without the menu and buttons (`src/app/styles/print.css`
 
 ## Dark theme
 
-Follows the system by default, a button in the profile switches it by hand. The colours are matched to the light theme: a warm dark brown background `#1a1411`, cards `#29211d`, text `#f3e9e4`. The header stays coloured, and area colours are lightened for contrast. The values are in `src/app/styles/base.css`; add new colours there for both themes.
+Follows the system by default, a button behind the avatar switches it by hand. The colours are matched to the light theme: a warm dark brown background `#1a1411`, cards `#29211d`, text `#f3e9e4`. The header stays coloured, and area colours are lightened for contrast. The values are in `src/app/styles/base.css`; add new colours there for both themes.

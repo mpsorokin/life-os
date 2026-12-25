@@ -1,8 +1,8 @@
 // Tracked time. One entry runs at a time: it has no end yet.
 import {
   addDays,
-  fromDay,
   groupBy,
+  momentAt,
   toDay,
   toMinutes,
   upsert,
@@ -45,7 +45,7 @@ export const startEntry = (
 ): Planner =>
   saveEntry(stopEntry(planner, now), {
     ...entry,
-    date: toDay(new Date(now)),
+    date: toDay(now),
     start: now,
     end: null,
   });
@@ -59,9 +59,9 @@ export const entriesOf = (planner: Planner, task: string) =>
 // The part of an entry that falls on a day, in minutes from midnight.
 // `now` is the end of an entry that still runs.
 export function daySpan(entry: TimeEntry, day: string, now: number) {
-  const midnight = fromDay(day).getTime();
+  const midnight = momentAt(day, 0);
   const end = Math.max(entry.end ?? now, entry.start);
-  if (entry.start >= fromDay(addDays(day, 1)).getTime()) return null;
+  if (entry.start >= momentAt(addDays(day, 1), 0)) return null;
   if (end <= midnight && entry.start < midnight) return null;
   const minute = (moment: number) =>
     Math.min(Math.max(Math.round((moment - midnight) / 60_000), 0), 24 * 60);
@@ -76,16 +76,15 @@ export const entriesBetween = (planner: Planner, from: string, to: string) =>
 
 // A local day and HH:MM → a moment
 export const momentOf = (day: string, time: string): number =>
-  fromDay(day).setHours(0, toMinutes(time));
+  momentAt(day, toMinutes(time));
 
 // An end earlier than the start means the next day.
 export function spanFrom(day: string, from: string, to: string) {
   const start = momentOf(day, from);
   const end = momentOf(day, to);
-  if (end >= start) return { start, end };
-  const next = new Date(end);
-  next.setDate(next.getDate() + 1);
-  return { start, end: next.getTime() };
+  return end >= start
+    ? { start, end }
+    : { start, end: momentOf(addDays(day, 1), to) };
 }
 
 /* Money is counted in cents. */

@@ -59,6 +59,21 @@ export function storedValue<T>(
   };
 }
 
+// How much the planner takes on the device. Browsers count two bytes a character.
+export function storedBytes(): number {
+  try {
+    return Object.keys(localStorage)
+      .filter((key) => key.startsWith(PREFIX))
+      .reduce(
+        (sum, key) =>
+          sum + 2 * (key.length + (localStorage.getItem(key)?.length ?? 0)),
+        0,
+      );
+  } catch {
+    return 0; // storage is blocked
+  }
+}
+
 // The same, but only until the page is closed: an open dialog, a toast.
 export function memoryValue<T>(initial: T): StoredValue<T> {
   const listeners = new Set<() => void>();

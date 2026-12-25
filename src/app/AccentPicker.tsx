@@ -1,18 +1,31 @@
-import { ACCENTS, accentStore, type Accent } from '@/app/accent.ts';
-import { useStoredValue } from '@/shared/lib/index.ts';
-import { Swatches } from '@/shared/ui/index.ts';
+import { ACCENTS, type Accent } from '@/app/accent.ts';
+import { color, Icon } from '@/shared/ui/index.ts';
 
-const OPTIONS = (Object.keys(ACCENTS) as Accent[]).map(
-  (id) => [id, ACCENTS[id].name, ACCENTS[id].color] as const,
-);
+interface Props {
+  value: Accent;
+  onChange: (accent: Accent) => void;
+  onPeek: (accent: Accent | null) => void; // under the mouse, null: gone
+}
 
-export default function AccentPicker() {
+export default function AccentPicker({ value, onChange, onPeek }: Props) {
   return (
-    <Swatches
-      label="Planner colour"
-      options={OPTIONS}
-      value={useStoredValue(accentStore)}
-      onChange={accentStore.set}
-    />
+    <div className="palettes" onPointerLeave={() => onPeek(null)}>
+      {(Object.keys(ACCENTS) as Accent[]).map((id) => (
+        <button
+          type="button"
+          key={id}
+          aria-pressed={id === value}
+          onPointerEnter={(event) => {
+            if (event.pointerType === 'mouse') onPeek(id);
+          }}
+          onClick={() => onChange(id)}
+        >
+          <i style={color(ACCENTS[id].color)}>
+            {id === value && <Icon name="check" />}
+          </i>
+          {ACCENTS[id].name}
+        </button>
+      ))}
+    </div>
   );
 }

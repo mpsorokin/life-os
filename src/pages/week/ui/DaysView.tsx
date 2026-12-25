@@ -7,6 +7,7 @@ import {
   tasksOn,
   type Task,
 } from '@/entities/planner/index.ts';
+import { shownDays } from '@/entities/account/index.ts';
 import { newTask, TaskItem } from '@/features/edit-task/index.ts';
 import { TimerButton } from '@/features/track-time/index.ts';
 import {
@@ -22,8 +23,14 @@ import { placeOnDay, useTaskDrag, WEEK } from '../model/useTaskDrag.ts';
 import type { ViewProps } from '../model/viewProps.ts';
 import TaskGhost from './TaskGhost.tsx';
 
-export default function DaysView({ planner, day, today, now }: ViewProps) {
+export default function DaysView(props: ViewProps) {
+  const { planner, day, today, now, calendar, visible, hasPlans } = props;
   const { dragged, drag } = useTaskDrag();
+  const days = shownDays(
+    weekOf(day),
+    calendar,
+    (d) => d === day || hasPlans(d),
+  );
 
   const monday = mondayOf(day);
 
@@ -39,7 +46,7 @@ export default function DaysView({ planner, day, today, now }: ViewProps) {
     <>
       <ul>
         {[
-          ...tasks.sort(byTime),
+          ...visible(tasks).sort(byTime),
           ...(date ? deadlinesOn(planner, date) : []),
         ].map((task) => (
           <TaskItem
@@ -78,7 +85,7 @@ export default function DaysView({ planner, day, today, now }: ViewProps) {
         {content(tasksOfWeek(planner, monday), null, monday)}
       </section>
       <div className="week">
-        {weekOf(day).map((d) => (
+        {days.map((d) => (
           <section
             key={d}
             className="week-day"

@@ -13,8 +13,9 @@ import {
   usePlanner,
   type Project,
 } from '@/entities/planner/index.ts';
+import { profileStore } from '@/entities/account/index.ts';
 import { startTracking } from '@/features/track-time/index.ts';
-import { counted, toDay, useNow } from '@/shared/lib/index.ts';
+import { counted, toDay, useNow, useStoredValue } from '@/shared/lib/index.ts';
 import { color, Icon } from '@/shared/ui/index.ts';
 import { addInvoice } from '../model/addInvoice.ts';
 import ProjectEditor, { type ProjectDraft } from './ProjectEditor.tsx';
@@ -24,6 +25,7 @@ import './projects.css';
 export default function ProjectsView() {
   const today = toDay(useNow());
   const planner = usePlanner(today);
+  const { currency } = useStoredValue(profileStore);
   const navigate = useNavigate();
   const [edited, setEdited] = useState<ProjectDraft | null>(null);
   // Archived projects go last.
@@ -63,7 +65,10 @@ export default function ProjectsView() {
                 client: '',
                 color: nextColor(planner.projects.length),
                 rate: null,
-                currency: planner.projects.at(-1)?.currency ?? DEFAULT_CURRENCY,
+                currency:
+                  currency ??
+                  planner.projects.at(-1)?.currency ??
+                  DEFAULT_CURRENCY,
                 archived: false,
               })
             }

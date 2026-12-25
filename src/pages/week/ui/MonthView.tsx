@@ -1,5 +1,7 @@
+import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { deadlinesOn, DIRECTIONS, tasksOn } from '@/entities/planner/index.ts';
+import { shownDays } from '@/entities/account/index.ts';
 import { editTask } from '@/features/edit-task/index.ts';
 import {
   counted,
@@ -7,7 +9,11 @@ import {
   dayLink,
   fromDay,
   monthWeeks,
+  timeLabel,
   WEEKDAY_LABELS,
+  weekdayOf,
+  weekNumber,
+  weekOf,
 } from '@/shared/lib/index.ts';
 import { color, Icon } from '@/shared/ui/index.ts';
 import { placeOnDay, useTaskDrag } from '../model/useTaskDrag.ts';
@@ -17,18 +23,32 @@ import './month.css';
 
 const SHOWN = 3;
 
-export default function MonthView({ planner, day, today }: ViewProps) {
+export default function MonthView(props: ViewProps) {
+  const { planner, day, today, calendar, visible, hasPlans } = props;
   const { dragged, drag } = useTaskDrag();
+  const weeks = monthWeeks(day);
+  // A column goes away as a whole, when none of its days has plans.
+  const columns = shownDays(weekOf(day), calendar, (sample) =>
+    weeks
+      .flat()
+      .some(
+        (d) => weekdayOf(d) === weekdayOf(sample) && (d === day || hasPlans(d)),
+      ),
+  ).map(weekdayOf);
   return (
     <>
-      <div className="plan-month">
-        {WEEKDAY_LABELS.map((label) => (
-          <small key={label}>{label}</small>
+      <div
+        className="plan-month"
+        style={{ '--columns': columns.length } as CSSProperties}
+      >
+        {columns.map((weekday) => (
+          <small key={weekday}>{WEEKDAY_LABELS[weekday - 1]}</small>
         ))}
-        {monthWeeks(day)
+        {weeks
           .flat()
+          .filter((date) => columns.includes(weekdayOf(date)))
           .map((date) => {
-            const planned = tasksOn(planner, date);
+            const planned = visible(tasksOn(planner, date));
             const tasks = [...planned, ...deadlinesOn(planner, date)];
             const hidden = tasks.length - SHOWN;
             return (
@@ -48,6 +68,14 @@ export default function MonthView({ planner, day, today }: ViewProps) {
                 >
                   <b>{fromDay(date).getDate()}</b>
                 </Link>
+                {calendar.weekNumbers && weekdayOf(date) === 1 && (
+                  <span
+                    className="plan-week"
+                    title={`Week ${weekNumber(date)}`}
+                  >
+                    W{weekNumber(date)}
+                  </span>
+                )}
                 {tasks.slice(0, SHOWN).map((task) => (
                   <button
                     type="button"
@@ -64,7 +92,7 @@ export default function MonthView({ planner, day, today }: ViewProps) {
                     onClick={() => editTask(task)}
                   >
                     {planned.includes(task) ? (
-                      task.time && <small>{task.time}</small>
+                      task.time && <small>{timeLabel(task.time)}</small>
                     ) : (
                       <i role="img" aria-label="Deadline:">
                         <Icon name="flag" />

@@ -3,6 +3,7 @@ import { toTime } from '@/shared/lib/index.ts';
 import { examplePlanner } from './example.ts';
 import { tasksOn } from './planner.ts';
 import {
+  hourScale,
   laneOut,
   lengthLabel,
   overlapsOf,
@@ -28,6 +29,23 @@ describe('time', () => {
     expect(toTime(snapStart(2000, 60))).toBe('23:00');
     expect(snapLength(-50, 600)).toBe(15);
     expect(snapLength(900, 23 * 60)).toBe(60);
+  });
+
+  it('follows the step from the settings', () => {
+    expect(snapStart(607, 60, 0, 1440, 5)).toBe(605);
+    expect(snapStart(607, 60, 0, 1440, 30)).toBe(600);
+    expect(snapStart(2000, 5, 0, 1440, 30)).toBe(1410);
+    expect(snapLength(2, 600, 5)).toBe(5);
+  });
+
+  it('shows the chosen hours, and more if a task needs it', () => {
+    const shown = { start: 9 * 60, end: 20 * 60 };
+    const range = (spans: { start: number; end: number }[]) => {
+      const { from, to } = hourScale(spans, shown);
+      return [from / 60, to / 60];
+    };
+    expect(range([])).toEqual([9, 20]);
+    expect(range([{ start: 450, end: 1230 }])).toEqual([7, 21]);
   });
 
   it('takes an hour unless a length is set, and ends at midnight', () => {

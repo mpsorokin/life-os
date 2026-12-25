@@ -20,11 +20,14 @@ import {
   spanOf,
   type Task,
 } from '@/entities/planner/index.ts';
+import { calendarStore } from '@/entities/account/index.ts';
 import { editTask, moveTask, newTask } from '@/features/edit-task/index.ts';
 import {
+  hourLabel,
   minuteOf,
   startDrag,
   toTime,
+  useStoredValue,
   type DragPoint,
 } from '@/shared/lib/index.ts';
 import { color, DragGhost, Icon } from '@/shared/ui/index.ts';
@@ -46,14 +49,19 @@ interface Drag extends DragPoint {
   minutes: number;
 }
 
-const ARROWS: Record<string, number> = { ArrowLeft: -SNAP, ArrowRight: SNAP };
+const ARROWS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 };
 
 export default function DayRibbon({ tasks, day, now, isToday }: Props) {
   const scroller = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
 
-  const ribbon = layoutRibbon(tasks);
+  const calendar = useStoredValue(calendarStore);
+  const { step } = calendar;
+  const ribbon = layoutRibbon(tasks, {
+    start: calendar.shownFrom,
+    end: calendar.shownTo,
+  });
   const { from, to, hours, lanes, items, share } = ribbon;
   const current = minuteOf(now);
   const showNow = isToday && current >= from && current <= to;
@@ -70,7 +78,7 @@ export default function DayRibbon({ tasks, day, now, isToday }: Props) {
           : task,
       )
     : tasks;
-  const overlaps = overlapsOf(placed);
+  const overlaps = calendar.overlaps ? overlapsOf(placed) : [];
   const [overlap] = overlaps;
   const next = isToday
     ? items
@@ -111,12 +119,12 @@ export default function DayRibbon({ tasks, day, now, isToday }: Props) {
           ...point,
           task,
           start: span.start,
-          minutes: snapLength(minute - span.start, span.start),
+          minutes: snapLength(minute - span.start, span.start, step),
         };
       if (span && mode === 'start') {
         const start = Math.min(
-          snapStart(minute, SNAP, from, to),
-          span.end - SNAP,
+          snapStart(minute, step, from, to, step),
+          span.end - step,
         );
         return { ...point, task, start, minutes: span.end - start };
       }
@@ -124,7 +132,7 @@ export default function DayRibbon({ tasks, day, now, isToday }: Props) {
       return {
         ...point,
         task,
-        start: below ? null : snapStart(minute, minutes, from, to),
+        start: below ? null : snapStart(minute, minutes, from, to, step),
         minutes,
       };
     };
@@ -145,18 +153,20 @@ export default function DayRibbon({ tasks, day, now, isToday }: Props) {
 
   // Arrows move a task, Shift with arrows changes its length.
   const onKeyDown = (event: KeyboardEvent, task: Task) => {
-    const step = ARROWS[event.key];
+    const side = ARROWS[event.key];
     const span = spanOf(task);
-    if (!step || !span) return;
+    if (!side || !span) return;
     event.preventDefault();
     const minutes = span.end - span.start;
     moveTask(task, {
       date: day,
       time: toTime(
-        event.shiftKey ? span.start : snapStart(span.start + step, minutes),
+        event.shiftKey
+          ? span.start
+          : snapStart(span.start + side * step, minutes, 0, 24 * 60, step),
       ),
       minutes: event.shiftKey
-        ? snapLength(minutes + step, span.start)
+        ? snapLength(minutes + side * step, span.start, step)
         : minutes,
     });
   };
@@ -196,7 +206,7 @@ export default function DayRibbon({ tasks, day, now, isToday }: Props) {
               className="ribbon-hour"
               style={{ left: `${share(hour)}%` }}
             >
-              {Math.floor(hour / 60) % 24}:00
+              {hourLabel(hour)}
             </span>
           ))}
           {showNow && (
@@ -311,7 +321,9 @@ export default function DayRibbon({ tasks, day, now, isToday }: Props) {
               const end = spanOf(overlap.first)?.end ?? overlap.end;
               moveTask(overlap.second, {
                 date: day,
-                time: toTime(snapStart(end + SNAP / 2 - 1, SNAP)),
+                time: toTime(
+                  snapStart(end + step / 2 - 1, step, 0, 24 * 60, step),
+                ),
               });
             }}
           >

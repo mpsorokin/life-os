@@ -51,8 +51,9 @@ export function laneFor(span: Span, own: number, ribbon: Ribbon, id: string) {
   return free(withLabel) ?? free((block) => block) ?? ribbon.lanes - 1;
 }
 
-// The ribbon runs from 7 to 23, wider if there are earlier or later tasks.
-export function layoutRibbon(tasks: Task[]): Ribbon {
+// The ribbon shows the hours from the settings, wider if there are earlier or
+// later tasks.
+export function layoutRibbon(tasks: Task[], shown?: Span): Ribbon {
   const timed = tasks.flatMap((task) => {
     const span = spanOf(task);
     return span ? [{ task, ...span }] : [];
@@ -72,7 +73,7 @@ export function layoutRibbon(tasks: Task[]): Ribbon {
     lane,
   }));
   return {
-    ...hourScale(timed),
+    ...hourScale(timed, shown),
     lanes: Math.max(2, ...items.map((item) => item.lane + 1)),
     items,
   };

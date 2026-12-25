@@ -2,14 +2,16 @@
 // on other pages, after a reload and with the app closed.
 import { changePlanner, saveFocus } from '@/entities/planner/index.ts';
 import { storedValue, toDay, uid } from '@/shared/lib/index.ts';
-
-export const LENGTHS = [25, 50, 90];
+import { showToast } from '@/shared/ui/index.ts';
+import { focusSettings, type FocusSettings } from './settings.ts';
+import { playSound } from './sound.ts';
 
 export interface FocusTimer {
   id: string | null; // the session, null until started
   length: number; // minutes
   left: number; // ms, while paused
   endsAt: number | null; // null while paused
+  rest?: true; // a break: it is not recorded
 }
 
 const MINUTE = 60_000;
@@ -33,7 +35,7 @@ const isTimer = (raw: unknown): raw is FocusTimer => {
 };
 
 export const timerStore = storedValue<FocusTimer>('focus', (raw) =>
-  isTimer(raw) ? raw : idleTimer(25),
+  isTimer(raw) ? raw : idleTimer(focusSettings.get().length),
 );
 
 export const leftOf = (timer: FocusTimer, now: number) =>
@@ -53,16 +55,49 @@ export function pauseTimer(): void {
   timerStore.set({ ...timer, left: leftOf(timer, Date.now()), endsAt: null });
 }
 
-// Records the whole minutes that passed and gets ready for the next session.
+// The length for the next session: the last one if it is still offered
+function nextLength(last?: number): number {
+  const { lengths, length } = focusSettings.get();
+  return last !== undefined && lengths.includes(last) ? last : length;
+}
+
+// A session that has started goes on as it was.
+export function saveFocusSettings(settings: FocusSettings): void {
+  focusSettings.set(settings);
+  if (!timerStore.get().id) timerStore.set(idleTimer(settings.length));
+}
+
+// Records the whole minutes that passed and gets ready for the next session,
+// or for a break if the session ran to its end.
 export function finishTimer(): void {
   const timer = timerStore.get();
   const { id, length, endsAt } = timer;
   const now = Date.now();
-  const minutes = Math.floor((length * MINUTE - leftOf(timer, now)) / MINUTE);
-  timerStore.set(idleTimer(length));
+  const left = leftOf(timer, now);
+  const { rest, sound } = focusSettings.get();
+  if (left === 0 && sound) playSound();
+  if (timer.rest) {
+    timerStore.set(idleTimer(nextLength()));
+    if (left === 0) showToast('The break is over');
+    return;
+  }
+  const minutes = Math.floor((length * MINUTE - left) / MINUTE);
+  // The app may be opened long after the end, when the break is over too.
+  const restEnd = (endsAt ?? now) + rest * MINUTE;
+  timerStore.set(
+    left === 0 && rest > 0 && restEnd > now
+      ? {
+          id: uid(),
+          length: rest,
+          left: rest * MINUTE,
+          endsAt: restEnd,
+          rest: true,
+        }
+      : idleTimer(nextLength(length)),
+  );
   if (!id || minutes < 1) return;
   // The app may be opened long after the end: count the day it ended.
-  const date = toDay(new Date(Math.min(now, endsAt ?? now)));
+  const date = toDay(Math.min(now, endsAt ?? now));
   changePlanner(
     (planner) => saveFocus(planner, { id, date, minutes }),
     `Focus: ${minutes} min recorded`,

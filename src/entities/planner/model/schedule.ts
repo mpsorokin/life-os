@@ -1,6 +1,11 @@
 // Tasks on the clock: length, moving, overlaps and side-by-side lanes.
 // Time inside a day is counted in minutes from midnight.
-import { dayAndMonth, toMinutes, toTime } from '@/shared/lib/index.ts';
+import {
+  dayAndMonth,
+  timeLabel,
+  toMinutes,
+  toTime,
+} from '@/shared/lib/index.ts';
 import { saveTask } from './planner.ts';
 import { findTask } from './repeats.ts';
 import type { Deadline, Planner, Task } from './types.ts';
@@ -35,22 +40,38 @@ export function spanOf(task: Task): Span | null {
 const clamp = (value: number, min: number, max: number) =>
   Math.min(Math.max(value, min), max);
 
-const snap = (minutes: number) => Math.round(minutes / SNAP) * SNAP;
+const snap = (minutes: number, step: number) =>
+  Math.round(minutes / step) * step;
 
 // Snaps to the grid and keeps the task between `from` and `to`.
-export const snapStart = (start: number, minutes: number, from = 0, to = DAY) =>
-  clamp(snap(start), from, Math.max(from, Math.min(to - minutes, DAY - SNAP)));
+export const snapStart = (
+  start: number,
+  minutes: number,
+  from = 0,
+  to = DAY,
+  step = SNAP,
+) =>
+  clamp(
+    snap(start, step),
+    from,
+    Math.max(from, Math.min(to - minutes, DAY - step)),
+  );
 
 // The half hour a tap on an empty place falls into
 export const slotAt = (minute: number) => Math.floor(minute / 30) * 30;
 
-export const snapLength = (minutes: number, start: number) =>
-  clamp(snap(minutes), SNAP, DAY - start);
+export const snapLength = (minutes: number, start: number, step = SNAP) =>
+  clamp(snap(minutes, step), step, DAY - start);
 
-// The part of a day that a grid shows: from 7 to 23, wider for earlier or later items
-export function hourScale(spans: Span[]) {
-  const from = Math.min(7, ...spans.map((s) => Math.floor(s.start / 60))) * 60;
-  const to = Math.max(23, ...spans.map((s) => Math.ceil(s.end / 60))) * 60;
+// The part of a day that a grid shows, wider for earlier or later items
+export function hourScale(
+  spans: Span[],
+  shown: Span = { start: 7 * 60, end: 23 * 60 },
+) {
+  const from =
+    Math.min(...[shown, ...spans].map((s) => Math.floor(s.start / 60))) * 60;
+  const to =
+    Math.max(...[shown, ...spans].map((s) => Math.ceil(s.end / 60))) * 60;
   return {
     from,
     to,
@@ -72,11 +93,11 @@ export const lengthLabel = (minutes: number) =>
 
 // “19:00–20:15”
 export const spanLabel = ({ start, end }: Span) =>
-  `${toTime(start)}–${toTime(end)}`;
+  `${timeLabel(toTime(start))}–${timeLabel(toTime(end))}`;
 
 // “by 28 December, 18:00”
 export const dueLabel = ({ date, time }: Deadline) =>
-  `by ${[dayAndMonth(date), time].filter(Boolean).join(', ')}`;
+  `by ${[dayAndMonth(date), time && timeLabel(time)].filter(Boolean).join(', ')}`;
 
 export function placeTask(planner: Planner, id: string, place: Place): Planner {
   const task = findTask(planner, id);

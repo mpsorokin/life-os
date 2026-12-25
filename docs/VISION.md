@@ -12,6 +12,7 @@ The main difference from the planners it was modelled on: the parts are connecte
 | "If only one thing" | The one main task of the day in plain sight |
 | The day line with dragging | Shows what is next, where there is free time and what overlaps |
 | Planner: days, hours, month, year and the inbox | Planning in one section, tasks can be dragged |
+| A profile and settings: palettes, formats, hours, focus | The planner fits the day and the eyes of its user |
 | Search by title | Opens a task on its day, a goal or a step among its neighbours |
 | Focus timer for 25, 50 and 90 minutes | Interview preparation without distractions |
 | Tasks for a day, for a week and with a deadline | Not everything is tied to an hour, and deadlines do not get lost |

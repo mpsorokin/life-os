@@ -1,5 +1,6 @@
 import { useSearchParams } from 'react-router';
-import { isDay, toDay } from './dates.ts';
+import { isDay } from './time/dates.ts';
+import { toDay } from './time/moments.ts';
 import { useNow } from './useNow.ts';
 
 // Where the plan of a day is. Today has no parameter.

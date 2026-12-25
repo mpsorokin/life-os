@@ -7,18 +7,18 @@
   background: var(--tint);
   color: var(--ink);
   font: inherit;
-  font-size: 15px;
+  font-size: calc(15px * var(--text));
   font-weight: 500;
 }
 
 .work-empty {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: calc(14px * var(--space));
   color: var(--soft);
 }
 
 .work-empty .icon {
   flex: none;
-  font-size: 24px;
+  font-size: calc(24px * var(--text));
 }

@@ -14,7 +14,7 @@
 .year {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  gap: calc(14px * var(--space));
 }
 
 .month {
@@ -35,7 +35,7 @@
 
 .month small {
   color: var(--soft);
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
 }
 
 .month a {
@@ -43,10 +43,10 @@
   display: grid;
   place-items: center;
   height: 34px;
-  border-radius: 10px;
+  border-radius: calc(10px * var(--round));
   background: color-mix(in oklab, var(--c) var(--s), var(--card));
   color: var(--ink);
-  font-size: 14px;
+  font-size: calc(14px * var(--text));
   text-decoration: none;
 }
 

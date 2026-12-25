@@ -1,5 +1,12 @@
 import { Navigate, useParams } from 'react-router';
-import { tasksOfWeek, tasksOn, usePlanner } from '@/entities/planner/index.ts';
+import {
+  deadlinesOn,
+  tasksOfWeek,
+  tasksOn,
+  usePlanner,
+  type Task,
+} from '@/entities/planner/index.ts';
+import { calendarStore } from '@/entities/account/index.ts';
 import {
   addDays,
   counted,
@@ -7,7 +14,9 @@ import {
   monthTitle,
   monthWeeks,
   useDayParam,
+  useStoredValue,
   weekLabel,
+  weekNumber,
   weekOf,
 } from '@/shared/lib/index.ts';
 import { PrintButton, WeekSwitch } from '@/shared/ui/index.ts';
@@ -21,6 +30,7 @@ export default function WeekPage() {
   const { view } = useParams();
   const { now, today, day, openDay } = useDayParam();
   const planner = usePlanner(today);
+  const calendar = useStoredValue(calendarStore);
   const days = weekOf(day);
   const month = view === 'month';
   if (view && view !== 'hours' && !month)
@@ -36,7 +46,12 @@ export default function WeekPage() {
         ...tasksOfWeek(planner, day),
       ];
   const done = shown.filter((task) => task.done).length;
-  const props = { planner, day, today, now };
+  const visible = (tasks: Task[]) =>
+    calendar.completed ? tasks : tasks.filter((task) => !task.done);
+  const hasPlans = (d: string) =>
+    visible(tasksOn(planner, d)).length > 0 ||
+    deadlinesOn(planner, d).length > 0;
+  const props = { planner, day, today, now, calendar, visible, hasPlans };
   const title = month ? monthTitle(day) : weekLabel(day);
 
   return (
@@ -45,6 +60,7 @@ export default function WeekPage() {
         <div>
           <h1>{title}</h1>
           <p className="muted">
+            {calendar.weekNumbers && !month && `Week ${weekNumber(day)}: `}
             {counted(shown.length, 'task')}, {done} done
           </p>
         </div>

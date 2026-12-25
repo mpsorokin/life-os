@@ -1,0 +1,194 @@
+/* Palettes that recolour the whole planner, like violet in base.css. The header
+   of Today and the day line take their colours from --accent (accent.ts). */
+
+[data-accent='ocean'] {
+  --ink: #17263a;
+  --soft: #516379;
+  --line: #dfe8f2;
+  --page: #f2f6fb;
+  --page-top: #d5e4f4;
+  --field: #bccde0;
+  --ring: #a5bad1;
+  --menu-ink: #3a5472;
+  --note: #dcebfa;
+  --note-ink: #3a5472;
+  --note-hand: #28598f;
+  --empty: #e6eef7;
+  --empty-line: #d8e4f0;
+  --day-a: #d9e8f8;
+  --day-b: #fbeed3;
+  --day-c: #d9ede6;
+  --day-d: #e6e2f5;
+  --nav: #16304f;
+  --nav-ink: #cbdcf0;
+  --shadow: 0 1px 2px #17396012, 0 10px 28px #17396012;
+}
+
+@media screen {
+  [data-accent='ocean'][data-theme='dark'] {
+    --ink: #e8f1fb;
+    --soft: #a3b7cd;
+    --line: #263a50;
+    --card: #17283b;
+    --page: #0b1622;
+    --page-top: #17304a;
+    --field: #3f5a77;
+    --ring: #5f7d9c;
+    --menu-ink: #cbdcf0;
+    --note: #1f3852;
+    --note-ink: #cbdcf0;
+    --note-hand: #9cc7f2;
+    --on-mark: #0b1622;
+    --empty: #22374d;
+    --empty-line: #304a64;
+    --day-a: #1d3550;
+    --day-b: #3a3220;
+    --day-c: #1d3a35;
+    --day-d: #2b2d4c;
+    --shadow: 0 1px 2px #0004, 0 10px 28px #0003;
+  }
+}
+
+[data-accent='espresso'] {
+  --ink: #2c1f19;
+  --soft: #6a5a50;
+  --line: #eae0d8;
+  --page: #f7f2ed;
+  --page-top: #e6d9cd;
+  --field: #d3c2b4;
+  --ring: #bfab9b;
+  --menu-ink: #5b4539;
+  --note: #f0e2d4;
+  --note-ink: #5b4539;
+  --note-hand: #6b4737;
+  --empty: #f0e7df;
+  --empty-line: #e5d9ce;
+  --day-a: #f3ddd0;
+  --day-b: #f5e8c9;
+  --day-c: #e0e8d8;
+  --day-d: #e8dfe6;
+  --nav: #2f211a;
+  --nav-ink: #dfcec1;
+  --shadow: 0 1px 2px #4a2f2012, 0 10px 28px #4a2f2012;
+}
+
+@media screen {
+  [data-accent='espresso'][data-theme='dark'] {
+    --ink: #f4eae2;
+    --soft: #baa799;
+    --line: #3f3028;
+    --card: #2a1f19;
+    --page: #19110d;
+    --page-top: #33241c;
+    --field: #5c483c;
+    --ring: #806859;
+    --menu-ink: #dfcec1;
+    --note: #3d2d24;
+    --note-ink: #dfcec1;
+    --note-hand: #deb89f;
+    --on-mark: #19110d;
+    --empty: #3b2c24;
+    --empty-line: #4c3a30;
+    --day-a: #43291f;
+    --day-b: #3d301c;
+    --day-c: #2a3424;
+    --day-d: #352b35;
+    --shadow: 0 1px 2px #0004, 0 10px 28px #0003;
+  }
+}
+
+[data-accent='graphite'] {
+  --ink: #1f2227;
+  --soft: #5d6169;
+  --line: #e4e6e9;
+  --page: #f4f5f6;
+  --page-top: #dddfe3;
+  --field: #c5c8ce;
+  --ring: #adb2ba;
+  --menu-ink: #474b53;
+  --note: #e6e8eb;
+  --note-ink: #474b53;
+  --note-hand: #41454d;
+  --empty: #ebedef;
+  --empty-line: #dee1e4;
+  --day-a: #e9ebf0;
+  --day-b: #f3eee2;
+  --day-c: #e5ece8;
+  --day-d: #e8e6ee;
+  --nav: #25282d;
+  --nav-ink: #d3d6db;
+  --shadow: 0 1px 2px #1f222712, 0 10px 28px #1f222712;
+}
+
+@media screen {
+  [data-accent='graphite'][data-theme='dark'] {
+    --ink: #eef0f2;
+    --soft: #a9aeb6;
+    --line: #33373d;
+    --card: #212429;
+    --page: #121417;
+    --page-top: #2a2d33;
+    --field: #4d525a;
+    --ring: #6f757f;
+    --menu-ink: #d3d6db;
+    --note: #2e3238;
+    --note-ink: #d3d6db;
+    --note-hand: #c2c8d1;
+    --on-mark: #121417;
+    --empty: #30343a;
+    --empty-line: #3f444b;
+    --day-a: #2b2e35;
+    --day-b: #36322a;
+    --day-c: #29332f;
+    --day-d: #302e39;
+    --shadow: 0 1px 2px #0004, 0 10px 28px #0003;
+  }
+}
+
+[data-accent='sakura'] {
+  --ink: #331d27;
+  --soft: #765966;
+  --line: #f4e1e9;
+  --page: #fdf5f8;
+  --page-top: #f8dbe6;
+  --field: #e4c3d0;
+  --ring: #d0a8b8;
+  --menu-ink: #6b4354;
+  --note: #fde3ec;
+  --note-ink: #6b4354;
+  --note-hand: #a04a6b;
+  --empty: #faeaf0;
+  --empty-line: #f3dbe4;
+  --day-a: #fbdde8;
+  --day-b: #fdeed6;
+  --day-c: #dff0e6;
+  --day-d: #eae1f6;
+  --nav: #45212f;
+  --nav-ink: #f0cfdb;
+  --shadow: 0 1px 2px #6b2a4512, 0 10px 28px #6b2a4512;
+}
+
+@media screen {
+  [data-accent='sakura'][data-theme='dark'] {
+    --ink: #faecf1;
+    --soft: #cbabb8;
+    --line: #472c38;
+    --card: #301c25;
+    --page: #1c0e14;
+    --page-top: #40222f;
+    --field: #6b4455;
+    --ring: #946377;
+    --menu-ink: #f0cfdb;
+    --note: #452834;
+    --note-ink: #f0cfdb;
+    --note-hand: #f5b3cb;
+    --on-mark: #1c0e14;
+    --empty: #432934;
+    --empty-line: #553542;
+    --day-a: #4a2434;
+    --day-b: #432f22;
+    --day-c: #24382f;
+    --day-d: #372a48;
+    --shadow: 0 1px 2px #0004, 0 10px 28px #0003;
+  }
+}

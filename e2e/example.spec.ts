@@ -39,7 +39,7 @@ test('the example can be removed and brought back', async ({ page }) => {
 test('the theme follows the system until chosen by hand', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/');
-  const profile = page.getByRole('button', { name: 'Profile' });
+  const profile = page.getByRole('button', { name: 'My account' });
   const button = page.getByRole('button', { name: 'Dark theme' });
   await profile.click();
   await expect(button).toHaveAttribute('aria-pressed', 'true');

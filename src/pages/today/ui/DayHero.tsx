@@ -1,11 +1,13 @@
 import { useRef, type TouchEvent } from 'react';
 import { shareOf, tasksOn, type Planner } from '@/entities/planner/index.ts';
+import { profileStore } from '@/entities/account/index.ts';
 import {
   addDays,
   counted,
   fromDay,
   longDate,
   monthName,
+  useStoredValue,
   weekOf,
   weekdayName,
   weekdayShort,
@@ -39,6 +41,7 @@ export default function DayHero({
   onOpen,
   onToggleTask,
 }: Props) {
+  const { name, location, message } = useStoredValue(profileStore);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const tasks = tasksOn(planner, day);
   const left = tasks.filter((task) => !task.done).length;
@@ -74,9 +77,12 @@ export default function DayHero({
         <div className="hero-text">
           <p>
             {weekdayName(day)}, {monthName(day)}
+            {location && ` · ${location}`}
           </p>
-          <h1>{titleFor(day, today, hour)}</h1>
-          <p className="hand">{noteFor(left, tasks.length)}</p>
+          <h1>{titleFor(day, today, hour, name)}</h1>
+          <p className="hand">
+            {(day === today && message) || noteFor(left, tasks.length)}
+          </p>
         </div>
         {!main && tasks.length > 0 && (
           <div className="hero-main">

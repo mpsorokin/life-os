@@ -4,9 +4,9 @@
   --floor: color-mix(in oklab, var(--accent) 38%, #0b0714);
   --warn: #ffd166;
 
-  margin-top: 16px;
+  margin-top: calc(16px * var(--space));
   padding: 18px 20px 16px;
-  border-radius: 28px;
+  border-radius: calc(28px * var(--round));
   background: var(--panel);
   box-shadow: var(--shadow);
   color: #fff;
@@ -38,14 +38,14 @@
   border: 1px solid #ffffff3d;
   border-radius: 99px;
   background: #ffffff1f;
-  font-size: 14.5px;
+  font-size: calc(14.5px * var(--text));
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .ribbon-scroll {
   overflow-x: auto;
-  border-radius: 18px;
+  border-radius: calc(18px * var(--round));
   background: var(--floor);
   box-shadow: inset 0 2px 14px #0005;
   scrollbar-width: none;
@@ -66,7 +66,7 @@
   bottom: 0;
   padding-top: 12px;
   color: #ffffffc7;
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
   font-variant-numeric: tabular-nums;
   pointer-events: none;
   translate: -50% 0;
@@ -116,7 +116,7 @@
   min-width: 44px;
   height: 52px;
   color: #fff;
-  font-size: 14.5px;
+  font-size: calc(14.5px * var(--text));
   line-height: 1.2;
   text-align: left;
   transition:
@@ -125,7 +125,7 @@
 }
 
 .ribbon-task:focus-visible {
-  border-radius: 14px;
+  border-radius: calc(14px * var(--round));
 }
 
 .ribbon-block {
@@ -136,7 +136,7 @@
   width: calc(var(--length) * 1cqw);
   height: 100%;
   border: 1.5px solid var(--lit);
-  border-radius: 14px;
+  border-radius: calc(14px * var(--round));
   background: linear-gradient(
     160deg,
     color-mix(in oklab, var(--c) 76%, #fff),
@@ -169,7 +169,7 @@
 }
 
 .ribbon-text small {
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   opacity: 0.88;
@@ -286,7 +286,7 @@
   border-radius: 99px;
   background: var(--warn);
   color: #3a2600;
-  font-size: 13px;
+  font-size: calc(13px * var(--text));
   font-weight: 650;
   white-space: nowrap;
   translate: -50% 0;
@@ -300,8 +300,8 @@
   margin-top: 10px;
   padding: 4px;
   border: 1.5px dashed transparent;
-  border-radius: 16px;
-  font-size: 14.5px;
+  border-radius: calc(16px * var(--round));
+  font-size: calc(14.5px * var(--text));
 }
 
 .ribbon-tray[data-over] {
@@ -317,7 +317,7 @@
 .ribbon-tray p {
   flex: 1;
   min-width: 260px;
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--text));
   text-align: right;
 }
 
@@ -329,7 +329,7 @@
   min-height: 44px;
   padding: 0 16px;
   border: 1.5px dashed #ffffff70;
-  border-radius: 14px;
+  border-radius: calc(14px * var(--round));
   background: var(--floor);
   text-align: left;
 }
@@ -353,10 +353,10 @@
   margin-top: 10px;
   padding: 5px 6px 5px 16px;
   border: 1.5px solid var(--warn);
-  border-radius: 16px;
+  border-radius: calc(16px * var(--round));
   background: #6b3d0a;
   color: #ffe9b8;
-  font-size: 15px;
+  font-size: calc(15px * var(--text));
 }
 
 .ribbon-alert p {
@@ -367,7 +367,7 @@
 .ribbon-alert button {
   min-height: 44px;
   padding: 0 18px;
-  border-radius: 12px;
+  border-radius: calc(12px * var(--round));
   background: var(--warn);
   color: #3a2600;
   font-weight: 620;
@@ -376,7 +376,7 @@
 @media (max-width: 640px) {
   .ribbon {
     padding: 16px 12px 12px;
-    border-radius: 24px;
+    border-radius: calc(24px * var(--round));
   }
 
   .ribbon-tray p {

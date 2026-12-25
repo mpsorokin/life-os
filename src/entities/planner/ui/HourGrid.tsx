@@ -5,29 +5,30 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import { minuteOf, weekOf } from '@/shared/lib/index.ts';
-import type { HourScale } from '../model/schedule.ts';
+import { hourLabel, minuteOf } from '@/shared/lib/index.ts';
+import type { HourScale, Span } from '../model/schedule.ts';
 import { spotAt, type Spot } from './hourPlaces.ts';
 
 interface Props {
   label: string;
   field: RefObject<HTMLDivElement | null>;
-  day: string;
+  days: string[]; // the columns
+  day: string; // the selected one
   now: Date;
   today: string;
   scale: HourScale;
   openAt: number; // the minute at the top when the week opens
   head: (day: string, column: number) => ReactNode;
+  offHours?: (day: string) => Span[]; // shaded, not for work
   onAdd: (spot: Spot) => void; // a click on an empty place
   children: ReactNode; // blocks placed with blockStyle()
 }
 
-// A week by the hour. The blocks lie in one layer over the columns, so a dragged
+// The days of a week by the hour. The blocks lie in one layer over the columns, so a dragged
 // one glides between days instead of being drawn again. Styles: app/styles/hours.css
 export function HourGrid(props: Props) {
-  const { field, day, now, today, scale, openAt } = props;
+  const { field, days, day, now, today, scale, openAt } = props;
   const scroller = useRef<HTMLDivElement>(null);
-  const days = weekOf(day);
   const current = minuteOf(now);
 
   useEffect(() => {
@@ -35,7 +36,7 @@ export function HourGrid(props: Props) {
     const grid = field.current;
     if (!box || !grid) return;
     box.scrollTop = (grid.clientHeight * scale.share(openAt)) / 100;
-    box.scrollLeft = (grid.clientWidth / 7) * days.indexOf(day);
+    box.scrollLeft = (grid.clientWidth / days.length) * days.indexOf(day);
     // Only when the week changes
     // oxlint-disable-next-line react/exhaustive-deps
   }, [days[0]]);
@@ -49,13 +50,18 @@ export function HourGrid(props: Props) {
     >
       <div
         className="hours-grid"
-        style={{ '--hours': scale.hours.length } as CSSProperties}
+        style={
+          {
+            '--hours': scale.hours.length,
+            '--days': days.length,
+          } as CSSProperties
+        }
       >
         <div className="hours-corner" />
         {days.map(props.head)}
         <div className="hours-scale" aria-hidden="true">
           {scale.hours.map((hour) => (
-            <span key={hour}>{hour / 60}:00</span>
+            <span key={hour}>{hourLabel(hour)}</span>
           ))}
         </div>
         <div
@@ -65,10 +71,30 @@ export function HourGrid(props: Props) {
           onClick={(event) => {
             if (event.target !== event.currentTarget) return;
             const point = { x: event.clientX, y: event.clientY };
-            const spot = spotAt(event.currentTarget, day, scale, point);
+            const spot = spotAt(event.currentTarget, days, scale, point);
             if (spot) props.onAdd(spot);
           }}
         >
+          {props.offHours &&
+            days.flatMap((date, column) =>
+              (props.offHours?.(date) ?? []).map(({ start, end }) => {
+                const top = scale.share(Math.max(start, scale.from));
+                const bottom = scale.share(Math.min(end, scale.to));
+                return (
+                  <i
+                    key={`${date}-${start}`}
+                    className="hours-off"
+                    style={
+                      {
+                        '--column': column,
+                        top: `${top}%`,
+                        height: `${Math.max(0, bottom - top)}%`,
+                      } as CSSProperties
+                    }
+                  />
+                );
+              }),
+            )}
           {days.includes(today) && (
             <i
               className="hours-today"

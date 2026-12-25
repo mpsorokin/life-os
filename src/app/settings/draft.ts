@@ -1,0 +1,81 @@
+// All settings as they stand in the open dialog. Nothing changes in the planner
+// until Save, so closing the dialog is enough to go back.
+import { accentStore, DEFAULT_ACCENT, type Accent } from '@/app/accent.ts';
+import { DEFAULT_LOOK, lookStore, type Look } from '@/app/look.ts';
+import { themeStore, type Theme } from '@/app/theme.ts';
+import {
+  calendarStore,
+  hoursError,
+  profileStore,
+  type CalendarSettings,
+  type Profile,
+} from '@/entities/account/index.ts';
+import {
+  focusSettings,
+  lengthsError,
+  saveFocusSettings,
+  type FocusSettings,
+} from '@/features/focus-timer/index.ts';
+import { formatsStore, type Formats } from '@/shared/lib/index.ts';
+
+export interface Draft {
+  profile: Profile;
+  formats: Formats;
+  theme: Theme;
+  accent: Accent;
+  look: Look;
+  calendar: CalendarSettings;
+  focus: FocusSettings;
+}
+
+// What a section of the settings gets
+export interface SectionProps {
+  draft: Draft;
+  patch: (change: Partial<Draft>) => void;
+}
+
+export const DEFAULT_APPEARANCE = {
+  theme: 'auto',
+  accent: DEFAULT_ACCENT,
+  look: DEFAULT_LOOK,
+} satisfies Partial<Draft>;
+
+export const readDraft = (): Draft => ({
+  profile: profileStore.get(),
+  formats: formatsStore.get(),
+  theme: themeStore.get(),
+  accent: accentStore.get(),
+  look: lookStore.get(),
+  calendar: calendarStore.get(),
+  focus: focusSettings.get(),
+});
+
+export const isSame = (a: unknown, b: unknown) =>
+  JSON.stringify(a) === JSON.stringify(b);
+
+export const draftError = ({ calendar, focus }: Draft): string | null =>
+  hoursError(calendar) ?? lengthsError(focus);
+
+// Writes only what has changed: the rest may have been changed in another tab.
+export function saveDraft(draft: Draft, before: Draft): void {
+  const save = <K extends keyof Draft>(
+    key: K,
+    set: (value: Draft[K]) => void,
+  ) => {
+    if (!isSame(draft[key], before[key])) set(draft[key]);
+  };
+  save('profile', (profile) =>
+    profileStore.set({
+      ...profile,
+      name: profile.name.trim(),
+      location: profile.location.trim(),
+      message: profile.message.trim(),
+    }),
+  );
+  save('formats', formatsStore.set);
+  save('theme', themeStore.set);
+  save('accent', accentStore.set);
+  save('look', lookStore.set);
+  save('calendar', calendarStore.set);
+  save('focus', saveFocusSettings);
+}

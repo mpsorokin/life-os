@@ -2,17 +2,17 @@
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-bottom: 16px;
+  margin-bottom: calc(16px * var(--space));
 }
 
 .invoice-ready button {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: calc(14px * var(--space));
   min-height: 64px;
   padding: 10px 22px 10px 18px;
   border: 1.5px dashed var(--c-ink);
-  border-radius: 20px;
+  border-radius: calc(20px * var(--round));
   background: var(--c-wash);
   text-align: left;
 }
@@ -47,13 +47,13 @@
 
 .invoices a > span {
   color: var(--soft);
-  font-size: 15px;
+  font-size: calc(15px * var(--text));
 }
 
 .invoices a > span b {
   display: block;
   color: var(--ink);
-  font-size: 17px;
+  font-size: calc(17px * var(--text));
 }
 
 .invoices a:hover > span b {
@@ -70,7 +70,7 @@
   padding: 4px 12px;
   border-radius: 99px;
   background: var(--tint);
-  font-size: 14px;
+  font-size: calc(14px * var(--text));
   font-style: normal;
 }
 
@@ -142,7 +142,7 @@
 }
 
 .sheet h2 {
-  font-size: 30px;
+  font-size: calc(30px * var(--text));
   font-weight: 400;
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
@@ -163,7 +163,7 @@
 .sheet h3 {
   margin: 0 0 4px;
   color: var(--soft);
-  font-size: 14px;
+  font-size: calc(14px * var(--text));
   font-weight: 500;
 }
 
@@ -197,7 +197,7 @@
 
 .sheet th {
   color: var(--soft);
-  font-size: 14px;
+  font-size: calc(14px * var(--text));
   font-weight: 500;
 }
 
@@ -215,7 +215,7 @@
 }
 
 .sheet-total b {
-  font-size: 26px;
+  font-size: calc(26px * var(--text));
   font-weight: 560;
 }
 
@@ -245,7 +245,7 @@
   }
 
   .sheet {
-    font-size: 14px;
+    font-size: calc(14px * var(--text));
   }
 
   .sheet header p {
@@ -266,6 +266,6 @@
     position: static;
     min-height: 0;
     padding: 0;
-    font-size: 14px;
+    font-size: calc(14px * var(--text));
   }
 }

@@ -7,6 +7,7 @@ import {
   offerStore,
   promptInstall,
 } from '../model.ts';
+import { InstallSteps } from './InstallSteps.tsx';
 import './installCard.css';
 
 // A button where the browser can install by itself, steps on iPhone and iPad.
@@ -23,11 +24,7 @@ export function InstallCard() {
         {offer ? (
           <p className="muted">Opens in its own window and works offline.</p>
         ) : (
-          <p className="muted">
-            In Safari: Share <Icon name="share" />, then “Add to Home Screen”.
-            What you enter in the browser stays there, so it is better to
-            install it first.
-          </p>
+          <InstallSteps />
         )}
       </div>
       {offer && (
