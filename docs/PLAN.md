@@ -1,6 +1,6 @@
 # Plan
 
-**Where we are now.** At the user's request the screens of stages 1, 2, 4 and 5 were built at once, and data is stored on the device. Later came the month, the week by hours, dragging by time, the focus timer and goals for the year, then the Work section (board, projects, time, invoices) and printing to PDF, then tasks for a week, deadlines, repeats, custom project columns and time by hour. Then the screens were grouped into five sections (Today, Planner, Work, Goals, Lifestyle) with search over all of them, and an account menu with the profile and the settings was added. After that came a backup with a checked restore, CSV tables and a history of changes, which the reports will need; there is no page for the history yet. The settings do not have yet: a day that ends after midnight and free time, choosing the cards of Today, notifications. Each comes with its own feature. Still to do: archiving habits instead of deleting them, working weights in sets and moving the old tracker over (stage 5), Supabase and reminders (stage 3).
+**Where we are now.** At the user's request the screens of stages 1, 2, 4 and 5 were built at once, and data is stored on the device. Later came the month, the week by hours, dragging by time, the focus timer and goals for the year, then the Work section (board, projects, time, invoices) and printing to PDF, then tasks for a week, deadlines, repeats, custom project columns and time by hour. Then the screens were grouped into five sections (Today, Planner, Work, Goals, Lifestyle) with search over all of them, and an account menu with the profile and the settings was added. After that came a backup with a checked restore, CSV tables and a history of changes, which the reports will need; there is no page for the history yet. Then Today became adjustable: the order, the size and more cards, apart for a computer and a phone. Three cards wait for their parts: free time, the priorities of the week and quick notes. The settings do not have yet: a day that ends after midnight and free time, notifications. Each comes with its own feature. Still to do: archiving habits instead of deleting them, working weights in sets and moving the old tracker over (stage 5), Supabase and reminders (stage 3).
 
 ## 1. Foundation
 
@@ -50,7 +50,7 @@ Done when: a mark survives a restart and past days can be corrected. After Supab
 - Tables for tasks, skills, steps and links. A step has its own `id` and `done_at`.
 - A task may refer to a step: closing the task closes the step.
 - The skill tree, colours from `docs/DESIGN.md`.
-- On Today: the task list, the day line, the "Can unlock today" block, a note about the interview if its date is set.
+- On Today: the task list, the day line, the "Next steps" block, a note about the interview if its date is set.
 
 ## 5. Gym
 

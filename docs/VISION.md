@@ -13,6 +13,7 @@ The main difference from the planners it was modelled on: the parts are connecte
 | The day line with dragging | Shows what is next, where there is free time and what overlaps |
 | Planner: days, hours, month, year and the inbox | Planning in one section, tasks can be dragged |
 | A profile and settings: palettes, formats, hours, focus | The planner fits the day and the eyes of its user |
+| Cards of Today to choose and arrange | The first screen shows what matters to its user, not everything at once |
 | A backup, a restore and a history of changes | The plan survives a lost browser, and reports will have facts |
 | Search by title | Opens a task on its day, a goal or a step among its neighbours |
 | Focus timer for 25, 50 and 90 minutes | Interview preparation without distractions |

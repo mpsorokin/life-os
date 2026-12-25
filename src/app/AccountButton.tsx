@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import Avatar from '@/app/Avatar.tsx';
 import SettingsDialog from '@/app/settings/SettingsDialog.tsx';
 import type { SectionId } from '@/app/settings/sections.ts';
@@ -65,6 +66,10 @@ export default function AccountButton() {
                 {label}
               </button>
             ))}
+            <Link to="/?customize" className="account-link" onClick={close}>
+              <Icon name="layers" />
+              Customize Today
+            </Link>
           </div>
         </Dialog>
       )}

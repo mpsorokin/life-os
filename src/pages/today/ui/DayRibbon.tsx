@@ -39,6 +39,7 @@ interface Props {
   day: string;
   now: Date;
   isToday: boolean;
+  showNext: boolean; // name the next task next to the heading
 }
 
 type Mode = 'move' | 'start' | 'end';
@@ -51,7 +52,8 @@ interface Drag extends DragPoint {
 
 const ARROWS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 };
 
-export default function DayRibbon({ tasks, day, now, isToday }: Props) {
+export default function DayRibbon(props: Props) {
+  const { tasks, day, now, isToday, showNext } = props;
   const scroller = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -80,11 +82,12 @@ export default function DayRibbon({ tasks, day, now, isToday }: Props) {
     : tasks;
   const overlaps = calendar.overlaps ? overlapsOf(placed) : [];
   const [overlap] = overlaps;
-  const next = isToday
-    ? items
-        .filter((item) => !item.task.done && item.start >= current)
-        .sort((a, b) => a.start - b.start)[0]
-    : undefined;
+  const next =
+    isToday && showNext
+      ? items
+          .filter((item) => !item.task.done && item.start >= current)
+          .sort((a, b) => a.start - b.start)[0]
+      : undefined;
   const untimed = tasks.filter((task) => !task.time && !task.done);
 
   // On a phone the ribbon is wider than the screen: start near the present.

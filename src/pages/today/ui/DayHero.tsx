@@ -27,8 +27,18 @@ interface Props {
   onToggleTask: (id: string) => void;
 }
 
-function noteFor(left: number, total: number): string {
-  if (total === 0) return 'Nothing here yet. That is fine.';
+// The plan before the day, what is left during it and the outcome after it
+function noteFor(planner: Planner, day: string, today: string): string {
+  const tasks = tasksOn(planner, day);
+  const total = tasks.length;
+  const left = tasks.filter((task) => !task.done).length;
+  if (total === 0)
+    return day < today
+      ? 'No tasks were planned.'
+      : 'Nothing here yet. That is fine.';
+  if (day < today) return `${total - left} of ${counted(total, 'task')} done.`;
+  if (day > today && left === total)
+    return `${counted(total, 'task')} planned.`;
   if (left === 0) return 'All done. Time to rest.';
   return `${counted(left, 'task')} left. One at a time.`;
 }
@@ -44,7 +54,6 @@ export default function DayHero({
   const { name, location, message } = useStoredValue(profileStore);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const tasks = tasksOn(planner, day);
-  const left = tasks.filter((task) => !task.done).length;
   const main = tasks.find((task) => task.main);
   const previous = () => onOpen(addDays(day, -7));
   const next = () => onOpen(addDays(day, 7));
@@ -81,10 +90,10 @@ export default function DayHero({
           </p>
           <h1>{titleFor(day, today, hour, name)}</h1>
           <p className="hand">
-            {(day === today && message) || noteFor(left, tasks.length)}
+            {(day === today && message) || noteFor(planner, day, today)}
           </p>
         </div>
-        {!main && tasks.length > 0 && (
+        {!main && tasks.length > 0 && day >= today && (
           <div className="hero-main">
             <span>If only one thing</span>
             <p>Open a task and mark it as the main one</p>

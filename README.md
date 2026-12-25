@@ -8,13 +8,24 @@ Data is stored only on the device, in this browser. Clearing the browser data de
 
 ## Sections
 
-- **Today**: the day at a glance, a day ribbon with draggable tasks, habits and a focus timer.
+- **Today**: the day at a glance, a day ribbon with draggable tasks, habits and a focus timer. The cards can be arranged, see below.
 - **Planner**: the week by days, the week by hours, the month and the year, where every day is coloured by the share done. The selected day stays when the scale changes. The inbox holds tasks without a day or a week.
 - **Work**: a kanban board, projects, time tracking and invoices.
 - **Goals**: goals for the year split into steps, and roadmaps: skills that open one after another.
 - **Lifestyle**: habits, the gym and weight.
 
 Addresses from before these sections (`/week`, `/year`, `/tree`, `/habits`, `/gym`) lead to the new ones.
+
+## Today
+
+The date and the day summary are always on top. The ring shows how much of the day is done: a task counts as one, a habit done in part counts by its share. With two of three tasks done and one habit done by half that is 2.5 of 4, so 63%. Focus minutes stand apart. The gym has a card of its own, for the week of the chosen day.
+
+**Customize Today**, at the bottom of the page and in the account menu, opens the editor:
+
+- Move cards by the handle or with the arrows, hide them, choose a size. A computer and a phone have their own order. On a phone there is one column, so there are no sizes.
+- Add more cards: next up, coming up, deadlines, tomorrow, the inbox, weekly progress, goals, focus statistics, weight, a calendar, the year and recent activity.
+- Some cards have settings: how many days to look ahead, which goals to show, the interview date.
+- Nothing changes until Save. Hiding a card or restoring the defaults deletes no entries. A focus session goes on without its card and is shown in a strip on top.
 
 ## Search
 
@@ -60,7 +71,7 @@ The avatar opens a menu with the dark theme, the profile and the settings. There
 
 ## Data and backup
 
-- **Export all data** downloads one JSON file with the plan, the settings, the picture and the history of changes. It is not encrypted and holds personal details and invoices.
+- **Export all data** downloads one JSON file with the plan, the settings, the cards of Today, the picture and the history of changes. It is not encrypted and holds personal details and invoices.
 - **Restore from a file** checks the file, shows what there is now and what there will be, and replaces everything only after a confirmation. A damaged file or one from a newer version changes nothing. A timer that was running in the copy can be stopped at that moment or kept running. The planner that was here before is put aside and can be brought back.
 - **Tables** are CSV files of tasks and workouts for a period, only for reading.
 - **History:** from this version on the planner records when tasks were added, moved, done, reopened and removed, and when steps and workouts were finished. Nothing is recorded about the example. When a task was done before that is not known.

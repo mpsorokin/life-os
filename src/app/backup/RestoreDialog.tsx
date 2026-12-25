@@ -29,6 +29,7 @@ const PART_NAMES: Record<keyof typeof SETTINGS_STORES, string> = {
   look: 'the look',
   calendar: 'the calendar',
   focus: 'focus',
+  today: 'the cards of Today',
 };
 const TIMERS = [
   ['stop', 'Stop it there'],

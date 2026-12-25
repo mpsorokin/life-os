@@ -40,3 +40,27 @@
 .focus .segment {
   width: fit-content;
 }
+
+.focus-strip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 16px;
+  padding: 7px 8px 7px 20px;
+  border-radius: 99px;
+  background: linear-gradient(var(--tint) 0 0) no-repeat 0 / var(--p) 100%
+    var(--card);
+  box-shadow: var(--shadow);
+}
+
+.focus-strip span {
+  flex: 1;
+  font-weight: 600;
+}
+
+.focus-strip b {
+  margin-right: 8px;
+  font-size: calc(20px * var(--text));
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}

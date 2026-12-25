@@ -7,4 +7,5 @@ export {
 export * from './settings.ts';
 export { playSound } from './sound.ts';
 export { FocusCard } from './ui/FocusCard.tsx';
+export { FocusStrip } from './ui/FocusStrip.tsx';
 export { FocusWatcher } from './ui/FocusWatcher.tsx';

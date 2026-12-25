@@ -1,0 +1,220 @@
+// Cards about how things go: the week, goals, the gym, weight, the year
+import type { ReactNode } from 'react';
+import { Link } from 'react-router';
+import {
+  focusOn,
+  goalShare,
+  lengthLabel,
+  weightAverage,
+  workoutsInWeek,
+} from '@/entities/planner/index.ts';
+import {
+  formatWeight,
+  profileStore,
+  weightLabel,
+} from '@/entities/account/index.ts';
+import { newTask, whenLabel } from '@/features/edit-task/index.ts';
+import {
+  addDays,
+  counted,
+  mondayOf,
+  useStoredValue,
+  weekdayShort,
+  weekLabel,
+  weekOf,
+} from '@/shared/lib/index.ts';
+import { color, Icon, shareStyle } from '@/shared/ui/index.ts';
+import { activeGoals, weekProgress, yearProgress } from '../../model/cards.ts';
+import type { CardProps } from './props.ts';
+
+const weekName = (day: string, today: string) =>
+  mondayOf(day) === mondayOf(today) ? 'This week' : weekLabel(day);
+
+const plannerOf = (day: string, today: string) =>
+  day === today ? '/planner' : `/planner?day=${day}`;
+
+function Bar(props: { name: string; share: number; children: ReactNode }) {
+  return (
+    <div className="card-bar" style={shareStyle(props.share)}>
+      <span>{props.name}</span>
+      <b>{props.children}</b>
+      <i />
+    </div>
+  );
+}
+
+export function WeekProgress({ planner, day, today }: CardProps) {
+  const { tasks, habits } = weekProgress(planner, day);
+  const share = ({ done, total }: typeof tasks) => (total ? done / total : 0);
+  return (
+    <section className="card" aria-label="Weekly progress">
+      <div className="card-top">
+        <h2>Weekly progress</h2>
+        <span>{weekName(day, today)}</span>
+      </div>
+      <Bar name="Tasks" share={share(tasks)}>
+        {tasks.total ? `${tasks.done} of ${tasks.total}` : 'none planned'}
+      </Bar>
+      <Bar name="Habits" share={share(habits)}>
+        {habits.total ? `${Math.round(share(habits) * 100)}%` : 'none planned'}
+      </Bar>
+      <Link className="add" to={plannerOf(day, today)}>
+        <Icon name="calendar-days" />
+        Open the week
+      </Link>
+    </section>
+  );
+}
+
+export function Goals({ planner, today, card }: CardProps) {
+  const goals = activeGoals(planner, today, card.goals);
+  return (
+    <section className="card" aria-label="Active goals">
+      <h2>Active goals</h2>
+      {goals.length === 0 && <p className="muted">No open goals.</p>}
+      <ul className="card-goals">
+        {goals.map(({ goal, step, planned }) => (
+          <li
+            key={goal.id}
+            className="tinted"
+            style={color(goal.color, goalShare(goal))}
+          >
+            <Link to={`/goals?goal=${goal.id}`}>
+              <b>{goal.title}</b>
+              <span>
+                {step ? `Next: ${step.text}` : 'No steps yet'}
+                {planned && ` (${whenLabel({ ...planned, time: null })})`}
+              </span>
+              <i />
+            </Link>
+            {step && !planned && (
+              <button
+                type="button"
+                className="icon-button"
+                title="Plan"
+                aria-label={`Plan: ${step.text}`}
+                onClick={() =>
+                  newTask(today, {
+                    title: step.text,
+                    goal: { goal: goal.id, step: step.id },
+                  })
+                }
+              >
+                <Icon name="calendar-days" />
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function GymWeek({ planner, day, today }: CardProps) {
+  const trained = new Set(
+    planner.workouts.filter((w) => w.done).map((w) => w.date),
+  );
+  const started = planner.workouts.some((w) => !w.done);
+  return (
+    <section className="card" aria-label="Gym this week">
+      <div className="card-top">
+        <h2>Gym</h2>
+        <span>{weekName(day, today)}</span>
+      </div>
+      <p className="card-number">
+        <b>{workoutsInWeek(planner, day)}</b> of{' '}
+        {counted(planner.workoutGoal, 'workout')}
+      </p>
+      <ul className="card-days">
+        {weekOf(day).map((d) => (
+          <li key={d} data-on={trained.has(d) || undefined}>
+            {weekdayShort(d)}
+            {trained.has(d) && <Icon name="check" />}
+          </li>
+        ))}
+      </ul>
+      <Link className="add" to="/lifestyle/gym">
+        <Icon name="dumbbell" />
+        {started ? 'Continue the workout' : 'Open the gym'}
+      </Link>
+    </section>
+  );
+}
+
+export function WeightTrend({ planner, today }: CardProps) {
+  const { units } = useStoredValue(profileStore);
+  const average = weightAverage(planner, today);
+  const before = weightAverage(planner, addDays(today, -7));
+  const count = Array.from({ length: 7 }, (_, i) => addDays(today, -i)).filter(
+    (day) => planner.weights[day] !== undefined,
+  ).length;
+  const change = average !== null && before !== null ? average - before : null;
+  return (
+    <section className="card" aria-label="Weight trend">
+      <div className="card-top">
+        <h2>Weight</h2>
+        <span>7-day average</span>
+      </div>
+      <p className="card-number">
+        <b>{average === null ? '–' : formatWeight(average, units)}</b>
+        {average !== null && ` ${units}`}
+      </p>
+      <p className="muted">
+        {[
+          count > 0 ? counted(count, 'measurement') : 'No measurements',
+          change !== null &&
+            `${change < 0 ? 'down' : 'up'} ${weightLabel(Math.abs(change), units)} in a week`,
+        ]
+          .filter(Boolean)
+          .join(', ')}
+      </p>
+      <Link className="add" to="/lifestyle/weight">
+        <Icon name="scale" />
+        {planner.weights[today] === undefined
+          ? 'Add a measurement'
+          : 'Open the chart'}
+      </Link>
+    </section>
+  );
+}
+
+export function FocusStats({ planner, day, today }: CardProps) {
+  const days = weekOf(day);
+  const sessions = planner.focus.filter(({ date }) => days.includes(date));
+  const minutes = sessions.reduce((sum, session) => sum + session.minutes, 0);
+  return (
+    <section className="card" aria-label="Focus statistics">
+      <div className="card-top">
+        <h2>Focus statistics</h2>
+        <span>{weekName(day, today)}</span>
+      </div>
+      <p className="card-number">
+        <b>{focusOn(planner, day)}</b> min{' '}
+        {day === today ? 'today' : 'on this day'}
+      </p>
+      <p className="muted">
+        {counted(sessions.length, 'session')} in the week,{' '}
+        {lengthLabel(minutes)}
+      </p>
+    </section>
+  );
+}
+
+export function YearCard({ today }: CardProps) {
+  const { year, passed, total, left } = yearProgress(today);
+  return (
+    <section className="card" aria-label="Year progress">
+      <div className="card-top">
+        <h2>{year}</h2>
+        <span>{counted(left, 'day')} left</span>
+      </div>
+      <Bar name="Passed" share={passed / total}>
+        {Math.floor((passed / total) * 100)}%
+      </Bar>
+      <Link className="add" to="/planner/year">
+        <Icon name="calendar" />
+        Open the year
+      </Link>
+    </section>
+  );
+}

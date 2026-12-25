@@ -36,7 +36,13 @@ Five sections, the quick entry field that takes the rest of the width, search an
 
 ## Phone
 
-One column. Quick entry, search and the avatar at the top, five equal buttons at the bottom. The on-screen keyboard covers the menu, while dialogs and the message stay above it. The inbox is an icon with a number, hidden at zero. Order on Today: header, day summary, tasks, then the rest. Unfinished items go above finished ones.
+One column. Quick entry, search and the avatar at the top, five equal buttons at the bottom. The on-screen keyboard covers the menu, while dialogs and the message stay above it. The inbox is an icon with a number, hidden at zero. The usual order on Today: header, day summary, day line, tasks, habits, focus, then the rest. The user may change it for the phone alone. Unfinished items go above finished ones.
+
+## Cards of Today
+
+Three columns on a wide screen, two from 1240px down, one on a phone. A small card takes one column, a medium one two, a large one the whole width. Each card goes to the first free place after the previous one, so a short card leaves no hole below it. A new card has a heading, at most one large thin number and one link at the bottom. If it is about the future it counts from today, otherwise it follows the chosen day.
+
+In the editor every card has a dashed frame with its controls. Under them is the top of the card itself, faded and not reacting. Save and Cancel stay in sight in a bar at the top.
 
 ## Palettes
 

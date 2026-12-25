@@ -1,59 +1,69 @@
+import { useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router';
+import { todayStore, type CardKey } from '@/entities/account/index.ts';
 import {
   changePlanner,
-  deadlinesOn,
-  lateWeekTasks,
-  missedDeadlines,
-  tasksOfWeek,
-  tasksOn,
   toggleTask,
   usePlanner,
-  type Task,
 } from '@/entities/planner/index.ts';
-import { newTask, TaskItem } from '@/features/edit-task/index.ts';
-import { FocusCard } from '@/features/focus-timer/index.ts';
+import { FocusStrip } from '@/features/focus-timer/index.ts';
 import { InstallCard } from '@/features/install-app/index.ts';
-import { TimerButton } from '@/features/track-time/index.ts';
-import { minuteOf, mondayOf, useDayParam } from '@/shared/lib/index.ts';
+import { minuteOf, useDayParam, useStoredValue } from '@/shared/lib/index.ts';
 import { Icon } from '@/shared/ui/index.ts';
+import { fitRows } from '../model/fitRows.ts';
+import { useDevice } from '../model/useDevice.ts';
+import Card from './cards/Card.tsx';
+import Customize from './Customize.tsx';
 import DayHero from './DayHero.tsx';
-import DayRibbon from './DayRibbon.tsx';
 import DaySummary from './DaySummary.tsx';
-import HabitList from './HabitList.tsx';
-import Interview from './Interview.tsx';
-import Unlocks from './Unlocks.tsx';
 import './today.css';
+
+// ?customize opens the editor, so the account menu can lead to it from any page.
+const EDITING = 'customize';
 
 export default function TodayPage() {
   const { now, today, day, openDay } = useDayParam();
+  const [params, setParams] = useSearchParams();
+  const editing = params.has(EDITING);
   const planner = usePlanner(today);
-  const tasks = tasksOn(planner, day);
-  const isToday = day === today;
-  const deadlines = [
-    ...(isToday ? missedDeadlines(planner, day) : []),
-    ...deadlinesOn(planner, day),
-  ];
-  // A task with a deadline today is not listed twice.
-  const ofWeek = [
-    ...(isToday ? lateWeekTasks(planner, today) : []),
-    ...tasksOfWeek(planner, day),
-  ].filter((task) => !deadlines.some((other) => other.id === task.id));
+  const device = useDevice();
+  const cards = useStoredValue(todayStore)[device];
+  const customize = useRef<HTMLButtonElement>(null);
+  const edited = useRef(editing);
+  useEffect(() => {
+    if (edited.current && !editing)
+      customize.current?.focus({ preventScroll: true });
+    edited.current = editing;
+  }, [editing]);
 
-  const list = (items: Task[]) => (
-    <ul className="today-tasks">
-      {items.map((task) => (
-        <TaskItem
-          key={task.id}
-          planner={planner}
-          task={task}
-          now={now}
-          action={<TimerButton planner={planner} task={task} />}
+  const setEditing = (on: boolean) => {
+    const next = new URLSearchParams(params);
+    if (on) next.set(EDITING, '');
+    else next.delete(EDITING);
+    void setParams(next, { replace: !on });
+  };
+  const context = { planner, day, today, now, onOpen: openDay };
+
+  if (editing)
+    return (
+      <>
+        <FocusStrip />
+        <Customize
+          context={context}
+          start={device}
+          onClose={() => setEditing(false)}
         />
-      ))}
-    </ul>
-  );
+      </>
+    );
+
+  // An empty countdown waits for its date in the editor.
+  const isShown = (key: CardKey) =>
+    key !== 'countdown' ||
+    (planner.interview !== null && planner.interview >= today);
 
   return (
     <>
+      {!cards.some(({ key }) => key === 'focus') && <FocusStrip />}
       <div className="today-top">
         <DayHero
           planner={planner}
@@ -65,60 +75,29 @@ export default function TodayPage() {
         />
         <DaySummary planner={planner} day={day} today={today} />
       </div>
-      <DayRibbon tasks={tasks} day={day} now={now} isToday={isToday} />
       <div className="today-cards">
-        <section className="card">
-          <div className="card-top">
-            <h2>Tasks</h2>
-            <span>
-              {tasks.filter((t) => t.done).length} of {tasks.length}
-            </span>
-          </div>
-          {list(tasks)}
-          <button type="button" className="add" onClick={() => newTask(day)}>
-            <Icon name="plus" />
-            Add a task
-          </button>
-          {deadlines.length > 0 && (
-            <section className="today-group" aria-label="Deadlines">
-              <h3>
-                <Icon name="flag" />
-                Deadlines
-              </h3>
-              {list(deadlines)}
-            </section>
-          )}
-          <section className="today-group" aria-label="For the week">
-            <h3>
-              <Icon name="calendar-days" />
-              For the week
-            </h3>
-            {list(ofWeek)}
-            <button
-              type="button"
-              className="add"
-              onClick={() => newTask(null, { week: mondayOf(day) })}
+        {cards
+          .filter(({ key }) => isShown(key))
+          .map((card) => (
+            <div
+              className="today-cell"
+              key={card.key}
+              data-size={card.size}
+              ref={fitRows}
             >
-              <Icon name="plus" />
-              Add for the week
-            </button>
-          </section>
-        </section>
-        <HabitList planner={planner} day={day} today={today} />
-        <div className="today-side">
-          <FocusCard planner={planner} today={today} />
-          <Unlocks
-            planner={planner}
-            tasks={tasks}
-            title={isToday ? 'Next steps after today' : 'Next steps'}
-          />
-          <Interview
-            interview={planner.interview}
-            planner={planner}
-            today={today}
-          />
-        </div>
+              <Card {...context} card={card} />
+            </div>
+          ))}
       </div>
+      <button
+        type="button"
+        className="add"
+        ref={customize}
+        onClick={() => setEditing(true)}
+      >
+        <Icon name="layers" />
+        Customize Today
+      </button>
       <InstallCard />
     </>
   );

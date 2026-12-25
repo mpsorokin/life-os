@@ -1,0 +1,144 @@
+/* It takes the focus only so that a screen reader starts here. */
+h1[tabindex='-1'] {
+  outline: none;
+}
+
+/* What was changed and the way out, in sight while the list is scrolled */
+.edit-bar {
+  position: sticky;
+  top: 10px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 20px;
+  border-radius: calc(28px * var(--round));
+  background: var(--card);
+  box-shadow: 0 10px 30px #0002;
+}
+
+.edit-bar p {
+  flex: 1;
+  min-width: 0;
+  color: var(--soft);
+  line-height: 1.25;
+}
+
+.edit-cell {
+  padding: 8px 14px 14px;
+  border: 1.5px dashed var(--field);
+  border-radius: calc(26px * var(--round));
+}
+
+.edit-cell[data-moving] {
+  opacity: 0.45;
+}
+
+.edit-cell[data-over] {
+  border: 1.5px solid var(--accent-ink);
+  box-shadow: 0 0 0 3px var(--accent-ink);
+}
+
+.edit-tools {
+  display: flex;
+  align-items: center;
+}
+
+.edit-handle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  line-height: 1.2;
+}
+
+.edit-handle .icon {
+  flex: none;
+  color: var(--soft);
+}
+
+.edit-handle b {
+  font-weight: 600;
+}
+
+.edit-tools button:disabled {
+  background: none;
+  opacity: 0.35;
+}
+
+.edit-tools [aria-expanded='true'] {
+  background: var(--tint);
+  color: var(--ink);
+}
+
+.edit-cell > .segment {
+  width: fit-content;
+  margin-bottom: 10px;
+}
+
+.edit-settings {
+  margin-bottom: 10px;
+  padding: 10px 14px;
+  border-radius: calc(18px * var(--round));
+  background: var(--card);
+}
+
+.edit-settings .segment {
+  width: fit-content;
+}
+
+/* The beginning of the card is enough to know it */
+.edit-preview {
+  max-height: 170px;
+  padding-top: 8px;
+  overflow: clip;
+  mask-image: linear-gradient(#000 60%, transparent);
+}
+
+.edit-more {
+  margin-top: calc(16px * var(--space));
+}
+
+.edit-more ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: 4px 32px;
+  margin-top: 8px;
+}
+
+.edit-more li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 0;
+}
+
+.edit-more p {
+  flex: 1;
+  min-width: 0;
+}
+
+.edit-more :is(b, span) {
+  display: block;
+}
+
+.edit-more b {
+  font-weight: 560;
+}
+
+.edit-more span {
+  color: var(--soft);
+  font-size: calc(14.5px * var(--text));
+}
+
+@media (max-width: 640px) {
+  .edit-bar {
+    padding-left: 16px;
+  }
+
+  .edit-cell {
+    padding-inline: 8px;
+  }
+}

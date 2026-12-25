@@ -10,14 +10,13 @@ import { color, Icon } from '@/shared/ui/index.ts';
 interface Props {
   planner: Planner;
   tasks: Task[];
-  title: string;
 }
 
-export default function Unlocks({ planner, tasks, title }: Props) {
+export default function Unlocks({ planner, tasks }: Props) {
   const unlocks = unlocksBy(planner, tasks);
   return (
     <section className="card">
-      <h2>{title}</h2>
+      <h2>Next steps</h2>
       {unlocks.length === 0 && (
         <p className="muted">
           Plan the last step of any skill to see here what comes next.

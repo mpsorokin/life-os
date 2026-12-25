@@ -4,7 +4,6 @@
   --floor: color-mix(in oklab, var(--accent) 38%, #0b0714);
   --warn: #ffd166;
 
-  margin-top: calc(16px * var(--space));
   padding: 18px 20px 16px;
   border-radius: calc(28px * var(--round));
   background: var(--panel);

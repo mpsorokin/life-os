@@ -56,7 +56,12 @@ export const lastExportStore = storedValue<number | null>('lastExport', (raw) =>
 );
 
 // Belongs to this browser and not to the user's data
-export const LEFT_OUT = ['installDismissed', lastExportStore.key, 'restoring'];
+export const LEFT_OUT = [
+  'installDismissed',
+  lastExportStore.key,
+  'restoring',
+  'weekFolded',
+];
 export const BACKED_UP = [
   PLANNER_KEY,
   timerStore.key,

@@ -13,6 +13,7 @@ let backup: Module;
 beforeAll(async () => {
   backup = await import('./backup.ts');
   await import('@/features/install-app/index.ts');
+  await import('@/pages/today/model/weekFolded.ts');
   await import('./restore.ts');
 });
 beforeEach(() => replaceAll({}));

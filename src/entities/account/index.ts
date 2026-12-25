@@ -1,3 +1,4 @@
 export * from './model/calendar.ts';
 export * from './model/profile.ts';
+export * from './model/today.ts';
 export { formatWeight, parseWeight, weightLabel } from './model/weight.ts';

@@ -7,8 +7,10 @@ import {
   calendarStore,
   hoursError,
   profileStore,
+  todayStore,
   type CalendarSettings,
   type Profile,
+  type TodayLayout,
 } from '@/entities/account/index.ts';
 import {
   focusSettings,
@@ -30,6 +32,7 @@ export interface Draft {
   look: Look;
   calendar: CalendarSettings;
   focus: FocusSettings;
+  today: TodayLayout; // changed on Today itself, here only for the backup
 }
 
 // Where each part is stored. A backup holds all of them (src/app/backup).
@@ -41,6 +44,7 @@ export const SETTINGS_STORES: { [K in keyof Draft]: DeviceValue<Draft[K]> } = {
   look: lookStore,
   calendar: calendarStore,
   focus: focusSettings,
+  today: todayStore,
 };
 
 // What a section of the settings gets
@@ -63,6 +67,7 @@ export const readDraft = (): Draft => ({
   look: lookStore.get(),
   calendar: calendarStore.get(),
   focus: focusSettings.get(),
+  today: todayStore.get(),
 });
 
 export const isSame = (a: unknown, b: unknown) =>

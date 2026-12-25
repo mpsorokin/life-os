@@ -1,0 +1,213 @@
+/* Cards that can be added to Today */
+.card-number {
+  color: var(--soft);
+}
+
+.card-number b {
+  margin-right: 4px;
+  color: var(--ink);
+  font-size: 52px;
+  font-weight: 200;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+
+.card-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.card-bar b {
+  font-weight: 560;
+}
+
+:is(.card-bar, .card-goals) i {
+  height: 6px;
+  border-radius: 99px;
+  background: linear-gradient(var(--c-ink, var(--accent-ink)) 0 0) no-repeat 0 /
+    var(--p) 100% var(--tint);
+}
+
+.card-bar i {
+  grid-column: 1 / -1;
+}
+
+.next-up {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  text-align: left;
+}
+
+.next-up b {
+  display: block;
+  font-size: calc(30px * var(--text));
+  font-weight: 300;
+  line-height: 1.2;
+}
+
+.next-up span {
+  overflow-wrap: anywhere;
+}
+
+.next-up:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.coming-day h3 {
+  margin: 8px 0 0;
+  font-size: calc(15px * var(--text));
+  font-weight: 560;
+}
+
+.coming-day a {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  color: var(--menu-ink);
+}
+
+.coming-day .today-tasks {
+  margin-top: 0;
+}
+
+.card-goals li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+}
+
+.card-goals a {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.card-goals a:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.card-goals b {
+  font-weight: 560;
+}
+
+.card-goals span {
+  color: var(--soft);
+  font-size: calc(14.5px * var(--text));
+}
+
+.card-goals i {
+  margin-top: 3px;
+}
+
+.card-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  margin: 10px 0 4px;
+}
+
+.card-days li {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  height: 48px;
+  border-radius: calc(12px * var(--round));
+  background: var(--empty);
+  color: var(--soft);
+  font-size: calc(13px * var(--text));
+}
+
+.card-days [data-on] {
+  background: var(--accent);
+  color: #fff;
+}
+
+.mini-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  margin-top: 6px;
+  text-align: center;
+}
+
+.mini-days small {
+  color: var(--soft);
+  font-size: calc(13px * var(--text));
+}
+
+.mini-days button {
+  height: 44px;
+  border-radius: calc(12px * var(--round));
+}
+
+.mini-days button:hover {
+  background: var(--tint);
+}
+
+.mini-days [data-other] {
+  color: var(--soft);
+}
+
+.mini-days [data-today] {
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.mini-days [aria-current] {
+  background: var(--accent);
+  color: #fff;
+}
+
+.activity {
+  margin-top: 4px;
+}
+
+.activity li {
+  border-bottom: 1px solid var(--line);
+}
+
+.activity li:last-child {
+  border: 0;
+}
+
+.activity :is(button, p) {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 0;
+  text-align: left;
+}
+
+.activity :is(b, span) {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.activity b {
+  font-weight: 540;
+  line-height: 1.25;
+}
+
+.activity button:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.activity span {
+  color: var(--soft);
+  font-size: calc(14.5px * var(--text));
+}

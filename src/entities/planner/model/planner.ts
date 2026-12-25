@@ -1,6 +1,8 @@
 // Tasks, habits and day totals. All functions are pure: planner in, new planner out.
 import {
+  addDays,
   clockOf,
+  daysBetween,
   mondayOf,
   toDay,
   upsert,
@@ -99,6 +101,18 @@ export const missedDeadlines = (planner: Planner, day: string) =>
     )
     .sort(byDeadline);
 
+// Open tasks with a deadline up to the last day, the overdue ones first. Of the
+// repeating tasks that were never touched only the days from `today` count.
+export const deadlinesUntil = (planner: Planner, today: string, last: string) =>
+  [
+    ...planner.tasks.filter(
+      (task) => !task.done && task.due && task.due.date <= last,
+    ),
+    ...Array.from({ length: daysBetween(today, last) + 1 }, (_, i) =>
+      occurrencesDue(planner, addDays(today, i)),
+    ).flat(),
+  ].sort(byDeadline);
+
 // The deadline has passed.
 export function isOverdueTask({ done, due }: Task, now: Date): boolean {
   if (done || !due) return false;
@@ -185,19 +199,29 @@ export const removeHabit = (planner: Planner, id: string): Planner => ({
 
 /* The whole day */
 
-// Share done: 0…1, or null if nothing was planned for the day.
-// `only` counts a single habit.
+// How many tasks and habits the day has and how much of them is done. A habit
+// done in part counts by its share. `only` counts a single habit.
+export function dayTotal(
+  planner: Planner,
+  day: string,
+  only?: string,
+): { done: number; total: number } {
+  const habits = habitsOn(planner, day).filter((h) => !only || h.id === only);
+  const tasks = only ? [] : tasksOn(planner, day);
+  return {
+    done:
+      habits.reduce((sum, h) => sum + habitShare(planner, h, day), 0) +
+      tasks.filter((task) => task.done).length,
+    total: habits.length + tasks.length,
+  };
+}
+
+// Share done: 0…1, or null if nothing was planned for the day
 export function shareOf(
   planner: Planner,
   day: string,
   only?: string,
 ): number | null {
-  const habits = habitsOn(planner, day).filter((h) => !only || h.id === only);
-  const tasks = only ? [] : tasksOn(planner, day);
-  const total = habits.length + tasks.length;
-  if (total === 0) return null;
-  const done =
-    habits.reduce((sum, h) => sum + habitShare(planner, h, day), 0) +
-    tasks.filter((task) => task.done).length;
-  return done / total;
+  const { done, total } = dayTotal(planner, day, only);
+  return total === 0 ? null : done / total;
 }

@@ -11,34 +11,18 @@ import {
 } from '@/shared/lib/index.ts';
 
 interface Props {
-  interview: string | null;
   planner: Planner;
   today: string;
 }
 
-export default function Interview({ interview, planner, today }: Props) {
-  const input = (
-    <input
-      type="date"
-      aria-label="Interview date"
-      min={today}
-      value={interview ?? ''}
-      onChange={(event) => {
-        const { value } = event.target;
-        changePlanner((p) => ({
-          ...p,
-          interview: isDay(value) ? value : null,
-        }));
-      }}
-    />
-  );
-  if (!interview || interview < today)
-    return <label className="interview-date">Interview date{input}</label>;
-
+// Without a date the card stays off Today (TodayPage.tsx).
+export default function Countdown({ planner, today }: Props) {
+  const { interview } = planner;
+  if (!interview) return null;
   const left = daysBetween(today, interview);
   const started = startedSkills(planner).slice(0, 4);
   return (
-    <section className="note">
+    <section className="note" aria-label="Countdown">
       <p className="hand">
         {left === 0
           ? 'The interview is today'
@@ -51,7 +35,17 @@ export default function Interview({ interview, planner, today }: Props) {
       </p>
       <label>
         {dayAndMonth(interview)}
-        {input}
+        <input
+          type="date"
+          aria-label="Interview date"
+          min={today}
+          value={interview}
+          onChange={({ target: { value } }) => {
+            // An unfinished date is empty, and the card would go away.
+            if (isDay(value))
+              changePlanner((p) => ({ ...p, interview: value }));
+          }}
+        />
       </label>
     </section>
   );

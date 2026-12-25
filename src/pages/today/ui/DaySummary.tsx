@@ -1,12 +1,14 @@
 import {
+  dayTotal,
+  focusOn,
   habitsOn,
   isHabitDone,
-  shareOf,
   tasksOn,
-  workoutsInWeek,
   type Planner,
 } from '@/entities/planner/index.ts';
+import { counted } from '@/shared/lib/index.ts';
 import { shareStyle } from '@/shared/ui/index.ts';
+import { totalLabel } from '../model/cards.ts';
 
 interface Props {
   planner: Planner;
@@ -14,16 +16,22 @@ interface Props {
   today: string;
 }
 
+// Only the chosen day. What belongs to a week has its own cards.
 export default function DaySummary({ planner, day, today }: Props) {
-  const share = shareOf(planner, day) ?? 0;
+  const { done, total } = dayTotal(planner, day);
   const tasks = tasksOn(planner, day);
   const habits = habitsOn(planner, day);
+  // Before the day comes there is a plan, not a score.
+  const ahead = day > today && done === 0;
+  const share = total === 0 ? 0 : done / total;
   return (
-    <section className="card summary">
+    <section className="card summary" aria-label="Day summary">
       <h2>Day summary</h2>
       <div className="summary-ring" style={shareStyle(share)}>
-        <b>{Math.round(share * 100)}%</b>
-        <span>done</span>
+        <b>
+          {total === 0 ? '–' : ahead ? total : `${Math.round(share * 100)}%`}
+        </b>
+        <span>{total === 0 ? 'no plan' : ahead ? 'planned' : 'done'}</span>
       </div>
       <ul>
         <li>
@@ -40,12 +48,15 @@ export default function DaySummary({ planner, day, today }: Props) {
           habits
         </li>
         <li>
-          <b>
-            {workoutsInWeek(planner, today)}/{planner.workoutGoal}
-          </b>
-          gym
+          <b>{focusOn(planner, day)}</b>
+          focus min
         </li>
       </ul>
+      <p>
+        {ahead && total > 0
+          ? `${counted(total, 'thing')} planned.`
+          : totalLabel(planner, day)}
+      </p>
     </section>
   );
 }
