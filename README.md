@@ -19,7 +19,7 @@ Data is stored only on the device, in this browser. Clearing the browser data de
 A task is planned for a day (with or without a time), for a whole week, or has no date at all. Any task may also have a deadline: a date and a time to finish by. A deadline is shown on its day, and on Today until the task is done.
 
 - **Repeats:** every few days, weeks (on chosen weekdays), months or years, with an optional last day. An occurrence can be done, moved, changed or removed alone, or together with all later ones.
-- **Quick entry** (Ctrl+K): `gym tue 19:00`, `report by fri 18:00`, `clean up this week`, `stand-up every mon 10:00`, `mail every weekday`, `water the plants every week`. Russian works too: `зал вт 19:00`.
+- **Quick entry** (Ctrl+K): `gym tue 19:00`, `report by fri 18:00`, `clean up this week`, `stand-up every mon 10:00`, `mail every weekday`, `water the plants every week`.
 - **Time:** the play button on a task starts its timer. The task dialog lists when it was worked on.
 
 ## Dragging tasks
@@ -79,5 +79,5 @@ A push to `main` runs the checks and publishes the site to GitHub Pages (`.githu
 - `src/features`: task and habit dialogs, the focus timer, time tracking, the install card
 - `src/entities/planner`: planner data, rules and the example
 - `src/shared`: dates, dragging, on-device storage, icons
-- `docs`: vision, plan, design, screenshots of the first prototype (in Russian)
+- `docs`: vision, plan and design
 - `supabase`: a migration for later, not applied yet

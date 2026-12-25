@@ -2,11 +2,11 @@
 import type { Currency, Planner } from './types.ts';
 
 export const CURRENCIES: Record<Currency, string> = {
-  RUB: '₽',
-  EUR: '€',
   USD: '$',
+  EUR: '€',
 };
 export const CURRENCY_IDS = Object.keys(CURRENCIES) as Currency[];
+export const DEFAULT_CURRENCY: Currency = 'USD';
 
 export const findProject = (planner: Planner, id: string | null | undefined) =>
   id ? planner.projects.find((project) => project.id === id) : undefined;

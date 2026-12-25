@@ -110,10 +110,10 @@ test('an invoice from tracked time: editing, printing, removal', async ({
   await button(page, /Invoice for “Café website”/).click();
   await expect(heading(page, 'Invoice 2026-002')).toBeVisible();
   const sheet = page.getByRole('article');
-  await expect(sheet).toContainText(/Total ₽11,000/);
+  await expect(sheet).toContainText(/Total \$220/);
   await page.getByLabel('Line 1: quantity').fill('4,5');
   await page.getByLabel(/^To/).fill('Morning Ltd');
-  await expect(sheet).toContainText(/Total ₽12,000/);
+  await expect(sheet).toContainText(/Total \$240/);
   await expect(sheet).toContainText('Morning Ltd');
   expect(await noSideScroll(page)).toBe(true);
 
@@ -133,7 +133,7 @@ test('an invoice from tracked time: editing, printing, removal', async ({
   await page.emulateMedia({ media: 'screen' });
 
   await page.goto('/work/invoices');
-  await expect(page.getByText(/Awaiting payment: ₽12,000/)).toBeVisible();
+  await expect(page.getByText(/Awaiting payment: \$240/)).toBeVisible();
   await expect(button(page, /Invoice for/)).toHaveCount(0);
   await page.getByRole('link', { name: /2026-002/ }).click();
   await button(page, 'Delete the invoice').click();

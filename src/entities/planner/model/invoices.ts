@@ -1,7 +1,7 @@
 // Invoices. Tracked time that went into an invoice is marked with its id,
 // so it is never billed twice.
 import { addDays, groupBy, upsert } from '@/shared/lib/index.ts';
-import { findProject } from './projects.ts';
+import { DEFAULT_CURRENCY, findProject } from './projects.ts';
 import { amountOf, entryMinutes, hoursOf, sumMinutes } from './time.ts';
 import type { Invoice, InvoiceLine, Planner, TimeEntry } from './types.ts';
 
@@ -75,7 +75,7 @@ export function createInvoice(
     due: addDays(today, DUE_DAYS),
     from: last?.from ?? '',
     to: project?.client ?? '',
-    currency: project?.currency ?? last?.currency ?? 'RUB',
+    currency: project?.currency ?? last?.currency ?? DEFAULT_CURRENCY,
     lines:
       project && entries.length > 0
         ? linesFrom(entries, project.name, project.rate ?? 0)

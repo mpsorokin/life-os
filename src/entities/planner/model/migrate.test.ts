@@ -63,121 +63,115 @@ it('does not accept anything else', () => {
     expect(readPlanner(raw)).toBeNull();
 });
 
-describe('data of version 0.6, in Russian', () => {
-  const [task, habit, workout, tree, project, invoice] = [
-    planner.tasks[0],
-    planner.habits[2],
-    planner.workouts[0],
-    planner.trees[1],
-    planner.projects[0],
-    planner.invoices[0],
-  ];
-  if (!task || !habit || !workout || !tree || !project || !invoice)
-    throw new Error('the example has changed');
-  const [skill] = tree.skills;
-  const [step] = skill?.steps ?? [];
-  if (!skill || !step) throw new Error('no skill');
+describe('data of version 0.6, with built-in texts in another language', () => {
+  const CYRILLIC = String.fromCodePoint(0x416);
+  const old = (text: string) => `${CYRILLIC} ${text}`;
+  const oldTrees = planner.trees.map((tree) => ({
+    ...tree,
+    name: old(tree.name),
+    skills: tree.skills.map((skill) => ({
+      ...skill,
+      name: old(skill.name),
+      note: old(skill.note),
+      steps: skill.steps.map((step) => ({ ...step, text: old(step.text) })),
+    })),
+  }));
+  const oldHabits = planner.habits.map((habit) => ({
+    ...habit,
+    name: old(habit.name),
+    unit: habit.unit && old(habit.unit),
+  }));
+  const [task] = planner.tasks;
+  const [workout] = planner.workouts;
+  const [project] = planner.projects;
+  if (!task || !workout || !project) throw new Error('the example has changed');
   const read = (parts: Partial<Planner>) => {
     const next = readPlanner({ ...planner, ...parts });
     if (!next) throw new Error('not read');
     return next;
   };
 
-  it('translates the built-in texts', () => {
+  it('brings them up to date, in own entries too', () => {
     const next = read({
-      tasks: [
-        { ...task, title: 'Повторить замыкания и this' },
-        { ...task, id: 'own', title: 'Оценить сложность пяти чужих решений' },
-      ],
-      habits: [{ ...habit, name: 'Вода', unit: 'стаканов' }],
+      trees: oldTrees,
+      habits: oldHabits,
+      tasks: planner.tasks.map((t) => ({ ...t, title: old(t.title) })),
       workouts: [
         {
           ...workout,
           id: 'own',
-          name: 'Тренировка',
-          items: [{ exercise: 'Подтягивания', sets: [5] }],
-        },
-      ],
-      trees: [
-        {
-          ...tree,
-          name: 'Алгоритмы',
-          skills: [
-            {
-              ...skill,
-              name: 'Сложность',
-              note: 'Оценка времени и памяти.',
-              steps: [
-                { ...step, text: 'Оценить сложность пяти чужих решений' },
-              ],
-            },
-          ],
+          items: [{ exercise: old('Pull-ups'), sets: [5] }],
         },
       ],
       projects: [
         {
           ...project,
           id: 'own',
-          name: 'Свой',
-          columns: [
-            { id: 'todo', name: 'Сделать', stage: 'todo' },
-            { id: 'done', name: 'Сдано', stage: 'done' },
-          ],
+          name: old('Own'),
+          columns: [{ id: 'todo', name: old('To do'), stage: 'todo' }],
         },
       ],
     });
-    expect(next.tasks[0]?.title).toBe('Review closures and this');
-    expect(next.habits[0]).toMatchObject({ name: 'Water', unit: 'glasses' });
-    expect(next.workouts[0]).toMatchObject({
-      name: 'Workout',
-      items: [{ exercise: 'Pull-ups', sets: [5] }],
-    });
-    expect(next.trees[0]?.name).toBe('Algorithms');
-    expect(next.trees[0]?.skills[0]).toEqual({ ...skill, steps: [step] });
-    expect(next.projects[0]?.name).toBe('Свой');
-    expect(next.projects[0]?.columns?.map((c) => c.name)).toEqual([
-      'To do',
-      'Сдано',
-    ]);
+    expect(next.trees).toEqual(planner.trees);
+    expect(next.habits).toEqual(planner.habits);
+    expect(next.tasks).toEqual(planner.tasks);
+    expect(next.workouts[0]?.items[0]?.exercise).toBe('Pull-ups');
+    expect(next.projects[0]?.name).toBe(old('Own'));
+    expect(next.projects[0]?.columns?.[0]?.name).toBe('To do');
   });
 
-  it('leaves the own texts of the user alone', () => {
+  it('leaves renamed habits and tasks alone in newer data', () => {
     const own = {
-      tasks: [
-        { ...task, id: 'own', step: undefined, title: 'Забрать посылку' },
-        { ...task, title: 'Повторить this ещё раз' },
-      ],
-      habits: [
-        { ...habit, name: 'Вода с лимоном', unit: 'кружек' },
-        { ...habit, id: 'own', name: 'Вода', unit: null },
-      ],
-      time: [],
+      habits: oldHabits,
+      tasks: [{ ...task, title: old('Own') }],
     };
     const next = read(own);
-    expect(next.tasks.map((t) => t.title)).toEqual(
-      own.tasks.map((t) => t.title),
-    );
     expect(next.habits).toEqual(own.habits);
+    expect(next.tasks).toEqual(own.tasks);
   });
+});
 
-  it('converts the units of invoices and keeps the rest of an own one', () => {
-    const line = { id: '1', title: 'Макет главной', quantity: 1, price: 100 };
-    const next = readPlanner({
-      ...planner,
-      invoices: [
-        {
-          ...invoice,
-          id: 'own',
-          lines: [
-            { ...line, unit: 'ч' },
-            { ...line, unit: 'шт' },
-          ],
-        },
-      ],
-    });
-    expect(next?.invoices[0]?.lines).toEqual([
+it('converts the currency and the units of older data', () => {
+  const stored = JSON.parse(JSON.stringify(planner)) as Planner;
+  const [project] = planner.projects;
+  const [invoice] = planner.invoices;
+  if (!project || !invoice) throw new Error('the example has changed');
+  const line = { id: '1', title: 'Work', quantity: 1, price: 100_00 };
+  const next = readPlanner({
+    ...stored,
+    projects: [
+      { ...project, currency: 'OLD', rate: 1 },
+      { ...project, id: 'own', currency: 'OLD', rate: 70_00 },
+      { ...project, id: 'euro', currency: 'EUR' },
+    ],
+    invoices: [
+      {
+        ...invoice,
+        currency: 'OLD',
+        lines: invoice.lines.map((l) => ({ ...l, price: 1 })),
+      },
+      {
+        ...invoice,
+        id: 'own',
+        currency: 'OLD',
+        lines: [
+          { ...line, unit: '?' },
+          { ...line, unit: '??' },
+        ],
+      },
+    ],
+  });
+  expect(next?.projects.map((p) => [p.currency, p.rate])).toEqual([
+    ['USD', project.rate],
+    ['USD', 70_00],
+    ['EUR', project.rate],
+  ]);
+  expect(next?.invoices[0]).toEqual(invoice);
+  expect(next?.invoices[1]).toMatchObject({
+    currency: 'USD',
+    lines: [
       { ...line, unit: 'h' },
       { ...line, unit: 'pcs' },
-    ]);
+    ],
   });
 });

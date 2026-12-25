@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import {
+  DEFAULT_CURRENCY,
   hoursOf,
   lengthLabel,
   money,
@@ -62,7 +63,7 @@ export default function ProjectsView() {
                 client: '',
                 color: nextColor(planner.projects.length),
                 rate: null,
-                currency: planner.projects.at(-1)?.currency ?? 'RUB',
+                currency: planner.projects.at(-1)?.currency ?? DEFAULT_CURRENCY,
                 archived: false,
               })
             }

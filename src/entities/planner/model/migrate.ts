@@ -1,7 +1,9 @@
 // Validates stored data and converts older shapes to the current one.
 import { EXAMPLE_TREES } from './exampleTrees.ts';
-import { inEnglish } from './legacyRussian.ts';
-import type { Planner, Task } from './types.ts';
+import { examplePlanner } from './example.ts';
+import { withCurrentTexts } from './legacyTexts.ts';
+import { CURRENCY_IDS, DEFAULT_CURRENCY } from './projects.ts';
+import type { Currency, InvoiceLine, Planner, Task } from './types.ts';
 
 const isRecord = (raw: unknown): raw is Record<string, unknown> =>
   typeof raw === 'object' && raw !== null && !Array.isArray(raw);
@@ -56,13 +58,54 @@ const withNewParts = (planner: Planner): Planner => ({
   invoices: listOf(planner.invoices),
 });
 
+const isCurrency = (currency: Currency) => CURRENCY_IDS.includes(currency);
+
+const unitOf = (unit: string): InvoiceLine['unit'] => {
+  if (unit === 'h' || unit === 'pcs') return unit;
+  return unit.length === 1 ? 'h' : 'pcs'; // short names in another language
+};
+
+// Until 0.8 there was one more currency, and until 0.7 other names of the units.
+// The user's own amounts keep their numbers, the example gets its current ones.
+function withCurrentMoney(planner: Planner): Planner {
+  const example = examplePlanner('2026-12-24');
+  return {
+    ...planner,
+    projects: planner.projects.map((project) => {
+      if (isCurrency(project.currency)) return project;
+      const same = example.projects.find(({ id }) => id === project.id);
+      const rate = same ? same.rate : project.rate;
+      return { ...project, rate, currency: DEFAULT_CURRENCY };
+    }),
+    invoices: planner.invoices.map((invoice) => {
+      const lines = invoice.lines.map((line) => ({
+        ...line,
+        unit: unitOf(line.unit),
+      }));
+      if (isCurrency(invoice.currency)) return { ...invoice, lines };
+      const same = example.invoices.find(({ id }) => id === invoice.id);
+      return {
+        ...invoice,
+        currency: DEFAULT_CURRENCY,
+        lines: lines.map((line) => ({
+          ...line,
+          price:
+            same?.lines.find(({ id }) => id === line.id)?.price ?? line.price,
+        })),
+      };
+    }),
+  };
+}
+
 const LISTS = ['tasks', 'habits', 'workouts'];
 const RECORDS = ['marks', 'weights'];
 
 export function readPlanner(raw: unknown): Planner | null {
   if (hasShape(raw, [...LISTS, 'trees'], RECORDS))
-    return inEnglish(withNewParts(raw as Planner));
+    return withCurrentMoney(withCurrentTexts(withNewParts(raw as Planner)));
   if (hasShape(raw, LISTS, [...RECORDS, 'steps']))
-    return inEnglish(withNewParts(fromV1(raw as PlannerV1)));
+    return withCurrentMoney(
+      withCurrentTexts(withNewParts(fromV1(raw as PlannerV1)), true),
+    );
   return null;
 }

@@ -1,32 +1,35 @@
-# Что это и чего в нём нет
+# What this is and what it leaves out
 
-Планер отвечает на один вопрос: **что сделать сегодня, чтобы двигаться к целям**. Дерево даёт шаги, неделя раскладывает их по дням, «Сегодня» показывает день, зал и привычки приносят факты.
+The planner answers one question: **what to do today to move towards the goals**. The tree gives the steps, the week spreads them over the days, Today shows the day, and the gym and habits bring the facts.
 
-Главное отличие от планеров-образцов: части связаны. Закрыли дело — закрылся шаг навыка. Записали тренировку — отметилась привычка «Зал» и закрылся шаг, если результат достигнут.
+The main difference from the planners it was modelled on: the parts are connected. Close a task, and the skill step closes. Log a workout, and the "Gym" habit is marked, and the step closes if the result is reached.
 
-## Берём сейчас
-| Что | Зачем |
+## Taking now
+
+| What | Why |
 |---|---|
-| Быстрый ввод «зал вт 19:00» | Записать дело за пару секунд, без формы |
-| «Если только одно» | Одно главное дело дня на видном месте |
-| Линия дня с перетаскиванием | Видно, что дальше, где свободно и что пересекается |
-| План: дни, часы, месяц и «Без даты» | Планирование в одном разделе, дела перетаскиваются |
-| Таймер фокуса на 25, 50 и 90 минут | Подготовка к собеседованиям без отвлечений |
-| Дела на день, на неделю и со сроком | Не всё привязано к часу, а срок не теряется |
-| Повторяющиеся дела | Записать один раз. Привычки остаются для того, что важно не пропускать |
-| Доска с дорожками по проектам и своими колонками | Видно, что начато и не закончено. Дела те же, что в плане |
-| Таймер у дела и время по часам | Видно, когда и сколько над чем работали |
-| Проекты, учёт времени и простые счета | Время по проекту становится счётом, ничего не переписывается вручную |
-| Печать и PDF плана, времени и счетов | Отдать заказчику или повесить на стену |
-| Цели на год с шагами по месяцам | Шаг цели уходит в план и закрывается вместе с делом |
-| Привычки неделей и за 5 недель | Пропуск не обнуляет прогресс, считаются дни |
-| Зал: цель недели, подходы, прошлый раз | База для будущего полного трекера |
-| Вес: среднее за 7 дней | Дневные скачки не сбивают |
-| Год: цвет дня, фильтр по привычке | Год видно целиком |
+| Quick entry, "gym tue 19:00" | Write down a task in a couple of seconds, without a form |
+| "If only one thing" | The one main task of the day in plain sight |
+| The day line with dragging | Shows what is next, where there is free time and what overlaps |
+| Plan: days, hours, month and "No date" | Planning in one section, tasks can be dragged |
+| Focus timer for 25, 50 and 90 minutes | Interview preparation without distractions |
+| Tasks for a day, for a week and with a deadline | Not everything is tied to an hour, and deadlines do not get lost |
+| Repeating tasks | Write it down once. Habits remain for what matters not to miss |
+| A board with project lanes and custom columns | Shows what is started and not finished. The tasks are the same as in the plan |
+| A timer on a task and time by hour | Shows when and how long something was worked on |
+| Projects, time tracking and simple invoices | Project time becomes an invoice, nothing is copied by hand |
+| Printing and PDF of the plan, time and invoices | Hand it to a client or put it on the wall |
+| Goals for the year with steps by month | A goal step goes into the plan and closes together with the task |
+| Habits by week and over 5 weeks | A miss does not reset progress, days are counted |
+| Gym: goal of the week, sets, last time | A base for the future full tracker |
+| Weight: 7-day average | Daily jumps do not mislead |
+| Year: colour of the day, filter by habit | The whole year at a glance |
 
-## Позже, если захочется
-- Привязать таймер фокуса к делу.
-- Итог недели по воскресеньям: что сделано, что перенести.
+## Later, if wanted
 
-## Не берём
-Доска желаний и список мечт, личные финансы (расходы, бюджет; налогов в счетах тоже нет), продукты и меню, дневник, настроение и энергия, витамины, челленджи, сад из цветов, 15 разделов в боковом меню. Это чужие задачи, каждая добавляет работы каждый день. Рост уже показывает дерево.
+- Link the focus timer to a task.
+- A week review on Sundays: what is done, what to move.
+
+## Leaving out
+
+Vision boards and dream lists, personal finance (expenses, budget; invoices have no taxes either), groceries and menus, a diary, mood and energy, vitamins, challenges, a flower garden, 15 sections in a side menu. These are someone else's needs, and each one adds work every day. The tree already shows growth.

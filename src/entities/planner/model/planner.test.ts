@@ -18,7 +18,7 @@ const planner = examplePlanner(TODAY);
 const unlocksOn = (p: Planner, day: string) => unlocksBy(p, tasksOn(p, day));
 
 describe('the example', () => {
-  it('shows what the screenshots in docs/mockups do', () => {
+  it('has a day with tasks, habits and skills to unlock', () => {
     expect(tasksOn(planner, TODAY).map((t) => t.id)).toEqual([
       'b',
       'c',

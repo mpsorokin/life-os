@@ -1,40 +1,39 @@
-# Планер 2027
+# Planner 2027
 
-Личный планер: план на день, привычки, вес, дерево навыков, подготовка к собеседованиям, позже полный трекер зала. Один пользователь, но данные всегда отделены по `user_id`. Интерфейс на английском, быстрый ввод понимает и русский.
+A personal planner: the plan for the day, habits, weight, a skill tree, interview preparation, later a full gym tracker. There is one user, but data is always separated by `user_id`. Everything is in English: the interface, quick entry, the example, comments and documents.
 
-Перед работой прочитай `docs/VISION.md` (что берём и чего не берём), `docs/PLAN.md` (этапы и критерии готовности) и `docs/DESIGN.md` (вид). Делай один этап за раз и останавливайся после него.
+Before working, read `docs/VISION.md` (what is taken and what is left out), `docs/PLAN.md` (stages and when they are done) and `docs/DESIGN.md` (the look). Do one stage at a time and stop after it.
 
-## Стек
+## Stack
 
-- Vite, React с React Compiler, TypeScript (strict), React Router
-- vite-plugin-pwa: service worker собирает Workbox (`generateSW`), push позже подключить через `importScripts`
-- oxlint, oxfmt, steiger (слои FSD), vitest, Playwright. Prettier и ESLint не использовать
-- Дерево рисуем сами (`src/pages/tree/model/layoutTree.ts`). React Flow 12 (`@xyflow/react`) понадобится, если навыки захочется перетаскивать
-- Публикация: GitHub Pages из `main` (`.github/workflows/ci.yml`)
+- Vite, React with React Compiler, TypeScript (strict), React Router
+- vite-plugin-pwa: Workbox builds the service worker (`generateSW`), push is to be added later through `importScripts`
+- oxlint, oxfmt, steiger (FSD layers), vitest, Playwright. Do not use Prettier or ESLint
+- The tree is drawn by our own code (`src/pages/tree/model/layoutTree.ts`). React Flow 12 (`@xyflow/react`) will be needed if skills are to be dragged
+- Publishing: GitHub Pages from `main` (`.github/workflows/ci.yml`)
 
-**Пока без Supabase.** Данные хранятся на устройстве, читать и писать их только через `src/shared/lib/storage.ts`. Supabase (Postgres, Auth, RLS, Cron, Edge Functions) и TanStack Query подключаются отдельным шагом, см. `docs/PLAN.md`. До первой правки приложение показывает пример (`src/entities/planner/model/example.ts`), и он всегда подписан как вымышленный. Если меняется вид данных, старые сохранённые нужно переводить в `src/entities/planner/model/migrate.ts`. Правила ниже про базу и ключи начнут действовать тогда.
+**No Supabase yet.** Data is stored on the device; read and write it only through `src/shared/lib/storage.ts`. Supabase (Postgres, Auth, RLS, Cron, Edge Functions) and TanStack Query are added as a separate step, see `docs/PLAN.md`. Until the first change the app shows an example (`src/entities/planner/model/example.ts`), and it is always labelled as made up. If the shape of the data changes, older stored data has to be converted in `src/entities/planner/model/migrate.ts`. The rules below about the database and keys take effect then.
 
-Не добавлять без согласования: Next.js, отдельный сервер, UI-кит, Redux.
+Do not add without agreement: Next.js, a separate server, a UI kit, Redux.
 
-## Правила
+## Rules
 
-- Схема базы меняется только новыми файлами в `supabase/migrations`. Применённые миграции не править.
-- На каждой таблице включён RLS. Новая таблица без политик — ошибка.
-- Дата привычки или веса — локальная дата пользователя `YYYY-MM-DD`. Не получать её через `toISOString()`: вечером и ночью день съедет.
-- Запись отметок — `upsert` по первичному ключу, чтобы повтор из офлайн-очереди ничего не дублировал. `id` создаются на клиенте (`crypto.randomUUID()`).
-- Секретный ключ Supabase и закрытый ключ VAPID живут только в секретах Edge Functions. Не просить их в чат, не писать в файлы, не читать `.env.local`.
-- Перед `supabase db push` и любым удалением данных показать, что изменится, и дождаться согласия.
-- Доступность: управление с клавиатуры, видимый фокус, цели нажатия от 44px, `prefers-reduced-motion`.
+- The database schema changes only through new files in `supabase/migrations`. Do not edit applied migrations.
+- RLS is on for every table. A new table without policies is a mistake.
+- The date of a habit or a weight is the user's local date, `YYYY-MM-DD`. Do not get it through `toISOString()`: in the evening and at night the day would shift.
+- Marks are written with `upsert` by primary key, so that a retry from the offline queue duplicates nothing. `id`s are created on the client (`crypto.randomUUID()`).
+- The Supabase secret key and the VAPID private key live only in Edge Functions secrets. Do not ask for them in chat, do not write them to files, do not read `.env.local`.
+- Before `supabase db push` and before deleting any data, show what will change and wait for consent.
+- Accessibility: keyboard control, visible focus, touch targets from 44px, `prefers-reduced-motion`.
 
-## Проверка перед сдачей этапа
+## Checks before handing in a stage
 
-`npm run check`, `npm run build`, `npm run e2e`, затем открыть экран на ширине 390 и 1440 и сравнить с `docs/mockups`.
+`npm run check`, `npm run build`, `npm run e2e`, then open the screen at widths 390 and 1440 and compare it with `docs/DESIGN.md`.
 
-## Коммиты
+## Commits
 
-Conventional Commits: `feat(today): add week strip`. Хук `post-commit` повышает версию в `package.json`: `feat` — минорную, `!` или `BREAKING CHANGE` — основную, остальное — патч. Вручную версию не менять. Коммит и push только по просьбе пользователя: push в `main` сразу публикует сайт.
+Conventional Commits: `feat(today): add week strip`. The `post-commit` hook bumps the version in `package.json`: `feat` the minor one, `!` or `BREAKING CHANGE` the major one, anything else the patch. Do not change the version by hand. Commit and push only when the user asks: a push to `main` publishes the site at once.
 
-## Справка
+## Reference
 
-- `docs/mockups/*.png` — снимки первого прототипа, с русским интерфейсом. Данные вымышлены.
-- Сам прототип удалён из проекта, код остался в истории git (`git show d9a40dc:reference/prototype/App.jsx`).
+- The first prototype has been removed from the project, its code is in the git history (`git show d9a40dc:reference/prototype/App.jsx`).

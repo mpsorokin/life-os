@@ -1,6 +1,5 @@
 // Quick entry: “gym tue 19:00”, “call tomorrow at 11”, “report by fri 18:00”,
-// “clean up this week”, “standup every mon 10:00”. The same words are understood
-// in Russian: “зал вт 19:00”, “отчёт до пт 18:00”.
+// “clean up this week”, “standup every mon 10:00”.
 import { addDays, mondayOf, weekdayOf } from '@/shared/lib/index.ts';
 import type { Deadline, Direction, RepeatRule } from './types.ts';
 
@@ -15,54 +14,37 @@ export interface QuickTask {
 }
 
 const WEEKDAYS = [
-  ['mon', 'monday', 'пн', 'понедельник'],
-  ['tue', 'tues', 'tuesday', 'вт', 'вторник'],
-  ['wed', 'wednesday', 'ср', 'среда', 'среду'],
-  ['thu', 'thur', 'thurs', 'thursday', 'чт', 'четверг'],
-  ['fri', 'friday', 'пт', 'пятница', 'пятницу'],
-  ['sat', 'saturday', 'сб', 'суббота', 'субботу'],
-  ['sun', 'sunday', 'вс', 'воскресенье'],
+  ['mon', 'monday'],
+  ['tue', 'tues', 'tuesday'],
+  ['wed', 'wednesday'],
+  ['thu', 'thur', 'thurs', 'thursday'],
+  ['fri', 'friday'],
+  ['sat', 'saturday'],
+  ['sun', 'sunday'],
 ];
 const DAYS_AHEAD = new Map([
   ['today', 0],
-  ['сегодня', 0],
   ['tomorrow', 1],
-  ['завтра', 1],
-  ['послезавтра', 2],
 ]);
 const UNITS = new Map<string, RepeatRule['unit']>([
   ['day', 'day'],
-  ['день', 'day'],
   ['week', 'week'],
-  ['неделю', 'week'],
   ['month', 'month'],
-  ['месяц', 'month'],
   ['year', 'year'],
-  ['год', 'year'],
 ]);
 const WORKDAYS = [1, 2, 3, 4, 5];
 const WEEKEND = [6, 7];
 const DAY_SETS = new Map([
   ['weekday', WORKDAYS],
   ['weekdays', WORKDAYS],
-  ['будням', WORKDAYS],
   ['weekend', WEEKEND],
   ['weekends', WEEKEND],
-  ['выходным', WEEKEND],
 ]);
 // Weeks from now
 const WEEKS = new Map([
   ['this week', 0],
   ['next week', 1],
-  ['на неделе', 0],
-  ['на этой неделе', 0],
-  ['на следующей неделе', 1],
 ]);
-const EVERY = /^(every|кажд(ый|ую|ое))$/;
-const DEADLINE = ['by', 'до'];
-const AT = ['at', 'в', 'во']; // before a time, in Russian before a day too
-const ON = ['on', 'в', 'во'];
-
 const clean = (word: string | undefined) =>
   word?.toLowerCase().replace(/[.,]$/, '') ?? '';
 
@@ -99,9 +81,8 @@ function repeatFrom([first = '', second = '']: string[]): Found | null {
     rule: { unit, every: 1, ...(days && { days }) },
   });
   const days = DAY_SETS.get(second);
-  if (days && (EVERY.test(first) || first === 'on' || first === 'по'))
-    return every('week', days);
-  if (!EVERY.test(first)) return null;
+  if (days && (first === 'every' || first === 'on')) return every('week', days);
+  if (first !== 'every') return null;
   const unit = UNITS.get(second);
   const weekday = weekdayFrom(second);
   if (unit) return every(unit);
@@ -109,23 +90,21 @@ function repeatFrom([first = '', second = '']: string[]): Found | null {
 }
 
 function weekFrom(words: string[], today: string): Found | null {
-  for (const length of [2, 3]) {
-    const ahead = WEEKS.get(words.slice(0, length).join(' '));
-    if (ahead !== undefined)
-      return { words: length, week: addDays(mondayOf(today), ahead * 7) };
-  }
-  return null;
+  const ahead = WEEKS.get(words.slice(0, 2).join(' '));
+  return ahead === undefined
+    ? null
+    : { words: 2, week: addDays(mondayOf(today), ahead * 7) };
 }
 
 function deadlineFrom(words: string[], today: string): Found | null {
   const [first = '', second = '', third = '', fourth = ''] = words;
-  if (!DEADLINE.includes(first)) return null;
+  if (first !== 'by') return null;
   const date = dayFrom(second, today);
   if (!date) {
     const time = timeFrom(second, false);
     return time ? { words: 2, due: { date: today, time } } : null;
   }
-  const preposition = AT.includes(third);
+  const preposition = third === 'at';
   const time = timeFrom(preposition ? fourth : third, preposition);
   return {
     words: time ? (preposition ? 4 : 3) : 2,
@@ -146,14 +125,9 @@ function startOf({ unit, days }: RepeatRule, today: string): string {
 
 function directionOf(title: string): Direction {
   const text = title.toLowerCase();
-  if (
-    /(^|\s)(gym|workout|training|pull-?ups|running|зал|трениров|турник|пробежк)/.test(
-      text,
-    )
-  )
-    return 'gym';
-  if (/problem|leetcode|algorithm|задач|алгоритм/.test(text)) return 'alg';
-  if (/react|css|typescript|frontend|верст|фронт/.test(text)) return 'front';
+  if (/(^|\s)(gym|workout|training|pull-?ups|running)/.test(text)) return 'gym';
+  if (/problem|leetcode|algorithm/.test(text)) return 'alg';
+  if (/react|css|typescript|frontend/.test(text)) return 'front';
   return 'life';
 }
 
@@ -178,15 +152,15 @@ export function parseQuick(text: string, today: string): QuickTask {
     }
     const word = clean(words[i]);
     const next = clean(words[i + 1]);
-    const day = dayFrom(ON.includes(word) ? next : word, today);
-    const hour = timeFrom(AT.includes(word) ? next : word, AT.includes(word));
+    const day = dayFrom(word === 'on' ? next : word, today);
+    const hour = timeFrom(word === 'at' ? next : word, word === 'at');
     if (!date && day) date = day;
     else if (!time && hour) time = hour;
     else {
       kept.push(words[i] ?? '');
       continue;
     }
-    if (ON.includes(word) || AT.includes(word)) i++;
+    if (word === 'on' || word === 'at') i++;
   }
 
   const { rule, due } = found;

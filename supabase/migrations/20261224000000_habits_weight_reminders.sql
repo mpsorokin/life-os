@@ -1,4 +1,4 @@
--- Привычки, вес, напоминания, push-подписки
+-- Habits, weight, reminders, push subscriptions
 
 create table public.habits (
   id          uuid primary key default gen_random_uuid(),
@@ -6,9 +6,9 @@ create table public.habits (
   name        text not null check (length(trim(name)) between 1 and 80),
   icon        text not null default 'sparkles',
   color       text not null default '#b8432b' check (color ~ '^#[0-9a-f]{6}$'),
-  days        smallint[] not null default '{1,2,3,4,5,6,7}'  -- 1 = понедельник
+  days        smallint[] not null default '{1,2,3,4,5,6,7}'  -- 1 = Monday
               check (cardinality(days) > 0 and days <@ '{1,2,3,4,5,6,7}'::smallint[]),
-  target      numeric(8, 2) not null default 1 check (target > 0), -- 1 = галочка
+  target      numeric(8, 2) not null default 1 check (target > 0), -- 1 = a check
   unit        text,
   position    integer not null default 0,
   created_at  timestamptz not null default now(),
@@ -23,7 +23,7 @@ create table public.habit_logs (
   date     date not null,
   value    numeric(8, 2) not null default 1 check (value >= 0),
   primary key (habit_id, date),
-  -- отметить можно только свою привычку
+  -- only your own habit can be marked
   foreign key (habit_id, user_id) references public.habits (id, user_id) on delete cascade
 );
 create index habit_logs_user_date_idx on public.habit_logs (user_id, date);
@@ -60,19 +60,19 @@ create table public.push_subs (
 );
 create index push_subs_user_idx on public.push_subs (user_id);
 
--- Неизвестный пояс сломал бы рассылку для всех, поэтому не пускаем его в таблицу
+-- An unknown time zone would break sending for everyone, so it is kept out of the table
 create function public.check_reminder_tz() returns trigger
 language plpgsql set search_path = '' as $$
 begin
   if not exists (select 1 from pg_catalog.pg_timezone_names where name = new.tz) then
-    raise exception 'Неизвестный часовой пояс: %', new.tz using errcode = '22023';
+    raise exception 'Unknown time zone: %', new.tz using errcode = '22023';
   end if;
   return new;
 end $$;
 create trigger reminders_tz before insert or update of tz on public.reminders
   for each row execute function public.check_reminder_tz();
 
--- Доступ: каждый видит и меняет только своё
+-- Access: everyone sees and changes only their own rows
 do $$
 declare t text;
 begin
@@ -86,9 +86,9 @@ begin
   end loop;
 end $$;
 
--- Забирает напоминания, которым пора, и сразу помечает отправленными.
--- Окно 10 минут: если Cron пропустил минуту, напоминание всё равно уйдёт, но один раз.
--- Для времени 23:50–23:59 запас короче: после полуночи начинается новый день.
+-- Takes the reminders that are due and marks them as sent at once.
+-- A 10-minute window: if Cron misses a minute, the reminder still goes out, but only once.
+-- For 23:50–23:59 the margin is shorter: a new day starts after midnight.
 create function public.claim_due_reminders()
 returns table (reminder_id uuid, user_id uuid, habit_id uuid, habit_name text)
 language sql security definer set search_path = '' as $$

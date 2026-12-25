@@ -170,19 +170,19 @@ describe('time', () => {
   it('reports time and money by project', () => {
     const report = reportOf(planner, planner.time);
     expect(report.map((r) => [r.project, r.minutes, r.amount])).toEqual([
-      ['p1', 780, 26_000_00],
+      ['p1', 780, 520_00],
       ['p2', 90, null],
     ]);
   });
 
   it('does not add up different currencies', () => {
     const text = moneyTotal([
-      { amount: 100_00, currency: 'RUB' },
+      { amount: 100_00, currency: 'USD' },
       { amount: 50_50, currency: 'EUR' },
-      { amount: 1_00, currency: 'RUB' },
-      { amount: null, currency: 'USD' },
+      { amount: 1_00, currency: 'USD' },
+      { amount: null, currency: 'EUR' },
     ]).replace(/\s/g, ' ');
-    expect(text).toBe('₽101 + €50.50');
+    expect(text).toBe('$101 + €50.50');
   });
 });
 
@@ -197,7 +197,7 @@ describe('invoices', () => {
       ['Menu page', 4],
       ['Call and fixes', 1.5],
     ]);
-    expect(amount).toBe(11_000_00);
+    expect(amount).toBe(220_00);
     expect(invoiceTotal(invoice)).toBe(amount);
     expect(invoice.to).toBe('Morning Café');
     expect(invoice.due).toBe('2027-01-07');

@@ -24,10 +24,11 @@ test('works offline after the first visit', async ({
   await page.goto('/');
   await expect(page.locator('.hero')).toBeVisible();
   const fonts = await page.evaluate(async () => {
-    // Both alphabets: the interface is in English, the user's own text in any.
+    // The user's own text may be in Cyrillic, so its font file has to be there too.
+    const letter = String.fromCodePoint(0x416);
     const loaded = await Promise.all(
       ['16px "Onest Variable"', '600 24px Caveat'].map((font) =>
-        document.fonts.load(font, 'Plan Пока'),
+        document.fonts.load(font, `Plan ${letter}`),
       ),
     );
     return loaded.map((files) => files.length);

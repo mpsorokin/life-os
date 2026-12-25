@@ -2,7 +2,6 @@ import { expect, it } from 'vitest';
 import { examplePlanner } from './example.ts';
 import {
   finishWorkout,
-  goalFor,
   newWorkout,
   pastWorkouts,
   setWeight,
@@ -46,22 +45,6 @@ it('a task with a goal stays open without the result', () => {
     items: [{ exercise: 'Pull-ups', sets: [6] }],
   });
   expect(next.tasks.find((t) => t.id === 'd')?.done).toBe(false);
-});
-
-it('knows the habit and the exercises by their Russian names too', () => {
-  const russian = {
-    ...planner,
-    habits: planner.habits.map((h) =>
-      h.id === 'gym' ? { ...h, id: 'own', name: 'Зал' } : h,
-    ),
-  };
-  expect(goalFor(russian, 'подтягивания')).toBe(10);
-  const next = finishWorkout(russian, {
-    ...newWorkout(russian, 'w', TODAY),
-    items: [{ exercise: 'Подтягивания', sets: [10] }],
-  });
-  expect(next.marks[TODAY]?.own).toBe(1);
-  expect(goalFor(next, 'Pull-ups')).toBeUndefined();
 });
 
 it('works out the average weight and removes an entry', () => {

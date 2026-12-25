@@ -1,49 +1,59 @@
-# Вид
+# Design
 
-Светлый тёплый планер: крупная тонкая дата, белые карточки, рукописные пометки. Снимки первого прототипа лежат в `mockups`.
+A light, warm planner: a large thin date, white cards, handwritten notes.
 
-## Цвета
-| Роль | Значение |
+## Colours
+
+| Role | Value |
 |---|---|
-| Основной: шапка, «сейчас», алгоритмы | `#b8432b`, на выбор `#a3263f`, `#2f6655` или фиолетовый `#5b3fa6` |
-| Зелёный: направление «Зал», день собеседования в году | `#22604f` |
-| Охра: фронтенд | `#a8701a` |
-| Сиреневый: личное | `#75628f` |
-| Персиковые плашки | `#fae3d8` |
-| Меню | `#f7dfd2` |
-| Текст / вторичный текст | `#2b211d` / `#7b6d66` |
-| Линии | `#eee3dc` |
-| Фон | `#eee3dd` сверху, переходит в `#f8f3f0` |
-| Нижняя панель на телефоне | `#33231d` |
+| Accent: header, "now", algorithms | `#b8432b`, or by choice `#a3263f`, `#2f6655` or violet `#5b3fa6` |
+| Green: the Gym area, interview day in the year | `#22604f` |
+| Ochre: frontend | `#a8701a` |
+| Lilac: personal | `#75628f` |
+| Peach tiles | `#fae3d8` |
+| Menu | `#f7dfd2` |
+| Text / secondary text | `#2b211d` / `#7b6d66` |
+| Lines | `#eee3dc` |
+| Background | `#eee3dd` at the top, fading into `#f8f3f0` |
+| Bottom bar on the phone | `#33231d` |
 
-Цвет означает направление и одинаков везде: в делах, на линии дня, в дереве. Большие цветные карточки (шапка «Сегодня», неделя зала) всегда берут выбранный основной цвет, `var(--accent)`, а не цвет направления.
+A colour stands for an area and is the same everywhere: in tasks, on the day line, in the tree. Large coloured cards (the Today header, the gym week) always use the chosen accent, `var(--accent)`, not the colour of the area.
 
-## Шрифты
-- Onest: весь интерфейс. Большие числа — вес 200, заголовки карточек — 620, 18px.
-- Caveat 600: только короткие пометки. Не больше двух на экран.
-- Текст от 15px, подписи от 13px.
+## Fonts
 
-## Формы
-- Карточка: радиус 24, отступ 22–24, мягкая тень. Шапка: радиус 28. Меню и кнопки: таблетка.
-- Скотч — только на записке.
+- Onest: the whole interface. Large numbers are weight 200, card headings are 620, 18px.
+- Caveat 600: short notes only. No more than two per screen.
+- Text from 15px, captions from 13px.
 
-## Телефон
-Одна колонка, меню снизу. Порядок на «Сегодня»: шапка, итог дня, дела, затем остальное. Невыполненное выше выполненного.
+## Shapes
 
-## Фиолетовый
-Меняет не только основной цвет, а всю палитру: днём лавандовый фон, ночью сливовый. «Личное» становится розовым, чтобы не сливаться с основным. Значения в `src/app/styles/base.css`, блоки `[data-accent='violet']`.
+- Card: radius 24, padding 22–24, soft shadow. Header: radius 28. Menu and buttons: pill.
+- Sticky tape: only on the note.
 
-## Перетаскивание
-Поднятое дело — толстая светящаяся плитка, на линии дня под ней луч до низа. Шаг 15 минут. Пересечение показано жёлтой штриховкой и ярлыком с минутами. Мышью тянут сразу, пальцем после короткой задержки. Перенос можно вернуть из сообщения внизу.
+## Phone
 
-## Сроки и повторы
-Срок пишется в подписи дела: «by 28 December, 18:00», просроченный — основным цветом и жирнее. В сетках дело со сроком на этот день отмечено флажком. Повтор — значок `repeat` в подписи.
+One column, menu at the bottom. Order on Today: header, day summary, tasks, then the rest. Unfinished items go above finished ones.
 
-## Доска
-Цвет колонки говорит об этапе, а не о порядке: не начато — персиковый, в работе — сиреневый, готово — зелёный. Своя колонка берёт цвет своего этапа. Дорожка проекта начинается с точки его цвета.
+## Violet
 
-## Печать
-Всегда светлая тема, без меню и кнопок (`src/app/styles/print.css`). Дни и месяц печатаются на листе боком, часы, отчёт по времени и счёт прямо. Лист счёта белый и на экране в тёмной теме.
+Changes the whole palette, not only the accent: a lavender background by day, plum by night. Personal turns pink so that it does not blend with the accent. The values are in `src/app/styles/base.css`, blocks `[data-accent='violet']`.
 
-## Тёмная тема
-По умолчанию как в системе, кнопка в шапке меняет вручную. Цвета подобраны под светлую: тёплый тёмно-коричневый фон `#1a1411`, карточки `#29211d`, текст `#f3e9e4`. Шапка остаётся цветной, цвета направлений осветлены ради контраста. Значения в `src/app/styles/base.css`, новые цвета добавлять туда для обеих тем.
+## Dragging
+
+A lifted task is a thick glowing tile; on the day line it casts a beam down to the bottom. The step is 15 minutes. An overlap is shown with yellow hatching and a label with the minutes. The mouse drags at once, a finger after a short delay. A move can be undone from the message at the bottom.
+
+## Deadlines and repeats
+
+A deadline is written in the task caption: "by 28 December, 18:00". An overdue one is bolder and in the accent colour. In the grids, a task due on that day is marked with a flag. A repeat is the `repeat` icon in the caption.
+
+## Board
+
+The colour of a column shows its stage, not its position: not started is peach, in progress is lilac, done is green. A custom column takes the colour of its stage. A project lane starts with a dot in the project's colour.
+
+## Printing
+
+Always the light theme, without the menu and buttons (`src/app/styles/print.css`). Days and the month print in landscape; hours, the time report and an invoice in portrait. The invoice sheet is white on screen in the dark theme too.
+
+## Dark theme
+
+Follows the system by default, a button in the header switches it by hand. The colours are matched to the light theme: a warm dark brown background `#1a1411`, cards `#29211d`, text `#f3e9e4`. The header stays coloured, and area colours are lightened for contrast. The values are in `src/app/styles/base.css`; add new colours there for both themes.

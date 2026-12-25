@@ -113,7 +113,7 @@ export interface FocusSession {
   minutes: number;
 }
 
-export type Currency = 'RUB' | 'EUR' | 'USD';
+export type Currency = 'USD' | 'EUR';
 
 export type Stage = 'todo' | 'doing' | 'done';
 

@@ -7,7 +7,7 @@ import {
   toMinutes,
   upsert,
 } from '@/shared/lib/index.ts';
-import { findProject } from './projects.ts';
+import { DEFAULT_CURRENCY, findProject } from './projects.ts';
 import type { Currency, Planner, TimeEntry } from './types.ts';
 
 export const runningEntry = (planner: Planner) =>
@@ -100,7 +100,7 @@ export const money = (cents: number, currency: Currency) =>
   new Intl.NumberFormat('en', {
     style: 'currency',
     currency,
-    currencyDisplay: 'narrowSymbol', // ₽, not RUB
+    currencyDisplay: 'narrowSymbol', // $, not US$
     minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
   }).format(cents / 100);
 
@@ -125,13 +125,13 @@ export function reportOf(planner: Planner, entries: TimeEntry[]): ReportRow[] {
         project: id,
         minutes,
         amount: project?.rate ? amountOf(hoursOf(minutes), project.rate) : null,
-        currency: project?.currency ?? 'RUB',
+        currency: project?.currency ?? DEFAULT_CURRENCY,
       };
     })
     .sort((a, b) => b.minutes - a.minutes);
 }
 
-// “₽12,000 + €300”: different currencies are never added up.
+// “$1,200 + €300”: different currencies are never added up.
 export function moneyTotal(
   rows: { amount: number | null; currency: Currency }[],
 ) {

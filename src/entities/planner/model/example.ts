@@ -16,7 +16,7 @@ import type {
   TimeEntry,
 } from './types.ts';
 
-const DAYS = 80;
+export const DAYS = 80;
 const EVERY_DAY = [1, 2, 3, 4, 5, 6, 7];
 
 // A number from 0 to 1, stable per key: the example survives a reload unchanged.
@@ -150,8 +150,8 @@ const EXAMPLE_PROJECTS: Project[] = [
     name: 'Café website',
     client: 'Morning Café',
     color: '#a8701a',
-    rate: 2_000_00,
-    currency: 'RUB',
+    rate: 40_00,
+    currency: 'USD',
     archived: false,
   },
   {
@@ -160,7 +160,7 @@ const EXAMPLE_PROJECTS: Project[] = [
     client: '',
     color: '#3f7fb5',
     rate: null,
-    currency: 'RUB',
+    currency: 'USD',
     archived: false,
   },
 ];
@@ -207,21 +207,21 @@ const exampleInvoice = (today: string): Invoice => ({
   due: today,
   from: 'First Last\nPayment details',
   to: 'Morning Café',
-  currency: 'RUB',
+  currency: 'USD',
   lines: [
     {
       id: 'v1-0',
       title: 'Home page mockup',
       quantity: 4,
       unit: 'h',
-      price: 2_000_00,
+      price: 40_00,
     },
     {
       id: 'v1-1',
       title: 'Home page build',
       quantity: 3.5,
       unit: 'h',
-      price: 2_000_00,
+      price: 40_00,
     },
   ],
   note: 'Thank you for your business!',

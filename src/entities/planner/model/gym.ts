@@ -5,22 +5,22 @@ import type { Exercise, Planner, Workout } from './types.ts';
 import { saveTask, setMark, tasksOn } from './planner.ts';
 
 // Results that close the steps of a skill, in the order of the steps. Names are
-// compared in lower case; the Russian ones may still be typed in by hand.
+// compared in lower case.
 const GOALS = [
   {
     skill: 'pullups',
-    names: ['pull-ups', 'pullups', 'подтягивания'],
+    names: ['pull-ups', 'pullups'],
     reps: [5, 10],
   },
-  { skill: 'dips', names: ['dips', 'брусья'], reps: [8, 15] },
+  { skill: 'dips', names: ['dips'], reps: [8, 15] },
   {
     skill: 'pushups',
-    names: ['push-ups', 'pushups', 'отжимания'],
+    names: ['push-ups', 'pushups'],
     reps: [20, 30],
   },
-  { skill: 'squats', names: ['squats', 'приседания'], reps: [30, 50] },
+  { skill: 'squats', names: ['squats'], reps: [30, 50] },
 ];
-const GYM_HABITS = ['gym', 'зал'];
+const GYM_HABIT = 'gym';
 
 const lower = (name: string) => name.trim().toLowerCase();
 
@@ -97,7 +97,7 @@ export function finishWorkout(planner: Planner, workout: Workout): Planner {
     .filter((item) => item.sets.length > 0);
   let next = saveWorkout(planner, { ...workout, items, done: true });
 
-  const habit = next.habits.find((h) => GYM_HABITS.includes(lower(h.name)));
+  const habit = next.habits.find((h) => lower(h.name) === GYM_HABIT);
   if (habit) next = setMark(next, habit, workout.date, habit.target);
 
   for (const item of items)
