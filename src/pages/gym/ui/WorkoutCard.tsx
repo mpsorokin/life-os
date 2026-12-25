@@ -1,216 +1,118 @@
-import { useState, type SubmitEvent } from 'react';
 import {
   bestSet,
+  changeDraft,
   changePlanner,
-  changeWithUndo,
   finishWorkout,
-  goalFor,
   lengthLabel,
-  previousOf,
-  removeWorkout,
-  saveWorkout,
-  type Exercise,
+  workoutTitle,
   type Planner,
   type Workout,
 } from '@/entities/planner/index.ts';
 import { isDay, shortDate } from '@/shared/lib/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
+import Exercises from './Exercises.tsx';
+import MinutesField from './MinutesField.tsx';
 
 interface Props {
   planner: Planner;
   workout: Workout;
   today: string;
-  onStart: () => void;
+  onStart?: () => void; // not while another workout is unfinished
+  onEdit: () => void;
+  onFinished: () => void;
+  onDelete: () => void;
 }
 
 export default function WorkoutCard(props: Props) {
   const { planner, workout, today, onStart } = props;
-  const [name, setName] = useState('');
-  const save = (patch: Partial<Workout>) =>
-    changePlanner((p) => saveWorkout(p, { ...workout, ...patch }));
-  const saveItem = (exercise: string, sets: Exercise['sets']) =>
-    save({
-      items: workout.items.map((item) =>
-        item.exercise === exercise ? { ...item, sets } : item,
-      ),
-    });
+  const { id, done } = workout;
+  const change = (next: (workout: Workout) => Workout) =>
+    changePlanner((p) => changeDraft(p, id, next));
 
-  const addExercise = (event: SubmitEvent) => {
-    event.preventDefault();
-    const exercise = name.trim();
-    const known = workout.items.some(
-      (item) => item.exercise.toLowerCase() === exercise.toLowerCase(),
-    );
-    if (!exercise || known) return;
-    save({ items: [...workout.items, { exercise, sets: [null, null, null] }] });
-    setName('');
-  };
-
-  const about = (item: Exercise) => {
-    const previous = previousOf(planner, workout, item.exercise);
-    const goal = goalFor(planner, item.exercise);
-    return [
-      previous ? `Last time ${previous.sets.join(', ')}` : 'First time',
-      goal && `Skill goal: ${goal}`,
-    ]
-      .filter(Boolean)
-      .join('. ');
+  const finish = () => {
+    changePlanner((p) => {
+      const stored = p.workouts.find((w) => w.id === id);
+      return stored ? finishWorkout(p, stored) : p;
+    }, 'Workout recorded');
+    props.onFinished();
   };
 
   return (
     <section
-      id={workout.id}
+      id={id}
       tabIndex={-1}
       className="card"
-      aria-label={workout.done ? 'Workout' : 'New workout'}
+      aria-label={done ? 'Workout' : 'New workout'}
     >
-      <div className="card-top">
+      <div className="card-top workout-top">
         <h2>
-          {workout.done ? `Workout, ${shortDate(workout.date)}` : 'New workout'}
+          {done
+            ? `${workoutTitle(workout)}, ${shortDate(workout.date)}`
+            : 'New workout'}
         </h2>
-        {!workout.done && (
+        {!done && (
           <input
             type="date"
             aria-label="Day of the workout"
             max={today}
             value={workout.date}
-            onChange={({ target: { value } }) => {
-              if (isDay(value) && value <= today) save({ date: value });
+            onChange={({ target: { value: date } }) => {
+              if (isDay(date) && date <= today) change((w) => ({ ...w, date }));
             }}
           />
         )}
       </div>
-      <ul className="exercises">
-        {workout.items.map((item) => {
-          const previous = previousOf(planner, workout, item.exercise);
-          return (
-            <li key={item.exercise}>
-              <div>
-                <b>{item.exercise}</b>
-                <span>{about(item)}</span>
-              </div>
-              {workout.done ? (
-                <p>{item.sets.join(' / ')}</p>
-              ) : (
-                <div className="sets">
-                  {item.sets.map((reps, i) => (
-                    <input
-                      // Sets differ only by their place in the list
-                      key={i}
-                      inputMode="numeric"
-                      aria-label={`${item.exercise}, set ${i + 1}`}
-                      value={reps ?? ''}
-                      placeholder={String(previous?.sets[i] ?? '–')}
-                      data-up={(reps ?? 0) > bestSet(previous) || undefined}
-                      onChange={(event) => {
-                        const digits = event.target.value
-                          .replace(/\D/g, '')
-                          .slice(0, 3);
-                        saveItem(
-                          item.exercise,
-                          item.sets.map((old, j) =>
-                            j === i ? Number(digits) || null : old,
-                          ),
-                        );
-                      }}
-                    />
-                  ))}
-                  <button
-                    type="button"
-                    className="icon-button"
-                    aria-label={`${item.exercise}: add a set`}
-                    onClick={() =>
-                      saveItem(item.exercise, [...item.sets, null])
-                    }
-                  >
-                    <Icon name="plus" />
-                  </button>
-                  <button
-                    type="button"
-                    className="icon-button"
-                    aria-label={`Remove: ${item.exercise}`}
-                    onClick={() =>
-                      save({ items: workout.items.filter((x) => x !== item) })
-                    }
-                  >
-                    <Icon name="x" />
-                  </button>
-                </div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      {!workout.done && (
-        <form className="exercise-new" onSubmit={addExercise}>
-          <input
-            aria-label="New exercise"
-            placeholder="Add an exercise"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-          />
-          <button type="submit" className="btn dark" disabled={!name.trim()}>
-            Add
-          </button>
-        </form>
+      {!done && (
+        <input
+          className="workout-name"
+          aria-label="Name of the workout"
+          placeholder="Workout"
+          value={workout.name}
+          onChange={({ target: { value: name } }) =>
+            change((w) => ({ ...w, name }))
+          }
+        />
       )}
-      {workout.done ? (
-        workout.minutes !== undefined && (
-          <p className="muted">It took {lengthLabel(workout.minutes)}</p>
-        )
-      ) : (
-        <label className="workout-minutes">
-          How long it took, min
-          <input
-            inputMode="numeric"
-            placeholder="Not measured"
-            value={workout.minutes ?? ''}
-            onChange={(event) => {
-              const digits = event.target.value.replace(/\D/g, '').slice(0, 3);
-              save({ minutes: Number(digits) || undefined });
-            }}
-          />
-        </label>
+      <Exercises
+        planner={planner}
+        workout={workout}
+        onChange={
+          done
+            ? undefined
+            : (next) => change((w) => ({ ...w, items: next(w.items) }))
+        }
+      />
+      {!done && (
+        <MinutesField
+          minutes={workout.minutes}
+          onChange={(minutes) => change((w) => ({ ...w, minutes }))}
+        />
+      )}
+      {done && workout.minutes !== undefined && (
+        <p className="muted">It took {lengthLabel(workout.minutes)}</p>
       )}
       <div className="form-actions">
-        {workout.done ? (
+        {done ? (
           <>
-            <button
-              type="button"
-              className="btn soft"
-              onClick={() => save({ done: false })}
-            >
+            <button type="button" className="btn soft" onClick={props.onEdit}>
               Edit
             </button>
-            <button type="button" className="btn" onClick={onStart}>
-              New workout
-            </button>
+            {onStart && (
+              <button type="button" className="btn" onClick={onStart}>
+                New workout
+              </button>
+            )}
           </>
         ) : (
           <button
             type="button"
             className="btn"
             disabled={!workout.items.some((item) => bestSet(item) > 0)}
-            onClick={() =>
-              changePlanner(
-                (p) => finishWorkout(p, workout),
-                'Workout recorded',
-              )
-            }
+            onClick={finish}
           >
             Finish the workout
           </button>
         )}
-        <button
-          type="button"
-          className="btn soft"
-          onClick={() =>
-            changeWithUndo(
-              (p) => removeWorkout(p, workout.id),
-              `Workout of ${shortDate(workout.date)} deleted`,
-            )
-          }
-        >
+        <button type="button" className="btn soft" onClick={props.onDelete}>
           Delete
         </button>
       </div>

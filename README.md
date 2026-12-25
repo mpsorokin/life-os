@@ -44,7 +44,7 @@ A task is planned for a day (with or without a time), for a whole week, or waits
 - **Inbox:** open tasks without a day or a week. Send each to today, this week, a chosen day or Someday, or choose several and look at the move before making it. The project, the step and the deadline stay. Tasks in Someday are not counted, but their deadlines still remind of themselves.
 - **Top three:** up to three results for a week, picked from tasks, the inbox and the steps of goals and roadmaps. A step without a task gets one. The share done is of what was picked: one of two is 50%. If a result moves to another week, it can be pinned there or give up its place.
 - **Time:** the play button on a task starts its timer. The task dialog lists when it was worked on. The focus timer can be given a task too, or takes the one whose timer is running.
-- **Workouts** may have a length in minutes, which counts in Insights.
+- **Workouts** may have a name and a length in minutes, which counts in Insights. An unfinished one is resumed from Gym or from its card on Today, and no second one starts beside it. The journal is searched by name, exercise and period. Correcting a finished workout changes the workout alone: the habit, the steps and the tasks it closed stay as they are.
 
 ## Events and free time
 

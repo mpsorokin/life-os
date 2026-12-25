@@ -1,4 +1,15 @@
-import { button, expect, NOW, region, test } from './fixtures.ts';
+import {
+  button,
+  expect,
+  noSideScroll,
+  NOW,
+  putPlan,
+  region,
+  rows,
+  storedPlan,
+  test,
+  type Page,
+} from './fixtures.ts';
 
 // On every page: add an entry, edit it and check it after a reload.
 test.beforeEach(async ({ page }) => {
@@ -92,6 +103,164 @@ test('a workout and the weight', async ({ page }) => {
   await expect(button(page, 'Update')).toBeVisible();
   await page.reload();
   await expect(weight).toHaveValue('79.4');
+});
+
+const workout = (id: string, date: string, extra: object = {}) => ({
+  id: `own-${id}`,
+  date,
+  name: id,
+  done: true,
+  items: [{ exercise: 'Dips', sets: [8, 7] }],
+  ...extra,
+});
+
+async function seedWorkouts(page: Page, workouts: object[]) {
+  await page.goto('/gym');
+  await button(page, 'Start a workout').click();
+  await expect.poll(() => storedPlan(page)).toBeTruthy();
+  const plan = JSON.parse((await storedPlan(page)) ?? '{}') as object;
+  await putPlan(page, JSON.stringify({ ...plan, workouts }));
+  await page.goto('/gym');
+}
+const storedWorkouts = async (page: Page) =>
+  (
+    JSON.parse((await storedPlan(page)) ?? '{}') as {
+      workouts: { id: string; name: string; done: boolean; items: unknown[] }[];
+    }
+  ).workouts;
+
+test('a workout is resumed after a reload and finished once', async ({
+  page,
+}) => {
+  await seedWorkouts(page, []);
+  await button(page, 'Start a workout').click();
+  await expect(region(page, 'New workout')).toBeFocused();
+  await page.getByLabel('New exercise').fill('Pull-ups');
+  await page.keyboard.press('Enter');
+  await page.getByLabel('Pull-ups, set 1').fill('5');
+  await page.getByLabel('Name of the workout').fill('Back');
+  await page.goto('/');
+  await page.goto('/gym');
+  await expect(page.getByLabel('Pull-ups, set 1')).toHaveValue('5');
+  await button(page, 'Finish the workout').click();
+  await expect(
+    page.getByRole('heading', { name: 'Back, Thu, 24 December' }),
+  ).toBeVisible();
+  await expect(region(page, 'Workout')).toBeFocused();
+  const rows = region(page, 'Past workouts').getByRole('listitem');
+  await expect(rows).toHaveText(['BackThu, 24 December. 1 exercise, 1 set']);
+
+  await button(page, 'New workout').click();
+  await expect(page.getByLabel('Pull-ups, set 1')).toHaveValue('');
+  await expect(rows).toHaveCount(1);
+});
+
+test('a past workout is corrected beside an unfinished one', async ({
+  page,
+  browserName,
+}) => {
+  await seedWorkouts(page, [
+    workout('Draft', '2026-12-22', { done: false }),
+    workout('Today', '2026-12-24'),
+    workout('Old', '2026-12-10', { minutes: 40 }),
+  ]);
+  // The finished one of today does not hide the unfinished one
+  await expect(page.getByLabel('Name of the workout')).toHaveValue('Draft');
+  await page.getByRole('link', { name: /^Old/ }).click();
+  await expect(region(page, 'Workout')).toContainText('Old, Thu, 10 December');
+  await expect(button(page, 'New workout')).toHaveCount(0);
+
+  const before = await storedPlan(page);
+  const history = (await rows(page, 'history')).length;
+  const dialog = page.getByRole('dialog');
+  await button(page, 'Edit').click();
+  await dialog.getByLabel('Name', { exact: true }).fill('Wrong');
+  await dialog.getByLabel('Dips, set 1').fill('99');
+  await button(page, 'Cancel').click();
+  await expect(dialog).toHaveCount(0);
+  // Safari does not focus a pressed button, so there is nothing to return to.
+  if (browserName !== 'webkit')
+    await expect(button(page, 'Edit')).toBeFocused();
+  await button(page, 'Edit').click();
+  await dialog.getByLabel('Name', { exact: true }).fill('Wrong');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  expect(await storedPlan(page)).toBe(before);
+
+  await button(page, 'Edit').click();
+  await expect(dialog.getByLabel('Name', { exact: true })).toHaveValue('Old');
+  await dialog.getByLabel('Name', { exact: true }).fill('Arms');
+  await dialog.getByLabel('Dips, set 2').fill('9');
+  expect(await noSideScroll(page)).toBe(true);
+  await button(page, 'Save').click();
+  await expect(region(page, 'Workout')).toContainText('Arms, Thu, 10 December');
+  await expect(region(page, 'Workout')).toContainText('8 / 9');
+  await expect
+    .poll(async () => (await storedWorkouts(page)).map((w) => w.name))
+    .toEqual(['Draft', 'Today', 'Arms']);
+  expect(await rows(page, 'history')).toHaveLength(history);
+
+  await page.getByRole('link', { name: /^Resume: Draft/ }).click();
+  await expect(region(page, 'New workout')).toBeFocused();
+});
+
+test('every unfinished workout can be resumed or deleted', async ({ page }) => {
+  await seedWorkouts(page, [
+    workout('First', '2026-12-20', { done: false }),
+    workout('Second', '2026-12-22', { done: false }),
+  ]);
+  await expect(page.getByLabel('Name of the workout')).toHaveValue('Second');
+  const drafts = region(page, 'Unfinished workouts');
+  await button(page, 'Delete: First, Sun, 20 December').click();
+  await expect(drafts).toHaveCount(0);
+  await expect(region(page, 'New workout')).toBeFocused();
+  await button(page, 'Undo').click();
+  await drafts.getByRole('link', { name: /^Resume: First/ }).click();
+  await expect(page.getByLabel('Name of the workout')).toHaveValue('First');
+
+  await button(page, 'Delete').click();
+  await expect(page.getByLabel('Name of the workout')).toHaveValue('Second');
+  await expect(region(page, 'Workout not found')).toHaveCount(0);
+  await expect(region(page, 'Past workouts')).toBeFocused();
+  await expect
+    .poll(async () => (await storedWorkouts(page)).map((w) => w.name))
+    .toEqual(['Second']);
+});
+
+test('a correction does not write over another tab', async ({
+  page,
+  context,
+}) => {
+  await seedWorkouts(page, [workout('Legs', '2026-12-10')]);
+  const editName = async (tab: Page, name: string) => {
+    await tab.getByRole('link', { name: /^Legs/ }).click();
+    await button(tab, 'Edit').click();
+    await tab
+      .getByRole('dialog')
+      .getByLabel('Name', { exact: true })
+      .fill(name);
+  };
+  await editName(page, 'Mine');
+  const other = await context.newPage();
+  await other.clock.setFixedTime(NOW);
+  await other.goto('/gym');
+  await editName(other, 'Theirs');
+  await button(other, 'Save').click();
+  await expect(region(other, 'Workout')).toContainText('Theirs');
+
+  const alert = page.getByRole('dialog').getByRole('alert');
+  await expect(alert).toContainText('There it is “Theirs”');
+  await expect(button(page, 'Save')).toBeDisabled();
+  await button(page, 'Keep mine').click();
+  await expect(alert).toHaveCount(0);
+
+  // Deleted there in the meantime: the correction is not lost
+  await button(other, 'Delete').click();
+  await expect(alert).toContainText('Another tab has deleted this workout');
+  await button(page, 'Keep mine').click();
+  await button(page, 'Save').click();
+  await expect(region(page, 'Workout')).toContainText('Mine');
+  await other.close();
 });
 
 test('a tree, a skill and a step', async ({ page }) => {

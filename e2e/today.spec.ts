@@ -119,6 +119,21 @@ test('the gym follows the chosen week, relative time does not', async ({
   await expect(page.getByText('2 of 2 tasks done.')).toBeVisible();
 });
 
+test('the gym card leads to the unfinished workout', async ({ page }) => {
+  await page.goto('/gym');
+  await button(page, 'Start a workout').click();
+  await expect(page).toHaveURL(/workout=/);
+  const address = page.url();
+  await page.getByLabel('Pull-ups, set 1').fill('5');
+  await page.goto('/');
+  const card = region(page, 'Gym this week');
+  await card.getByRole('link', { name: 'Continue the workout' }).click();
+  await expect(page).toHaveURL(address);
+  await expect(page.getByLabel('Pull-ups, set 1')).toHaveValue('5');
+  await page.goBack();
+  await expect(card).toBeVisible();
+});
+
 test('the tasks of the week fold away', async ({ page }) => {
   await page.goto('/');
   const week = region(page, 'For the week');

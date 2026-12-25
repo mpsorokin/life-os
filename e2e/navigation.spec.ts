@@ -4,7 +4,9 @@ import {
   heading,
   noSideScroll,
   NOW,
+  putPlan,
   region,
+  storedPlan,
   test,
   type Page,
 } from './fixtures.ts';
@@ -99,7 +101,7 @@ test('Gym has its own section and keeps old workout links', async ({
   await expect(page).toHaveURL('/gym');
   await expect(heading(page, 'Gym')).toBeVisible();
   await expect(lifestyle).toHaveCount(0);
-  await page.locator('.gym-log button').first().click();
+  await page.locator('.gym-log a').first().click();
   const id = await region(page, 'Workout').evaluate((element) => element.id);
   expect(id).toBeTruthy();
   const search = `?workout=${id}`;
@@ -109,6 +111,71 @@ test('Gym has its own section and keeps old workout links', async ({
   await expect(region(page, 'Workout')).toHaveAttribute('id', id);
   await expect(gym).toHaveAttribute('aria-current', 'page');
   await expect(sections(page).locator('[aria-current]')).toHaveCount(1);
+});
+
+test('Back from a workout keeps the filters and the place in the journal', async ({
+  page,
+}) => {
+  await page.goto('/gym');
+  await button(page, 'Start a workout').click();
+  await expect.poll(() => storedPlan(page)).toBeTruthy();
+  const plan = JSON.parse((await storedPlan(page)) ?? '{}') as object;
+  const days = ['01', '03', '05', '05', '07', '09', '11'];
+  const workouts = days.map((day, i) => ({
+    id: `own-${i}`,
+    date: `2026-12-${day}`,
+    name: i === 6 ? 'Legs' : `Upper ${i}`,
+    done: true,
+    items: [{ exercise: i % 2 ? 'Dips' : 'Pull-ups', sets: [8] }],
+  }));
+  await putPlan(page, JSON.stringify({ ...plan, workouts }));
+  await page.goto('/gym');
+
+  const journal = region(page, 'Past workouts');
+  const names = journal.locator('.gym-log b');
+  await expect(names).toHaveCount(6);
+  await button(page, 'Show more: 1 workout left').click();
+  await expect(names).toHaveText([
+    'Legs',
+    ...[5, 4, 3, 2, 1, 0].map((i) => `Upper ${i}`),
+  ]);
+  await expect(journal.getByRole('link', { name: /^Upper 0/ })).toBeFocused();
+
+  const y = await page.evaluate(() => scrollY);
+  await journal.getByRole('link', { name: /^Upper 0/ }).click();
+  await expect(region(page, 'Workout')).toBeFocused();
+  await page.goBack();
+  await expect(names).toHaveCount(7);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(y);
+
+  // The focus stays in the field, also with an open workout
+  await journal.getByRole('link', { name: /^Upper 0/ }).click();
+  await expect(region(page, 'Workout')).toBeFocused();
+  const field = page.getByLabel('Name contains');
+  await field.pressSequentially('upper');
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue('upper');
+  await page.getByLabel('Exercise', { exact: true }).selectOption('Dips');
+  await expect(names).toHaveText(['Upper 5', 'Upper 3', 'Upper 1']);
+  await expect(journal).toContainText('3 of 7');
+  await page.getByRole('link', { name: 'Back to the journal' }).click();
+  await expect(journal).toBeFocused();
+  await expect(names).toHaveCount(3);
+  await field.fill('nothing like it');
+  await expect(journal).toContainText('No workouts match these filters.');
+  await button(page, 'Clear the filters').click();
+  await expect(names).toHaveCount(6);
+  await expect(field).toBeFocused();
+  expect(await noSideScroll(page)).toBe(true);
+});
+
+test('a link to a workout that is gone says so', async ({ page }) => {
+  await page.goto('/gym?workout=gone');
+  await expect(region(page, 'Workout not found')).toBeFocused();
+  await expect(region(page, 'Workout')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Open the journal' }).click();
+  await expect(page).toHaveURL('/gym#journal');
+  await expect(region(page, 'Past workouts')).toBeFocused();
 });
 
 test('the timer runs on from Work to Planner', async ({ page }) => {

@@ -1,8 +1,8 @@
 // Workouts and weight
-import { addDays, upsert, weekOf } from '@/shared/lib/index.ts';
+import { addDays, isSame, upsert, weekOf } from '@/shared/lib/index.ts';
 import { bestSet, openResults } from './results.ts';
 import { setStep } from './skills.ts';
-import type { Planner, Workout } from '../types.ts';
+import type { Exercise, Planner, Workout } from '../types.ts';
 import { saveTask, setMark, tasksOn } from '../planner.ts';
 
 const GYM_HABIT = 'gym';
@@ -17,11 +17,53 @@ export const workoutsInWeek = (planner: Planner, day: string) =>
     planner.workouts.some((w) => w.done && w.date === d),
   ).length;
 
-// Finished ones, newest first
+// The later day first. Of one day, the workout that was added later.
+const newestFirst = (workouts: Workout[]) =>
+  [...workouts].reverse().sort((a, b) => b.date.localeCompare(a.date));
+
 export const pastWorkouts = (planner: Planner) =>
-  planner.workouts
-    .filter((w) => w.done)
-    .sort((a, b) => b.date.localeCompare(a.date));
+  newestFirst(planner.workouts.filter((w) => w.done));
+
+// Started and not finished. Usually there is one at most, older plans may have more.
+export const draftsOf = (planner: Planner) =>
+  newestFirst(planner.workouts.filter((w) => !w.done));
+
+// The workout to go on with: an unfinished one, else the last one of today
+export const currentWorkout = (planner: Planner, today: string) =>
+  draftsOf(planner)[0] ?? pastWorkouts(planner).find((w) => w.date === today);
+
+export const workoutTitle = ({ name }: Workout) => name.trim() || 'Workout';
+
+// Only what was done: no empty sets and no exercises without a set
+export const doneItems = ({ items }: Workout): Exercise[] =>
+  items
+    .map((item) => ({ ...item, sets: item.sets.filter((reps) => reps) }))
+    .filter((item) => item.sets.length > 0);
+
+/* The journal */
+
+export interface JournalFilter {
+  name: string; // a part of it
+  exercise: string; // the whole name, '' is any
+  from: string | null; // the first day
+}
+
+// Every exercise of the finished workouts once, by the alphabet
+export function pastExercises(planner: Planner): string[] {
+  const names = new Map<string, string>();
+  for (const { exercise } of pastWorkouts(planner).flatMap((w) => w.items))
+    if (!names.has(lower(exercise))) names.set(lower(exercise), exercise);
+  return [...names.values()].sort((a, b) => a.localeCompare(b));
+}
+
+export const journalOf = (planner: Planner, filter: JournalFilter) =>
+  pastWorkouts(planner).filter(
+    (w) =>
+      lower(workoutTitle(w)).includes(lower(filter.name)) &&
+      (!filter.exercise ||
+        w.items.some((i) => lower(i.exercise) === lower(filter.exercise))) &&
+      (filter.from === null || w.date >= filter.from),
+  );
 
 // The same exercise in the last workout before the given one
 export const previousOf = (
@@ -55,6 +97,46 @@ export const saveWorkout = (planner: Planner, workout: Workout): Planner => ({
   workouts: upsert(planner.workouts, workout),
 });
 
+// One unfinished workout at a time: another one is not started beside it.
+export const startWorkout = (
+  planner: Planner,
+  id: string,
+  today: string,
+): Planner =>
+  draftsOf(planner).length > 0
+    ? planner
+    : saveWorkout(planner, newWorkout(planner, id, today));
+
+// Changes what is stored now, not what the page showed. A workout that has been
+// finished or deleted meanwhile stays as it is.
+export const changeDraft = (
+  planner: Planner,
+  id: string,
+  change: (workout: Workout) => Workout,
+): Planner => ({
+  ...planner,
+  workouts: planner.workouts.map((w) =>
+    w.id === id && !w.done ? change(w) : w,
+  ),
+});
+
+// Corrects a finished workout. It was finished once, so the habit, the steps and
+// the tasks stay as they are. `before` is what the correction was made from: if
+// something else is stored by now, nothing changes.
+export function correctWorkout(
+  planner: Planner,
+  before: Workout | undefined,
+  workout: Workout,
+): Planner {
+  const stored = planner.workouts.find(({ id }) => id === workout.id);
+  if (!isSame(stored, before)) return planner;
+  return saveWorkout(planner, {
+    ...workout,
+    name: workoutTitle(workout),
+    items: doneItems(workout),
+  });
+}
+
 export const removeWorkout = (planner: Planner, id: string): Planner => ({
   ...planner,
   workouts: planner.workouts.filter((w) => w.id !== id),
@@ -63,10 +145,11 @@ export const removeWorkout = (planner: Planner, id: string): Planner => ({
 // Finishing a workout marks the gym habit and closes skill steps
 // and the day's tasks. A task with a step is closed only by the result.
 export function finishWorkout(planner: Planner, workout: Workout): Planner {
-  const items = workout.items
-    .map((item) => ({ ...item, sets: item.sets.filter((reps) => reps) }))
-    .filter((item) => item.sets.length > 0);
-  let next = saveWorkout(planner, { ...workout, items, done: true });
+  if (planner.workouts.some((w) => w.id === workout.id && w.done))
+    return planner;
+  const items = doneItems(workout);
+  const name = workoutTitle(workout);
+  let next = saveWorkout(planner, { ...workout, name, items, done: true });
 
   const habit = next.habits.find((h) => lower(h.name) === GYM_HABIT);
   if (habit) next = setMark(next, habit, workout.date, habit.target);

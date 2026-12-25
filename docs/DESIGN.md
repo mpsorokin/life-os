@@ -32,11 +32,11 @@ A colour stands for an area and is the same everywhere: in tasks, on the day lin
 
 ## Header
 
-Five sections, the quick entry field that takes the rest of the width, search and the avatar: a picture, initials or a neutral figure. The theme switch and the settings are behind the avatar. Search opens at the top of the screen, so the field does not move while the list below it changes.
+Seven sections, the quick entry field that takes the rest of the width, search and the avatar: a picture, initials or a neutral figure. The theme switch and the settings are behind the avatar. Search opens at the top of the screen, so the field does not move while the list below it changes.
 
 ## Phone
 
-One column. Quick entry, search and the avatar at the top, five equal buttons at the bottom. The on-screen keyboard covers the menu, while dialogs and the message stay above it. The inbox is an icon with a number, hidden at zero. The usual order on Today: header, day summary, day line, tasks, habits, focus, then the rest. The user may change it for the phone alone. Unfinished items go above finished ones.
+One column. Quick entry, search and the avatar at the top, seven equal buttons at the bottom. The on-screen keyboard covers the menu, while dialogs and the message stay above it. The inbox is an icon with a number, hidden at zero. The usual order on Today: header, day summary, day line, tasks, habits, focus, then the rest. The user may change it for the phone alone. Unfinished items go above finished ones.
 
 ## Inbox
 
@@ -63,6 +63,10 @@ In the charts what was planned is pale with an outline and what happened is fill
 ## Templates and Start my day
 
 The button next to the date is a small pale pill on the red card, never a second filled one. The draft has the list on the left and the hours on the right, on a phone the list alone, with the hours folded under it. What does not fit comes first, in an outline of the accent colour. What is in the plan already is grey and has no pencil; what is new has its colour. The numbers of changes and the only filled button stay in sight at the bottom. In the editor an item is one line until it is opened, and a contradiction stands under it in words with a sign.
+
+## Gym
+
+The open workout is on the left, the goal of the week and the journal on the right. On a phone they follow in that order. Another unfinished workout is a white card with Resume: above a past workout, where Resume is the filled button, and below an unfinished one, where Finish is. The journal has one line of name and one of numbers for a workout, and the open one has its name in the accent colour. A finished workout is corrected in a dialog, so nothing changes until Save.
 
 ## Goals
 

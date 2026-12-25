@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import {
+  draftsOf,
   focusOn,
   goalShare,
   lengthLabel,
@@ -125,7 +126,7 @@ export function GymWeek({ planner, day, today }: CardProps) {
   const trained = new Set(
     planner.workouts.filter((w) => w.done).map((w) => w.date),
   );
-  const started = planner.workouts.some((w) => !w.done);
+  const [draft] = draftsOf(planner);
   return (
     <section className="card" aria-label="Gym this week">
       <div className="card-top">
@@ -144,9 +145,9 @@ export function GymWeek({ planner, day, today }: CardProps) {
           </li>
         ))}
       </ul>
-      <Link className="add" to={PATHS.gym}>
+      <Link className="add" to={draft ? pathTo.workout(draft.id) : PATHS.gym}>
         <Icon name="dumbbell" />
-        {started ? 'Continue the workout' : 'Open the gym'}
+        {draft ? 'Continue the workout' : 'Open the gym'}
       </Link>
     </section>
   );

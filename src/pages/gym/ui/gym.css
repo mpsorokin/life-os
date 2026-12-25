@@ -1,22 +1,29 @@
 .gym-main {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
   align-items: start;
   gap: calc(16px * var(--space));
 }
 
-/* The workout is the main thing on a wide screen, the goal stands beside it. */
-.gym-goal + .card {
-  grid-row: 1 / 3;
-  grid-column: 1;
+/* The workout is the main thing, the goal and the journal stand beside it. On a
+   phone they go below it, in the order of the page. */
+.gym-work,
+.gym-side {
+  display: grid;
+  gap: calc(16px * var(--space));
+  min-width: 0;
+}
+
+.gym-main a.btn {
+  display: inline-grid;
+  place-items: center;
+  text-decoration: none;
 }
 
 .gym-goal {
   --goal: var(--accent);
 
   display: flex;
-  grid-column: 2;
   flex-direction: column;
   background: var(--goal);
   color: #fff;
@@ -101,6 +108,7 @@
 
 /* Workout */
 .sets input,
+.workout-name,
 .workout-minutes input,
 .exercise-new input {
   flex: 1;
@@ -113,6 +121,20 @@
   color: var(--ink);
   font: inherit;
   font-size: calc(16px * var(--text));
+}
+
+.workout-top {
+  flex-wrap: wrap;
+}
+
+.workout-top h2 {
+  flex: 0 1 auto;
+  overflow-wrap: anywhere;
+}
+
+.workout-name {
+  width: 100%;
+  margin: 12px 0 4px;
 }
 
 .workout-minutes {
@@ -150,6 +172,7 @@
 }
 
 .exercises b,
+.gym-drafts b,
 .gym-log b {
   display: block;
   overflow-wrap: anywhere;
@@ -157,6 +180,7 @@
 }
 
 .exercises span,
+.gym-drafts span,
 .gym-log span {
   color: var(--soft);
   font-size: calc(14.5px * var(--text));
@@ -203,8 +227,34 @@
   margin-top: 16px;
 }
 
-.gym-log {
-  margin-top: 4px;
+.gym-drafts li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.gym-drafts li:last-child {
+  padding-bottom: 0;
+  border: 0;
+}
+
+.gym-drafts div {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Journal */
+.gym-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0 6px;
+}
+
+.gym-filters input {
+  grid-column: 1 / -1;
 }
 
 .gym-log li {
@@ -215,22 +265,54 @@
   border: 0;
 }
 
-.gym-log button {
-  text-align: left;
-  width: 100%;
+.gym-log a {
+  display: block;
   padding: 11px 0;
+  color: inherit;
+  text-decoration: none;
 }
 
-.gym-log button:hover b {
+.gym-log a:hover b {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
+.gym-log [aria-current] b {
+  color: var(--accent-ink, var(--accent));
+}
+
+/* Correcting a finished workout. Fields in a dialog are as wide as it is, sets
+   are not. */
+.workout-editor {
+  margin-top: 8px;
+}
+
+.workout-editor .exercise-new {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 16px;
+}
+
+.workout-editor .sets input:not([type]) {
+  width: 56px;
+  padding: 0;
+  font-size: calc(19px * var(--text));
+}
+
+.workout-conflict {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border: 1.5px solid var(--accent);
+  border-radius: calc(14px * var(--round));
+}
+
+.workout-conflict .form-actions {
+  margin-top: 10px;
+}
+
 @media (max-width: 1000px) {
   .gym-main {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -243,5 +325,9 @@
     flex: 1;
     width: 0;
     min-width: 44px;
+  }
+
+  .workout-editor .sets input:not([type]) {
+    width: 0;
   }
 }
