@@ -1,20 +1,12 @@
-import { useState, type SubmitEvent } from 'react';
 import {
-  activeProjects,
-  changePlanner,
-  changeWithUndo,
+  projectChoices,
   removeCountdown,
   saveCountdown,
+  useEditor,
   usePlanner,
   type Countdown,
 } from '@/entities/planner/index.ts';
-import {
-  isDay,
-  toDay,
-  uid,
-  useNow,
-  useStoredValue,
-} from '@/shared/lib/index.ts';
+import { isDay, useStoredValue, useToday } from '@/shared/lib/index.ts';
 import { Dialog, FormActions, WeekdayPicker } from '@/shared/ui/index.ts';
 import {
   editedCountdown,
@@ -24,13 +16,17 @@ import {
 const close = () => editedCountdown.set(null);
 
 function CountdownForm({ draft }: { draft: CountdownDraft }) {
-  const [event, setEvent] = useState(draft);
-  const patch = (change: Partial<CountdownDraft>) =>
-    setEvent({ ...event, ...change });
-  const planner = usePlanner(toDay(useNow()));
-  const title = event.title.trim();
-  const ready =
-    title !== '' && isDay(event.date) && (!event.link || event.days.length > 0);
+  const planner = usePlanner(useToday());
+  const editor = useEditor(draft, {
+    isReady: ({ title, date, link, days }) =>
+      title.trim() !== '' && isDay(date) && (!link || days.length > 0),
+    save: (value, id) => (p) =>
+      saveCountdown(p, { ...value, id, title: value.title.trim() }),
+    remove: (id) => (p) => removeCountdown(p, id),
+    removed: `Countdown “${draft.title}” deleted`,
+    onClose: close,
+  });
+  const { value: event, patch } = editor;
 
   const groups: [
     name: string,
@@ -46,15 +42,7 @@ function CountdownForm({ draft }: { draft: CountdownDraft }) {
       })),
     ],
     ['Roadmaps', 'tree', planner.trees],
-    [
-      'Projects',
-      'project',
-      planner.projects.filter(
-        (project) =>
-          activeProjects(planner).includes(project) ||
-          project.id === event.link?.id,
-      ),
-    ],
+    ['Projects', 'project', projectChoices(planner, event.link?.id)],
   ];
   const choose = (value: string) => {
     const [kind, ...rest] = value.split('/');
@@ -62,30 +50,12 @@ function CountdownForm({ draft }: { draft: CountdownDraft }) {
     patch({ link: group && { kind: group[1], id: rest.join('/') } });
   };
 
-  const submit = (submitted: SubmitEvent) => {
-    submitted.preventDefault();
-    if (!ready) return;
-    const saved = { ...event, title, id: event.id ?? uid() };
-    changePlanner((p) => saveCountdown(p, saved));
-    close();
-  };
-  const { id } = draft;
-  const remove = id
-    ? () => {
-        changeWithUndo(
-          (p) => removeCountdown(p, id),
-          `Countdown “${draft.title}” deleted`,
-        );
-        close();
-      }
-    : undefined;
-
   return (
-    <form onSubmit={submit}>
+    <form onSubmit={editor.submit}>
       <label>
         What it is
         <input
-          data-autofocus={id ? undefined : ''}
+          data-autofocus={draft.id ? undefined : ''}
           placeholder="A trip, an exam, a release"
           value={event.title}
           onChange={({ target }) => patch({ title: target.value })}
@@ -148,7 +118,7 @@ function CountdownForm({ draft }: { draft: CountdownDraft }) {
         />
         Pin to Today in place of the nearest one
       </label>
-      {id && (
+      {draft.id && (
         <label className="form-check">
           <input
             type="checkbox"
@@ -163,7 +133,7 @@ function CountdownForm({ draft }: { draft: CountdownDraft }) {
           Completed
         </label>
       )}
-      <FormActions ready={ready} onRemove={remove} />
+      <FormActions ready={editor.ready} onRemove={editor.remove} />
     </form>
   );
 }

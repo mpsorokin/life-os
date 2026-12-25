@@ -7,13 +7,7 @@ import {
   usePlanner,
   type Task,
 } from '@/entities/planner/index.ts';
-import {
-  clockOf,
-  shortDate,
-  timeLabel,
-  toDay,
-  useNow,
-} from '@/shared/lib/index.ts';
+import { clockOf, shortDate, timeLabel, useToday } from '@/shared/lib/index.ts';
 import { TimerButton } from './TimerButton.tsx';
 import './taskTime.css';
 
@@ -21,7 +15,7 @@ const SHOWN = 4;
 
 // Time spent on a task: when exactly and how much in total
 export function TaskTime({ task }: { task: Task }) {
-  const planner = usePlanner(toDay(useNow()));
+  const planner = usePlanner(useToday());
   const [all, setAll] = useState(false);
   const entries = entriesOf(planner, task.id);
   return (

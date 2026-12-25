@@ -3,19 +3,20 @@ import {
   addDays,
   clockOf,
   daysBetween,
+  indexBy,
   mondayOf,
   toDay,
   upsert,
   weekdayOf,
 } from '@/shared/lib/index.ts';
-import { setGoalStep } from './goals.ts';
+import { setGoalStep } from './growth/goals.ts';
 import {
   findTask,
   occurrencesDue,
   occurrencesOn,
   skipOccurrence,
-} from './repeats.ts';
-import { setStep } from './skills.ts';
+} from './tasks/repeats.ts';
+import { setStep } from './growth/skills.ts';
 import type { Direction, Habit, Planner, Task } from './types.ts';
 
 // A direction has the same colour in tasks, on the day line and in the tree.
@@ -53,17 +54,20 @@ export const byTime = (a: Task, b: Task) =>
 const openFirst = (a: Task, b: Task) =>
   Number(a.done) - Number(b.done) || byTime(a, b);
 
+const onDay = indexBy<Task>((task) => task.date);
+const onWeek = indexBy<Task>((task) => (task.date ? null : task.week));
+const dueOn = indexBy<Task>((task) => task.due?.date);
+
 export const tasksOn = (planner: Planner, day: string) =>
-  [
-    ...planner.tasks.filter((task) => task.date === day),
-    ...occurrencesOn(planner, day),
-  ].sort(openFirst);
+  [...onDay(planner.tasks, day), ...occurrencesOn(planner, day)].sort(
+    openFirst,
+  );
 
 // Tasks to do at any time during the week of the given day
 export function tasksOfWeek(planner: Planner, day: string): Task[] {
   const monday = mondayOf(day);
   return [
-    ...planner.tasks.filter((task) => !task.date && task.week === monday),
+    ...onWeek(planner.tasks, monday),
     ...occurrencesOn(planner, monday, true),
   ].sort(openFirst);
 }
@@ -92,10 +96,7 @@ const byDeadline = (a: Task, b: Task) =>
 
 // Open tasks with a deadline on this day that are planned for another time
 export const deadlinesOn = (planner: Planner, day: string) =>
-  [
-    ...planner.tasks.filter((task) => task.due?.date === day),
-    ...occurrencesDue(planner, day),
-  ]
+  [...dueOn(planner.tasks, day), ...occurrencesDue(planner, day)]
     .filter((task) => !task.done && task.date !== day)
     .sort(byDeadline);
 

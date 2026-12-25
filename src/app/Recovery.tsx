@@ -7,6 +7,7 @@ import {
 } from '@/app/backup/restore.ts';
 import { momentLabel } from '@/app/backup/momentLabel.ts';
 import RestoreButton from '@/app/backup/RestoreButton.tsx';
+import '@/app/backup/backup.css';
 import type { StoredProblem } from '@/shared/lib/index.ts';
 
 const REASONS: Record<StoredProblem, string> = {

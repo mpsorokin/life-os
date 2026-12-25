@@ -1,5 +1,6 @@
 import { deleteEverything } from '@/app/backup/restore.ts';
 import { useExport } from '@/app/backup/useExport.ts';
+import '@/app/backup/backup.css';
 import { summaryOf, type Planner } from '@/entities/planner/index.ts';
 import { counted } from '@/shared/lib/index.ts';
 import { Dialog, showToast } from '@/shared/ui/index.ts';

@@ -1,12 +1,18 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router';
 import Avatar from '@/app/Avatar.tsx';
-import SettingsDialog from '@/app/settings/SettingsDialog.tsx';
 import type { SectionId } from '@/app/settings/sections.ts';
 import ThemeButton from '@/app/ThemeButton.tsx';
+import '@/app/account.css';
 import { profileStore } from '@/entities/account/index.ts';
+import { PATHS } from '@/shared/config/index.ts';
 import { useStoredValue } from '@/shared/lib/index.ts';
 import { Dialog, Icon, type IconName } from '@/shared/ui/index.ts';
+
+// The settings are loaded when the menu opens, so they are there by the time one
+// of them is chosen.
+const loadSettings = () => import('@/app/settings/SettingsDialog.tsx');
+const SettingsDialog = lazy(loadSettings);
 
 const LINKS: [section: SectionId | null, icon: IconName, label: string][] = [
   ['profile', 'user', 'My profile'],
@@ -33,6 +39,7 @@ export default function AccountButton() {
           // Safari does not focus a clicked button, and the dialog returns the
           // focus to where it was.
           event.currentTarget.focus();
+          void loadSettings();
           setOpen('menu');
         }}
       >
@@ -66,7 +73,7 @@ export default function AccountButton() {
                 {label}
               </button>
             ))}
-            <Link to="/?customize" className="account-link" onClick={close}>
+            <Link to={PATHS.customize} className="account-link" onClick={close}>
               <Icon name="layers" />
               Customize Today
             </Link>
@@ -74,7 +81,9 @@ export default function AccountButton() {
         </Dialog>
       )}
       {open !== null && open !== 'menu' && (
-        <SettingsDialog start={open.section} onClose={close} />
+        <Suspense>
+          <SettingsDialog start={open.section} onClose={close} />
+        </Suspense>
       )}
     </>
   );

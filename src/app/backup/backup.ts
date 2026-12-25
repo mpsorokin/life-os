@@ -1,8 +1,9 @@
 // The backup file: what goes into it and how it is read back. A new part of the
 // data has to be added here, or named in LEFT_OUT (backup.test.ts checks it).
 import {
-  SETTINGS_STORES,
+  draftFrom,
   readDraft,
+  SETTINGS_STORES,
   writtenDraft,
   type Draft,
 } from '@/app/settings/draft.ts';
@@ -30,6 +31,7 @@ import { appVersion } from '@/shared/config/index.ts';
 import {
   clockOf,
   downloadFile,
+  isRecord,
   readAll,
   storedValue,
   toDay,
@@ -98,17 +100,6 @@ export function makeBackup(
 
 /* Reading */
 
-const isRecord = (raw: unknown): raw is Record<string, unknown> =>
-  typeof raw === 'object' && raw !== null && !Array.isArray(raw);
-
-const readSettings = (raw: Record<string, unknown>): Draft =>
-  Object.fromEntries(
-    Object.entries(SETTINGS_STORES).map(([key, { parse }]) => [
-      key,
-      parse(raw[key]),
-    ]),
-  ) as unknown as Draft;
-
 // What the first copies could not have yet
 const ADDED_LATER = ['countdowns', 'priorities', 'notes'];
 
@@ -166,7 +157,7 @@ export function readBackup(text: string): Backup {
     created,
     example: planner.example,
     planner,
-    settings: readSettings(settings),
+    settings: draftFrom(({ parse }, key) => parse(settings[key])),
     timer: timer.id ? timer : null,
     history,
   };

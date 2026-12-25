@@ -1,19 +1,33 @@
 // IndexedDB: room for what grows (the history of changes) and for whole copies of
 // the planner. It is apart from storage.ts, so it never takes space from the plan.
-const STORES = {
-  history: { keyPath: 'id' }, // changes of the plan
-  copies: undefined, // the planner before and after a restore
-};
-type StoreName = keyof typeof STORES;
+const STORES = [
+  'history', // changes of the plan
+  'copies', // the planner before and after a restore
+] as const;
+type StoreName = (typeof STORES)[number];
+
+// One step for each version of the database. A step that was released never
+// changes: what comes later is a new step at the end.
+const UPGRADES: ((db: IDBDatabase, upgrade: IDBTransaction) => void)[] = [
+  (db) => {
+    db.createObjectStore('history', { keyPath: 'id' });
+    db.createObjectStore('copies');
+  },
+  (_, upgrade) => {
+    upgrade.objectStore('history').createIndex('at', 'at');
+  },
+];
 
 let opened: Promise<IDBDatabase> | undefined;
 
 const open = () =>
   (opened ??= new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open('life-os', 1);
-    request.onupgradeneeded = () => {
-      for (const [name, options] of Object.entries(STORES))
-        request.result.createObjectStore(name, options);
+    const request = indexedDB.open('life-os', UPGRADES.length);
+    request.onupgradeneeded = ({ oldVersion }) => {
+      const { result, transaction } = request;
+      if (transaction)
+        for (const step of UPGRADES.slice(oldVersion))
+          step(result, transaction);
     };
     request.onsuccess = () => {
       const forget = () => {
@@ -43,10 +57,7 @@ export async function inDatabase<T = undefined>(
 ): Promise<T | undefined> {
   const database = await open();
   return new Promise((resolve, reject) => {
-    const transaction = database.transaction(
-      Object.keys(STORES) as StoreName[],
-      mode,
-    );
+    const transaction = database.transaction(STORES, mode);
     const fail = () =>
       reject(transaction.error ?? new Error('The database did not answer'));
     transaction.onabort = fail;

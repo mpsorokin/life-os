@@ -12,6 +12,7 @@ import { InstallCard } from '@/features/install-app/index.ts';
 import {
   minuteOf,
   useDayParam,
+  useNow,
   useReveal,
   useStoredValue,
 } from '@/shared/lib/index.ts';
@@ -31,7 +32,8 @@ const EDITING = 'customize';
 const NOTE = 'note';
 
 export default function TodayPage() {
-  const { now, today, day, openDay } = useDayParam();
+  const now = useNow();
+  const { today, day, openDay } = useDayParam();
   const [params, setParams] = useSearchParams();
   const editing = params.has(EDITING);
   const planner = usePlanner(today);

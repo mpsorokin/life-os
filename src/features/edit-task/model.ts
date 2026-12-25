@@ -6,6 +6,7 @@ import {
   placeTasks,
   spanLabel,
   spanOf,
+  type Draft,
   type Place,
   type Task,
 } from '@/entities/planner/index.ts';
@@ -17,8 +18,7 @@ import {
   weekLabel,
 } from '@/shared/lib/index.ts';
 
-// A task without an id is not saved yet.
-export type TaskDraft = Omit<Task, 'id'> & { id?: string };
+export type TaskDraft = Draft<Task>;
 
 export const editedTask = memoryValue<TaskDraft | null>(null);
 

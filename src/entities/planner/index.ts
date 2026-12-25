@@ -1,25 +1,26 @@
-export { lostLinks, plannerError } from './model/check.ts';
-export { cleanStart, examplePlanner } from './model/example.ts';
-export * from './model/board.ts';
-export * from './model/countdowns.ts';
-export * from './model/focus.ts';
-export * from './model/goals.ts';
-export * from './model/gym.ts';
+export { lostLinks, plannerError } from './model/data/check.ts';
+export { cleanStart, examplePlanner } from './model/data/example.ts';
+export * from './model/work/board.ts';
+export * from './model/growth/countdowns.ts';
+export * from './model/growth/focus.ts';
+export * from './model/growth/goals.ts';
+export * from './model/growth/gym.ts';
 export {
   doneTimes,
   isHistory,
   lastingChanges,
   type PlanChange,
   type PlanEvent,
-} from './model/history.ts';
-export * from './model/inbox.ts';
-export * from './model/invoices.ts';
-export { damagedPart, readPlanner } from './model/migrate.ts';
-export * from './model/notes.ts';
-export { parseQuick } from './model/parseQuick.ts';
+} from './model/data/history.ts';
+export * from './model/tasks/inbox.ts';
+export * from './model/work/invoices.ts';
+export { rowsBetween, type RowChanges } from './model/data/rows.ts';
+export { damagedPart, readPlanner } from './model/data/migrate.ts';
+export * from './model/tasks/notes.ts';
+export { parseQuick } from './model/tasks/parseQuick.ts';
 export * from './model/planner.ts';
-export * from './model/priorities.ts';
-export * from './model/projects.ts';
+export * from './model/tasks/priorities.ts';
+export * from './model/work/projects.ts';
 export {
   endRepeat,
   findTask,
@@ -27,26 +28,29 @@ export {
   repeatOf,
   repeatTask,
   ruleLabel,
-} from './model/repeats.ts';
-export * from './model/schedule.ts';
+} from './model/tasks/repeats.ts';
+export * from './model/tasks/schedule.ts';
 export { searchPlanner, type Found } from './model/search.ts';
-export * from './model/skills.ts';
+export * from './model/growth/skills.ts';
 export {
   changePlanner,
   changeWithUndo,
   currentPlanner,
   PLANNER_KEY,
   readHistory,
+  readLatest,
   usePlanner,
   usePlannerProblem,
   writtenPlanner,
-} from './model/store.ts';
-export { summaryOf } from './model/summary.ts';
-export { tasksTable, workoutsTable } from './model/tables.ts';
-export * from './model/time.ts';
+} from './model/data/store.ts';
+export { summaryOf } from './model/data/summary.ts';
+export { tasksTable, workoutsTable } from './model/data/tables.ts';
+export * from './model/work/time.ts';
 export type * from './model/types.ts';
+export { useEditor, type Draft } from './model/data/useEditor.ts';
 export { ColorPicker } from './ui/ColorPicker.tsx';
 export { DirectionPicker } from './ui/DirectionPicker.tsx';
 export { HourGrid } from './ui/HourGrid.tsx';
 export { blockStyle, spotAt } from './ui/hourPlaces.ts';
+export { ProjectSelect } from './ui/ProjectSelect.tsx';
 export { GAP, TaskMarks } from './ui/TaskMarks.tsx';

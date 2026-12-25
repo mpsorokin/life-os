@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { usePlanner } from '@/entities/planner/index.ts';
 import { newTask } from '@/features/edit-task/index.ts';
 import { dateInMonth, fromDay, useDayParam } from '@/shared/lib/index.ts';
-import { color, Icon, Segment } from '@/shared/ui/index.ts';
+import { color, Icon, PageHead, Segment } from '@/shared/ui/index.ts';
 import { PlannerTabs } from '@/widgets/section-tabs/index.ts';
 import MonthCard from './MonthCard.tsx';
 import './year.css';
@@ -43,25 +43,22 @@ export default function YearPage() {
 
   return (
     <>
-      <div className="page-head">
-        <h1 className="year-number">{year}</h1>
-        <div className="head-actions">
-          <PlannerTabs planner={planner} />
-          <button
-            type="button"
-            className="btn soft"
-            onClick={() => newTask(today)}
-          >
-            Add a task
-          </button>
-          <Segment
-            label="Year"
-            options={years.map((y) => [y, String(y)] as const)}
-            value={year}
-            onChange={openYear}
-          />
-        </div>
-      </div>
+      <PageHead title={year} titleClass="year-number">
+        <PlannerTabs planner={planner} />
+        <button
+          type="button"
+          className="btn soft"
+          onClick={() => newTask(today)}
+        >
+          Add a task
+        </button>
+        <Segment
+          label="Year"
+          options={years.map((y) => [y, String(y)] as const)}
+          value={year}
+          onChange={openYear}
+        />
+      </PageHead>
       <div className="chips" role="group" aria-label="What to show">
         <button
           type="button"

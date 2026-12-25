@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { useLocation, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
 import { DIRECTIONS, statusOf, usePlanner } from '@/entities/planner/index.ts';
-import { toDay, useNow, useReveal } from '@/shared/lib/index.ts';
-import { color, Icon, Segment } from '@/shared/ui/index.ts';
+import { usePicked, useToday } from '@/shared/lib/index.ts';
+import { color, Icon, PageHead, Segment } from '@/shared/ui/index.ts';
 import { GoalsTabs } from '@/widgets/section-tabs/index.ts';
 import SkillEditor from './SkillEditor.tsx';
 import SkillPanel from './SkillPanel.tsx';
@@ -16,17 +16,10 @@ type Editing = 'new-tree' | 'edit-tree' | 'new-skill' | 'edit-skill' | null;
 // The open roadmap is in the address: ?tree=id. A skill found by search is there
 // too: ?skill=id, and its roadmap opens with it.
 export default function TreePage() {
-  const today = toDay(useNow());
+  const today = useToday();
   const planner = usePlanner(today);
-  const { key } = useLocation();
   const [params, setParams] = useSearchParams();
-  const asked = params.get('skill');
-  // A skill picked by hand, until the address changes
-  const [picked, setPicked] = useState<{ key: string; id: string } | null>(
-    null,
-  );
-  const skillId = picked?.key === key ? picked.id : asked;
-  const setSkillId = (id: string) => setPicked({ key, id });
+  const { asked, id: skillId, pick } = usePicked('skill');
   const [editing, setEditing] = useState<Editing>(null);
 
   const tree =
@@ -38,46 +31,42 @@ export default function TreePage() {
     skills.find((s) => s.id === skillId) ??
     skills.find((s) => statusOf(s, skills) === 'started') ??
     skills[0];
-  useReveal(asked, key);
   const openTree = (id: string) =>
     void setParams({ tree: id }, { replace: true, preventScrollReset: true });
   const close = () => setEditing(null);
 
   return (
     <>
-      <div className="page-head">
-        <h1>Roadmaps</h1>
-        <div className="head-actions">
-          <GoalsTabs />
-          {planner.trees.length > 0 && (
-            <div className="tree-tabs">
-              <Segment
-                label="Roadmap"
-                options={planner.trees.map((t) => [t.id, t.name] as const)}
-                value={tree?.id}
-                onChange={openTree}
-              />
-            </div>
-          )}
-          {tree && (
-            <button
-              type="button"
-              className="icon-button"
-              aria-label={`Edit the roadmap: ${tree.name}`}
-              onClick={() => setEditing('edit-tree')}
-            >
-              <Icon name="pencil" />
-            </button>
-          )}
+      <PageHead title="Roadmaps">
+        <GoalsTabs />
+        {planner.trees.length > 0 && (
+          <div className="tree-tabs">
+            <Segment
+              label="Roadmap"
+              options={planner.trees.map((t) => [t.id, t.name] as const)}
+              value={tree?.id}
+              onChange={openTree}
+            />
+          </div>
+        )}
+        {tree && (
           <button
             type="button"
-            className="btn soft"
-            onClick={() => setEditing('new-tree')}
+            className="icon-button"
+            aria-label={`Edit the roadmap: ${tree.name}`}
+            onClick={() => setEditing('edit-tree')}
           >
-            New roadmap
+            <Icon name="pencil" />
           </button>
-        </div>
-      </div>
+        )}
+        <button
+          type="button"
+          className="btn soft"
+          onClick={() => setEditing('new-tree')}
+        >
+          New roadmap
+        </button>
+      </PageHead>
 
       {tree ? (
         <div className="tree tinted" style={color(DIRECTIONS[tree.dir].color)}>
@@ -87,7 +76,7 @@ export default function TreePage() {
                 key={tree.id}
                 skills={skills}
                 selected={skill?.id}
-                onSelect={setSkillId}
+                onSelect={pick}
               />
             ) : (
               <p className="muted">
@@ -133,16 +122,11 @@ export default function TreePage() {
           tree={tree}
           parent={skill?.id}
           onClose={close}
-          onSaved={setSkillId}
+          onSaved={pick}
         />
       )}
       {editing === 'edit-skill' && tree && skill && (
-        <SkillEditor
-          tree={tree}
-          skill={skill}
-          onClose={close}
-          onSaved={setSkillId}
-        />
+        <SkillEditor tree={tree} skill={skill} onClose={close} onSaved={pick} />
       )}
     </>
   );

@@ -2,9 +2,10 @@ import { useState } from 'react';
 import type { Accent } from '@/app/accent.ts';
 import AccentPicker from '@/app/AccentPicker.tsx';
 import type { Look } from '@/app/look.ts';
+import { isSame } from '@/shared/lib/index.ts';
 import { Icon, Segment } from '@/shared/ui/index.ts';
 import Check from './Check.tsx';
-import { DEFAULT_APPEARANCE, isSame, type SectionProps } from './draft.ts';
+import { DEFAULT_APPEARANCE, type SectionProps } from './draft.ts';
 import LookPreview from './LookPreview.tsx';
 
 const THEMES = [

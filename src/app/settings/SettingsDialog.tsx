@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type SubmitEvent } from 'react';
-import { unsavedStore } from '@/shared/lib/index.ts';
+import { isSame, unsavedStore } from '@/shared/lib/index.ts';
 import { Dialog, Icon, showToast } from '@/shared/ui/index.ts';
 import AboutSection from './AboutSection.tsx';
 import AppearanceSection from './AppearanceSection.tsx';
@@ -7,7 +7,6 @@ import CalendarSection from './CalendarSection.tsx';
 import DataSection from './DataSection.tsx';
 import {
   draftError,
-  isSame,
   readDraft,
   saveDraft,
   type SectionProps,
@@ -16,6 +15,7 @@ import FocusSection from './FocusSection.tsx';
 import ProfileSection from './ProfileSection.tsx';
 import { SECTION_IDS, SETTINGS, type SectionId } from './sections.ts';
 import ShortcutsSection from './ShortcutsSection.tsx';
+import './settings.css';
 
 const FORMS = {
   profile: ProfileSection,
@@ -36,7 +36,7 @@ interface Props {
 }
 
 // Wide screens show the sections on the left. On a phone there is either the
-// list or one section with a way back (styles/settings.css).
+// list or one section with a way back (settings.css).
 export default function SettingsDialog({ start, onClose }: Props) {
   const [before] = useState(readDraft);
   const [draft, setDraft] = useState(before);

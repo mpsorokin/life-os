@@ -30,11 +30,8 @@ jobs:
           node-version-file: package.json # engines.node
           cache: npm
       - run: npm ci
-      # The checks of `npm run check` without the tests: run those locally (`npm test`).
-      - run: npm run lint
-      - run: npm run lint:fsd
-      - run: npm run format:check
-      - run: npm run typecheck
+      # The browser tests are run locally: npm run e2e
+      - run: npm run check
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
         id: pages
         if: env.PUBLISH == 'true'

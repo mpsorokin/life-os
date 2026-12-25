@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { cleanStart, examplePlanner } from './example.ts';
-import { workoutsInWeek } from './gym.ts';
+import { cleanStart, examplePlanner } from './data/example.ts';
+import { workoutsInWeek } from './growth/gym.ts';
 import {
   habitsOn,
   markOf,
@@ -10,7 +10,7 @@ import {
   tasksOn,
   toggleTask,
 } from './planner.ts';
-import { findSkill, unlocksBy } from './skills.ts';
+import { findSkill, unlocksBy } from './growth/skills.ts';
 import type { Planner } from './types.ts';
 
 const TODAY = '2026-12-24'; // a Thursday

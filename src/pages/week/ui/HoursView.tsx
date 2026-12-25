@@ -10,6 +10,7 @@ import {
   inboxTasks,
   laneOut,
   lengthLabel,
+  nudge,
   overlapsOf,
   placeTask,
   slotAt,
@@ -31,10 +32,11 @@ import {
   moveTask,
   newTask,
 } from '@/features/edit-task/index.ts';
+import { pathTo } from '@/shared/config/index.ts';
 import {
   addDays,
   dayAndMonth,
-  dayLink,
+  elementAt,
   fromDay,
   minuteOf,
   mondayOf,
@@ -106,9 +108,7 @@ export default function HoursView(props: ViewProps) {
     const held = spotUnder({ x: event.clientX, y: event.clientY });
     const offset = span && held ? held.minute - span.start : SNAP;
     drag(event, task, (point): Place | null => {
-      const zone = document
-        .elementFromPoint(point.x, point.y)
-        ?.closest<HTMLElement>('[data-zone]')?.dataset.zone;
+      const zone = elementAt(point, '[data-zone]')?.dataset.zone;
       const spot = spotUnder(point);
       if (!zone || !spot) return null;
       if (zone === 'inbox') return { date: null, time: null };
@@ -160,19 +160,8 @@ export default function HoursView(props: ViewProps) {
     if (!span || !task.date || (!down && !side)) return;
     event.preventDefault();
     const date = addDays(task.date, side);
-    const minutes = span.end - span.start;
-    if (!days.includes(date)) return;
-    moveTask(task, {
-      date,
-      time: toTime(
-        event.shiftKey
-          ? span.start
-          : snapStart(span.start + down, minutes, 0, 24 * 60, step),
-      ),
-      minutes: event.shiftKey
-        ? snapLength(minutes + down, span.start, step)
-        : minutes,
-    });
+    if (days.includes(date))
+      moveTask(task, { date, ...nudge(span, down, event.shiftKey, step) });
   };
 
   const chips = (tasks: Task[], deadline = false) =>
@@ -226,7 +215,7 @@ export default function HoursView(props: ViewProps) {
             }
           >
             <Link
-              to={dayLink(date, today)}
+              to={pathTo.day(date, today)}
               aria-label={dayAndMonth(date)}
               draggable={false}
             >

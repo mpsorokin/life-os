@@ -1,0 +1,169 @@
+// Validates stored data and converts older shapes to the current one.
+import { isRecord } from '@/shared/lib/index.ts';
+import { EXAMPLE_TREES } from './exampleTrees.ts';
+import { examplePlanner } from './example.ts';
+import { withCurrentTexts } from './legacyTexts.ts';
+import { CURRENCY_IDS, DEFAULT_CURRENCY } from '../work/projects.ts';
+import type {
+  Countdown,
+  Currency,
+  InvoiceLine,
+  Planner,
+  Task,
+} from '../types.ts';
+
+const hasShape = (raw: unknown, lists: string[], records: string[]) =>
+  isRecord(raw) &&
+  lists.every((key) => Array.isArray(raw[key])) &&
+  records.every((key) => isRecord(raw[key]));
+
+// Before 0.2 skills were built into the app and only step marks were stored.
+interface PlannerV1 extends Omit<Planner, 'trees' | 'tasks'> {
+  steps: Record<string, boolean[]>;
+  tasks: (Omit<Task, 'step'> & { step?: { skill: string; index: number } })[];
+}
+
+function fromV1({ steps, tasks, ...rest }: PlannerV1): Planner {
+  return {
+    ...rest,
+    tasks: tasks.map(({ step, ...task }) =>
+      step
+        ? {
+            ...task,
+            step: { skill: step.skill, step: `${step.skill}-${step.index}` },
+          }
+        : task,
+    ),
+    trees: EXAMPLE_TREES.map((tree) => ({
+      ...tree,
+      skills: tree.skills.map((skill) => ({
+        ...skill,
+        steps: skill.steps.map((step, i) => ({
+          ...step,
+          done: steps[skill.id]?.[i] ?? false,
+        })),
+      })),
+    })),
+  };
+}
+
+// These parts were added later, so they may be missing. If they are there, they
+// have to be right: an empty list in place of a damaged one would delete it.
+const LATER_LISTS = [
+  'countdowns',
+  'repeats',
+  'goals',
+  'focus',
+  'projects',
+  'time',
+  'invoices',
+] as const;
+const LATER_RECORDS = ['priorities', 'notes'] as const;
+type Later = (typeof LATER_LISTS)[number] | (typeof LATER_RECORDS)[number];
+type OldPlanner = Omit<Planner, Later> & Partial<Pick<Planner, Later>>;
+
+// Until 0.13 there was one date, that of the interview. Its countdown always gets
+// the same id: old data is converted anew until the first change is stored.
+function countdownsOf(planner: OldPlanner, interview: unknown): Countdown[] {
+  const countdowns = planner.countdowns ?? [];
+  const id = planner.example ? 'c1' : 'interview';
+  if (typeof interview !== 'string' || countdowns.some((c) => c.id === id))
+    return countdowns;
+  return [
+    ...countdowns,
+    {
+      id,
+      title: 'Technical interview',
+      date: interview,
+      time: null,
+      days: [1, 2, 3, 4, 5, 6, 7],
+    },
+  ];
+}
+
+// The first part of a planner that is not what it should be, or null. Without
+// `optional` any of the later ones may be missing.
+export function damagedPart(raw: unknown, optional?: string[]): string | null {
+  if (!isRecord(raw)) return null;
+  const isWrong = (key: string, isRight: boolean) =>
+    raw[key] === undefined
+      ? optional !== undefined && !optional.includes(key)
+      : !isRight;
+  return (
+    LATER_LISTS.find((key) => isWrong(key, Array.isArray(raw[key]))) ??
+    LATER_RECORDS.find((key) => isWrong(key, isRecord(raw[key]))) ??
+    null
+  );
+}
+
+// Older data lacks goals and focus sessions (added in 0.4),
+// projects, tracked time and invoices (added in 0.5), repeats (added in 0.6),
+// countdowns, priorities and notes (added in 0.13).
+const withNewParts = ({
+  interview,
+  ...planner
+}: OldPlanner & { interview?: unknown }): Planner => ({
+  ...planner,
+  countdowns: countdownsOf(planner, interview),
+  priorities: planner.priorities ?? {},
+  notes: planner.notes ?? {},
+  repeats: planner.repeats ?? [],
+  goals: planner.goals ?? [],
+  focus: planner.focus ?? [],
+  projects: planner.projects ?? [],
+  time: planner.time ?? [],
+  invoices: planner.invoices ?? [],
+});
+
+const isCurrency = (currency: Currency) => CURRENCY_IDS.includes(currency);
+
+const unitOf = (unit: string): InvoiceLine['unit'] => {
+  if (unit === 'h' || unit === 'pcs') return unit;
+  return unit.length === 1 ? 'h' : 'pcs'; // short names in another language
+};
+
+// Until 0.8 there was one more currency, and until 0.7 other names of the units.
+// The user's own amounts keep their numbers, the example gets its current ones.
+function withCurrentMoney(planner: Planner): Planner {
+  const example = examplePlanner('2026-12-24');
+  return {
+    ...planner,
+    projects: planner.projects.map((project) => {
+      if (isCurrency(project.currency)) return project;
+      const same = example.projects.find(({ id }) => id === project.id);
+      const rate = same ? same.rate : project.rate;
+      return { ...project, rate, currency: DEFAULT_CURRENCY };
+    }),
+    invoices: planner.invoices.map((invoice) => {
+      const lines = invoice.lines.map((line) => ({
+        ...line,
+        unit: unitOf(line.unit),
+      }));
+      if (isCurrency(invoice.currency)) return { ...invoice, lines };
+      const same = example.invoices.find(({ id }) => id === invoice.id);
+      return {
+        ...invoice,
+        currency: DEFAULT_CURRENCY,
+        lines: lines.map((line) => ({
+          ...line,
+          price:
+            same?.lines.find(({ id }) => id === line.id)?.price ?? line.price,
+        })),
+      };
+    }),
+  };
+}
+
+const LISTS = ['tasks', 'habits', 'workouts'];
+const RECORDS = ['marks', 'weights'];
+
+export function readPlanner(raw: unknown): Planner | null {
+  if (damagedPart(raw)) return null;
+  if (hasShape(raw, [...LISTS, 'trees'], RECORDS))
+    return withCurrentMoney(withCurrentTexts(withNewParts(raw as Planner)));
+  if (hasShape(raw, LISTS, [...RECORDS, 'steps']))
+    return withCurrentMoney(
+      withCurrentTexts(withNewParts(fromV1(raw as PlannerV1)), true),
+    );
+  return null;
+}

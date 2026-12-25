@@ -7,7 +7,7 @@ export function readFields<T extends object>(
   defaults: T,
   checks: Checks<T>,
 ): T {
-  if (typeof raw !== 'object' || raw === null) return defaults;
+  if (!isRecord(raw)) return defaults;
   const stored = raw as Record<keyof T, unknown>;
   const result = { ...defaults };
   for (const key of Object.keys(defaults) as (keyof T)[]) {
@@ -16,6 +16,13 @@ export function readFields<T extends object>(
   }
   return result;
 }
+
+export const isRecord = (raw: unknown): raw is Record<string, unknown> =>
+  typeof raw === 'object' && raw !== null && !Array.isArray(raw);
+
+// For plain data: what is stored and compared is always JSON.
+export const isSame = (a: unknown, b: unknown) =>
+  JSON.stringify(a) === JSON.stringify(b);
 
 export const oneOf =
   (...values: unknown[]) =>

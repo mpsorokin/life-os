@@ -9,7 +9,7 @@ import {
   type Page,
 } from './fixtures.ts';
 
-// The five sections, old addresses, the day between scales and search
+// The five sections, the day between scales and search
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(NOW);
 });
@@ -19,33 +19,6 @@ const sections = (page: Page) =>
 const scales = (page: Page) =>
   page.getByRole('navigation', { name: 'Planner view' });
 const search = (page: Page) => page.getByRole('combobox', { name: 'What to' });
-
-test('old addresses lead to the new ones', async ({ page }) => {
-  for (const [from, to, section] of [
-    ['/week', '/planner', 'Planner'],
-    ['/week/month', '/planner/month', 'Planner'],
-    ['/year', '/planner/year', 'Planner'],
-    ['/year/goals', '/goals', 'Goals'],
-    ['/tree', '/goals/roadmaps', 'Goals'],
-    ['/habits', '/lifestyle/habits', 'Lifestyle'],
-    ['/gym', '/lifestyle/gym', 'Lifestyle'],
-  ] as const) {
-    await page.goto(`${from}?day=2026-12-15#x`);
-    await expect(page.locator('h1')).toBeVisible();
-    const { pathname, search: query, hash } = new URL(page.url());
-    expect(pathname + query + hash).toBe(`${to}?day=2026-12-15#x`);
-    await expect(sections(page).locator('[aria-current]')).toHaveText(section);
-  }
-
-  // One step back, not to the old address
-  await page.goto('/');
-  await expect(page.locator('.hero')).toBeVisible();
-  await page.goto('/week/hours?day=2027-01-13');
-  await expect(heading(page, '11–17 January')).toBeVisible();
-  await expect(page).toHaveURL(/\/planner\/hours\?day=2027-01-13$/);
-  await page.goBack();
-  await expect(page.locator('.hero')).toBeVisible();
-});
 
 test('the selected day goes from the week to the month and the year', async ({
   page,
@@ -78,6 +51,7 @@ test('the inbox and its counter', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(inbox).toHaveAccessibleName('Inbox, 1 open task');
   await inbox.click();
+  await expect(page.locator('h1')).toHaveText('Inbox'); // the week has one too
   const list = region(page, 'Inbox');
   await list.getByRole('checkbox', { name: 'Research ESP32' }).click();
   await expect(inbox).toHaveAccessibleName('Inbox');

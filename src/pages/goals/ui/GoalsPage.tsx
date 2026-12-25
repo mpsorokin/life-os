@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
 import { goalYear, nextColor, usePlanner } from '@/entities/planner/index.ts';
-import { toDay, useNow, useReveal } from '@/shared/lib/index.ts';
-import { Icon, Segment } from '@/shared/ui/index.ts';
+import { useReveal, useToday } from '@/shared/lib/index.ts';
+import { Icon, PageHead, Segment } from '@/shared/ui/index.ts';
 import { GoalsTabs } from '@/widgets/section-tabs/index.ts';
 import GoalCard from './GoalCard.tsx';
 import GoalEditor, { type GoalDraft } from './GoalEditor.tsx';
 import './goals.css';
 
 function Goals({ asked }: { asked: string | null }) {
-  const today = toDay(useNow());
+  const today = useToday();
   const planner = usePlanner(today);
   const [year, setYear] = useState(
     () => planner.goals.find(({ id }) => id === asked)?.year ?? goalYear(today),
@@ -27,39 +27,33 @@ function Goals({ asked }: { asked: string | null }) {
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1>Goals for {year}</h1>
-          <p className="muted">
-            Big things split into steps. Give a step a month or add it to the
-            plan.
-          </p>
-        </div>
-        <div className="head-actions">
-          <GoalsTabs />
-          <Segment
-            label="Year"
-            options={years.map((y) => [y, String(y)] as const)}
-            value={year}
-            onChange={setYear}
-          />
-          <button
-            type="button"
-            className="btn"
-            onClick={() =>
-              setEdited({
-                year,
-                title: '',
-                why: '',
-                color: nextColor(goals.length),
-                steps: [],
-              })
-            }
-          >
-            New goal
-          </button>
-        </div>
-      </div>
+      <PageHead
+        title={<>Goals for {year}</>}
+        about="Big things split into steps. Give a step a month or add it to the plan."
+      >
+        <GoalsTabs />
+        <Segment
+          label="Year"
+          options={years.map((y) => [y, String(y)] as const)}
+          value={year}
+          onChange={setYear}
+        />
+        <button
+          type="button"
+          className="btn"
+          onClick={() =>
+            setEdited({
+              year,
+              title: '',
+              why: '',
+              color: nextColor(goals.length),
+              steps: [],
+            })
+          }
+        >
+          New goal
+        </button>
+      </PageHead>
       {goals.length === 0 && (
         <div className="card goals-empty">
           <Icon name="target" />

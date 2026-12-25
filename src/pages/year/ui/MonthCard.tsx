@@ -1,10 +1,10 @@
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { shareOf, type Planner } from '@/entities/planner/index.ts';
+import { pathTo } from '@/shared/config/index.ts';
 import {
   addDays,
   dayAndMonth,
-  dayLink,
   monthName,
   pad2,
   WEEKDAY_LABELS,
@@ -47,7 +47,7 @@ export default function MonthCard(props: Props) {
           return (
             <Link
               key={day}
-              to={dayLink(day, today)}
+              to={pathTo.day(day, today)}
               aria-label={label.filter(Boolean).join(', ')}
               data-today={day === today || undefined}
               data-event={events.length > 0 || undefined}

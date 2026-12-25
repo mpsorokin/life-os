@@ -1,11 +1,11 @@
-import { useState, type SubmitEvent } from 'react';
 import {
-  changePlanner,
-  changeWithUndo,
   descendantsOf,
   removeSkill,
   saveSkill,
+  useEditor,
+  type Draft,
   type Skill,
+  type Step,
   type Tree,
 } from '@/entities/planner/index.ts';
 import { uid } from '@/shared/lib/index.ts';
@@ -19,59 +19,52 @@ interface Props {
   onSaved: (id: string) => void;
 }
 
-const emptyStep = () => ({ id: uid(), text: '', done: false });
+const emptyStep = (): Step => ({ id: uid(), text: '', done: false });
+const filledSteps = (steps: Step[]) =>
+  steps
+    .map((step) => ({ ...step, text: step.text.trim() }))
+    .filter((step) => step.text);
 
 export default function SkillEditor(props: Props) {
   const { tree, parent, onClose, onSaved } = props;
-  const [skill, setSkill] = useState<Skill>(
+  const editor = useEditor<Draft<Skill>>(
     () =>
       props.skill ?? {
-        id: uid(),
         name: '',
         icon: 'star',
         note: '',
         requires: parent ? [parent] : [],
         steps: [emptyStep()],
       },
+    {
+      isReady: ({ name, steps }) =>
+        name.trim() !== '' && filledSteps(steps).length > 0,
+      save: (value, id) => (p) =>
+        saveSkill(p, tree.id, {
+          ...value,
+          id,
+          name: value.name.trim(),
+          note: value.note.trim(),
+          steps: filledSteps(value.steps),
+        }),
+      remove: (id) => (p) => removeSkill(p, tree.id, id),
+      removed: `Skill “${props.skill?.name}” deleted`,
+      onSaved,
+      onClose,
+    },
   );
-  const patch = (change: Partial<Skill>) => setSkill({ ...skill, ...change });
+  const { value: skill, patch } = editor;
 
   // A skill cannot require itself or anything that grows from it.
-  const below = descendantsOf(skill.id, tree.skills);
+  const { id: ownId } = skill;
+  const below = ownId ? descendantsOf(ownId, tree.skills) : new Set<string>();
   const parents = tree.skills.filter(
-    (s) => s.id !== skill.id && !below.has(s.id),
+    ({ id }) => id !== ownId && !below.has(id),
   );
-  const steps = skill.steps
-    .map((step) => ({ ...step, text: step.text.trim() }))
-    .filter((step) => step.text);
-  const valid = skill.name.trim() !== '' && steps.length > 0;
-
-  const submit = (event: SubmitEvent) => {
-    event.preventDefault();
-    if (!valid) return;
-    changePlanner((p) =>
-      saveSkill(p, tree.id, {
-        ...skill,
-        name: skill.name.trim(),
-        note: skill.note.trim(),
-        steps,
-      }),
-    );
-    onSaved(skill.id);
-    onClose();
-  };
-
-  const remove = () => {
-    changeWithUndo(
-      (p) => removeSkill(p, tree.id, skill.id),
-      `Skill “${props.skill?.name}” deleted`,
-    );
-    onClose();
-  };
 
   return (
     <Dialog title={props.skill ? 'Skill' : 'New skill'} onClose={onClose}>
-      <form onSubmit={submit}>
+      <form onSubmit={editor.submit}>
         <label>
           Name
           <input
@@ -169,7 +162,7 @@ export default function SkillEditor(props: Props) {
             ))}
           </div>
         </fieldset>
-        <FormActions ready={valid} onRemove={props.skill && remove} />
+        <FormActions ready={editor.ready} onRemove={editor.remove} />
       </form>
     </Dialog>
   );

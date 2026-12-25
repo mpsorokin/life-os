@@ -5,7 +5,7 @@ import {
   saveFocus,
   type FocusSession,
 } from '@/entities/planner/index.ts';
-import { storedValue, toDay, uid } from '@/shared/lib/index.ts';
+import { isRecord, storedValue, toDay, uid } from '@/shared/lib/index.ts';
 import { showToast } from '@/shared/ui/index.ts';
 import { focusSettings, type FocusSettings } from './settings.ts';
 import { playSound } from './sound.ts';
@@ -28,8 +28,8 @@ export const idleTimer = (length: number): FocusTimer => ({
 });
 
 const isTimer = (raw: unknown): raw is FocusTimer => {
-  if (typeof raw !== 'object' || raw === null) return false;
-  const { id, length, left, endsAt } = raw as Record<string, unknown>;
+  if (!isRecord(raw)) return false;
+  const { id, length, left, endsAt } = raw;
   return (
     (id === null || typeof id === 'string') &&
     typeof length === 'number' &&

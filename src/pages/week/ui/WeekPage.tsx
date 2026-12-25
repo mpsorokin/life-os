@@ -7,19 +7,19 @@ import {
   type Task,
 } from '@/entities/planner/index.ts';
 import { calendarStore } from '@/entities/account/index.ts';
+import { PATHS } from '@/shared/config/index.ts';
 import {
-  addDays,
   counted,
-  monthStart,
   monthTitle,
   monthWeeks,
   useDayParam,
+  useNow,
   useStoredValue,
   weekLabel,
   weekNumber,
   weekOf,
 } from '@/shared/lib/index.ts';
-import { PrintButton, WeekSwitch } from '@/shared/ui/index.ts';
+import { PageHead, PeriodSwitch, PrintButton } from '@/shared/ui/index.ts';
 import { PlannerTabs } from '@/widgets/section-tabs/index.ts';
 import DaysView from './DaysView.tsx';
 import HoursView from './HoursView.tsx';
@@ -28,13 +28,14 @@ import './week.css';
 
 export default function WeekPage() {
   const { view } = useParams();
-  const { now, today, day, openDay } = useDayParam();
+  const now = useNow();
+  const { today, day, openDay } = useDayParam();
   const planner = usePlanner(today);
   const calendar = useStoredValue(calendarStore);
   const days = weekOf(day);
   const month = view === 'month';
   if (view && view !== 'hours' && !month)
-    return <Navigate to="/planner" replace />;
+    return <Navigate to={PATHS.planner} replace />;
 
   const shown = month
     ? monthWeeks(day)
@@ -56,35 +57,25 @@ export default function WeekPage() {
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1>{title}</h1>
-          <p className="muted">
+      <PageHead
+        title={title}
+        about={
+          <>
             {calendar.weekNumbers && !month && `Week ${weekNumber(day)}: `}
             {counted(shown.length, 'task')}, {done} done
-          </p>
-        </div>
-        <div className="head-actions">
-          <PlannerTabs planner={planner} />
-          {month ? (
-            <WeekSwitch
-              label="This month"
-              names={['Previous month', 'Next month']}
-              onPrevious={() => openDay(monthStart(day, -1))}
-              onReset={() => openDay(today)}
-              onNext={() => openDay(monthStart(day, 1))}
-            />
-          ) : (
-            <WeekSwitch
-              label="This week"
-              onPrevious={() => openDay(addDays(day, -7))}
-              onReset={() => openDay(today)}
-              onNext={() => openDay(addDays(day, 7))}
-            />
-          )}
-          <PrintButton name={`Plan, ${title}`} />
-        </div>
-      </div>
+          </>
+        }
+      >
+        <PlannerTabs planner={planner} />
+        <PeriodSwitch
+          label={month ? 'This month' : 'This week'}
+          monthly={month}
+          day={day}
+          today={today}
+          onOpen={openDay}
+        />
+        <PrintButton name={`Plan, ${title}`} />
+      </PageHead>
       {month ? (
         <MonthView {...props} />
       ) : view === 'hours' ? (

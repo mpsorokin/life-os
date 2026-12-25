@@ -1,0 +1,73 @@
+/* Backup, restore and deletion */
+.restore {
+  display: grid;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.restore > .btn,
+.recovery > .btn {
+  justify-self: start;
+}
+
+.restore :is(p, ul) {
+  margin: 0;
+}
+
+.restore ul {
+  display: grid;
+  gap: 6px;
+  padding-left: 20px;
+}
+
+.restore ul li {
+  list-style: disc;
+}
+
+:is(.restore, .recovery) [role='alert'] {
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+
+.restore table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.restore :is(td, th) {
+  padding: 7px 0 7px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: calc(15px * var(--text));
+  text-align: right;
+  vertical-align: top;
+}
+
+.restore :is(td, th):first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.restore th {
+  color: var(--soft);
+  font-weight: 500;
+}
+
+.restore tbody th {
+  white-space: nowrap;
+}
+
+.restore tbody tr:not([data-same]) td:last-child {
+  font-weight: 650;
+}
+
+.recovery {
+  display: grid;
+  gap: 14px;
+  max-width: 640px;
+  margin: 8vh auto 0;
+}
+
+.recovery :is(h1, h2, p) {
+  margin: 0;
+}

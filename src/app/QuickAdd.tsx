@@ -15,10 +15,9 @@ import {
 } from '@/features/edit-task/index.ts';
 import {
   timeLabel,
-  toDay,
   uid,
-  useNow,
   useStoredValue,
+  useToday,
 } from '@/shared/lib/index.ts';
 import { color, Icon } from '@/shared/ui/index.ts';
 
@@ -32,7 +31,7 @@ export default function QuickAdd() {
     if (draft) setText(draft.text);
   }
   const input = useRef<HTMLInputElement>(null);
-  const today = toDay(useNow());
+  const today = useToday();
   const { rule, ...parsed } = parseQuick(text, today);
   const details = [
     whenLabel({ ...parsed, time: null }),

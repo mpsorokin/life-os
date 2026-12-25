@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useLocation, useSearchParams } from 'react-router';
 import {
   changePlanner,
   newWorkout,
@@ -7,31 +6,19 @@ import {
   saveWorkout,
   usePlanner,
 } from '@/entities/planner/index.ts';
-import {
-  shortDate,
-  toDay,
-  uid,
-  useNow,
-  useReveal,
-} from '@/shared/lib/index.ts';
+import { shortDate, uid, usePicked, useToday } from '@/shared/lib/index.ts';
+import { PageHead } from '@/shared/ui/index.ts';
 import { LifestyleTabs } from '@/widgets/section-tabs/index.ts';
 import WeekGoal from './WeekGoal.tsx';
 import WorkoutCard from './WorkoutCard.tsx';
 import './gym.css';
 
 export default function GymPage() {
-  const today = toDay(useNow());
+  const today = useToday();
   const planner = usePlanner(today);
-  const { key } = useLocation();
-  const asked = useSearchParams()[0].get('workout');
   // The open workout: picked from the list, found by search (?workout=id) or
   // today's
-  const [picked, setPicked] = useState<{ key: string; id: string } | null>(
-    null,
-  );
-  const openId = picked?.key === key ? picked.id : asked;
-  const setOpenId = (id: string) => setPicked({ key, id });
-  useReveal(asked, key);
+  const { id: openId, pick } = usePicked('workout');
   const [showAll, setShowAll] = useState(false);
   const current =
     planner.workouts.find((w) => w.id === openId) ??
@@ -41,17 +28,14 @@ export default function GymPage() {
   const start = () => {
     const id = uid();
     changePlanner((p) => saveWorkout(p, newWorkout(p, id, today)));
-    setOpenId(id);
+    pick(id);
   };
 
   return (
     <>
-      <div className="page-head">
-        <h1>Gym</h1>
-        <div className="head-actions">
-          <LifestyleTabs />
-        </div>
-      </div>
+      <PageHead title="Gym">
+        <LifestyleTabs />
+      </PageHead>
       <div className="gym-main">
         <WeekGoal planner={planner} today={today} />
         {current ? (
@@ -82,7 +66,7 @@ export default function GymPage() {
           <ul className="gym-log">
             {past.slice(0, showAll ? undefined : 6).map((workout) => (
               <li key={workout.id}>
-                <button type="button" onClick={() => setOpenId(workout.id)}>
+                <button type="button" onClick={() => pick(workout.id)}>
                   <b>{shortDate(workout.date)}</b>
                   <span>
                     {workout.items

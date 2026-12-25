@@ -8,10 +8,10 @@ import {
   tasksOn,
 } from '@/entities/planner/index.ts';
 import { editTask } from '@/features/edit-task/index.ts';
+import { PATHS, pathTo } from '@/shared/config/index.ts';
 import {
   addDays,
   counted,
-  dayLink,
   minuteOf,
   shortDate,
   timeLabel,
@@ -77,7 +77,7 @@ export function ComingUp(props: CardProps) {
       {coming.map(({ day, tasks }) => (
         <section className="coming-day" key={day} aria-label={shortDate(day)}>
           <h3>
-            <Link to={dayLink(day, today)}>{shortDate(day)}</Link>
+            <Link to={pathTo.day(day, today)}>{shortDate(day)}</Link>
           </h3>
           <TaskList
             planner={planner}
@@ -96,7 +96,7 @@ export function ComingUp(props: CardProps) {
           )}
         </section>
       ))}
-      <Link className="add" to="/planner">
+      <Link className="add" to={PATHS.planner}>
         <Icon name="calendar-days" />
         {coming.length > 0
           ? 'Open the planner'
@@ -141,7 +141,7 @@ export function Tomorrow({ planner, day: shown, today, now }: CardProps) {
         </p>
       )}
       <TaskList planner={planner} tasks={tasks.slice(0, SHOWN)} now={now} />
-      <Link className="add" to={dayLink(day, today)}>
+      <Link className="add" to={pathTo.day(day, today)}>
         <Icon name="arrow-right" />
         {more > 0
           ? `${counted(more, 'more task')}, open the day`
@@ -161,7 +161,7 @@ export function Inbox({ planner, now }: CardProps) {
       </div>
       {tasks.length === 0 && <p className="muted">Nothing is waiting.</p>}
       <TaskList planner={planner} tasks={tasks.slice(0, SHOWN)} now={now} />
-      <Link className="add" to="/planner/inbox">
+      <Link className="add" to={PATHS.inbox}>
         <Icon name="inbox" />
         Sort out the inbox
       </Link>

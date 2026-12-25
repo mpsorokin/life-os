@@ -10,10 +10,9 @@ import {
   counted,
   fullDate,
   storedBytes,
-  toDay,
   unsavedStore,
-  useNow,
   useStoredValue,
+  useToday,
 } from '@/shared/lib/index.ts';
 import { showToast } from '@/shared/ui/index.ts';
 import DeleteDialog from './DeleteDialog.tsx';
@@ -60,7 +59,7 @@ interface Props {
 }
 
 export default function DataSection({ onOpen, onClose }: Props) {
-  const today = toDay(useNow());
+  const today = useToday();
   const planner = usePlanner(today);
   const unsaved = useStoredValue(unsavedStore).length > 0;
   const lastExport = useStoredValue(lastExportStore);

@@ -1,6 +1,5 @@
 import type { ComponentType } from 'react';
-import { Navigate, createBrowserRouter } from 'react-router';
-import Moved from '@/app/Moved.tsx';
+import { createBrowserRouter, Navigate } from 'react-router';
 import RootLayout from '@/app/RootLayout.tsx';
 import RouteError from '@/app/RouteError.tsx';
 import { inSection } from '@/app/sections.ts';
@@ -71,16 +70,6 @@ export const router = createBrowserRouter(
             { path: '*', element: <Navigate to="/lifestyle/habits" replace /> },
           ],
         },
-
-        // Addresses from before the five sections: bookmarks, shortcuts of the
-        // installed app.
-        { path: 'week/:view?', element: <Moved to="/planner/:view" /> },
-        { path: 'year', element: <Moved to="/planner/year" /> },
-        { path: 'year/goals', element: <Moved to="/goals" /> },
-        { path: 'tree', element: <Moved to="/goals/roadmaps" /> },
-        { path: 'habits', element: <Moved to="/lifestyle/habits" /> },
-        { path: 'gym', element: <Moved to="/lifestyle/gym" /> },
-
         { path: '*', element: <Navigate to="/" replace /> },
       ],
     },

@@ -1,53 +1,37 @@
-import { useState, type SubmitEvent } from 'react';
+import { useState } from 'react';
 import {
-  changePlanner,
-  changeWithUndo,
   ColorPicker,
   removeHabit,
   saveHabit,
+  useEditor,
 } from '@/entities/planner/index.ts';
-import { uid, useStoredValue } from '@/shared/lib/index.ts';
+import { useStoredValue } from '@/shared/lib/index.ts';
 import { Dialog, FormActions, WeekdayPicker } from '@/shared/ui/index.ts';
 import { editedHabit, type HabitDraft } from '../model.ts';
 
 const close = () => editedHabit.set(null);
 
 function HabitForm({ draft }: { draft: HabitDraft }) {
-  const [habit, setHabit] = useState(draft);
   const [target, setTarget] = useState(String(draft.target));
-  const patch = (change: Partial<HabitDraft>) =>
-    setHabit({ ...habit, ...change });
-
-  const name = habit.name.trim();
   const count = Math.min(99, Math.max(1, Math.round(Number(target)) || 1));
-  const valid = name !== '' && habit.days.length > 0;
-
-  const submit = (event: SubmitEvent) => {
-    event.preventDefault();
-    if (!valid) return;
-    const saved = {
-      ...habit,
-      id: habit.id ?? uid(),
-      name,
-      target: count,
-      unit: count > 1 ? habit.unit?.trim() || null : null,
-    };
-    changePlanner((planner) => saveHabit(planner, saved));
-    close();
-  };
-  const { id } = draft;
-  const remove = id
-    ? () => {
-        changeWithUndo(
-          (planner) => removeHabit(planner, id),
-          `Habit “${draft.name}” deleted`,
-        );
-        close();
-      }
-    : undefined;
+  const editor = useEditor(draft, {
+    isReady: ({ name, days }) => name.trim() !== '' && days.length > 0,
+    save: (value, id) => (planner) =>
+      saveHabit(planner, {
+        ...value,
+        id,
+        name: value.name.trim(),
+        target: count,
+        unit: count > 1 ? value.unit?.trim() || null : null,
+      }),
+    remove: (id) => (planner) => removeHabit(planner, id),
+    removed: `Habit “${draft.name}” deleted`,
+    onClose: close,
+  });
+  const { value: habit, patch } = editor;
 
   return (
-    <form onSubmit={submit}>
+    <form onSubmit={editor.submit}>
       <label>
         Name
         <input
@@ -87,7 +71,7 @@ function HabitForm({ draft }: { draft: HabitDraft }) {
         />
       </fieldset>
       <ColorPicker value={habit.color} onChange={(color) => patch({ color })} />
-      <FormActions ready={valid} onRemove={remove} />
+      <FormActions ready={editor.ready} onRemove={editor.remove} />
     </form>
   );
 }

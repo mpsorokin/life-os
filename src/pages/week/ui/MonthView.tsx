@@ -3,10 +3,10 @@ import { Link } from 'react-router';
 import { deadlinesOn, DIRECTIONS, tasksOn } from '@/entities/planner/index.ts';
 import { shownDays } from '@/entities/account/index.ts';
 import { editTask } from '@/features/edit-task/index.ts';
+import { pathTo } from '@/shared/config/index.ts';
 import {
   counted,
   dayAndMonth,
-  dayLink,
   fromDay,
   monthWeeks,
   timeLabel,
@@ -62,7 +62,7 @@ export default function MonthView(props: ViewProps) {
               >
                 {/* The link covers the whole cell, tasks lie above it */}
                 <Link
-                  to={dayLink(date, today)}
+                  to={pathTo.day(date, today)}
                   draggable={false}
                   aria-label={`${dayAndMonth(date)}, ${counted(tasks.length, 'task')}`}
                 >

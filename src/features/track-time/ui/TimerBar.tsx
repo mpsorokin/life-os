@@ -6,7 +6,8 @@ import {
   usePlanner,
   type TimeEntry,
 } from '@/entities/planner/index.ts';
-import { pad2, toDay, useNow } from '@/shared/lib/index.ts';
+import { PATHS } from '@/shared/config/index.ts';
+import { pad2, useToday } from '@/shared/lib/index.ts';
 import { color, Icon } from '@/shared/ui/index.ts';
 import { stopTracking } from '../model.ts';
 import './timerBar.css';
@@ -27,7 +28,7 @@ function Clock({ entry }: { entry: TimeEntry }) {
 
 // The running timer, seen on every page
 export function TimerBar() {
-  const planner = usePlanner(toDay(useNow()));
+  const planner = usePlanner(useToday());
   const entry = runningEntry(planner);
   if (!entry) return null;
   const project = findProject(planner, entry.project);
@@ -38,7 +39,7 @@ export function TimerBar() {
       style={color(project?.color ?? 'var(--accent)')}
     >
       <i aria-hidden="true" />
-      <Link to="/work/time">
+      <Link to={PATHS.time}>
         <b>{entry.note || project?.name || 'No description'}</b>
         {entry.note && project && <span>{project.name}</span>}
       </Link>

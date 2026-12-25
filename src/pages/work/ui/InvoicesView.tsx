@@ -10,18 +10,19 @@ import {
   unbilledOf,
   usePlanner,
 } from '@/entities/planner/index.ts';
-import { dayAndMonth, toDay, useNow } from '@/shared/lib/index.ts';
-import { color, Icon } from '@/shared/ui/index.ts';
+import { pathTo } from '@/shared/config/index.ts';
+import { dayAndMonth, useToday } from '@/shared/lib/index.ts';
+import { color, Icon, PageHead } from '@/shared/ui/index.ts';
 import { addInvoice } from '../model/addInvoice.ts';
 import WorkTabs from './WorkTabs.tsx';
 import './invoices.css';
 
 export default function InvoicesView() {
-  const today = toDay(useNow());
+  const today = useToday();
   const planner = usePlanner(today);
   const navigate = useNavigate();
   const create = (project: string | null) =>
-    void navigate(`/work/invoices/${addInvoice(today, project)}`);
+    void navigate(pathTo.invoice(addInvoice(today, project)));
 
   const waiting = moneyTotal(
     planner.invoices
@@ -37,20 +38,15 @@ export default function InvoicesView() {
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1>Invoices</h1>
-          <p className="muted">
-            {waiting ? `Awaiting payment: ${waiting}` : 'Everything is paid.'}
-          </p>
-        </div>
-        <div className="head-actions">
-          <WorkTabs />
-          <button type="button" className="btn" onClick={() => create(null)}>
-            Blank invoice
-          </button>
-        </div>
-      </div>
+      <PageHead
+        title="Invoices"
+        about={waiting ? `Awaiting payment: ${waiting}` : 'Everything is paid.'}
+      >
+        <WorkTabs />
+        <button type="button" className="btn" onClick={() => create(null)}>
+          Blank invoice
+        </button>
+      </PageHead>
       {ready.length > 0 && (
         <section className="invoice-ready" aria-label="Ready to bill">
           {ready.map((project) => {
@@ -87,7 +83,7 @@ export default function InvoicesView() {
             const overdue = isOverdue(invoice, today);
             return (
               <li key={invoice.id}>
-                <Link to={`/work/invoices/${invoice.id}`}>
+                <Link to={pathTo.invoice(invoice.id)}>
                   <span>
                     <b>{invoice.number || 'No number'}</b>
                     {[dayAndMonth(invoice.date), invoice.to.split('\n')[0]]

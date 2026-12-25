@@ -1,17 +1,14 @@
-import { useState, type SubmitEvent } from 'react';
 import {
-  changePlanner,
-  changeWithUndo,
   ColorPicker,
   removeGoal,
   saveGoal,
+  useEditor,
+  type Draft,
   type Goal,
 } from '@/entities/planner/index.ts';
-import { uid } from '@/shared/lib/index.ts';
 import { Dialog, FormActions } from '@/shared/ui/index.ts';
 
-// A goal without an id is not saved yet.
-export type GoalDraft = Omit<Goal, 'id'> & { id?: string };
+export type GoalDraft = Draft<Goal>;
 
 interface Props {
   draft: GoalDraft;
@@ -19,36 +16,24 @@ interface Props {
 }
 
 export default function GoalEditor({ draft, onClose }: Props) {
-  const [goal, setGoal] = useState(draft);
-  const patch = (change: Partial<GoalDraft>) => setGoal({ ...goal, ...change });
-  const title = goal.title.trim();
-
-  const submit = (event: SubmitEvent) => {
-    event.preventDefault();
-    if (!title) return;
-    const saved = {
-      ...goal,
-      title,
-      why: goal.why.trim(),
-      id: goal.id ?? uid(),
-    };
-    changePlanner((planner) => saveGoal(planner, saved));
-    onClose();
-  };
-  const { id } = draft;
-  const remove = id
-    ? () => {
-        changeWithUndo(
-          (planner) => removeGoal(planner, id),
-          `Goal “${draft.title}” deleted`,
-        );
-        onClose();
-      }
-    : undefined;
+  const editor = useEditor(draft, {
+    isReady: ({ title }) => title.trim() !== '',
+    save: (value, id) => (planner) =>
+      saveGoal(planner, {
+        ...value,
+        id,
+        title: value.title.trim(),
+        why: value.why.trim(),
+      }),
+    remove: (id) => (planner) => removeGoal(planner, id),
+    removed: `Goal “${draft.title}” deleted`,
+    onClose,
+  });
+  const { value: goal, patch } = editor;
 
   return (
     <Dialog title={goal.id ? 'Goal' : 'New goal'} onClose={onClose}>
-      <form onSubmit={submit}>
+      <form onSubmit={editor.submit}>
         <label>
           What I want
           <input
@@ -69,7 +54,7 @@ export default function GoalEditor({ draft, onClose }: Props) {
           value={goal.color}
           onChange={(color) => patch({ color })}
         />
-        <FormActions ready={title !== ''} onRemove={remove} />
+        <FormActions ready={editor.ready} onRemove={editor.remove} />
       </form>
     </Dialog>
   );

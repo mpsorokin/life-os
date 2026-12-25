@@ -10,6 +10,7 @@ import {
   type Planner,
   type Readiness,
 } from '@/entities/planner/index.ts';
+import { pathTo } from '@/shared/config/index.ts';
 import {
   addDays,
   counted,
@@ -26,12 +27,6 @@ interface Props {
   planner: Planner;
   today: string;
 }
-
-const PATHS = {
-  goal: (id: string) => `/goals?goal=${id}`,
-  project: (id: string) => `/work?project=${id}`,
-  tree: (id: string) => `/goals/roadmaps?tree=${id}`,
-};
 
 function headline({ title, date }: CountdownEvent, today: string): string {
   const left = daysBetween(today, date);
@@ -111,7 +106,7 @@ export default function Countdown({ planner, today }: Props) {
           {passed ? 'Move' : 'Change'}
         </button>
         {ready && (
-          <Link to={PATHS[ready.kind](ready.id)}>Open {ready.title}</Link>
+          <Link to={pathTo[ready.kind](ready.id)}>Open {ready.title}</Link>
         )}
         {passed && (
           <button

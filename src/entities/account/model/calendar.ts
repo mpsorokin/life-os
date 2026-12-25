@@ -1,5 +1,6 @@
 // How the planner shows days and hours. The defaults are what it did before
 // there were settings.
+import { PATHS } from '@/shared/config/index.ts';
 import {
   isBoolean,
   isTime,
@@ -116,4 +117,4 @@ export const shownDays = (
 ) => days.filter((day) => weekends || weekdayOf(day) < 6 || needed(day));
 
 export const viewPath = (view: PlannerView) =>
-  view === 'days' ? '/planner' : `/planner/${view}`;
+  view === 'days' ? PATHS.planner : PATHS[view];

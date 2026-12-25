@@ -10,7 +10,7 @@ import {
   type Project,
 } from '@/entities/planner/index.ts';
 import { toDay, useNow } from '@/shared/lib/index.ts';
-import { color, DragGhost, Icon } from '@/shared/ui/index.ts';
+import { color, DragGhost, Icon, PageHead } from '@/shared/ui/index.ts';
 import { cardColor } from '../model/cardColor.ts';
 import { useCardDrag, type DraggedCard } from '../model/useCardDrag.ts';
 import BoardLane from './BoardLane.tsx';
@@ -34,7 +34,7 @@ function lanesOf(planner: Planner, today: string): (Project | null)[] {
   ];
 }
 
-const hintFor = (planner: Planner, { spot }: DraggedCard) => {
+const hintFor = (planner: Planner, { place: spot }: DraggedCard) => {
   if (!spot) return 'not here';
   const column = columnsOf(planner, spot.lane).find(
     ({ id }) => id === spot.column,
@@ -83,34 +83,30 @@ export default function BoardView() {
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1>{project ? project.name : 'Board'}</h1>
-          <p className="muted" id="board-help">
-            Drag a card between columns. On the keyboard: arrows.
-          </p>
-        </div>
-        <div className="head-actions">
-          {project && editColumns(project)}
-          <WorkTabs />
-          {planner.projects.length > 0 && (
-            <select
-              className="work-select"
-              aria-label="Project"
-              value={project?.id ?? (byLanes ? LANES : ALL)}
-              onChange={(event) => show(event.target.value)}
-            >
-              <option value={ALL}>All tasks together</option>
-              <option value={LANES}>Lanes by project</option>
-              {planner.projects.map(({ id, name }) => (
-                <option key={id} value={id}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          )}
-        </div>
-      </div>
+      <PageHead
+        title={project ? project.name : 'Board'}
+        about="Drag a card between columns. On the keyboard: arrows."
+        aboutId="board-help"
+      >
+        {project && editColumns(project)}
+        <WorkTabs />
+        {planner.projects.length > 0 && (
+          <select
+            className="work-select"
+            aria-label="Project"
+            value={project?.id ?? (byLanes ? LANES : ALL)}
+            onChange={(event) => show(event.target.value)}
+          >
+            <option value={ALL}>All tasks together</option>
+            <option value={LANES}>Lanes by project</option>
+            {planner.projects.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </select>
+        )}
+      </PageHead>
       {byLanes ? (
         lanesOf(planner, today).map((lane) => {
           const name = lane?.name ?? 'No project';

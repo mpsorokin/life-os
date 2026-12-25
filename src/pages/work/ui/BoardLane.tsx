@@ -74,8 +74,8 @@ export default function BoardLane(props: Props) {
     >
       {columns.map(({ cards, ...column }, at) => {
         const spot =
-          dragged?.spot?.column === column.id && dragged.spot.lane === lane
-            ? dragged.spot
+          dragged?.place?.column === column.id && dragged.place.lane === lane
+            ? dragged.place
             : null;
         const done = column.stage === 'done';
         const shown = done && !allDone ? cards.slice(0, SHOWN_DONE) : cards;

@@ -6,8 +6,9 @@ import {
   type RefObject,
 } from 'react';
 import { hourLabel, minuteOf } from '@/shared/lib/index.ts';
-import type { HourScale, Span } from '../model/schedule.ts';
+import type { HourScale, Span } from '../model/tasks/schedule.ts';
 import { spotAt, type Spot } from './hourPlaces.ts';
+import './hourGrid.css';
 
 interface Props {
   label: string;
@@ -25,7 +26,7 @@ interface Props {
 }
 
 // The days of a week by the hour. The blocks lie in one layer over the columns, so a dragged
-// one glides between days instead of being drawn again. Styles: app/styles/hours.css
+// one glides between days instead of being drawn again.
 export function HourGrid(props: Props) {
   const { field, days, day, now, today, scale, openAt } = props;
   const scroller = useRef<HTMLDivElement>(null);

@@ -143,6 +143,8 @@ test('every card can be added and works', async ({ page, isMobile }) => {
   await button(page, '3 days').click();
   expect(await noSideScroll(page)).toBe(true);
   await save(page);
+  // The editor shows the same cards, and the focus moves once it has closed.
+  await expect(button(page, 'Customize Today')).toBeFocused();
   await expect(region(page, 'Coming up')).toContainText('next 3 days');
   expect(await noSideScroll(page)).toBe(true);
 

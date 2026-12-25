@@ -3,7 +3,7 @@
 import type { CSSProperties } from 'react';
 import type { DragPoint } from '@/shared/lib/index.ts';
 import { color } from '@/shared/ui/index.ts';
-import type { HourScale, Span } from '../model/schedule.ts';
+import type { HourScale, Span } from '../model/tasks/schedule.ts';
 
 export interface Spot {
   date: string;

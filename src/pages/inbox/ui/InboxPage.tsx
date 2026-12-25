@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   inboxTasks,
   somedayTasks,
@@ -9,35 +9,14 @@ import {
   type Place,
   type Task,
 } from '@/entities/planner/index.ts';
-import {
-  moveTask,
-  newTask,
-  scheduleTask,
-  TaskItem,
-} from '@/features/edit-task/index.ts';
-import { TimerButton } from '@/features/track-time/index.ts';
-import {
-  counted,
-  dayAndMonth,
-  mondayOf,
-  toDay,
-  useNow,
-} from '@/shared/lib/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
+import { moveTask, newTask } from '@/features/edit-task/index.ts';
+import { counted, toDay, useFocusNext, useNow } from '@/shared/lib/index.ts';
+import { Icon, PageHead } from '@/shared/ui/index.ts';
 import { PlannerTabs } from '@/widgets/section-tabs/index.ts';
+import InboxList from './InboxList.tsx';
+import InboxTools from './InboxTools.tsx';
 import MoveDialog from './MoveDialog.tsx';
 import './inbox.css';
-
-const ORDERS: [InboxOrder, string][] = [
-  ['due', 'The nearest deadline'],
-  ['age', 'The oldest first'],
-  ['project', 'Project'],
-];
-const FILTERS: [InboxFilter, string][] = [
-  ['noProject', 'No project'],
-  ['due', 'With a deadline'],
-  ['noLength', 'Not estimated'],
-];
 
 export default function InboxPage() {
   const now = useNow();
@@ -57,133 +36,36 @@ export default function InboxPage() {
 
   // A sorted task leaves the list: the focus goes to its neighbour.
   const page = useRef<HTMLDivElement>(null);
-  const focusNext = useRef<string | null>(null);
-  useEffect(() => {
-    if (!focusNext.current) return;
-    const target =
-      page.current?.querySelector<HTMLElement>(focusNext.current) ??
-      page.current?.querySelector<HTMLElement>('h1');
-    focusNext.current = null;
-    target?.focus();
-  });
-  const move = (list: Task[], task: Task, place: Place) => {
-    const at = list.indexOf(task);
-    const next = list[at + 1] ?? list[at - 1];
-    focusNext.current = next ? `[data-sort='${next.id}']` : 'h1';
+  const focusNext = useFocusNext(page);
+  const move = (task: Task, place: Place, next: Task | undefined) => {
+    focusNext(...(next ? [`[data-sort='${next.id}']`] : []), 'h1');
     moveTask(task, place);
   };
-
-  const row = (list: Task[], task: Task) => (
-    <TaskItem
-      key={task.id}
+  const listOf = (list: Task[]) => (
+    <InboxList
       planner={planner}
-      task={task}
+      tasks={list}
       now={now}
-      action={<TimerButton planner={planner} task={task} />}
-      below={
-        <>
-          <button
-            type="button"
-            data-sort={task.id}
-            aria-label={`Today: ${task.title}`}
-            onClick={() => move(list, task, { date: today, time: null })}
-          >
-            Today
-          </button>
-          <button
-            type="button"
-            aria-label={`This week: ${task.title}`}
-            onClick={() =>
-              move(list, task, {
-                date: null,
-                week: mondayOf(today),
-                time: null,
-              })
-            }
-          >
-            This week
-          </button>
-          <button
-            type="button"
-            aria-label={`Schedule: ${task.title}`}
-            onClick={() => scheduleTask(task, today)}
-          >
-            Schedule
-          </button>
-          <button
-            type="button"
-            aria-label={`${task.someday ? 'Back to the inbox' : 'Someday'}: ${task.title}`}
-            onClick={() =>
-              move(list, task, {
-                date: null,
-                time: null,
-                someday: !task.someday,
-              })
-            }
-          >
-            {task.someday ? 'To the inbox' : 'Someday'}
-          </button>
-          <span className="inbox-age">
-            {task.created
-              ? `Added ${dayAndMonth(task.created)}`
-              : 'Date unknown'}
-          </span>
-        </>
-      }
+      today={today}
+      onMove={move}
     />
   );
 
   return (
     <div ref={page}>
-      <div className="page-head">
-        <div>
-          <h1 tabIndex={-1}>Inbox</h1>
-          <p className="muted">
-            Tasks without a day or a week. Decide when to do each one, or put it
-            off.
-          </p>
-        </div>
-        <div className="head-actions">
-          <PlannerTabs planner={planner} />
-        </div>
-      </div>
-      <div className="inbox-tools">
-        <label>
-          Sort by
-          <select
-            value={order}
-            onChange={({ target: { value } }) =>
-              setOrder(ORDERS.find(([id]) => id === value)?.[0] ?? 'due')
-            }
-          >
-            {ORDERS.map(([id, name]) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <div className="chips" role="group" aria-label="Show only">
-          {FILTERS.map(([id, name]) => {
-            const on = filters.includes(id);
-            return (
-              <button
-                type="button"
-                key={id}
-                aria-pressed={on}
-                onClick={() =>
-                  setFilters(
-                    on ? filters.filter((f) => f !== id) : [...filters, id],
-                  )
-                }
-              >
-                {on && <Icon name="check" />}
-                {name}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      <PageHead
+        title="Inbox"
+        focusable
+        about="Tasks without a day or a week. Decide when to do each one, or put it off."
+      >
+        <PlannerTabs planner={planner} />
+      </PageHead>
+      <InboxTools
+        order={order}
+        filters={filters}
+        onOrder={setOrder}
+        onFilters={setFilters}
+      />
       <section className="card" aria-label="Inbox">
         <div className="card-top">
           <h2>To sort out</h2>
@@ -222,9 +104,7 @@ export default function InboxPage() {
             ))}
           </ul>
         ) : (
-          <ul className="inbox-list">
-            {tasks.map((task) => row(tasks, task))}
-          </ul>
+          listOf(tasks)
         )}
         {chosen ? (
           <div className="form-actions inbox-bar">
@@ -282,9 +162,7 @@ export default function InboxPage() {
           Put off on purpose and not counted in the inbox. Deadlines still
           remind of themselves.
         </p>
-        <ul className="inbox-list">
-          {someday.map((task) => row(someday, task))}
-        </ul>
+        {listOf(someday)}
       </section>
       {moving && (
         <MoveDialog
@@ -295,7 +173,7 @@ export default function InboxPage() {
           onMoved={() => {
             setMoving(false);
             setChosen(null);
-            focusNext.current = 'h1';
+            focusNext('h1');
           }}
         />
       )}

@@ -382,3 +382,36 @@ test('a copy with a damaged part replaces nothing', async ({ page }) => {
   expect(await history(page)).toHaveLength(1);
   expect(await rows(page, 'copies')).toEqual([]);
 });
+
+test('a database of the first version keeps its history', async ({ page }) => {
+  // A page of the same site without the app: the old database has to be there first.
+  await page.goto('/icon.svg');
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const request = indexedDB.open('life-os', 1);
+        request.onupgradeneeded = () => {
+          request.result.createObjectStore('history', { keyPath: 'id' }).add({
+            id: 'old',
+            at: 1,
+            day: '2026-12-01',
+            where: '',
+            events: [
+              { kind: 'removed', task: 'x', title: 'Old one', dir: 'life' },
+            ],
+          });
+          request.result.createObjectStore('copies');
+        };
+        request.onerror = () => reject(new Error('The database did not open'));
+        request.onsuccess = () => {
+          request.result.close();
+          resolve();
+        };
+      }),
+  );
+  await page.goto('/');
+  await page.getByLabel('Quick add a task').fill('Buy milk today');
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await history(page)).length).toBe(2);
+  expect((await history(page)).map(({ id }) => id)).toContain('old');
+});

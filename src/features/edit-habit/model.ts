@@ -1,7 +1,7 @@
-import { nextColor, type Habit } from '@/entities/planner/index.ts';
+import { nextColor, type Draft, type Habit } from '@/entities/planner/index.ts';
 import { memoryValue } from '@/shared/lib/index.ts';
 
-export type HabitDraft = Omit<Habit, 'id'> & { id?: string };
+export type HabitDraft = Draft<Habit>;
 
 export const editedHabit = memoryValue<HabitDraft | null>(null);
 

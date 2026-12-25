@@ -5,6 +5,7 @@ import {
   type Planner,
   type Task,
 } from '@/entities/planner/index.ts';
+import { PATHS } from '@/shared/config/index.ts';
 import { color, Icon } from '@/shared/ui/index.ts';
 
 interface Props {
@@ -43,7 +44,7 @@ export default function Unlocks({ planner, tasks }: Props) {
           </li>
         ))}
       </ul>
-      <Link className="add" to="/goals/roadmaps">
+      <Link className="add" to={PATHS.roadmaps}>
         <Icon name="network" />
         Pick a step in the roadmaps
       </Link>

@@ -5,6 +5,8 @@ export { DragGhost } from './DragGhost.tsx';
 export { FormActions } from './FormActions.tsx';
 export { Icon } from './Icon.tsx';
 export { SKILL_ICONS, type IconName } from './iconPaths.tsx';
+export { PageHead } from './PageHead.tsx';
+export { PeriodSwitch } from './PeriodSwitch.tsx';
 export { PrintButton } from './PrintButton.tsx';
 export { Segment } from './Segment.tsx';
 export { Swatches } from './Swatches.tsx';

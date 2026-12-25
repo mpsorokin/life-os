@@ -1,8 +1,7 @@
-import type { Countdown } from '@/entities/planner/index.ts';
+import type { Countdown, Draft } from '@/entities/planner/index.ts';
 import { addDays, memoryValue } from '@/shared/lib/index.ts';
 
-// A countdown without an id is not saved yet.
-export type CountdownDraft = Omit<Countdown, 'id'> & { id?: string };
+export type CountdownDraft = Draft<Countdown>;
 
 export const editedCountdown = memoryValue<CountdownDraft | null>(null);
 

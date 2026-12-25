@@ -1,14 +1,11 @@
-import { useState, type SubmitEvent } from 'react';
 import {
-  changePlanner,
-  changeWithUndo,
   DirectionPicker,
   removeTree,
   saveTree,
-  type Direction,
+  useEditor,
+  type Draft,
   type Tree,
 } from '@/entities/planner/index.ts';
-import { uid } from '@/shared/lib/index.ts';
 import { Dialog, FormActions } from '@/shared/ui/index.ts';
 
 interface Props {
@@ -18,44 +15,34 @@ interface Props {
 }
 
 export default function TreeEditor({ tree, onClose, onSaved }: Props) {
-  const [name, setName] = useState(tree?.name ?? '');
-  const [dir, setDir] = useState<Direction>(tree?.dir ?? 'life');
-
-  const submit = (event: SubmitEvent) => {
-    event.preventDefault();
-    if (!name.trim()) return;
-    const id = tree?.id ?? uid();
-    changePlanner((p) =>
-      saveTree(p, { id, name: name.trim(), dir, skills: tree?.skills ?? [] }),
-    );
-    onSaved(id);
-    onClose();
-  };
-
-  const remove = tree
-    ? () => {
-        changeWithUndo(
-          (p) => removeTree(p, tree.id),
-          `Roadmap “${tree.name}” deleted`,
-        );
-        onClose();
-      }
-    : undefined;
+  const editor = useEditor<Draft<Tree>>(
+    tree ?? { name: '', dir: 'life', skills: [] },
+    {
+      isReady: ({ name }) => name.trim() !== '',
+      save: (value, id) => (p) =>
+        saveTree(p, { ...value, id, name: value.name.trim() }),
+      remove: (id) => (p) => removeTree(p, id),
+      removed: `Roadmap “${tree?.name}” deleted`,
+      onSaved,
+      onClose,
+    },
+  );
+  const { value, patch } = editor;
 
   return (
     <Dialog title={tree ? 'Roadmap' : 'New roadmap'} onClose={onClose}>
-      <form onSubmit={submit}>
+      <form onSubmit={editor.submit}>
         <label>
           Name
           <input
             autoFocus
-            value={name}
+            value={value.name}
             placeholder="For example, English"
-            onChange={(event) => setName(event.target.value)}
+            onChange={(event) => patch({ name: event.target.value })}
           />
         </label>
-        <DirectionPicker value={dir} onChange={setDir} />
-        <FormActions ready={name.trim() !== ''} onRemove={remove} />
+        <DirectionPicker value={value.dir} onChange={(dir) => patch({ dir })} />
+        <FormActions ready={editor.ready} onRemove={editor.remove} />
       </form>
     </Dialog>
   );

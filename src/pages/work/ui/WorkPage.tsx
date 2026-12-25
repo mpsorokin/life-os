@@ -1,4 +1,5 @@
 import { Navigate, useParams } from 'react-router';
+import { PATHS } from '@/shared/config/index.ts';
 import BoardView from './BoardView.tsx';
 import InvoicePage from './InvoicePage.tsx';
 import InvoicesView from './InvoicesView.tsx';
@@ -13,5 +14,5 @@ export default function WorkPage() {
     return id ? <InvoicePage key={id} id={id} /> : <InvoicesView />;
   if (view === 'projects' && !id) return <ProjectsView />;
   if (view === 'time' && !id) return <TimeView />;
-  return <Navigate to="/work" replace />;
+  return <Navigate to={PATHS.work} replace />;
 }

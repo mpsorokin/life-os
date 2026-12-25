@@ -1,19 +1,16 @@
-import { useState, type SubmitEvent } from 'react';
 import {
-  changePlanner,
-  changeWithUndo,
   ColorPicker,
   removeProject,
   saveProject,
+  useEditor,
+  type Draft,
   type Project,
 } from '@/entities/planner/index.ts';
-import { uid } from '@/shared/lib/index.ts';
 import { Dialog, FormActions } from '@/shared/ui/index.ts';
 import CurrencySelect from './CurrencySelect.tsx';
 import DecimalInput from './DecimalInput.tsx';
 
-// A project without an id is not saved yet.
-export type ProjectDraft = Omit<Project, 'id'> & { id?: string };
+export type ProjectDraft = Draft<Project>;
 
 interface Props {
   draft: ProjectDraft;
@@ -21,38 +18,25 @@ interface Props {
 }
 
 export default function ProjectEditor({ draft, onClose }: Props) {
-  const [project, setProject] = useState(draft);
-  const patch = (change: Partial<ProjectDraft>) =>
-    setProject({ ...project, ...change });
-  const name = project.name.trim();
-
-  const submit = (event: SubmitEvent) => {
-    event.preventDefault();
-    if (!name) return;
-    const saved = {
-      ...project,
-      name,
-      client: project.client.trim(),
-      rate: project.rate || null,
-      id: project.id ?? uid(),
-    };
-    changePlanner((planner) => saveProject(planner, saved));
-    onClose();
-  };
-  const { id } = draft;
-  const remove = id
-    ? () => {
-        changeWithUndo(
-          (planner) => removeProject(planner, id),
-          `Project “${draft.name}” deleted, its tasks and time stay`,
-        );
-        onClose();
-      }
-    : undefined;
+  const editor = useEditor(draft, {
+    isReady: ({ name }) => name.trim() !== '',
+    save: (value, id) => (planner) =>
+      saveProject(planner, {
+        ...value,
+        id,
+        name: value.name.trim(),
+        client: value.client.trim(),
+        rate: value.rate || null,
+      }),
+    remove: (id) => (planner) => removeProject(planner, id),
+    removed: `Project “${draft.name}” deleted, its tasks and time stay`,
+    onClose,
+  });
+  const { value: project, patch } = editor;
 
   return (
     <Dialog title={project.id ? 'Project' : 'New project'} onClose={onClose}>
-      <form onSubmit={submit}>
+      <form onSubmit={editor.submit}>
         <label>
           Name
           <input
@@ -99,7 +83,7 @@ export default function ProjectEditor({ draft, onClose }: Props) {
             Archived
           </label>
         )}
-        <FormActions ready={name !== ''} onRemove={remove} />
+        <FormActions ready={editor.ready} onRemove={editor.remove} />
       </form>
     </Dialog>
   );

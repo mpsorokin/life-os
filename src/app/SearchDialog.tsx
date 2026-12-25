@@ -9,13 +9,8 @@ import {
   type Planner,
 } from '@/entities/planner/index.ts';
 import { editTask, newTask, whenLabel } from '@/features/edit-task/index.ts';
-import {
-  dayLink,
-  fullDate,
-  MONTH_NAMES,
-  toDay,
-  useNow,
-} from '@/shared/lib/index.ts';
+import { PATHS, pathTo } from '@/shared/config/index.ts';
+import { fullDate, MONTH_NAMES, useToday } from '@/shared/lib/index.ts';
 import { color, Dialog, Icon } from '@/shared/ui/index.ts';
 
 const GROUPS: { name: string; kinds: Found['kind'][] }[] = [
@@ -77,27 +72,27 @@ function pathOf(found: Found, today: string): string {
   switch (found.kind) {
     case 'task': {
       const { date, week } = found.task;
-      if (date) return dayLink(date, today);
-      return week ? `/planner?day=${week}` : '/planner/inbox';
+      if (date) return pathTo.day(date, today);
+      return week ? pathTo.week(week, today) : PATHS.inbox;
     }
     case 'project':
-      return `/work?project=${found.project.id}`;
+      return pathTo.project(found.project.id);
     case 'goal':
     case 'goal-step':
-      return `/goals?goal=${found.goal.id}`;
+      return pathTo.goal(found.goal.id);
     case 'skill':
     case 'skill-step':
-      return `/goals/roadmaps?skill=${found.skill.id}`;
+      return pathTo.skill(found.skill.id);
     case 'note':
-      return found.day === today ? '/?note' : `/?day=${found.day}&note`;
+      return pathTo.note(found.day, today);
     case 'exercise':
-      return `/lifestyle/gym?workout=${found.workout.id}`;
+      return pathTo.workout(found.workout.id);
   }
 }
 
 // The focus stays in the field, arrows choose a result, Enter opens it.
 export default function SearchDialog({ onClose }: { onClose: () => void }) {
-  const today = toDay(useNow());
+  const today = useToday();
   const planner = usePlanner(today);
   const navigate = useNavigate();
   const listId = useId();

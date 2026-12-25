@@ -15,15 +15,16 @@ import {
 } from '@/entities/planner/index.ts';
 import { profileStore } from '@/entities/account/index.ts';
 import { startTracking } from '@/features/track-time/index.ts';
-import { counted, toDay, useNow, useStoredValue } from '@/shared/lib/index.ts';
-import { color, Icon } from '@/shared/ui/index.ts';
+import { pathTo } from '@/shared/config/index.ts';
+import { counted, useStoredValue, useToday } from '@/shared/lib/index.ts';
+import { color, Icon, PageHead } from '@/shared/ui/index.ts';
 import { addInvoice } from '../model/addInvoice.ts';
 import ProjectEditor, { type ProjectDraft } from './ProjectEditor.tsx';
 import WorkTabs from './WorkTabs.tsx';
 import './projects.css';
 
 export default function ProjectsView() {
-  const today = toDay(useNow());
+  const today = useToday();
   const planner = usePlanner(today);
   const { currency } = useStoredValue(profileStore);
   const navigate = useNavigate();
@@ -47,36 +48,31 @@ export default function ProjectsView() {
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1>Projects</h1>
-          <p className="muted">
-            Tasks, time and invoices of one order or of your own idea.
-          </p>
-        </div>
-        <div className="head-actions">
-          <WorkTabs />
-          <button
-            type="button"
-            className="btn"
-            onClick={() =>
-              setEdited({
-                name: '',
-                client: '',
-                color: nextColor(planner.projects.length),
-                rate: null,
-                currency:
-                  currency ??
-                  planner.projects.at(-1)?.currency ??
-                  DEFAULT_CURRENCY,
-                archived: false,
-              })
-            }
-          >
-            New project
-          </button>
-        </div>
-      </div>
+      <PageHead
+        title="Projects"
+        about="Tasks, time and invoices of one order or of your own idea."
+      >
+        <WorkTabs />
+        <button
+          type="button"
+          className="btn"
+          onClick={() =>
+            setEdited({
+              name: '',
+              client: '',
+              color: nextColor(planner.projects.length),
+              rate: null,
+              currency:
+                currency ??
+                planner.projects.at(-1)?.currency ??
+                DEFAULT_CURRENCY,
+              archived: false,
+            })
+          }
+        >
+          New project
+        </button>
+      </PageHead>
       {projects.length === 0 && (
         <p className="card work-empty">
           <Icon name="briefcase" />
@@ -139,7 +135,7 @@ export default function ProjectsView() {
                 )}
               </dl>
               <div className="project-actions">
-                <Link className="btn soft" to={`/work?project=${project.id}`}>
+                <Link className="btn soft" to={pathTo.project(project.id)}>
                   Board
                 </Link>
                 {!project.archived && (
@@ -162,7 +158,7 @@ export default function ProjectsView() {
                     aria-label={`Create an invoice: ${project.name}`}
                     onClick={() =>
                       void navigate(
-                        `/work/invoices/${addInvoice(today, project.id)}`,
+                        pathTo.invoice(addInvoice(today, project.id)),
                       )
                     }
                   >

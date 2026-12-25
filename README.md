@@ -14,8 +14,6 @@ Data is stored only on the device, in this browser. Clearing the browser data de
 - **Goals**: goals for the year split into steps, and roadmaps: skills that open one after another.
 - **Lifestyle**: habits, the gym and weight.
 
-Addresses from before these sections (`/week`, `/year`, `/tree`, `/habits`, `/gym`) lead to the new ones.
-
 ## Today
 
 The date and the day summary are always on top. The ring shows how much of the day is done: a task counts as one, a habit done in part counts by its share. With two of three tasks done and one habit done by half that is 2.5 of 4, so 63%. Focus minutes stand apart. The gym has a card of its own, for the week of the chosen day.
@@ -110,7 +108,7 @@ Images for the install dialog and shortcuts live in `public/screenshots` and `pu
 
 ## Publishing
 
-A push to `main` runs the checks and publishes the site to GitHub Pages (`.github/workflows/ci.yml`). Tests do not run there, so run them locally. One-time repository setup: Settings, Pages, Source: GitHub Actions.
+A push to `main` runs the checks and the unit tests, then publishes the site to GitHub Pages (`.github/workflows/ci.yml`). The browser tests do not run there, so run them locally. One-time repository setup: Settings, Pages, Source: GitHub Actions.
 
 ## Layout
 

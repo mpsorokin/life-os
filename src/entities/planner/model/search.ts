@@ -1,8 +1,8 @@
 // Search over what is stored on the device: titles of tasks, projects, goals,
 // skills and steps, names of exercises and the text of notes.
-import { goalShare } from './goals.ts';
-import { nextOccurrences } from './repeats.ts';
-import { isLearned } from './skills.ts';
+import { goalShare } from './growth/goals.ts';
+import { nextOccurrences } from './tasks/repeats.ts';
+import { isLearned } from './growth/skills.ts';
 import type {
   Goal,
   GoalStep,

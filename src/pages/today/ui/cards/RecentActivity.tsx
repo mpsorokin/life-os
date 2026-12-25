@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import {
   findTask,
-  readHistory,
+  readLatest,
   type PlanChange,
+  type Planner,
 } from '@/entities/planner/index.ts';
 import { editTask } from '@/features/edit-task/index.ts';
 import { clockOf, dayAndMonth, timeLabel, toDay } from '@/shared/lib/index.ts';
@@ -10,6 +11,17 @@ import { recentActivity } from '../../model/cards.ts';
 import type { CardProps } from './props.ts';
 
 const SHOWN = 6;
+const CHUNK = 50;
+
+// Reads back until there is enough to show: some changes were undone or are
+// about what is gone. An undo is newer than what it takes back, so it is read first.
+async function latestFor(planner: Planner): Promise<PlanChange[]> {
+  for (let count = CHUNK; ; count *= 4) {
+    const changes = await readLatest(count);
+    const rows = recentActivity(planner, changes, SHOWN);
+    if (rows.length === SHOWN || changes.length < count) return changes;
+  }
+}
 
 export default function RecentActivity({ planner, today }: CardProps) {
   // undefined: not read yet, null: the browser does not keep it
@@ -17,8 +29,8 @@ export default function RecentActivity({ planner, today }: CardProps) {
   // Every change of the plan adds a record.
   useEffect(() => {
     let current = true;
-    readHistory().then(
-      (all) => current && setChanges(all),
+    latestFor(planner).then(
+      (latest) => current && setChanges(latest),
       () => current && setChanges(null),
     );
     return () => {

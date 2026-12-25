@@ -10,8 +10,8 @@ import {
 import { shownDays } from '@/entities/account/index.ts';
 import { newTask, TaskItem } from '@/features/edit-task/index.ts';
 import { TimerButton } from '@/features/track-time/index.ts';
+import { pathTo } from '@/shared/config/index.ts';
 import {
-  dayLink,
   fromDay,
   longDate,
   mondayOf,
@@ -97,7 +97,7 @@ export default function DaysView(props: ViewProps) {
             data-today={d === today || undefined}
             {...column(d)}
           >
-            <Link to={dayLink(d, today)} draggable={false}>
+            <Link to={pathTo.day(d, today)} draggable={false}>
               <b>{fromDay(d).getDate()}</b>
               {weekdayName(d)}
             </Link>

@@ -14,6 +14,7 @@ import {
   weightLabel,
 } from '@/entities/account/index.ts';
 import { newTask, whenLabel } from '@/features/edit-task/index.ts';
+import { PATHS, pathTo } from '@/shared/config/index.ts';
 import {
   addDays,
   counted,
@@ -29,9 +30,6 @@ import type { CardProps } from './props.ts';
 
 const weekName = (day: string, today: string) =>
   mondayOf(day) === mondayOf(today) ? 'This week' : weekLabel(day);
-
-const plannerOf = (day: string, today: string) =>
-  day === today ? '/planner' : `/planner?day=${day}`;
 
 function Bar(props: { name: string; share: number; children: ReactNode }) {
   return (
@@ -58,7 +56,7 @@ export function WeekProgress({ planner, day, today }: CardProps) {
       <Bar name="Habits" share={share(habits)}>
         {habits.total ? `${Math.round(share(habits) * 100)}%` : 'none planned'}
       </Bar>
-      <Link className="add" to={plannerOf(day, today)}>
+      <Link className="add" to={pathTo.week(day, today)}>
         <Icon name="calendar-days" />
         Open the week
       </Link>
@@ -79,7 +77,7 @@ export function Goals({ planner, day, today, card }: CardProps) {
             className="tinted"
             style={color(goal.color, goalShare(goal))}
           >
-            <Link to={`/goals?goal=${goal.id}`}>
+            <Link to={pathTo.goal(goal.id)}>
               <b>{goal.title}</b>
               <span>
                 {step ? `Next: ${step.text}` : 'No steps yet'}
@@ -133,7 +131,7 @@ export function GymWeek({ planner, day, today }: CardProps) {
           </li>
         ))}
       </ul>
-      <Link className="add" to="/lifestyle/gym">
+      <Link className="add" to={PATHS.gym}>
         <Icon name="dumbbell" />
         {started ? 'Continue the workout' : 'Open the gym'}
       </Link>
@@ -168,7 +166,7 @@ export function WeightTrend({ planner, today }: CardProps) {
           .filter(Boolean)
           .join(', ')}
       </p>
-      <Link className="add" to="/lifestyle/weight">
+      <Link className="add" to={PATHS.weight}>
         <Icon name="scale" />
         {planner.weights[today] === undefined
           ? 'Add a measurement'
@@ -211,7 +209,7 @@ export function YearCard({ today }: CardProps) {
       <Bar name="Passed" share={passed / total}>
         {Math.floor((passed / total) * 100)}%
       </Bar>
-      <Link className="add" to="/planner/year">
+      <Link className="add" to={PATHS.year}>
         <Icon name="calendar" />
         Open the year
       </Link>

@@ -20,6 +20,7 @@ import {
 } from '@/features/focus-timer/index.ts';
 import {
   formatsStore,
+  isSame,
   type DeviceValue,
   type Formats,
 } from '@/shared/lib/index.ts';
@@ -61,31 +62,23 @@ export const DEFAULT_APPEARANCE = {
   look: DEFAULT_LOOK,
 } satisfies Partial<Draft>;
 
-export const readDraft = (): Draft => ({
-  profile: profileStore.get(),
-  formats: formatsStore.get(),
-  theme: themeStore.get(),
-  accent: accentStore.get(),
-  look: lookStore.get(),
-  calendar: calendarStore.get(),
-  focus: focusSettings.get(),
-  today: todayStore.get(),
-});
+type SettingsStore = (typeof SETTINGS_STORES)[keyof Draft];
+
+// Every part of the settings, taken from its store in the same way
+export const draftFrom = (
+  read: (store: SettingsStore, key: string) => unknown,
+): Draft =>
+  Object.fromEntries(
+    Object.entries(SETTINGS_STORES).map(([key, store]) => [
+      key,
+      read(store, key),
+    ]),
+  ) as unknown as Draft;
+
+export const readDraft = () => draftFrom((store) => store.get());
 
 // The same as another tab has stored them
-export const writtenDraft = (): Draft => ({
-  profile: profileStore.written(),
-  formats: formatsStore.written(),
-  theme: themeStore.written(),
-  accent: accentStore.written(),
-  look: lookStore.written(),
-  calendar: calendarStore.written(),
-  focus: focusSettings.written(),
-  today: todayStore.written(),
-});
-
-export const isSame = (a: unknown, b: unknown) =>
-  JSON.stringify(a) === JSON.stringify(b);
+export const writtenDraft = () => draftFrom((store) => store.written());
 
 export const draftError = ({ calendar, focus }: Draft): string | null =>
   hoursError(calendar) ?? lengthsError(focus);

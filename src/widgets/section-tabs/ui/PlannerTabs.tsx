@@ -1,14 +1,15 @@
 import { NavLink, useLocation } from 'react-router';
 import { inboxTasks, type Planner } from '@/entities/planner/index.ts';
+import { PATHS } from '@/shared/config/index.ts';
 import { counted } from '@/shared/lib/index.ts';
 import { Icon } from '@/shared/ui/index.ts';
 import './plannerTabs.css';
 
 const SCALES = [
-  { to: '/planner', label: 'Days' },
-  { to: '/planner/hours', label: 'Hours' },
-  { to: '/planner/month', label: 'Month' },
-  { to: '/planner/year', label: 'Year' },
+  { to: PATHS.planner, label: 'Days' },
+  { to: PATHS.hours, label: 'Hours' },
+  { to: PATHS.month, label: 'Month' },
+  { to: PATHS.year, label: 'Year' },
 ];
 
 // The scales of the plan and the inbox. The selected day goes along with the link.
@@ -26,7 +27,7 @@ export function PlannerTabs({ planner }: { planner: Planner }) {
       </nav>
       <NavLink
         className="inbox-link"
-        to={{ pathname: '/planner/inbox', search }}
+        to={{ pathname: PATHS.inbox, search }}
         aria-label={
           waiting > 0 ? `Inbox, ${counted(waiting, 'open task')}` : 'Inbox'
         }

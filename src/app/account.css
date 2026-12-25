@@ -1,0 +1,71 @@
+/* The account menu hangs under the avatar */
+dialog:has(.account-menu) {
+  width: min(330px, calc(100vw - 24px));
+  margin: 84px max(40px, calc((100vw - 1440px) / 2 + 40px)) auto auto;
+}
+
+.account-menu {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.account-who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.account-who .avatar,
+.photo .avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  font-size: calc(20px * var(--text));
+}
+
+.account-who p {
+  min-width: 0;
+}
+
+.account-who :is(b, p span) {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.account-who p span {
+  color: var(--soft);
+  font-size: calc(14.5px * var(--text));
+}
+
+.account-menu .theme-button {
+  margin-bottom: 4px;
+}
+
+.account-link,
+.settings nav button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: calc(14px * var(--round));
+  color: inherit;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+}
+
+:is(.account-link, .settings nav button):hover {
+  background: var(--tint);
+}
+
+@media (max-width: 1000px) {
+  dialog:has(.account-menu) {
+    margin: 78px max(12px, env(safe-area-inset-right)) auto auto;
+  }
+}

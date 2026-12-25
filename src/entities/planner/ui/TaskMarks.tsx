@@ -1,7 +1,7 @@
 import { Icon } from '@/shared/ui/index.ts';
 import { isOverdueTask } from '../model/planner.ts';
-import { repeatOf } from '../model/repeats.ts';
-import { dueLabel } from '../model/schedule.ts';
+import { repeatOf } from '../model/tasks/repeats.ts';
+import { dueLabel } from '../model/tasks/schedule.ts';
 import type { Planner, Task } from '../model/types.ts';
 
 // An en space: it stays at the end of the line if what follows wraps.

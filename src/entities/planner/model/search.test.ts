@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
-import { examplePlanner } from './example.ts';
+import { examplePlanner } from './data/example.ts';
 import { saveTask, toggleTask } from './planner.ts';
-import { repeatTask } from './repeats.ts';
+import { repeatTask } from './tasks/repeats.ts';
 import { searchPlanner } from './search.ts';
 import type { Planner, Task } from './types.ts';
 

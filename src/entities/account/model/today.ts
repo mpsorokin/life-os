@@ -1,7 +1,7 @@
 // Which cards Today shows, in what order and how wide. A computer and a phone
 // have their own lists. Only the settings of the cards live here: hiding a card
 // touches none of the entries it shows.
-import { isBoolean, oneOf, storedValue } from '@/shared/lib/index.ts';
+import { isBoolean, isRecord, oneOf, storedValue } from '@/shared/lib/index.ts';
 
 export type CardSize = 'S' | 'M' | 'L'; // one column, two, the whole width
 export type Device = 'desktop' | 'phone';
@@ -160,9 +160,6 @@ export const DEFAULT_TODAY: TodayLayout = {
 };
 
 /* Reading */
-
-const isRecord = (raw: unknown): raw is Record<string, unknown> =>
-  typeof raw === 'object' && raw !== null;
 
 const isCardKey = (key: unknown): key is CardKey =>
   typeof key === 'string' && Object.hasOwn(CARDS, key);

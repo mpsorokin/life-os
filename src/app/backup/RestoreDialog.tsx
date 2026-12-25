@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { isSame, readDraft, SETTINGS_STORES } from '@/app/settings/draft.ts';
+import { readDraft, SETTINGS_STORES } from '@/app/settings/draft.ts';
 import {
   currentPlanner,
   lostLinks,
@@ -12,6 +12,7 @@ import {
   clockOf,
   counted,
   fullDate,
+  isSame,
   timeLabel,
   toDay,
 } from '@/shared/lib/index.ts';
@@ -20,6 +21,7 @@ import { isRunning, withTimersStopped, type Backup } from './backup.ts';
 import { momentLabel } from './momentLabel.ts';
 import { restoreBackup } from './restore.ts';
 import { useExport } from './useExport.ts';
+import './backup.css';
 
 const PART_NAMES: Record<keyof typeof SETTINGS_STORES, string> = {
   profile: 'the profile',

@@ -1,13 +1,14 @@
 import type { UIMatch } from 'react-router';
+import { PATHS } from '@/shared/config/index.ts';
 import type { IconName } from '@/shared/ui/index.ts';
 
 // The menu: at the top on wide screens, at the bottom on phones.
 export const SECTIONS = {
-  today: { to: '/', icon: 'sun', label: 'Today' },
-  planner: { to: '/planner', icon: 'calendar-days', label: 'Planner' },
-  work: { to: '/work', icon: 'briefcase', label: 'Work' },
-  goals: { to: '/goals', icon: 'target', label: 'Goals' },
-  lifestyle: { to: '/lifestyle/habits', icon: 'heart', label: 'Lifestyle' },
+  today: { to: PATHS.today, icon: 'sun', label: 'Today' },
+  planner: { to: PATHS.planner, icon: 'calendar-days', label: 'Planner' },
+  work: { to: PATHS.work, icon: 'briefcase', label: 'Work' },
+  goals: { to: PATHS.goals, icon: 'target', label: 'Goals' },
+  lifestyle: { to: PATHS.habits, icon: 'heart', label: 'Lifestyle' },
 } satisfies Record<string, { to: string; icon: IconName; label: string }>;
 
 export type Section = keyof typeof SECTIONS;
