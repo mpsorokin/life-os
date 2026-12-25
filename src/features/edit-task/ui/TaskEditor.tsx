@@ -26,7 +26,7 @@ import {
   weekLabel,
 } from '@/shared/lib/index.ts';
 import { Dialog, FormActions, Segment } from '@/shared/ui/index.ts';
-import { editedTask, type TaskDraft } from '../model.ts';
+import { editedTask, newTaskLength, type TaskDraft } from '../model.ts';
 import RepeatFields from './RepeatFields.tsx';
 
 const close = () => editedTask.set(null);
@@ -36,7 +36,8 @@ const LENGTHS = [15, 30, 45, 60, 75, 90, 120, 180, 240];
 const KINDS = [
   ['day', 'Day'],
   ['week', 'Week'],
-  ['none', 'No date'],
+  ['inbox', 'Inbox'],
+  ['someday', 'Someday'],
 ] as const;
 type Kind = (typeof KINDS)[number][0];
 
@@ -53,7 +54,13 @@ function TaskForm({ draft, extra }: Props & { draft: TaskDraft }) {
   const [task, setTask] = useState(draft);
   // Kept apart from the date: the field is empty while a date is being typed.
   const [kind, setKind] = useState<Kind>(
-    draft.date ? 'day' : draft.week ? 'week' : 'none',
+    draft.date
+      ? 'day'
+      : draft.week
+        ? 'week'
+        : draft.someday
+          ? 'someday'
+          : 'inbox',
   );
   const patch = (change: Partial<TaskDraft>) => setTask({ ...task, ...change });
   const title = task.title.trim();
@@ -71,11 +78,12 @@ function TaskForm({ draft, extra }: Props & { draft: TaskDraft }) {
     (project) =>
       activeProjects(planner).includes(project) || project.id === task.project,
   );
-  const minutes = minutesOf(task);
+  const { minutes } = task;
   // A length set by dragging may not be in the list.
-  const lengths = LENGTHS.includes(minutes)
-    ? LENGTHS
-    : [...LENGTHS, minutes].sort((a, b) => a - b);
+  const lengths =
+    !minutes || LENGTHS.includes(minutes)
+      ? LENGTHS
+      : [...LENGTHS, minutes].sort((a, b) => a - b);
 
   const weeks = [0, 7, 14, 21, 28].map((n) => addDays(mondayOf(today), n));
   if (!weeks.includes(week)) weeks.push(week);
@@ -120,7 +128,9 @@ function TaskForm({ draft, extra }: Props & { draft: TaskDraft }) {
       id: task.id ?? uid(),
       date,
       week: kind === 'week' ? week : undefined,
+      someday: kind === 'someday' ? true : undefined,
       time: date && task.time,
+      created: task.id ? task.created : today,
       main: Boolean(date && task.main),
     };
     const repeatId = uid();
@@ -187,46 +197,50 @@ function TaskForm({ draft, extra }: Props & { draft: TaskDraft }) {
         </label>
       )}
       {kind === 'day' && (
-        <>
-          <div className="form-pair">
-            <label>
-              Day
-              <input
-                type="date"
-                value={task.date ?? ''}
-                onChange={(event) => changeDate(event.target.value || null)}
-              />
-            </label>
-            <label>
-              Time
-              <input
-                type="time"
-                disabled={!task.date}
-                value={task.time ?? ''}
-                onChange={(event) =>
-                  patch({ time: event.target.value || null })
-                }
-              />
-            </label>
-          </div>
+        <div className="form-pair">
           <label>
-            How long it takes
-            <select
-              disabled={!task.time}
-              value={minutes}
-              onChange={(event) =>
-                patch({ minutes: Number(event.target.value) })
-              }
-            >
-              {lengths.map((length) => (
-                <option key={length} value={length}>
-                  {lengthLabel(length)}
-                </option>
-              ))}
-            </select>
+            Day
+            <input
+              type="date"
+              value={task.date ?? ''}
+              onChange={(event) => changeDate(event.target.value || null)}
+            />
           </label>
-        </>
+          <label>
+            Time
+            <input
+              type="time"
+              disabled={!task.date}
+              value={task.time ?? ''}
+              onChange={(event) => {
+                const time = event.target.value || null;
+                patch({
+                  time,
+                  ...(!task.time && !minutes && newTaskLength(time)),
+                });
+              }}
+            />
+          </label>
+        </div>
       )}
+      <label>
+        How long it takes
+        <select
+          value={minutes ?? ''}
+          onChange={({ target: { value } }) =>
+            patch({ minutes: value ? Number(value) : undefined })
+          }
+        >
+          <option value="">
+            {`Not estimated, ${lengthLabel(minutesOf({}))} in the plan`}
+          </option>
+          {lengths.map((length) => (
+            <option key={length} value={length}>
+              {lengthLabel(length)}
+            </option>
+          ))}
+        </select>
+      </label>
       {start && !single && (
         <RepeatFields
           rule={rule}

@@ -119,8 +119,11 @@ test('the timer runs on from Work to Planner', async ({ page }) => {
 test('search: the keyboard opens a task on its day', async ({ page }) => {
   await page.goto('/lifestyle/gym');
   await expect(heading(page, 'Gym')).toBeVisible();
-  await page.keyboard.press('Control+Shift+F');
-  await expect(search(page)).toBeFocused();
+  // The heading is there a moment before the page listens to the keyboard.
+  await expect(async () => {
+    await page.keyboard.press('Control+Shift+F');
+    await expect(search(page)).toBeFocused({ timeout: 500 });
+  }).toPass();
   await search(page).fill('recruiter');
   const option = page.getByRole('option', { name: /^Call with a recruiter/ });
   await expect(option).toHaveAttribute('aria-selected', 'true');

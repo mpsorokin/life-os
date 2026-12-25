@@ -46,7 +46,7 @@ const LIST = {
   },
   countdown: {
     name: 'Countdown',
-    about: 'Days until the interview',
+    about: 'Days until an event and how ready you are',
     sizes: ['S', 'M'],
   },
   next: {
@@ -73,6 +73,16 @@ const LIST = {
     name: 'Inbox',
     about: 'Tasks without a day or a week',
     sizes: ['S', 'M'],
+  },
+  priorities: {
+    name: 'Top three',
+    about: 'Up to three results that matter most this week',
+    sizes: ['S', 'M'],
+  },
+  notes: {
+    name: 'Quick notes',
+    about: 'A short note of the day, a part of it can become a task',
+    sizes: ['S', 'M', 'L'],
   },
   week: {
     name: 'Weekly progress',

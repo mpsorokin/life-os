@@ -4,22 +4,22 @@ import {
   type TodayCard,
 } from '@/entities/account/index.ts';
 import type { Planner } from '@/entities/planner/index.ts';
-import { isDay } from '@/shared/lib/index.ts';
-import { Segment } from '@/shared/ui/index.ts';
+import { fullDate } from '@/shared/lib/index.ts';
+import { Icon, Segment } from '@/shared/ui/index.ts';
 import { openGoals } from '../model/cards.ts';
+import { editCountdown, newCountdown } from '../model/editedCountdown.ts';
 
 const PERIOD_NAMES = PERIODS.map((days) => [days, `${days} days`] as const);
 
 interface Props {
   card: TodayCard;
-  planner: Planner; // with the date from the draft
+  planner: Planner;
   today: string;
   onChange: (change: Partial<TodayCard>) => void;
-  onDate: (interview: string | null) => void;
 }
 
 export default function CardSettings(props: Props) {
-  const { card, planner, today, onChange, onDate } = props;
+  const { card, planner, today, onChange } = props;
   if (card.key === 'dayline')
     return (
       <label className="form-check">
@@ -33,17 +33,40 @@ export default function CardSettings(props: Props) {
     );
   if (card.key === 'countdown')
     return (
-      <label>
-        Interview date, empty hides the card
-        <input
-          type="date"
-          min={today}
-          value={planner.interview ?? ''}
-          onChange={({ target: { value } }) =>
-            onDate(isDay(value) ? value : null)
-          }
-        />
-      </label>
+      <div>
+        <p className="muted">
+          Today shows the pinned event, or else the nearest one. Changes to
+          events are stored at once, without Save.
+        </p>
+        <ul className="event-list">
+          {[...planner.countdowns]
+            .sort((a, b) => a.date.localeCompare(b.date))
+            .map((countdown) => (
+              <li key={countdown.id}>
+                <button type="button" onClick={() => editCountdown(countdown)}>
+                  <b>{countdown.title}</b>
+                  <span>
+                    {[
+                      fullDate(countdown.date),
+                      countdown.pinned && 'pinned',
+                      countdown.done && 'completed',
+                    ]
+                      .filter(Boolean)
+                      .join(', ')}
+                  </span>
+                </button>
+              </li>
+            ))}
+        </ul>
+        <button
+          type="button"
+          className="add"
+          onClick={() => newCountdown(today)}
+        >
+          <Icon name="plus" />
+          Add an event
+        </button>
+      </div>
     );
   if (card.key === 'goals') {
     const open = openGoals(planner, today);

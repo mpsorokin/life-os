@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router';
 import { todayStore, type CardKey } from '@/entities/account/index.ts';
 import {
   changePlanner,
+  shownCountdown,
   toggleTask,
   usePlanner,
 } from '@/entities/planner/index.ts';
@@ -13,6 +14,7 @@ import { Icon } from '@/shared/ui/index.ts';
 import { fitRows } from '../model/fitRows.ts';
 import { useDevice } from '../model/useDevice.ts';
 import Card from './cards/Card.tsx';
+import CountdownEditor from './CountdownEditor.tsx';
 import Customize from './Customize.tsx';
 import DayHero from './DayHero.tsx';
 import DaySummary from './DaySummary.tsx';
@@ -53,13 +55,13 @@ export default function TodayPage() {
           start={device}
           onClose={() => setEditing(false)}
         />
+        <CountdownEditor />
       </>
     );
 
-  // An empty countdown waits for its date in the editor.
+  // A countdown without events waits for one in the editor.
   const isShown = (key: CardKey) =>
-    key !== 'countdown' ||
-    (planner.interview !== null && planner.interview >= today);
+    key !== 'countdown' || shownCountdown(planner) !== null;
 
   return (
     <>
@@ -99,6 +101,7 @@ export default function TodayPage() {
         Customize Today
       </button>
       <InstallCard />
+      <CountdownEditor />
     </>
   );
 }

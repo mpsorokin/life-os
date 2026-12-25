@@ -8,24 +8,44 @@ import {
   ruleLabel,
   saveTask,
 } from '@/entities/planner/index.ts';
-import { newTaskLength, whenLabel } from '@/features/edit-task/index.ts';
-import { timeLabel, toDay, uid, useNow } from '@/shared/lib/index.ts';
+import {
+  newTaskLength,
+  quickDraft,
+  whenLabel,
+} from '@/features/edit-task/index.ts';
+import {
+  timeLabel,
+  toDay,
+  uid,
+  useNow,
+  useStoredValue,
+} from '@/shared/lib/index.ts';
 import { color, Icon } from '@/shared/ui/index.ts';
 
-// Quick task entry from any page. Ctrl+K or ⌘K focuses it.
+// Quick task entry from any page. Ctrl+K or ⌘K focuses it, Esc clears it.
 export default function QuickAdd() {
-  const [text, setText] = useState('');
+  const draft = useStoredValue(quickDraft);
+  const [text, setText] = useState(draft?.text ?? '');
+  const [taken, setTaken] = useState(draft);
+  if (draft !== taken) {
+    setTaken(draft);
+    if (draft) setText(draft.text);
+  }
   const input = useRef<HTMLInputElement>(null);
   const today = toDay(useNow());
   const { rule, ...parsed } = parseQuick(text, today);
   const details = [
     whenLabel({ ...parsed, time: null }),
     parsed.time && timeLabel(parsed.time),
-    parsed.due && dueLabel(parsed.due),
     rule && ruleLabel(rule),
   ]
     .filter(Boolean)
     .join(', ');
+
+  // A text from elsewhere is checked here before it is added.
+  useEffect(() => {
+    if (draft) input.current?.focus();
+  }, [draft]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -37,19 +57,31 @@ export default function QuickAdd() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  const cancel = () => {
+    setText('');
+    quickDraft.set(null);
+    draft?.onCancel?.();
+  };
   const submit = (event: SubmitEvent) => {
     event.preventDefault();
     if (!parsed.title) return;
-    const task = { ...parsed, ...newTaskLength(), id: uid(), done: false };
+    const task = {
+      ...parsed,
+      ...newTaskLength(parsed.time),
+      id: uid(),
+      done: false,
+      created: today,
+    };
     const id = uid();
     changePlanner(
       (planner) =>
         rule
           ? repeatTask(planner, task, rule, null, id)
           : saveTask(planner, task),
-      `Added: ${parsed.title}, ${details}`,
+      `Added: ${parsed.title}, ${[details, parsed.due && dueLabel(parsed.due)].filter(Boolean).join(', ')}`,
     );
     setText('');
+    quickDraft.set(null);
   };
 
   return (
@@ -62,6 +94,10 @@ export default function QuickAdd() {
         enterKeyHint="done"
         value={text}
         onChange={(event) => setText(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && !event.nativeEvent.isComposing)
+            cancel();
+        }}
       />
       {parsed.title && (
         <div
@@ -70,6 +106,12 @@ export default function QuickAdd() {
         >
           <b>{parsed.title}</b>
           <span>Goes to: {details}</span>
+          {parsed.due && (
+            <span>
+              <Icon name="flag" />
+              Deadline {dueLabel(parsed.due)}
+            </span>
+          )}
           <span>
             <i className="dot" />
             {DIRECTIONS[parsed.dir].name}

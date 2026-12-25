@@ -38,11 +38,11 @@ export default function MonthCard(props: Props) {
         ))}
         {days.map((day, i) => {
           const share = day <= today ? shareOf(planner, day, only) : null;
-          const interview = day === planner.interview;
+          const events = planner.countdowns.filter((c) => c.date === day);
           const label = [
             dayAndMonth(day),
             share !== null && `${Math.round(share * 100)}% done`,
-            interview && 'interview',
+            ...events.map((event) => event.title),
           ];
           return (
             <Link
@@ -50,7 +50,7 @@ export default function MonthCard(props: Props) {
               to={dayLink(day, today)}
               aria-label={label.filter(Boolean).join(', ')}
               data-today={day === today || undefined}
-              data-interview={interview || undefined}
+              data-event={events.length > 0 || undefined}
               data-dark={(share ?? 0) > 0.8 || undefined}
               data-workout={
                 planner.workouts.some((w) => w.done && w.date === day) ||

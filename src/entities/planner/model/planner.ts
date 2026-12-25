@@ -75,9 +75,16 @@ export const lateWeekTasks = (planner: Planner, today: string) =>
       !task.done && !task.date && task.week && task.week < mondayOf(today),
   );
 
-// Neither a day nor a week
+const isUnplanned = (task: Task) => !task.done && !task.date && !task.week;
+
+// Open tasks without a day or a week. The only answer to what is in the inbox:
+// a project or a deadline does not take a task out of it.
 export const inboxTasks = (planner: Planner) =>
-  planner.tasks.filter((task) => !task.date && !task.week);
+  planner.tasks.filter((task) => isUnplanned(task) && !task.someday);
+
+// Put off without a date
+export const somedayTasks = (planner: Planner) =>
+  planner.tasks.filter((task) => isUnplanned(task) && task.someday);
 
 const byDeadline = (a: Task, b: Task) =>
   (a.due?.date ?? '').localeCompare(b.due?.date ?? '') ||
@@ -135,7 +142,16 @@ export const saveTask = (planner: Planner, task: Task): Planner => ({
 
 export const removeTask = (planner: Planner, id: string): Planner =>
   skipOccurrence(
-    { ...planner, tasks: planner.tasks.filter((task) => task.id !== id) },
+    {
+      ...planner,
+      tasks: planner.tasks.filter((task) => task.id !== id),
+      priorities: Object.fromEntries(
+        Object.entries(planner.priorities).map(([monday, ids]) => [
+          monday,
+          ids.filter((other) => other !== id),
+        ]),
+      ),
+    },
     id,
   );
 

@@ -243,6 +243,12 @@ export function repeatTask(
     time: ended.time.map((entry) =>
       entry.task === task.id ? { ...entry, task: first.id } : entry,
     ),
+    priorities: Object.fromEntries(
+      Object.entries(ended.priorities).map(([monday, ids]) => [
+        monday,
+        ids.map((other) => (other === task.id ? first.id : other)),
+      ]),
+    ),
   };
 }
 

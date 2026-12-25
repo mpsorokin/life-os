@@ -16,6 +16,7 @@ export function summaryOf(planner: Planner): Summary {
     ...planner.invoices.map(({ date }) => date),
     ...Object.keys(planner.marks),
     ...Object.keys(planner.weights),
+    ...Object.keys(planner.notes),
   ].sort();
   return {
     counts: [
@@ -31,6 +32,8 @@ export function summaryOf(planner: Planner): Summary {
       ['Projects', planner.projects.length],
       ['Time entries', planner.time.length],
       ['Invoices', planner.invoices.length],
+      ['Countdowns', planner.countdowns.length],
+      ['Notes', Object.keys(planner.notes).length],
     ],
     from: days[0] ?? null,
     to: days.at(-1) ?? null,

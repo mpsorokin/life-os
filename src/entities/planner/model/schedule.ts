@@ -20,10 +20,11 @@ export interface Span {
 }
 
 // Where a task goes: no time means the whole day, no date means the week
-// if there is one, or else the inbox.
+// if there is one, or else the inbox or someday.
 export interface Place {
   date: string | null;
   week?: string;
+  someday?: boolean;
   time: string | null;
   minutes?: number;
 }
@@ -108,6 +109,7 @@ export function placeTask(planner: Planner, id: string, place: Place): Planner {
     ...task,
     date,
     week: date ? undefined : place.week,
+    someday: date || place.week ? undefined : place.someday,
     time: date ? place.time : null,
     ...(minutes === undefined ? {} : { minutes }),
     ...(date ? {} : { main: false }),

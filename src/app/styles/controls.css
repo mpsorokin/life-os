@@ -141,6 +141,37 @@ input[type='date'] {
   margin-right: -10px;
 }
 
+/* Buttons and remarks under the title */
+.task:has(.task-below) {
+  flex-wrap: wrap;
+}
+
+.task-below {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: -6px 0 10px;
+  padding-left: 41px;
+  color: var(--soft);
+  font-size: calc(14.5px * var(--text));
+}
+
+.task-below button {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 99px;
+  background: var(--tint);
+  color: var(--ink);
+  font-size: calc(14.5px * var(--text));
+  font-weight: 500;
+}
+
+.task-below button:hover {
+  background: var(--c-fill);
+}
+
 .task[data-done] b {
   color: var(--soft);
   font-weight: 450;

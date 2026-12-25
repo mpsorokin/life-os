@@ -80,19 +80,21 @@ export async function readHistory(): Promise<PlanChange[]> {
 
 /* Changes of the plan */
 
+// What was done and the skills it opened
+function messageOf(before: Planner, after: Planner, done: string): string {
+  const opened = openedBetween(before, after);
+  return [done, opened.length > 0 && `Ready to start: ${opened.join(', ')}`]
+    .filter(Boolean)
+    .join('. ');
+}
+
 // Changes the planner and announces opened skills. `done` is an extra message.
 export function changePlanner(change: Change, done = ''): void {
   const before = currentPlanner();
   const after = change(before);
   save(after);
   record(before, after);
-  const opened = openedBetween(before, after);
-  const text = [
-    done,
-    opened.length > 0 && `Ready to start: ${opened.join(', ')}`,
-  ]
-    .filter(Boolean)
-    .join('. ');
+  const text = messageOf(before, after, done);
   if (text) showToast(text);
 }
 
@@ -109,7 +111,7 @@ export function changeWithUndo(change: Change, done: string): void {
     stop();
     hideToast();
   });
-  showToast(done, () => {
+  showToast(messageOf(before, after, done), () => {
     save(stored);
     if (id) record(after, before, id);
   });

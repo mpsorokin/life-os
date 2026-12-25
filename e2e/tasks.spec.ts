@@ -26,7 +26,7 @@ test('a task for the week and a task with a deadline', async ({ page }) => {
 
   await button(page, 'Add a task').click();
   await page.getByLabel('What to do').fill('Hand in the report');
-  await button(page, 'No date').click();
+  await button(page, 'Inbox').click();
   await page.getByLabel('Deadline, if any').fill('2026-12-24');
   await page.getByLabel('By what time').fill('14:00');
   await page.keyboard.press('Enter');
@@ -60,7 +60,11 @@ test('a task of the week moves to a day and back', async ({
   const title = 'Prepare interview questions';
   const friday = region(page, 'Friday, 25 December');
   const week = region(page, 'For the week');
-  const row = page.getByRole('listitem').filter({ hasText: title });
+  // The same task is in the top three as well.
+  const row = page
+    .locator('.week-day')
+    .getByRole('listitem')
+    .filter({ hasText: title });
   await row.dragTo(friday);
   await expect(friday.getByText(title)).toBeVisible();
   await expect(week.getByText(title)).toHaveCount(0);

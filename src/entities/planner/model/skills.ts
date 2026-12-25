@@ -175,10 +175,3 @@ export function unlocksBy(planner: Planner, tasks: Task[]): Unlock[] {
       })),
   );
 }
-
-export const startedSkills = (planner: Planner): string[] =>
-  planner.trees
-    .filter((tree) => tree.dir !== 'gym')
-    .flatMap((tree) => tree.skills)
-    .filter((s) => s.steps.some((x) => x.done) && !isLearned(s))
-    .map((s) => s.name);

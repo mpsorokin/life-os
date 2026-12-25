@@ -4,6 +4,7 @@ import {
   deadlinesUntil,
   inboxTasks,
   lengthLabel,
+  sortInbox,
   tasksOn,
 } from '@/entities/planner/index.ts';
 import { editTask } from '@/features/edit-task/index.ts';
@@ -72,12 +73,28 @@ export function ComingUp({ planner, today, now, card }: CardProps) {
           <h3>
             <Link to={dayLink(day, today)}>{shortDate(day)}</Link>
           </h3>
-          <TaskList planner={planner} tasks={tasks} now={now} />
+          <TaskList
+            planner={planner}
+            tasks={tasks.filter((task) => task.time)}
+            now={now}
+          />
+          {tasks.some((task) => !task.time) && (
+            <section aria-label={`Any time, ${shortDate(day)}`}>
+              <h4>Any time</h4>
+              <TaskList
+                planner={planner}
+                tasks={tasks.filter((task) => !task.time)}
+                now={now}
+              />
+            </section>
+          )}
         </section>
       ))}
       <Link className="add" to="/planner">
         <Icon name="calendar-days" />
-        Open the planner
+        {coming.length > 0
+          ? 'Open the planner'
+          : 'Plan something in the calendar'}
       </Link>
     </section>
   );
@@ -123,7 +140,7 @@ export function Tomorrow({ planner, today, now }: CardProps) {
 }
 
 export function Inbox({ planner, now }: CardProps) {
-  const tasks = inboxTasks(planner).filter((task) => !task.done);
+  const tasks = sortInbox(planner, inboxTasks(planner), 'due');
   return (
     <section className="card" aria-label="Inbox">
       <div className="card-top">

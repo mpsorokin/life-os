@@ -10,6 +10,9 @@ The main difference from the planners it was modelled on: the parts are connecte
 |---|---|
 | Quick entry, "gym tue 19:00" | Write down a task in a couple of seconds, without a form |
 | "If only one thing" | The one main task of the day in plain sight |
+| Top three of the week | A few results to aim at, taken from the same tasks and steps |
+| Countdowns with a pace | Shows how much to do a day to be ready in time |
+| A note for each day | A thought is kept and becomes a task when needed |
 | The day line with dragging | Shows what is next, where there is free time and what overlaps |
 | Planner: days, hours, month, year and the inbox | Planning in one section, tasks can be dragged |
 | A profile and settings: palettes, formats, hours, focus | The planner fits the day and the eyes of its user |

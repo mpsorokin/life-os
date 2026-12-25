@@ -10,7 +10,6 @@ import {
   inboxTasks,
   laneOut,
   lengthLabel,
-  minutesOf,
   overlapsOf,
   placeTask,
   slotAt,
@@ -26,7 +25,12 @@ import {
   type Task,
 } from '@/entities/planner/index.ts';
 import { offHours, shownDays } from '@/entities/account/index.ts';
-import { editTask, moveTask, newTask } from '@/features/edit-task/index.ts';
+import {
+  editTask,
+  lengthOnGrid,
+  moveTask,
+  newTask,
+} from '@/features/edit-task/index.ts';
 import {
   addDays,
   dayAndMonth,
@@ -98,7 +102,7 @@ export default function HoursView(props: ViewProps) {
 
   const grab = (event: PointerEvent, task: Task) => {
     const span = task.date ? spanOf(task) : null;
-    const minutes = span ? span.end - span.start : minutesOf(task);
+    const minutes = span ? span.end - span.start : lengthOnGrid(task);
     const held = spotUnder({ x: event.clientX, y: event.clientY });
     const offset = span && held ? held.minute - span.start : SNAP;
     drag(event, task, (point): Place | null => {
@@ -286,7 +290,7 @@ export default function HoursView(props: ViewProps) {
           <Icon name="inbox" />
           Inbox
         </h2>
-        {chips(inboxTasks(planner).filter((task) => !task.done))}
+        {chips(inboxTasks(planner))}
       </section>
       <p className="muted week-tip">
         Drag tasks between days and hours, the bottom edge changes the length.

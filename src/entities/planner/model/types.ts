@@ -23,7 +23,9 @@ export interface Task {
   doing?: boolean; // in progress on the board
   column?: string; // the board column of its project
   week?: string; // Monday of the week to do it in, only without a date
+  someday?: boolean; // put off, only without a date and a week
   due?: Deadline;
+  created?: string; // the day it was written down, older tasks do not know it
 }
 
 export interface RepeatRule {
@@ -167,10 +169,24 @@ export interface Invoice {
   paid: boolean;
 }
 
+// An event to count the days to
+export interface Countdown {
+  id: string;
+  title: string;
+  date: string;
+  time: string | null; // HH:MM
+  link?: { kind: 'goal' | 'project' | 'tree'; id: string }; // what to be ready with
+  days: number[]; // weekdays to prepare on, 1 = Monday
+  pinned?: boolean; // the one Today shows, or else the nearest
+  done?: boolean;
+}
+
 export interface Planner {
   example: boolean; // made-up data, see example.ts
   workoutGoal: number; // workouts per week
-  interview: string | null;
+  countdowns: Countdown[];
+  priorities: Record<string, string[]>; // Monday → ids of up to three tasks
+  notes: Record<string, string>; // day → a short note
   tasks: Task[];
   repeats: Repeat[];
   habits: Habit[];

@@ -14,7 +14,7 @@ const SCALES = [
 // The scales of the plan and the inbox. The selected day goes along with the link.
 export function PlannerTabs({ planner }: { planner: Planner }) {
   const { search } = useLocation();
-  const waiting = inboxTasks(planner).filter((task) => !task.done).length;
+  const waiting = inboxTasks(planner).length;
   return (
     <>
       <nav className="segment" aria-label="Planner view">

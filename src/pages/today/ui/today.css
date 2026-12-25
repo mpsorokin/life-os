@@ -213,11 +213,49 @@
   font-size: calc(32px * var(--text) * var(--hand));
 }
 
-.note label {
+.note :is(a, button) {
+  color: inherit;
+}
+
+.note-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+
+.note-actions :is(a, button) {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 8px;
+  min-height: 44px;
+  font-weight: 560;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Events of the countdown, on its card and in its settings */
+.event-list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+}
+
+.event-list b {
+  overflow-wrap: anywhere;
+  font-weight: 540;
+}
+
+.event-list span {
+  flex: none;
+  font-size: calc(14.5px * var(--text));
+}
+
+.event-list button:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 @media (max-width: 1240px) {

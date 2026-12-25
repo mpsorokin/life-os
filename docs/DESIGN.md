@@ -7,7 +7,7 @@ A light, warm planner: a large thin date, white cards, handwritten notes.
 | Role | Value |
 |---|---|
 | Accent: header, "now", algorithms | `#b8432b`, or one of the palettes below |
-| Green: the Gym area, interview day in the year | `#22604f` |
+| Green: the Gym area, days of events in the year | `#22604f` |
 | Ochre: frontend | `#a8701a` |
 | Lilac: personal | `#75628f` |
 | Peach tiles | `#fae3d8` |
@@ -28,7 +28,7 @@ A colour stands for an area and is the same everywhere: in tasks, on the day lin
 ## Shapes
 
 - Card: radius 24, padding 22–24, soft shadow. Header: radius 28. Menu and buttons: pill.
-- Sticky tape: only on the note.
+- Sticky tape: only on the countdown note.
 
 ## Header
 
@@ -38,9 +38,15 @@ Five sections, the quick entry field that takes the rest of the width, search an
 
 One column. Quick entry, search and the avatar at the top, five equal buttons at the bottom. The on-screen keyboard covers the menu, while dialogs and the message stay above it. The inbox is an icon with a number, hidden at zero. The usual order on Today: header, day summary, day line, tasks, habits, focus, then the rest. The user may change it for the phone alone. Unfinished items go above finished ones.
 
+## Inbox
+
+One white card with the tasks to sort out, Someday in a second one below. The buttons of a task stand in its row on a wide screen and under its title on a phone. While several are being chosen the rows turn into checkboxes, and the buttons for them stay in sight at the bottom.
+
 ## Cards of Today
 
 Three columns on a wide screen, two from 1240px down, one on a phone. A small card takes one column, a medium one two, a large one the whole width. Each card goes to the first free place after the previous one, so a short card leaves no hole below it. A new card has a heading, at most one large thin number and one link at the bottom. If it is about the future it counts from today, otherwise it follows the chosen day.
+
+The top three is the same block on Today and above the days of the week, where the three stand side by side. Its thin accent numbers are the order. The countdown is the only handwritten card: the event and the days, then plain text. The note of the day is an ordinary field, not handwritten.
 
 In the editor every card has a dashed frame with its controls. Under them is the top of the card itself, faded and not reacting. Save and Cancel stay in sight in a bar at the top.
 

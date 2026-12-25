@@ -3,7 +3,13 @@ import { EXAMPLE_TREES } from './exampleTrees.ts';
 import { examplePlanner } from './example.ts';
 import { withCurrentTexts } from './legacyTexts.ts';
 import { CURRENCY_IDS, DEFAULT_CURRENCY } from './projects.ts';
-import type { Currency, InvoiceLine, Planner, Task } from './types.ts';
+import type {
+  Countdown,
+  Currency,
+  InvoiceLine,
+  Planner,
+  Task,
+} from './types.ts';
 
 const isRecord = (raw: unknown): raw is Record<string, unknown> =>
   typeof raw === 'object' && raw !== null && !Array.isArray(raw);
@@ -46,10 +52,39 @@ function fromV1({ steps, tasks, ...rest }: PlannerV1): Planner {
 const listOf = <T>(list: T[] | undefined): T[] =>
   Array.isArray(list) ? list : [];
 
+const recordOf = <T>(record: Record<string, T> | undefined) =>
+  isRecord(record) ? record : {};
+
+// Until 0.13 there was one date, that of the interview. Its countdown always gets
+// the same id: old data is converted anew until the first change is stored.
+function countdownsOf(planner: Planner, interview: unknown): Countdown[] {
+  const countdowns = listOf(planner.countdowns);
+  const id = planner.example ? 'c1' : 'interview';
+  if (typeof interview !== 'string' || countdowns.some((c) => c.id === id))
+    return countdowns;
+  return [
+    ...countdowns,
+    {
+      id,
+      title: 'Technical interview',
+      date: interview,
+      time: null,
+      days: [1, 2, 3, 4, 5, 6, 7],
+    },
+  ];
+}
+
 // Older data lacks goals and focus sessions (added in 0.4),
-// projects, tracked time and invoices (added in 0.5), repeats (added in 0.6).
-const withNewParts = (planner: Planner): Planner => ({
+// projects, tracked time and invoices (added in 0.5), repeats (added in 0.6),
+// countdowns, priorities and notes (added in 0.13).
+const withNewParts = ({
+  interview,
+  ...planner
+}: Planner & { interview?: unknown }): Planner => ({
   ...planner,
+  countdowns: countdownsOf(planner, interview),
+  priorities: recordOf(planner.priorities),
+  notes: recordOf(planner.notes),
   repeats: listOf(planner.repeats),
   goals: listOf(planner.goals),
   focus: listOf(planner.focus),

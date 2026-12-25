@@ -5,6 +5,7 @@ import { DIRECTION_IDS } from './planner.ts';
 import { CURRENCY_IDS } from './projects.ts';
 import type {
   BoardColumn,
+  Countdown,
   Exercise,
   FocusSession,
   Goal,
@@ -128,7 +129,9 @@ const TASK: Fields<Task> = {
   doing: maybe(isBoolean),
   column: maybe(id),
   week: maybe(day),
+  someday: maybe(isBoolean),
   due: maybe(shape<Task['due'] & {}>({ date: day, time })),
+  created: maybe(day),
 };
 const REPEAT: Fields<Repeat> = {
   id,
@@ -209,6 +212,21 @@ const INVOICE: Fields<Invoice> = {
   note: isText,
   paid: isBoolean,
 };
+const COUNTDOWN: Fields<Countdown> = {
+  id,
+  title: isText,
+  date: day,
+  time,
+  link: maybe(
+    shape<Countdown['link'] & {}>({
+      kind: oneOf('goal', 'project', 'tree'),
+      id,
+    }),
+  ),
+  days: weekdays,
+  pinned: maybe(isBoolean),
+  done: maybe(isBoolean),
+};
 
 const LISTS = {
   tasks: ['Task', TASK],
@@ -221,12 +239,14 @@ const LISTS = {
   projects: ['Project', PROJECT],
   time: ['Tracked time', TIME],
   invoices: ['Invoice', INVOICE],
+  countdowns: ['Countdown', COUNTDOWN],
 } satisfies Partial<Record<keyof Planner, [string, Record<string, Check>]>>;
 
 const REST: Fields<Omit<Planner, keyof typeof LISTS>> = {
   example: isBoolean,
   workoutGoal: count,
-  interview: orNull(day),
+  priorities: mapOf(day, listOf(id)),
+  notes: mapOf(day, isText),
   marks: mapOf(day, mapOf(id, amount)),
   weights: mapOf(day, amount),
 };
@@ -275,6 +295,11 @@ export function lostLinks(planner: Planner): number {
     ),
   );
   const projects = ids(planner.projects);
+  const linked = {
+    goal: ids(planner.goals),
+    project: projects,
+    tree: ids(planner.trees),
+  };
   const invoices = ids(planner.invoices);
   const isLost = (link: string | null | undefined, among: Set<string>) =>
     Boolean(link) && !among.has(link ?? '');
@@ -289,6 +314,9 @@ export function lostLinks(planner: Planner): number {
       isLost(project, projects),
       isLost(invoice, invoices),
     ]),
+    ...planner.countdowns.map(
+      ({ link }) => link && isLost(link.id, linked[link.kind]),
+    ),
     ...planner.trees.flatMap(({ skills }) => {
       const known = ids(skills);
       return skills.flatMap(({ requires }) =>

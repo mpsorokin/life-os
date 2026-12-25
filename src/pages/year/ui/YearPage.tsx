@@ -86,8 +86,8 @@ export default function YearPage() {
         ))}
       </div>
       <p className="muted year-tip">
-        The darker the day, the more is done. A dot marks a workout. Tap a day
-        to open it, add tasks and mark habits.
+        The darker the day, the more is done. A dot marks a workout, green is a
+        day of a countdown. Tap a day to open it, add tasks and mark habits.
       </p>
       <div
         ref={months}

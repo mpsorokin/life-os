@@ -1,52 +1,145 @@
+import { Link } from 'react-router';
 import {
-  changePlanner,
-  startedSkills,
+  changeWithUndo,
+  finishCountdown,
+  openCountdowns,
+  readinessOf,
+  removeCountdown,
+  shownCountdown,
+  type Countdown as CountdownEvent,
   type Planner,
+  type Readiness,
 } from '@/entities/planner/index.ts';
 import {
+  addDays,
   counted,
   dayAndMonth,
   daysBetween,
-  isDay,
+  fullDate,
+  timeLabel,
+  WEEKDAY_LABELS,
 } from '@/shared/lib/index.ts';
+import { Icon } from '@/shared/ui/index.ts';
+import { editCountdown, newCountdown } from '../model/editedCountdown.ts';
 
 interface Props {
   planner: Planner;
   today: string;
 }
 
-// Without a date the card stays off Today (TodayPage.tsx).
+const PATHS = {
+  goal: (id: string) => `/goals?goal=${id}`,
+  project: (id: string) => `/work?project=${id}`,
+  tree: () => '/goals/roadmaps',
+};
+
+function headline({ title, date }: CountdownEvent, today: string): string {
+  const left = daysBetween(today, date);
+  if (left === 0) return `Today: ${title}`;
+  return left > 0
+    ? `${title} in ${counted(left, 'day')}`
+    : `${title} was ${counted(-left, 'day')} ago`;
+}
+
+// Which days are counted, so that the pace can be checked
+function countedDays({ date, days }: CountdownEvent, today: string): string {
+  const last = addDays(date, -1);
+  const period =
+    last === today ? 'today only' : `from today to ${dayAndMonth(last)}`;
+  return days.length === 7
+    ? period
+    : `${period}, ${days.map((day) => WEEKDAY_LABELS[day - 1]).join(', ')}`;
+}
+
+function paceOf(
+  event: CountdownEvent,
+  { left, total, days, perDay }: Readiness,
+  today: string,
+): string {
+  const what = event.link?.kind === 'project' ? 'task' : 'step';
+  if (total === 0) return `There are no ${what}s yet.`;
+  if (left === 0) return 'Everything is ready.';
+  if (perDay === null)
+    return `${counted(left, what)} left and no days to prepare. Move the date or cut the plan.`;
+  return `${counted(left, what)} left: about ${perDay} a day over ${counted(days, 'day')}, ${countedDays(event, today)}.`;
+}
+
+// Without events the card stays off Today (TodayPage.tsx).
 export default function Countdown({ planner, today }: Props) {
-  const { interview } = planner;
-  if (!interview) return null;
-  const left = daysBetween(today, interview);
-  const started = startedSkills(planner).slice(0, 4);
+  const event = shownCountdown(planner);
+  if (!event) return null;
+  const passed = event.date < today;
+  const ready = passed ? null : readinessOf(planner, event, today);
+  const others = openCountdowns(planner).filter(({ id }) => id !== event.id);
   return (
     <section className="note" aria-label="Countdown">
-      <p className="hand">
-        {left === 0
-          ? 'The interview is today'
-          : `${counted(left, 'day')} until the interview`}
-      </p>
+      <p className="hand">{headline(event, today)}</p>
       <p>
-        {started.length > 0
-          ? `Started but not finished: ${started.join(', ')}.`
-          : 'Everything you started is finished.'}
+        {fullDate(event.date)}
+        {event.time && `, ${timeLabel(event.time)}`}
       </p>
-      <label>
-        {dayAndMonth(interview)}
-        <input
-          type="date"
-          aria-label="Interview date"
-          min={today}
-          value={interview}
-          onChange={({ target: { value } }) => {
-            // An unfinished date is empty, and the card would go away.
-            if (isDay(value))
-              changePlanner((p) => ({ ...p, interview: value }));
-          }}
-        />
-      </label>
+      {ready && (
+        <p>
+          {ready.title}
+          {ready.total > 0 &&
+            `: ${ready.done} of ${ready.total} done, ${Math.round((ready.done / ready.total) * 100)}%`}
+          . {paceOf(event, ready, today)}
+        </p>
+      )}
+      <div className="note-actions">
+        {passed && (
+          <button
+            type="button"
+            onClick={() =>
+              changeWithUndo(
+                (p) => finishCountdown(p, event.id),
+                `“${event.title}” completed`,
+              )
+            }
+          >
+            Complete
+          </button>
+        )}
+        <button
+          type="button"
+          aria-label={`${passed ? 'Move' : 'Change'}: ${event.title}`}
+          onClick={() => editCountdown(event)}
+        >
+          {passed ? 'Move' : 'Change'}
+        </button>
+        {ready && (
+          <Link to={PATHS[ready.kind](ready.id)}>Open {ready.title}</Link>
+        )}
+        {passed && (
+          <button
+            type="button"
+            onClick={() =>
+              changeWithUndo(
+                (p) => removeCountdown(p, event.id),
+                `Countdown “${event.title}” deleted`,
+              )
+            }
+          >
+            Delete
+          </button>
+        )}
+      </div>
+      {others.length > 0 && (
+        <ul className="event-list" aria-label="Other events">
+          {others.map((other) => (
+            <li key={other.id}>
+              <button type="button" onClick={() => editCountdown(other)}>
+                <b>{other.title}</b>
+                <span>{dayAndMonth(other.date)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <button type="button" className="add" onClick={() => newCountdown(today)}>
+        <Icon name="plus" />
+        Add an event
+      </button>
     </section>
   );
 }

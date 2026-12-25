@@ -12,7 +12,7 @@ import {
   type Device,
   type TodayCard,
 } from '@/entities/account/index.ts';
-import { changePlanner } from '@/entities/planner/index.ts';
+import { shownCountdown } from '@/entities/planner/index.ts';
 import { unsavedStore } from '@/shared/lib/index.ts';
 import { DragGhost, Icon, Segment, showToast } from '@/shared/ui/index.ts';
 import { fitRows } from '../model/fitRows.ts';
@@ -52,13 +52,9 @@ interface Props {
 // Everything here is a draft until Save. The cards show what they hold, but do
 // not react: only their frames do.
 export default function Customize({ context, start, onClose }: Props) {
-  const saved = context.planner.interview;
-  const [before] = useState(() => ({
-    layout: todayStore.get(),
-    interview: saved,
-  }));
-  const [layout, setLayout] = useState(before.layout);
-  const [interview, setInterview] = useState(before.interview);
+  const { planner } = context;
+  const [before] = useState(() => todayStore.get());
+  const [layout, setLayout] = useState(before);
   const [device, setDevice] = useState(start);
   const [opened, setOpened] = useState<CardKey | null>(null);
   const [message, setMessage] = useState('');
@@ -80,8 +76,8 @@ export default function Customize({ context, start, onClose }: Props) {
 
   const cards = layout[device];
   const hidden = CARD_KEYS.filter((key) => !cards.some((c) => c.key === key));
-  const planner = { ...context.planner, interview };
-  const changed = !isSame({ layout, interview }, before);
+  const changed = !isSame(layout, before);
+  const noCountdown = shownCountdown(planner) === null;
 
   const setCards = (next: TodayCard[]) =>
     setLayout({ ...layout, [device]: next });
@@ -115,20 +111,18 @@ export default function Customize({ context, start, onClose }: Props) {
   const add = (key: CardKey) => {
     setCards([...cards, newCard(key)]);
     setMessage(`${CARDS[key].name}: added at the end`);
-    // Without a date there would be nothing to see.
-    if (key === 'countdown' && !interview) setOpened(key);
+    // Without an event there would be nothing to see.
+    if (key === 'countdown' && noCountdown) setOpened(key);
     focusNext.current = [buttonOf(key, 'up'), buttonOf(key, 'hide')];
   };
 
   const save = () => {
     // The other list may have been changed in another tab.
     const own = (kind: Device) =>
-      isSame(layout[kind], before.layout[kind])
+      isSame(layout[kind], before[kind])
         ? todayStore.get()[kind]
         : layout[kind];
     todayStore.set({ desktop: own('desktop'), phone: own('phone') });
-    if (interview !== before.interview)
-      changePlanner((p) => ({ ...p, interview }));
     onClose();
     showToast(
       unsavedStore.get().length > 0
@@ -195,7 +189,7 @@ export default function Customize({ context, start, onClose }: Props) {
         {cards.map((card, i) => {
           const { key, size } = card;
           const { name, sizes } = CARDS[key];
-          const isEmpty = key === 'countdown' && !interview;
+          const isEmpty = key === 'countdown' && noCountdown;
           return (
             <li
               key={key}
@@ -269,7 +263,6 @@ export default function Customize({ context, start, onClose }: Props) {
                     onChange={(change) =>
                       setCards(patchCard(cards, key, change))
                     }
-                    onDate={setInterview}
                   />
                 </div>
               )}
@@ -285,12 +278,12 @@ export default function Customize({ context, start, onClose }: Props) {
               )}
               {isEmpty ? (
                 <p className="muted">
-                  There is no date yet. The card appears on Today once it has
-                  one.
+                  There are no events yet. The card appears on Today once there
+                  is one.
                 </p>
               ) : (
                 <div className="edit-preview" inert>
-                  <Card {...context} planner={planner} card={card} />
+                  <Card {...context} card={card} />
                 </div>
               )}
             </li>

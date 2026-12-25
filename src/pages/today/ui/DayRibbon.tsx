@@ -10,7 +10,6 @@ import {
 import {
   DIRECTIONS,
   lengthLabel,
-  minutesOf,
   overlapsOf,
   slotAt,
   SNAP,
@@ -21,7 +20,12 @@ import {
   type Task,
 } from '@/entities/planner/index.ts';
 import { calendarStore } from '@/entities/account/index.ts';
-import { editTask, moveTask, newTask } from '@/features/edit-task/index.ts';
+import {
+  editTask,
+  lengthOnGrid,
+  moveTask,
+  newTask,
+} from '@/features/edit-task/index.ts';
 import {
   hourLabel,
   minuteOf,
@@ -109,7 +113,7 @@ export default function DayRibbon(props: Props) {
     if (!box) return;
     event.stopPropagation();
     const span = spanOf(task);
-    const minutes = span ? span.end - span.start : minutesOf(task);
+    const minutes = span ? span.end - span.start : lengthOnGrid(task);
     const minuteAt = (x: number) => minuteUnder(box, x);
     // Keep the grabbed spot under the pointer.
     const held = span && (mode === 'end' ? span.end : span.start);

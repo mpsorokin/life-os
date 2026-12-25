@@ -15,6 +15,7 @@ export interface Plan {
   time: string | null;
   minutes: number;
   due: Deadline | null;
+  someday?: true;
 }
 
 // `task` is an id. Each occurrence of a repeating task has its own.
@@ -53,6 +54,7 @@ const planOf = (task: Task): Plan => ({
   time: task.time,
   minutes: minutesOf(task),
   due: task.due ?? null,
+  ...(task.someday && { someday: true }),
 });
 
 const isSame = (a: unknown, b: unknown) =>

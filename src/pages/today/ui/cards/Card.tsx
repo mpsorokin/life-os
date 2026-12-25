@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import type { CardKey } from '@/entities/account/index.ts';
 import { tasksOn } from '@/entities/planner/index.ts';
 import { FocusCard } from '@/features/focus-timer/index.ts';
+import { TopThree } from '@/widgets/top-three/index.ts';
 import Countdown from '../Countdown.tsx';
 import DayRibbon from '../DayRibbon.tsx';
 import HabitList from '../HabitList.tsx';
@@ -17,6 +18,7 @@ import {
   YearCard,
 } from './progress.tsx';
 import type { CardProps } from './props.ts';
+import DayNote from './DayNote.tsx';
 import RecentActivity from './RecentActivity.tsx';
 import TasksCard from './TasksCard.tsx';
 import './cards.css';
@@ -48,6 +50,8 @@ const VIEWS: Record<CardKey, ComponentType<CardProps>> = {
   deadlines: Deadlines,
   tomorrow: Tomorrow,
   inbox: Inbox,
+  priorities: TopThree,
+  notes: DayNote,
   week: WeekProgress,
   goals: Goals,
   focusStats: FocusStats,

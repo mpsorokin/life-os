@@ -75,6 +75,45 @@
   margin-top: 0;
 }
 
+.coming-day h4 {
+  margin: 8px 0 0;
+  color: var(--soft);
+  font-size: calc(14px * var(--text));
+  font-weight: 500;
+}
+
+.day-note textarea {
+  display: block;
+  width: 100%;
+  min-height: 112px;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--field);
+  border-radius: calc(14px * var(--round));
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.note-state {
+  min-height: 1.4em;
+  margin-top: 6px;
+  color: var(--soft);
+  font-size: calc(14px * var(--text));
+}
+
+.note-state[data-unsaved] {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.day-note .add:disabled {
+  color: var(--soft);
+  cursor: default;
+}
+
 .card-goals li {
   display: flex;
   align-items: center;

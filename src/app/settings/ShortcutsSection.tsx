@@ -14,7 +14,7 @@ export default function ShortcutsSection() {
       [
         [[MAIN, 'K'], 'quick entry of a task'],
         [[MAIN, SHIFT, 'F'], 'search'],
-        [['Esc'], 'close a dialog or cancel dragging'],
+        [['Esc'], 'clear the quick entry, close a dialog, cancel dragging'],
       ],
     ],
     [

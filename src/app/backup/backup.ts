@@ -36,7 +36,8 @@ import {
 
 const APP = 'life-os';
 // Grows when an older app could no longer read the file.
-const FORMAT = 1;
+// 2: countdowns in place of the date of the interview.
+const FORMAT = 2;
 
 export interface Backup {
   app: typeof APP;

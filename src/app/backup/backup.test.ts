@@ -56,8 +56,23 @@ describe('refuses', () => {
     expect(error(fileOf({ created: 'today' }))).toContain('when it was made');
   });
   it('a newer format', () => {
-    expect(error(fileOf({ format: 2, version: '9.1.0' }))).toContain('9.1.0');
+    expect(error(fileOf({ format: 3, version: '9.1.0' }))).toContain('9.1.0');
   });
+});
+
+it('takes a file from before the countdowns', () => {
+  const old = {
+    ...plan,
+    countdowns: undefined,
+    priorities: undefined,
+    notes: undefined,
+    interview: '2027-01-14',
+  };
+  const read = backup.readBackup(fileOf({ format: 1, planner: old }));
+  expect(read.planner.countdowns).toMatchObject([
+    { title: 'Technical interview', date: '2027-01-14' },
+  ]);
+  expect(read.planner).toMatchObject({ priorities: {}, notes: {} });
 });
 
 it('puts defaults in place of wrong settings', () => {

@@ -10,12 +10,18 @@ import {
   tasksOn,
   toggleTask,
 } from './planner.ts';
-import { findSkill, startedSkills, unlocksBy } from './skills.ts';
+import { findSkill, unlocksBy } from './skills.ts';
 import type { Planner } from './types.ts';
 
 const TODAY = '2026-12-24'; // a Thursday
 const planner = examplePlanner(TODAY);
 const unlocksOn = (p: Planner, day: string) => unlocksBy(p, tasksOn(p, day));
+
+const startedSkills = (p: Planner) =>
+  p.trees
+    .flatMap((tree) => tree.skills)
+    .filter((skill) => skill.steps.some((step) => step.done))
+    .map((skill) => skill.name);
 
 describe('the example', () => {
   it('has a day with tasks, habits and skills to unlock', () => {

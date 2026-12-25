@@ -19,6 +19,7 @@ import {
   weekOf,
 } from '@/shared/lib/index.ts';
 import { Icon } from '@/shared/ui/index.ts';
+import { TopThree } from '@/widgets/top-three/index.ts';
 import { placeOnDay, useTaskDrag, WEEK } from '../model/useTaskDrag.ts';
 import type { ViewProps } from '../model/viewProps.ts';
 import TaskGhost from './TaskGhost.tsx';
@@ -73,6 +74,9 @@ export default function DaysView(props: ViewProps) {
 
   return (
     <>
+      <div className="week-top">
+        <TopThree planner={planner} day={day} today={today} now={now} />
+      </div>
       <section
         className="week-day week-whole"
         aria-label="For the week"

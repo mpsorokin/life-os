@@ -9,7 +9,7 @@ Data is stored only on the device, in this browser. Clearing the browser data de
 ## Sections
 
 - **Today**: the day at a glance, a day ribbon with draggable tasks, habits and a focus timer. The cards can be arranged, see below.
-- **Planner**: the week by days, the week by hours, the month and the year, where every day is coloured by the share done. The selected day stays when the scale changes. The inbox holds tasks without a day or a week.
+- **Planner**: the week by days, the week by hours, the month and the year, where every day is coloured by the share done. The selected day stays when the scale changes. Above the days stand the three results of the week. The inbox holds tasks without a day or a week.
 - **Work**: a kanban board, projects, time tracking and invoices.
 - **Goals**: goals for the year split into steps, and roadmaps: skills that open one after another.
 - **Lifestyle**: habits, the gym and weight.
@@ -23,9 +23,13 @@ The date and the day summary are always on top. The ring shows how much of the d
 **Customize Today**, at the bottom of the page and in the account menu, opens the editor:
 
 - Move cards by the handle or with the arrows, hide them, choose a size. A computer and a phone have their own order. On a phone there is one column, so there are no sizes.
-- Add more cards: next up, coming up, deadlines, tomorrow, the inbox, weekly progress, goals, focus statistics, weight, a calendar, the year and recent activity.
-- Some cards have settings: how many days to look ahead, which goals to show, the interview date.
+- Add more cards: next up, coming up, deadlines, tomorrow, the inbox, the top three, quick notes, weekly progress, goals, focus statistics, weight, a calendar, the year and recent activity.
+- Some cards have settings: how many days to look ahead, which goals to show, which events to count the days to.
 - Nothing changes until Save. Hiding a card or restoring the defaults deletes no entries. A focus session goes on without its card and is shown in a strip on top.
+
+**Countdown** counts the days to an event: an interview, an exam, a trip. There may be several, the nearest or the pinned one is shown. An event may be linked to a goal, a project or a roadmap. Then the card shows how much of it is done and how many steps a day are left, rounded up, over the days you prepare on. After the day it asks whether to complete, move or delete the event.
+
+**Quick notes** keep one short note for each date. It is stored while you type. Select a piece of it to make a task: the quick entry opens with that text, and the note stays.
 
 ## Search
 
@@ -33,10 +37,12 @@ The magnifier or Ctrl+Shift+F looks through the titles of tasks, projects, goals
 
 ## Tasks
 
-A task is planned for a day (with or without a time), for a whole week, or has no date at all. Any task may also have a deadline: a date and a time to finish by. A deadline is shown on its day, and on Today until the task is done.
+A task is planned for a day (with or without a time), for a whole week, or waits in the inbox without a date. Any task may also have a deadline: a date and a time to finish by. A deadline is shown on its day, and on Today until the task is done.
 
 - **Repeats:** every few days, weeks (on chosen weekdays), months or years, with an optional last day. An occurrence can be done, moved, changed or removed alone, or together with all later ones.
-- **Quick entry** (Ctrl+K): `gym tue 19:00`, `report by fri 18:00`, `clean up this week`, `stand-up every mon 10:00`, `dentist fri 4:30pm`, `mail every weekday`, `water the plants every week`. Before saving, it shows where the task goes: a day, a week or the inbox.
+- **Quick entry** (Ctrl+K): `gym tue 19:00`, `report by fri 18:00`, `clean up this week`, `stand-up every mon 10:00`, `dentist fri 4:30pm`, `mail every weekday`, `water the plants every week`. Before saving, it shows where the task goes: a day, a week or the inbox. The deadline is on a line of its own. Esc clears the field.
+- **Inbox:** open tasks without a day or a week. Send each to today, this week, a chosen day or Someday, or choose several and look at the move before making it. The project, the step and the deadline stay. Tasks in Someday are not counted, but their deadlines still remind of themselves.
+- **Top three:** up to three results for a week, picked from tasks, the inbox and the steps of goals and roadmaps. A step without a task gets one. The share done is of what was picked: one of two is 50%. If a result moves to another week, it can be pinned there or give up its place.
 - **Time:** the play button on a task starts its timer. The task dialog lists when it was worked on.
 
 ## Dragging tasks

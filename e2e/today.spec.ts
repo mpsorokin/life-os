@@ -119,24 +119,6 @@ test('the gym follows the chosen week, relative time does not', async ({
   await expect(page.getByText('2 of 2 tasks done.')).toBeVisible();
 });
 
-test('the countdown hides without a date and comes back', async ({ page }) => {
-  await page.goto('/');
-  const note = region(page, 'Countdown');
-  await expect(note).toContainText('21 days until the interview');
-  await customize(page);
-  await button(page, 'Settings: Countdown').click();
-  await page.getByLabel(/^Interview date, /).fill('');
-  await save(page);
-  await expect(note).toHaveCount(0);
-
-  await customize(page);
-  await button(page, 'Hide: Countdown').click();
-  await button(page, 'Add: Countdown').click();
-  await page.getByLabel(/^Interview date, /).fill('2026-12-26');
-  await save(page);
-  await expect(note).toContainText('2 days until the interview');
-});
-
 test('the tasks of the week fold away', async ({ page }) => {
   await page.goto('/');
   const week = region(page, 'For the week');
@@ -154,8 +136,8 @@ test('every card can be added and works', async ({ page, isMobile }) => {
   await button(page, 'My account').click();
   await page.getByRole('link', { name: 'Customize Today' }).click();
   const add = page.getByRole('button', { name: /^Add: / });
-  await expect(add).toHaveCount(12);
-  for (let left = 12; left > 0; left--) await add.first().click();
+  await expect(add).toHaveCount(14);
+  for (let left = 14; left > 0; left--) await add.first().click();
   await expect(add).toHaveCount(0);
   await button(page, 'Settings: Coming up').click();
   await button(page, '3 days').click();

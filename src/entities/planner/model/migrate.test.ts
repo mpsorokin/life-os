@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { examplePlanner } from './example.ts';
+import { cleanStart, examplePlanner } from './example.ts';
 import { readPlanner } from './migrate.ts';
 import { findSkill } from './skills.ts';
 import type { Planner } from './types.ts';
@@ -56,6 +56,45 @@ it('adds repeats to data of version 0.5', () => {
   const next = readPlanner({ ...planner, repeats: undefined });
   expect(next?.repeats).toEqual([]);
   expect(next?.tasks).toEqual(planner.tasks);
+});
+
+describe('the interview date of version 0.12', () => {
+  const old = {
+    ...planner,
+    countdowns: undefined,
+    example: false,
+    interview: '2027-01-14',
+  };
+
+  it('becomes one countdown, however often it is read', () => {
+    const once = readPlanner(old);
+    expect(once?.countdowns).toEqual([
+      {
+        id: 'interview',
+        title: 'Technical interview',
+        date: '2027-01-14',
+        time: null,
+        days: [1, 2, 3, 4, 5, 6, 7],
+      },
+    ]);
+    expect(once && 'interview' in once).toBe(false);
+    expect(readPlanner(old)).toEqual(once);
+    expect(readPlanner(once)).toEqual(once);
+    // An older tab has written its date next to the new list.
+    const mixed = readPlanner({ ...once, interview: '2027-02-01' });
+    expect(mixed?.countdowns).toEqual(once?.countdowns);
+  });
+
+  it('leaves nothing if there was no date or it was deleted', () => {
+    expect(readPlanner({ ...old, interview: null })?.countdowns).toEqual([]);
+    const once = readPlanner(old);
+    expect(readPlanner({ ...once, countdowns: [] })?.countdowns).toEqual([]);
+  });
+
+  it('goes away with the example it belongs to', () => {
+    const next = readPlanner({ ...old, example: true });
+    expect(next && cleanStart(next, '2026-12-24').countdowns).toEqual([]);
+  });
 });
 
 it('does not accept anything else', () => {

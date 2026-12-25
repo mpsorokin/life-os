@@ -109,15 +109,26 @@ function exampleTasks(today: string): Task[] {
     task('k', -1, null, 'Reply to emails', 'life', done),
     task('l', -2, '19:00', 'Workout', 'gym', done),
     task('m', -3, null, 'Make a plan for the week', 'life', done),
-    task('n', null, null, 'Update my CV', 'life'),
-    task('o', null, null, 'Book a dentist appointment', 'life'),
+    task('n', null, null, 'Update my CV', 'life', {
+      created: addDays(today, -12),
+      minutes: 90,
+    }),
+    task('o', null, null, 'Book a dentist appointment', 'life', {
+      created: addDays(today, -2),
+    }),
     task('k1', null, null, 'Build the menu page', 'front', {
       project: 'p1',
       doing: true,
+      created: addDays(today, -6),
     }),
     task('k2', null, null, 'Table booking form', 'front', {
       project: 'p1',
       due: { date: addDays(today, 3), time: '18:00' },
+      created: addDays(today, -5),
+    }),
+    task('k4', null, null, 'Learn to play the ukulele', 'life', {
+      someday: true,
+      created: addDays(today, -20),
     }),
     task('k3', null, null, 'Prepare interview questions', 'life', {
       week: mondayOf(today),
@@ -272,7 +283,18 @@ export function examplePlanner(today: string): Planner {
   const planner: Planner = {
     example: true,
     workoutGoal: 3,
-    interview: addDays(today, 21),
+    countdowns: [
+      {
+        id: 'c1',
+        title: 'Technical interview',
+        date: addDays(today, 21),
+        time: '11:00',
+        link: { kind: 'tree', id: 'algorithms' },
+        days: EVERY_DAY,
+      },
+    ],
+    priorities: { [mondayOf(today)]: ['b', 'k3'] },
+    notes: {},
     tasks: exampleTasks(today),
     repeats: [exampleRepeat(today)],
     habits,
@@ -325,7 +347,7 @@ export function examplePlanner(today: string): Planner {
 
 // Example entries have short ids, the user's own entries have long ones.
 export const isExampleId = (id: string) =>
-  /^([a-o]|[dfgkprtv]\d+)(@[\d-]+)?$/.test(id);
+  /^([a-o]|[cdfgkprtv]\d+)(@[\d-]+)?$/.test(id);
 
 const EXAMPLE_STEPS = new Set(
   EXAMPLE_TREES.flatMap((t) =>
@@ -338,7 +360,20 @@ const EXAMPLE_STEPS = new Set(
 export const cleanStart = (planner: Planner, today: string): Planner => ({
   example: false,
   workoutGoal: planner.workoutGoal,
-  interview: null,
+  countdowns: planner.countdowns
+    .filter((countdown) => !isExampleId(countdown.id))
+    .map((countdown) =>
+      countdown.link && isExampleId(countdown.link.id)
+        ? { ...countdown, link: undefined }
+        : countdown,
+    ),
+  priorities: Object.fromEntries(
+    Object.entries(planner.priorities).map(([monday, ids]) => [
+      monday,
+      ids.filter((id) => !isExampleId(id)),
+    ]),
+  ),
+  notes: planner.notes,
   tasks: planner.tasks
     .filter((task) => !isExampleId(task.id))
     .map((task) =>
