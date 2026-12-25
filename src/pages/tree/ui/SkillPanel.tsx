@@ -61,7 +61,7 @@ export default function SkillPanel(props: Props) {
   };
 
   return (
-    <section className="card skill">
+    <section id={skill.id} tabIndex={-1} className="card skill">
       <div className="card-top">
         <h2>{skill.name}</h2>
         <button

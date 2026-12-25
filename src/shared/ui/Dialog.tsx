@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { Icon } from './Icon.tsx';
 
 interface Props {
@@ -7,12 +7,16 @@ interface Props {
   children: ReactNode;
 }
 
-// A modal dialog. Closes on Esc, on the cross and on a click outside.
+// A modal dialog. Closes on Esc, on the cross and on a click outside, then the
+// focus returns to where it was. It starts in the field with `data-autofocus`.
 export function Dialog({ title, onClose, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  useEffect(() => {
-    ref.current?.showModal();
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    dialog?.showModal();
+    dialog?.querySelector<HTMLElement>('[data-autofocus]')?.focus();
+    return () => dialog?.close();
   }, []);
   return (
     <dialog

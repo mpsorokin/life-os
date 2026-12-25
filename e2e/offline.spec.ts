@@ -17,9 +17,9 @@ test('works offline after the first visit', async ({
   await context.setOffline(true);
 
   // Full load of a section never opened while online
-  await page.goto('/tree');
+  await page.goto('/goals/roadmaps');
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Tree' }),
+    page.getByRole('heading', { level: 1, name: 'Roadmaps' }),
   ).toBeVisible();
   await page.goto('/');
   await expect(page.locator('.hero')).toBeVisible();

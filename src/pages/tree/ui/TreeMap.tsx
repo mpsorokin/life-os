@@ -15,7 +15,7 @@ interface Props {
 }
 
 const STATUS: Record<SkillStatus, string> = {
-  locked: 'locked for now',
+  locked: 'waits for other skills',
   open: 'ready to start',
   started: 'in progress',
   learned: 'learned',

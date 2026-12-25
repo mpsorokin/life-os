@@ -255,13 +255,13 @@ export default function HoursView({ planner, day, today, now }: ViewProps) {
       </section>
       <section
         className="hours-inbox"
-        aria-label="No date"
+        aria-label="Inbox"
         data-zone="inbox"
         data-over={(place && !place.date && !place.week) || undefined}
       >
         <h2>
           <Icon name="inbox" />
-          No date
+          Inbox
         </h2>
         {chips(inboxTasks(planner).filter((task) => !task.done))}
       </section>

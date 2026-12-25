@@ -1,0 +1,191 @@
+import {
+  button,
+  expect,
+  heading,
+  noSideScroll,
+  NOW,
+  region,
+  test,
+  type Page,
+} from './fixtures.ts';
+
+// The five sections, old addresses, the day between scales and search
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(NOW);
+});
+
+const sections = (page: Page) =>
+  page.getByRole('navigation', { name: 'Sections' });
+const scales = (page: Page) =>
+  page.getByRole('navigation', { name: 'Planner view' });
+const search = (page: Page) => page.getByRole('combobox', { name: 'What to' });
+
+test('old addresses lead to the new ones', async ({ page }) => {
+  for (const [from, to, section] of [
+    ['/week', '/planner', 'Planner'],
+    ['/week/month', '/planner/month', 'Planner'],
+    ['/year', '/planner/year', 'Planner'],
+    ['/year/goals', '/goals', 'Goals'],
+    ['/tree', '/goals/roadmaps', 'Goals'],
+    ['/habits', '/lifestyle/habits', 'Lifestyle'],
+    ['/gym', '/lifestyle/gym', 'Lifestyle'],
+  ] as const) {
+    await page.goto(`${from}?day=2026-12-15#x`);
+    await expect(page.locator('h1')).toBeVisible();
+    const { pathname, search: query, hash } = new URL(page.url());
+    expect(pathname + query + hash).toBe(`${to}?day=2026-12-15#x`);
+    await expect(sections(page).locator('[aria-current]')).toHaveText(section);
+  }
+
+  // One step back, not to the old address
+  await page.goto('/');
+  await page.goto('/week/hours?day=2027-01-13');
+  await expect(heading(page, '11–17 January')).toBeVisible();
+  await expect(page).toHaveURL(/\/planner\/hours\?day=2027-01-13$/);
+  await page.goBack();
+  await expect(page.locator('.hero')).toBeVisible();
+});
+
+test('the selected day goes from the week to the month and the year', async ({
+  page,
+}) => {
+  await page.goto('/planner?day=2027-01-13');
+  await expect(heading(page, '11–17 January')).toBeVisible();
+  await scales(page).getByRole('link', { name: 'Month' }).click();
+  await expect(heading(page, 'January 2027')).toBeVisible();
+  await scales(page).getByRole('link', { name: 'Year' }).click();
+  await expect(heading(page, '2027')).toBeVisible();
+  await page.getByRole('link', { name: '20 May' }).click();
+  await expect(page.getByText('Thursday, May')).toBeVisible();
+  await page.goBack();
+  await expect(heading(page, '2027')).toBeVisible();
+
+  await button(page, '2026').click();
+  await expect(heading(page, '2026')).toBeVisible();
+  await scales(page).getByRole('link', { name: 'Days' }).click();
+  await expect(heading(page, '12–18 January')).toBeVisible();
+});
+
+test('the inbox and its counter', async ({ page }) => {
+  await page.goto('/planner');
+  await button(page, 'Start fresh').click();
+  const inbox = page.getByRole('link', { name: /^Inbox/ });
+  await expect(inbox).toHaveAccessibleName('Inbox');
+
+  await page.getByLabel('Quick add a task').fill('Research ESP32');
+  await expect(page.getByText('Goes to: Inbox')).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(inbox).toHaveAccessibleName('Inbox, 1 open task');
+  await inbox.click();
+  const list = region(page, 'Inbox');
+  await list.getByRole('checkbox', { name: 'Research ESP32' }).click();
+  await expect(inbox).toHaveAccessibleName('Inbox');
+  expect(await noSideScroll(page)).toBe(true);
+});
+
+test('five sections fit 360px and leave the end of the page free', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const path of ['/', '/planner', '/goals', '/lifestyle/weight']) {
+    await page.goto(path);
+    await expect(page.locator('h1')).toBeVisible();
+    await expect(sections(page).getByRole('link')).toHaveCount(5);
+    for (const link of await sections(page).getByRole('link').all()) {
+      const box = await link.boundingBox();
+      expect(box?.x).toBeGreaterThanOrEqual(0);
+      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(360);
+    }
+    expect(await noSideScroll(page), path).toBe(true);
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    const menu = await sections(page).boundingBox();
+    const last = await page.locator('main > :last-child').boundingBox();
+    expect((last?.y ?? 0) + (last?.height ?? 0), path).toBeLessThanOrEqual(
+      menu?.y ?? 0,
+    );
+  }
+});
+
+test('the timer runs on from Work to Planner', async ({ page }) => {
+  await page.goto('/work/time');
+  await button(page, 'Start').click();
+  await expect(region(page, 'Timer running')).toBeVisible();
+  await sections(page).getByRole('link', { name: 'Planner' }).click();
+  await expect(heading(page, '21–27 December')).toBeVisible();
+  await expect(region(page, 'Timer running')).toBeVisible();
+});
+
+test('search: the keyboard opens a task on its day', async ({ page }) => {
+  await page.goto('/lifestyle/gym');
+  await expect(heading(page, 'Gym')).toBeVisible();
+  await page.keyboard.press('Control+Shift+F');
+  await expect(search(page)).toBeFocused();
+  await search(page).fill('recruiter');
+  const option = page.getByRole('option', { name: /^Call with a recruiter/ });
+  await expect(option).toHaveAttribute('aria-selected', 'true');
+  expect(await noSideScroll(page)).toBe(true);
+  await page.keyboard.press('Enter');
+  await expect(page.getByLabel('What to do')).toHaveValue(
+    'Call with a recruiter',
+  );
+  await page.keyboard.press('Escape');
+  await expect(
+    page.getByRole('checkbox', { name: 'Call with a recruiter' }),
+  ).toBeVisible();
+});
+
+test('search: Escape returns the focus, nothing found offers a task', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await button(page, 'Search').click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(button(page, 'Search')).toBeFocused();
+
+  await page.keyboard.press('Enter');
+  await search(page).fill('Fix the bicycle');
+  await button(page, /^Create the task/).click();
+  await expect(page.getByLabel('What to do')).toHaveValue('Fix the bicycle');
+  await page.keyboard.press('Enter');
+  await page.goto('/planner/inbox');
+  await expect(
+    region(page, 'Inbox').getByText('Fix the bicycle'),
+  ).toBeVisible();
+});
+
+test('search: a goal of another year, a skill and a completed step', async ({
+  page,
+}) => {
+  await page.goto('/goals');
+  await button(page, 'New goal').click();
+  await page.getByLabel('What I want').fill('Learn Spanish');
+  await page.keyboard.press('Enter');
+  await button(page, '2026').click();
+  await expect(region(page, 'Learn Spanish')).toHaveCount(0);
+  await button(page, 'Search').click();
+  await search(page).fill('spanish');
+  await page.keyboard.press('Enter');
+  await expect(region(page, 'Learn Spanish')).toBeFocused();
+
+  await page.goto('/goals/roadmaps');
+  await button(page, 'New roadmap').click();
+  await page.getByLabel('Name', { exact: true }).fill('Cooking');
+  await page.keyboard.press('Enter');
+  await button(page, 'Add a skill').click();
+  await page.getByLabel('Name', { exact: true }).fill('Bread');
+  await page.getByLabel('Step 1', { exact: true }).fill('Bake a sourdough');
+  await page.keyboard.press('Enter');
+  await page.getByRole('checkbox', { name: 'Bake a sourdough' }).click();
+
+  await page.goto('/');
+  await button(page, 'Search').click();
+  await search(page).fill('sourdough');
+  await expect(page.getByRole('option')).toHaveCount(0);
+  await button(page, 'Show completed: 1').click();
+  await page.getByRole('option', { name: /^Bake a sourdough/ }).click();
+  await expect(heading(page, 'Roadmaps')).toBeVisible();
+  await expect(
+    page.getByRole('checkbox', { name: 'Bake a sourdough' }),
+  ).toBeVisible();
+});

@@ -34,12 +34,12 @@ test('a task for the week and a task with a deadline', async ({ page }) => {
   await expect(deadlines).toContainText('by 24 December, 14:00');
   expect(await noSideScroll(page)).toBe(true);
 
-  await page.goto('/week');
+  await page.goto('/planner');
   await expect(
     region(page, 'Thursday, 24 December').getByText('Hand in the report'),
   ).toBeVisible();
   await expect(week.getByText('Sort out the wardrobe')).toBeVisible();
-  await page.goto('/week?day=2026-12-30');
+  await page.goto('/planner?day=2026-12-30');
   await expect(week.getByText('Sort out the wardrobe')).toHaveCount(0);
 
   // Not done in time, both are still seen on Today.
@@ -56,7 +56,7 @@ test('a task of the week moves to a day and back', async ({
 }) => {
   test.skip(isMobile, 'desktop only');
   await page.clock.setFixedTime(NOW);
-  await page.goto('/week');
+  await page.goto('/planner');
   const title = 'Prepare interview questions';
   const friday = region(page, 'Friday, 25 December');
   const week = region(page, 'For the week');
@@ -78,7 +78,7 @@ test('repeat: one is done, the later ones changed and cancelled', async ({
   await page.goto('/');
   await page.getByLabel('Quick add a task').fill('Stand-up every day 9:00');
   await expect(
-    page.getByText('Personal, Thu, 24 December, 09:00, every day'),
+    page.getByText('Goes to: Thu, 24 December, 09:00, every day'),
   ).toBeVisible();
   await page.keyboard.press('Enter');
   await box(page, 'Stand-up').click();
@@ -95,7 +95,7 @@ test('repeat: one is done, the later ones changed and cancelled', async ({
   await page.getByLabel('What to do').fill('Team call');
   await page.getByLabel('Days apart').selectOption('2');
   await button(page, 'Save').click();
-  await page.goto('/week?day=2026-12-28');
+  await page.goto('/planner?day=2026-12-28');
   await expect(page.getByText('Team call')).toHaveCount(4);
   await expect(page.getByText('Stand-up')).toHaveCount(0);
   await page.goto('/?day=2026-12-25');
@@ -135,9 +135,9 @@ test('repeat by weekdays in the task dialog', async ({ page }) => {
   await page.getByLabel('Repeat until').fill('2026-12-31');
   expect(await noSideScroll(page)).toBe(true);
   await button(page, 'Add').click();
-  await page.goto('/week');
+  await page.goto('/planner');
   await expect(page.getByText('Stretching')).toHaveCount(2);
-  await page.goto('/week?day=2026-12-28');
+  await page.goto('/planner?day=2026-12-28');
   await expect(page.getByText('Stretching')).toHaveCount(1);
 });
 

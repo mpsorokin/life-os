@@ -83,7 +83,7 @@ test('a new project, a task in it and tracked time', async ({ page }) => {
   // The timer goes on on every page and after a reload.
   const timer = region(page, 'Timer running');
   await page.clock.fastForward('30:00');
-  await page.getByRole('link', { name: 'Habits' }).click();
+  await page.getByRole('link', { name: 'Lifestyle' }).click();
   await expect(timer).toContainText('First screen');
   await page.reload();
   await page.clock.fastForward('30:00');
@@ -149,6 +149,7 @@ for (const accent of ['Terracotta', 'Violet'])
     await page.clock.setFixedTime(NOW);
     // Every colour that shows on paper, element by element
     const printed = async () => {
+      await page.mouse.move(0, 0); // nothing is hovered
       await page.emulateMedia({ media: 'print' });
       const colours = await page.locator('.app').evaluate((app) =>
         [document.documentElement, document.body, ...app.querySelectorAll('*')]
@@ -169,12 +170,13 @@ for (const accent of ['Terracotta', 'Violet'])
     };
     const dark = button(page, 'Dark theme');
     await page.goto('/');
+    await button(page, 'Profile').click();
     await button(page, accent).click();
     for (const path of [
       '/',
-      '/week',
-      '/week/hours',
-      '/week/month',
+      '/planner',
+      '/planner/hours',
+      '/planner/month',
       '/work',
       '/work/time',
       '/work/invoices/v1',
@@ -183,9 +185,12 @@ for (const accent of ['Terracotta', 'Violet'])
       await expect(page.locator('h1').first()).toBeVisible();
       const light = await printed();
       expect(light.length).toBeGreaterThan(20);
+      await button(page, 'Profile').click();
       await dark.click();
       await expect(dark).toHaveAttribute('aria-pressed', 'true');
+      await button(page, 'Close').click();
       expect(await printed(), path).toEqual(light);
+      await button(page, 'Profile').click();
       await dark.click();
     }
   });

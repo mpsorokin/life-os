@@ -153,7 +153,7 @@ function TaskForm({ draft, extra }: Props & { draft: TaskDraft }) {
       <label>
         What to do
         <input
-          autoFocus
+          data-autofocus={draft.id ? undefined : ''}
           value={task.title}
           onChange={(event) => patch({ title: event.target.value })}
         />

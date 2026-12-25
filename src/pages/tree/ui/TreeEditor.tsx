@@ -36,14 +36,14 @@ export default function TreeEditor({ tree, onClose, onSaved }: Props) {
     ? () => {
         changeWithUndo(
           (p) => removeTree(p, tree.id),
-          `Tree “${tree.name}” deleted`,
+          `Roadmap “${tree.name}” deleted`,
         );
         onClose();
       }
     : undefined;
 
   return (
-    <Dialog title={tree ? 'Tree' : 'New tree'} onClose={onClose}>
+    <Dialog title={tree ? 'Roadmap' : 'New roadmap'} onClose={onClose}>
       <form onSubmit={submit}>
         <label>
           Name

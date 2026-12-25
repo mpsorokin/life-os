@@ -9,8 +9,19 @@ import { preview, runnerImport } from 'vite';
 const PORT = 4174;
 const NOW = new Date('2027-01-13T10:30:00');
 
-// File name and section path → menu icon
-const SHORTCUTS = { week: 'calendar-days', habits: 'repeat', gym: 'dumbbell' };
+// File name → icon
+const SHORTCUTS = {
+  planner: 'calendar-days',
+  habits: 'repeat',
+  gym: 'dumbbell',
+};
+
+// File name → page address
+const PAGES = {
+  today: '',
+  planner: 'planner',
+  roadmaps: 'goals/roadmaps',
+};
 
 const { module: icons } = await runnerImport<{
   ICONS: Record<string, ReactNode>;
@@ -23,7 +34,7 @@ async function screenshots(
   form: 'narrow' | 'wide',
   viewport: { width: number; height: number },
   deviceScaleFactor: number,
-  names: string[],
+  names: (keyof typeof PAGES)[],
 ) {
   const page = await browser.newPage({
     viewport,
@@ -35,8 +46,7 @@ async function screenshots(
   });
   await page.clock.setFixedTime(NOW);
   for (const name of names) {
-    const path = name === 'today' ? '' : name;
-    await page.goto(`http://localhost:${PORT}/${path}`);
+    await page.goto(`http://localhost:${PORT}/${PAGES[name]}`);
     await page.locator('h1').waitFor();
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     await page.screenshot({
@@ -68,12 +78,12 @@ async function shortcutIcons() {
 try {
   await screenshots('narrow', { width: 390, height: 844 }, 2, [
     'today',
-    'week',
-    'tree',
+    'planner',
+    'roadmaps',
   ]);
   await screenshots('wide', { width: 1440, height: 1000 }, 1, [
     'today',
-    'week',
+    'planner',
   ]);
   await shortcutIcons();
 } finally {

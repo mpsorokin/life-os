@@ -1,4 +1,11 @@
-import { expect, heading, noSideScroll, test, type Page } from './fixtures.ts';
+import {
+  button,
+  expect,
+  heading,
+  noSideScroll,
+  test,
+  type Page,
+} from './fixtures.ts';
 
 test.beforeEach(async ({ page }) => {
   // Late evening in Moscow: UTC is hours behind, but the day must be the local one.
@@ -61,12 +68,10 @@ test('all sections open and fit the screen', async ({ page }) => {
   await page.goto('/');
   expect(await noSideScroll(page)).toBe(true);
   for (const [name, title] of [
-    ['Plan', '28 December – 3 January'],
+    ['Planner', '28 December – 3 January'],
     ['Work', 'Board'],
-    ['Habits', 'Habits'],
-    ['Gym', 'Gym and weight'],
-    ['Tree', 'Tree'],
-    ['Year', '2026'],
+    ['Goals', 'Goals for 2027'],
+    ['Lifestyle', 'Habits'],
   ] as const) {
     const link = nav(page).getByRole('link', { name, exact: true });
     await link.click();
@@ -80,15 +85,17 @@ test('all sections open and fit the screen', async ({ page }) => {
 
 test('the colour survives a reload', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Pine' }).click();
+  await button(page, 'Profile').click();
+  await button(page, 'Pine').click();
   await page.reload();
+  await button(page, 'Profile').click();
   await expect(page.getByRole('button', { name: 'Pine' })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
   const pine = 'rgb(47, 102, 85)';
   await expect(page.locator('.hero')).toHaveCSS('background-color', pine);
-  await page.goto('/gym');
+  await page.goto('/lifestyle/gym');
   await expect(page.locator('.gym-goal')).toHaveCSS('background-color', pine);
 });
 
@@ -98,7 +105,8 @@ test('violet changes the whole palette, day and night', async ({ page }) => {
       getComputedStyle(document.documentElement).getPropertyValue('--page'),
     );
   await page.goto('/');
-  await page.getByRole('button', { name: 'Violet' }).click();
+  await button(page, 'Profile').click();
+  await button(page, 'Violet').click();
   expect(await pageColor()).toBe('#f6f2fd');
   await page.getByRole('button', { name: 'Dark theme' }).click();
   expect(await pageColor()).toBe('#1c0a21');
@@ -110,18 +118,20 @@ test('tap targets are at least 44px on a phone', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone only');
   for (const path of [
     '/',
-    '/week',
-    '/week/month',
+    '/planner',
+    '/planner/month',
+    '/planner/year',
+    '/planner/inbox',
     '/work',
     '/work/projects',
     '/work/time',
     '/work/invoices',
     '/work/invoices/v1',
-    '/habits',
-    '/gym',
-    '/tree',
-    '/year',
-    '/year/goals',
+    '/lifestyle/habits',
+    '/lifestyle/gym',
+    '/lifestyle/weight',
+    '/goals/roadmaps',
+    '/goals',
   ]) {
     await page.goto(path);
     await expect(page.locator('h1')).toBeVisible();

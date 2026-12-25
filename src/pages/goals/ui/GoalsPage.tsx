@@ -1,17 +1,21 @@
 import { useState } from 'react';
+import { useLocation, useSearchParams } from 'react-router';
 import { goalYear, nextColor, usePlanner } from '@/entities/planner/index.ts';
-import { toDay, useNow } from '@/shared/lib/index.ts';
+import { toDay, useNow, useReveal } from '@/shared/lib/index.ts';
 import { Icon, Segment } from '@/shared/ui/index.ts';
+import { GoalsTabs } from '@/widgets/section-tabs/index.ts';
 import GoalCard from './GoalCard.tsx';
 import GoalEditor, { type GoalDraft } from './GoalEditor.tsx';
-import YearTabs from './YearTabs.tsx';
 import './goals.css';
 
-export default function GoalsView() {
+function Goals({ asked }: { asked: string | null }) {
   const today = toDay(useNow());
   const planner = usePlanner(today);
-  const [year, setYear] = useState(() => goalYear(today));
+  const [year, setYear] = useState(
+    () => planner.goals.find(({ id }) => id === asked)?.year ?? goalYear(today),
+  );
   const [edited, setEdited] = useState<GoalDraft | null>(null);
+  useReveal(asked);
   const goals = planner.goals.filter((goal) => goal.year === year);
   const years = [
     ...new Set([
@@ -32,7 +36,7 @@ export default function GoalsView() {
           </p>
         </div>
         <div className="head-actions">
-          <YearTabs />
+          <GoalsTabs />
           <Segment
             label="Year"
             options={years.map((y) => [y, String(y)] as const)}
@@ -76,4 +80,12 @@ export default function GoalsView() {
       {edited && <GoalEditor draft={edited} onClose={() => setEdited(null)} />}
     </>
   );
+}
+
+// A goal found by search is in the address: ?goal=id. Asked again, the page
+// starts over: another year may be open by then.
+export default function GoalsPage() {
+  const { key } = useLocation();
+  const asked = useSearchParams()[0].get('goal');
+  return <Goals key={asked && key} asked={asked} />;
 }

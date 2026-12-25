@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { useLocation, useSearchParams } from 'react-router';
 import { DIRECTIONS, statusOf, usePlanner } from '@/entities/planner/index.ts';
-import { toDay, useNow } from '@/shared/lib/index.ts';
+import { toDay, useNow, useReveal } from '@/shared/lib/index.ts';
 import { color, Icon, Segment } from '@/shared/ui/index.ts';
+import { GoalsTabs } from '@/widgets/section-tabs/index.ts';
 import SkillEditor from './SkillEditor.tsx';
 import SkillPanel from './SkillPanel.tsx';
 import TreeEditor from './TreeEditor.tsx';
@@ -11,11 +13,15 @@ import './tree.css';
 // Which dialog is open: tree or skill, a new one or the selected one (edit)
 type Editing = 'new-tree' | 'edit-tree' | 'new-skill' | 'edit-skill' | null;
 
-export default function TreePage() {
+function Roadmaps({ asked }: { asked: string | null }) {
   const today = toDay(useNow());
   const planner = usePlanner(today);
-  const [treeId, setTreeId] = useState<string | null>(null);
-  const [skillId, setSkillId] = useState<string | null>(null);
+  const [treeId, setTreeId] = useState(
+    () =>
+      planner.trees.find(({ skills }) => skills.some(({ id }) => id === asked))
+        ?.id ?? null,
+  );
+  const [skillId, setSkillId] = useState(asked);
   const [editing, setEditing] = useState<Editing>(null);
 
   const tree = planner.trees.find((t) => t.id === treeId) ?? planner.trees[0];
@@ -24,6 +30,7 @@ export default function TreePage() {
     skills.find((s) => s.id === skillId) ??
     skills.find((s) => statusOf(s, skills) === 'started') ??
     skills[0];
+  useReveal(asked);
   const openTree = (id: string) => {
     setTreeId(id);
     setSkillId(null);
@@ -33,12 +40,13 @@ export default function TreePage() {
   return (
     <>
       <div className="page-head">
-        <h1>Tree</h1>
+        <h1>Roadmaps</h1>
         <div className="head-actions">
+          <GoalsTabs />
           {planner.trees.length > 0 && (
             <div className="tree-tabs">
               <Segment
-                label="Trees"
+                label="Roadmap"
                 options={planner.trees.map((t) => [t.id, t.name] as const)}
                 value={tree?.id}
                 onChange={openTree}
@@ -49,7 +57,7 @@ export default function TreePage() {
             <button
               type="button"
               className="icon-button"
-              aria-label={`Edit the tree: ${tree.name}`}
+              aria-label={`Edit the roadmap: ${tree.name}`}
               onClick={() => setEditing('edit-tree')}
             >
               <Icon name="pencil" />
@@ -60,7 +68,7 @@ export default function TreePage() {
             className="btn soft"
             onClick={() => setEditing('new-tree')}
           >
-            New tree
+            New roadmap
           </button>
         </div>
       </div>
@@ -77,8 +85,8 @@ export default function TreePage() {
               />
             ) : (
               <p className="muted">
-                No skills in this tree yet. Start with the basics, the rest will
-                grow from them.
+                No skills in this roadmap yet. Start with the basics, the rest
+                will grow from them.
               </p>
             )}
             <button
@@ -103,7 +111,7 @@ export default function TreePage() {
         </div>
       ) : (
         <p className="muted">
-          No trees yet. Create the first one: for example, “English” or
+          No roadmaps yet. Create the first one: for example, “English” or
           “Guitar”.
         </p>
       )}
@@ -132,4 +140,12 @@ export default function TreePage() {
       )}
     </>
   );
+}
+
+// A skill found by search is in the address: ?skill=id. Asked again, the page
+// starts over: another skill may be open by then.
+export default function TreePage() {
+  const { key } = useLocation();
+  const asked = useSearchParams()[0].get('skill');
+  return <Roadmaps key={asked && key} asked={asked} />;
 }

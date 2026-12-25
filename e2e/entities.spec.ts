@@ -6,10 +6,10 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('quick entry and the task dialog', async ({ page }) => {
-  await page.goto('/week');
+  await page.goto('/planner');
   await page.getByLabel('Quick add a task').fill('call sat at 11');
   await expect(
-    page.getByText('Personal, Sat, 26 December, 11:00'),
+    page.getByText('Goes to: Sat, 26 December, 11:00'),
   ).toBeVisible();
   await page.keyboard.press('Enter');
   const saturday = region(page, 'Saturday, 26 December');
@@ -30,11 +30,11 @@ test('quick entry and the task dialog', async ({ page }) => {
   await expect(sunday.getByText('Call with the team')).toBeVisible();
 });
 
-test('a task on a weekday and dragging to No date', async ({
+test('a task on a weekday and dragging to the inbox', async ({
   page,
   isMobile,
 }) => {
-  await page.goto('/week');
+  await page.goto('/planner');
   const friday = region(page, 'Friday, 25 December');
   await friday.getByRole('button', { name: 'Add' }).click();
   await page.getByLabel('What to do').fill('Buy tickets');
@@ -42,13 +42,13 @@ test('a task on a weekday and dragging to No date', async ({
   const task = friday.getByRole('listitem').filter({ hasText: 'Buy tickets' });
   await expect(task).toBeVisible();
   if (isMobile) return; // e2e/drag.spec.ts drags with a finger
-  const inbox = region(page, 'No date');
+  const inbox = region(page, 'Inbox');
   await task.dragTo(inbox);
   await expect(inbox.getByText('Buy tickets')).toBeVisible();
 });
 
 test('a new habit', async ({ page }) => {
-  await page.goto('/habits');
+  await page.goto('/lifestyle/habits');
   await button(page, 'New habit').click();
   await page.getByLabel('Name', { exact: true }).fill('Stretching');
   await page.getByLabel('Times a day').fill('2');
@@ -68,7 +68,7 @@ test('a new habit', async ({ page }) => {
 });
 
 test('a workout and the weight', async ({ page }) => {
-  await page.goto('/gym');
+  await page.goto('/lifestyle/gym');
   await button(page, 'Start a workout').click();
   await page.getByLabel('Pull-ups, set 1').fill('10');
   await page.getByLabel('New exercise').fill('Plank');
@@ -78,12 +78,13 @@ test('a workout and the weight', async ({ page }) => {
   await expect(page.getByLabel('Pull-ups, set 1')).toHaveValue('10');
   await button(page, 'Finish the workout').click();
   await expect(page.getByRole('status')).toContainText(
-    'Workout recorded. Unlocked: Weighted pull-ups',
+    'Workout recorded. Ready to start: Weighted pull-ups',
   );
   await expect(
     page.getByRole('heading', { name: 'Workout, Thu, 24 December' }),
   ).toBeVisible();
 
+  await page.getByRole('link', { name: 'Weight' }).click();
   const weight = page.getByLabel('Weight, kg');
   await weight.fill('79,4');
   await weight.press('Enter');
@@ -93,11 +94,11 @@ test('a workout and the weight', async ({ page }) => {
 });
 
 test('a tree, a skill and a step', async ({ page }) => {
-  await page.goto('/tree');
-  await button(page, 'New tree').click();
+  await page.goto('/goals/roadmaps');
+  await button(page, 'New roadmap').click();
   await page.getByLabel('Name', { exact: true }).fill('English');
   await page.keyboard.press('Enter');
-  await expect(page.getByText('No skills in this tree yet')).toBeVisible();
+  await expect(page.getByText('No skills in this roadmap yet')).toBeVisible();
 
   const addSkill = async (name: string, step: string) => {
     await button(page, 'Add a skill').click();
@@ -115,7 +116,7 @@ test('a tree, a skill and a step', async ({ page }) => {
   await expect(page.getByText('Planned: Thu, 24 December')).toBeVisible();
   await page.getByRole('checkbox', { name: 'Take a course' }).click();
   await expect(page.getByRole('status')).toContainText(
-    'Unlocked: Conversation',
+    'Ready to start: Conversation',
   );
 
   await page.getByLabel('New step').fill('Revise the tenses');
@@ -131,7 +132,7 @@ test('a tree, a skill and a step', async ({ page }) => {
 });
 
 test('the year opens a day where a task can be added', async ({ page }) => {
-  await page.goto('/year');
+  await page.goto('/planner/year');
   await button(page, 'Add a task').click();
   await page.getByLabel('What to do').fill('Sum up the year');
   await page.getByLabel('Day', { exact: true }).fill('2026-12-30');

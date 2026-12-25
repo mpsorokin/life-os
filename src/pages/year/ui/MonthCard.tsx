@@ -16,11 +16,12 @@ interface Props {
   year: number;
   month: number; // 0 = January
   today: string;
+  selected: string;
   only: string | undefined;
 }
 
 export default function MonthCard(props: Props) {
-  const { planner, year, month, today, only } = props;
+  const { planner, year, month, today, selected, only } = props;
   const first = toDay(new Date(year, month, 1));
   const length = new Date(year, month + 1, 0).getDate();
   const days = Array.from({ length }, (_, i) => addDays(first, i));
@@ -28,7 +29,7 @@ export default function MonthCard(props: Props) {
   return (
     <section
       className="card month"
-      data-current={days.includes(today) || undefined}
+      data-current={days.includes(selected) || undefined}
     >
       <h2>{monthName(first)}</h2>
       <div>

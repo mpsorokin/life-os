@@ -69,9 +69,10 @@ export default function QuickAdd() {
           style={color(DIRECTIONS[parsed.dir].color)}
         >
           <b>{parsed.title}</b>
+          <span>Goes to: {details}</span>
           <span>
             <i className="dot" />
-            {DIRECTIONS[parsed.dir].name}, {details}
+            {DIRECTIONS[parsed.dir].name}
           </span>
           <button type="submit" className="btn dark">
             Add

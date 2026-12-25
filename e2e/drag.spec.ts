@@ -104,7 +104,7 @@ test.describe('mouse', () => {
   });
 
   test('hour grid: another day and time, all day, length', async ({ page }) => {
-    await page.goto('/week/hours');
+    await page.goto('/planner/hours');
     const field = await boxOf(page.locator('.hours-field'));
     const column = field.width / 7;
     const task = button(page, /^Write a generic/);
@@ -135,7 +135,7 @@ test.describe('mouse', () => {
   });
 
   test('a click on an empty hour opens a new task', async ({ page }) => {
-    await page.goto('/week/hours');
+    await page.goto('/planner/hours');
     const field = await boxOf(page.locator('.hours-field'));
     const lunch = await boxOf(page.getByText('15:00', { exact: true }));
     await page.mouse.click(field.x + field.width * 0.93, lunch.y + 25);
@@ -146,7 +146,7 @@ test.describe('mouse', () => {
   });
 
   test('month: moving to another day', async ({ page }) => {
-    await page.goto('/week/month');
+    await page.goto('/planner/month');
     await expect(heading(page, 'December 2026')).toBeVisible();
     const target = page.locator('[data-drop="2026-12-30"]');
     await button(page, /Call with a recruiter/).dragTo(target);
@@ -161,7 +161,7 @@ test('finger: a long press lifts a task, a quick swipe scrolls', async ({
   isMobile,
 }) => {
   test.skip(!isMobile, 'phone only');
-  await page.goto('/week');
+  await page.goto('/planner');
   const task = region(page, 'Tuesday, 22 December')
     .getByRole('listitem')
     .first();

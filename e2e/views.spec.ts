@@ -9,26 +9,27 @@ import {
 
 test('plan views keep the day and fit the screen', async ({ page }) => {
   await page.clock.setFixedTime(NOW);
-  await page.goto('/week?day=2027-02-03');
-  const views = page.getByRole('navigation', { name: 'Plan view' });
+  await page.goto('/planner?day=2027-02-03');
+  const views = page.getByRole('navigation', { name: 'Planner view' });
   for (const [name, title] of [
     ['Hours', '1–7 February'],
     ['Month', 'February 2027'],
+    ['Year', '2027'],
     ['Days', '1–7 February'],
   ] as const) {
     await views.getByRole('link', { name }).click();
     await expect(heading(page, title)).toBeVisible();
     expect(await noSideScroll(page)).toBe(true);
   }
-  await page.goto('/week/nonsense');
-  await expect(page).toHaveURL(/\/week$/);
+  await page.goto('/planner/nonsense');
+  await expect(page).toHaveURL(/\/planner$/);
 });
 
 test('goal: a step goes to the plan and is completed with its task', async ({
   page,
 }) => {
   await page.clock.setFixedTime(NOW);
-  await page.goto('/year');
+  await page.goto('/');
   await page.getByRole('link', { name: 'Goals' }).click();
   await button(page, 'New goal').click();
   await page.getByLabel('What I want').fill('Learn Spanish');
@@ -45,7 +46,7 @@ test('goal: a step goes to the plan and is completed with its task', async ({
 
   await page.getByRole('link', { name: 'Today' }).click();
   await page.getByRole('checkbox', { name: 'Take the first lesson' }).click();
-  await page.goto('/year/goals');
+  await page.goto('/goals');
   await expect(
     goal.getByRole('checkbox', { name: 'Take the first lesson' }),
   ).toBeChecked();
@@ -72,7 +73,7 @@ test('focus goes on on other pages and after a reload', async ({ page }) => {
   await expect(page.getByRole('timer')).toHaveText('20:00');
 
   await button(page, 'Start focus').click();
-  await page.getByRole('link', { name: 'Gym' }).click();
+  await page.getByRole('link', { name: 'Lifestyle' }).click();
   await page.clock.fastForward('20:01');
   await expect(page.getByRole('status')).toContainText(
     'Focus: 25 min recorded',

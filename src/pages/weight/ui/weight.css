@@ -1,0 +1,112 @@
+.weight {
+  display: flex;
+  gap: 26px;
+}
+
+.weight-now {
+  flex: none;
+  width: 290px;
+}
+
+.weight-value {
+  margin: 4px 0;
+  color: var(--soft);
+}
+
+.weight-value b {
+  color: var(--ink);
+  font-size: 66px;
+  font-weight: 220;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.weight-now > input {
+  width: 100%;
+  margin-top: 14px;
+}
+
+.weight form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 7px;
+}
+
+.weight form input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid var(--field);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+.weight-chart {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 190px;
+  padding-left: 44px;
+}
+
+.weight-chart span {
+  position: absolute;
+  left: 0;
+  color: var(--soft);
+  font-size: 13.5px;
+  translate: 0 50%;
+}
+
+.weight-chart > div {
+  position: relative;
+  height: 100%;
+  margin-right: 8px;
+  border-bottom: 1.5px solid var(--line);
+}
+
+.weight-chart i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.weight-chart em,
+.weight-chart u {
+  position: absolute;
+  border-radius: 50%;
+  translate: -50% 50%;
+}
+
+.weight-chart em {
+  width: 8px;
+  height: 8px;
+  background: var(--ring);
+  opacity: 0.7;
+}
+
+.weight-chart u {
+  width: 7px;
+  height: 7px;
+  background: var(--accent-ink);
+}
+
+@media (max-width: 640px) {
+  .weight {
+    flex-direction: column;
+  }
+
+  .weight-now {
+    width: auto;
+  }
+
+  .weight-chart {
+    flex: none;
+    height: 150px;
+    min-height: 150px;
+  }
+}

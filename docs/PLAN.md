@@ -1,6 +1,6 @@
 # Plan
 
-**Where we are now.** At the user's request the screens of stages 1, 2, 4 and 5 were built at once, and data is stored on the device. Later came the month, the week by hours, dragging by time, the focus timer and goals for the year, then the Work section (board, projects, time, invoices) and printing to PDF, then tasks for a week, deadlines, repeats, custom project columns and time by hour. Still to do: archiving habits instead of deleting them, working weights in sets and moving the old tracker over (stage 5), Supabase and reminders (stage 3).
+**Where we are now.** At the user's request the screens of stages 1, 2, 4 and 5 were built at once, and data is stored on the device. Later came the month, the week by hours, dragging by time, the focus timer and goals for the year, then the Work section (board, projects, time, invoices) and printing to PDF, then tasks for a week, deadlines, repeats, custom project columns and time by hour. Then the screens were grouped into five sections (Today, Planner, Work, Goals, Lifestyle) with search over all of them. Still to do: archiving habits instead of deleting them, working weights in sets and moving the old tracker over (stage 5), Supabase and reminders (stage 3).
 
 ## 1. Foundation
 

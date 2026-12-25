@@ -95,12 +95,12 @@ export default function DaysView({ planner, day, today, now }: ViewProps) {
         ))}
         <section
           className="week-day week-inbox"
-          aria-label="No date"
+          aria-label="Inbox"
           {...column(null)}
         >
           <h2>
             <Icon name="inbox" />
-            No date
+            Inbox
           </h2>
           {content(inboxTasks(planner), null)}
         </section>

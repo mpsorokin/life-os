@@ -11,7 +11,8 @@ The main difference from the planners it was modelled on: the parts are connecte
 | Quick entry, "gym tue 19:00" | Write down a task in a couple of seconds, without a form |
 | "If only one thing" | The one main task of the day in plain sight |
 | The day line with dragging | Shows what is next, where there is free time and what overlaps |
-| Plan: days, hours, month and "No date" | Planning in one section, tasks can be dragged |
+| Planner: days, hours, month, year and the inbox | Planning in one section, tasks can be dragged |
+| Search by title | Opens a task on its day, a goal or a step among its neighbours |
 | Focus timer for 25, 50 and 90 minutes | Interview preparation without distractions |
 | Tasks for a day, for a week and with a deadline | Not everything is tied to an hour, and deadlines do not get lost |
 | Repeating tasks | Write it down once. Habits remain for what matters not to miss |

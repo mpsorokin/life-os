@@ -1,0 +1,126 @@
+import { expect, it } from 'vitest';
+import { examplePlanner } from './example.ts';
+import { saveTask, toggleTask } from './planner.ts';
+import { repeatTask } from './repeats.ts';
+import { searchPlanner } from './search.ts';
+import type { Planner, Task } from './types.ts';
+
+const TODAY = '2026-12-24';
+const empty: Planner = {
+  ...examplePlanner(TODAY),
+  tasks: [],
+  repeats: [],
+  projects: [],
+  goals: [],
+  trees: [],
+};
+const task = (id: string, title: string, date: string | null): Task => ({
+  id,
+  title,
+  date,
+  time: null,
+  dir: 'life',
+  done: false,
+});
+const titles = (planner: Planner, query: string) =>
+  searchPlanner(planner, query, TODAY).map(({ kind, title }) => [kind, title]);
+
+it('finds tasks, projects, goals, skills and steps by their titles', () => {
+  const planner: Planner = {
+    ...empty,
+    tasks: [task('t', 'Review the Redis notes', TODAY)],
+    projects: [
+      {
+        id: 'p',
+        name: 'Redis cache',
+        client: '',
+        color: '#000',
+        rate: null,
+        currency: 'EUR',
+        archived: true,
+      },
+    ],
+    goals: [
+      {
+        id: 'g',
+        year: 2027,
+        title: 'Know redis',
+        why: '',
+        color: '#000',
+        steps: [{ id: 's', text: 'Set up Redis', month: 1, done: false }],
+      },
+    ],
+    trees: [
+      {
+        id: 'tree',
+        name: 'Backend',
+        dir: 'front',
+        skills: [
+          {
+            id: 'k',
+            name: 'Redis',
+            icon: 'database',
+            note: '',
+            requires: [],
+            steps: [{ id: 'x', text: 'Read about redis', done: true }],
+          },
+        ],
+      },
+    ],
+  };
+  const found = searchPlanner(planner, ' REDIS ', TODAY);
+  expect(found.map(({ kind, done }) => [kind, done])).toEqual([
+    ['task', false],
+    ['project', true],
+    ['goal', false],
+    ['goal-step', false],
+    ['skill', true],
+    ['skill-step', true],
+  ]);
+  expect(titles(planner, 'notes redis')).toEqual([
+    ['task', 'Review the Redis notes'],
+  ]);
+});
+
+it('an empty query and an unknown word find nothing', () => {
+  const planner = examplePlanner(TODAY);
+  expect(searchPlanner(planner, '  ', TODAY)).toEqual([]);
+  expect(searchPlanner(planner, 'xyzzy', TODAY)).toEqual([]);
+});
+
+it('puts the nearest open tasks first and the latest done ones after them', () => {
+  const planner = {
+    ...empty,
+    tasks: [
+      task('a', 'Call no date', null),
+      { ...task('b', 'Call old', '2026-12-01'), done: true },
+      { ...task('c', 'Call recent', '2026-12-20'), done: true },
+      task('d', 'Call later', '2027-01-10'),
+      task('e', 'Call soon', '2026-12-26'),
+    ],
+  };
+  expect(searchPlanner(planner, 'call', TODAY).map(({ id }) => id)).toEqual([
+    'e',
+    'd',
+    'a',
+    'c',
+    'b',
+  ]);
+});
+
+it('lists one coming occurrence of a repeating task', () => {
+  const planner = repeatTask(
+    saveTask(empty, task('t', 'Stand-up', TODAY)),
+    task('t', 'Stand-up', TODAY),
+    { unit: 'day', every: 1 },
+    null,
+    'r',
+  );
+  const ids = (p: Planner) =>
+    searchPlanner(p, 'stand', TODAY).map(({ id, done }) => [id, done]);
+  expect(ids(planner)).toEqual([[`r@${TODAY}`, false]]);
+  expect(ids(toggleTask(planner, `r@${TODAY}`))).toEqual([
+    ['r@2026-12-25', false],
+    [`r@${TODAY}`, true],
+  ]);
+});

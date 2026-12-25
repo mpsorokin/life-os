@@ -11,6 +11,7 @@ import '@/app/styles/controls.css';
 import '@/app/styles/dialog.css';
 import '@/app/styles/print.css';
 import { checkForUpdates, loadNextPageInFull } from '@/app/appUpdates.ts';
+import { watchKeyboard } from '@/app/keyboard.ts';
 import { router } from '@/app/router.tsx';
 import { startTheme } from '@/app/theme.ts';
 import {
@@ -26,6 +27,7 @@ window.addEventListener('vite:preloadError', (event) => {
 });
 
 startTheme();
+watchKeyboard();
 listenForInstallOffer();
 keepDataWhenInstalled();
 

@@ -1,11 +1,11 @@
 import type { CSSProperties } from 'react';
 import { Outlet, ScrollRestoration } from 'react-router';
 import { ACCENTS, accentStore } from '@/app/accent.ts';
-import AccentPicker from '@/app/AccentPicker.tsx';
 import ExampleNotice from '@/app/ExampleNotice.tsx';
 import MainNav from '@/app/MainNav.tsx';
+import ProfileButton from '@/app/ProfileButton.tsx';
 import QuickAdd from '@/app/QuickAdd.tsx';
-import ThemeButton from '@/app/ThemeButton.tsx';
+import SearchButton from '@/app/SearchButton.tsx';
 import { HabitEditor } from '@/features/edit-habit/index.ts';
 import { TaskEditor } from '@/features/edit-task/index.ts';
 import { FocusWatcher } from '@/features/focus-timer/index.ts';
@@ -20,10 +20,8 @@ export default function RootLayout() {
       <header className="bar">
         <MainNav />
         <QuickAdd />
-        <div className="looks">
-          <ThemeButton />
-          <AccentPicker />
-        </div>
+        <SearchButton />
+        <ProfileButton />
       </header>
       <main>
         <ExampleNotice />

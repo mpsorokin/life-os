@@ -111,7 +111,7 @@ export default function TodayPage() {
           <Unlocks
             planner={planner}
             tasks={tasks}
-            title={isToday ? 'Can unlock today' : 'Can unlock'}
+            title={isToday ? 'Next steps after today' : 'Next steps'}
           />
           <Interview
             interview={planner.interview}

@@ -1,4 +1,4 @@
-import { Navigate, NavLink, useLocation, useParams } from 'react-router';
+import { Navigate, useParams } from 'react-router';
 import { tasksOfWeek, tasksOn, usePlanner } from '@/entities/planner/index.ts';
 import {
   addDays,
@@ -11,26 +11,20 @@ import {
   weekOf,
 } from '@/shared/lib/index.ts';
 import { PrintButton, WeekSwitch } from '@/shared/ui/index.ts';
+import { PlannerTabs } from '@/widgets/section-tabs/index.ts';
 import DaysView from './DaysView.tsx';
 import HoursView from './HoursView.tsx';
 import MonthView from './MonthView.tsx';
 import './week.css';
 
-const VIEWS = [
-  { path: '', label: 'Days' },
-  { path: '/hours', label: 'Hours' },
-  { path: '/month', label: 'Month' },
-];
-
 export default function WeekPage() {
   const { view } = useParams();
-  const { search } = useLocation();
   const { now, today, day, openDay } = useDayParam();
   const planner = usePlanner(today);
   const days = weekOf(day);
   const month = view === 'month';
-  if (view && !VIEWS.some(({ path }) => path === `/${view}`))
-    return <Navigate to="/week" replace />;
+  if (view && view !== 'hours' && !month)
+    return <Navigate to="/planner" replace />;
 
   const shown = month
     ? monthWeeks(day)
@@ -55,13 +49,7 @@ export default function WeekPage() {
           </p>
         </div>
         <div className="head-actions">
-          <nav className="segment" aria-label="Plan view">
-            {VIEWS.map(({ path, label }) => (
-              <NavLink key={path} end to={{ pathname: `/week${path}`, search }}>
-                {label}
-              </NavLink>
-            ))}
-          </nav>
+          <PlannerTabs planner={planner} />
           {month ? (
             <WeekSwitch
               label="This month"

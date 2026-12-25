@@ -29,7 +29,10 @@ export function changePlanner(change: Change, done = ''): void {
   const after = change(before);
   store.set(after);
   const opened = openedBetween(before, after);
-  const text = [done, opened.length > 0 && `Unlocked: ${opened.join(', ')}`]
+  const text = [
+    done,
+    opened.length > 0 && `Ready to start: ${opened.join(', ')}`,
+  ]
     .filter(Boolean)
     .join('. ');
   if (text) showToast(text);

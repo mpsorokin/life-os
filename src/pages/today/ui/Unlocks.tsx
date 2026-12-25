@@ -20,7 +20,7 @@ export default function Unlocks({ planner, tasks, title }: Props) {
       <h2>{title}</h2>
       {unlocks.length === 0 && (
         <p className="muted">
-          Plan the last step of any skill to see here what it unlocks.
+          Plan the last step of any skill to see here what comes next.
         </p>
       )}
       <ul className="unlocks">
@@ -44,9 +44,9 @@ export default function Unlocks({ planner, tasks, title }: Props) {
           </li>
         ))}
       </ul>
-      <Link className="add" to="/tree">
+      <Link className="add" to="/goals/roadmaps">
         <Icon name="network" />
-        Pick a step in the tree
+        Pick a step in the roadmaps
       </Link>
     </section>
   );

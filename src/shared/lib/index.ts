@@ -10,3 +10,4 @@ export { uid } from './uid.ts';
 export { upsert } from './upsert.ts';
 export { dayLink, useDayParam } from './useDayParam.ts';
 export { useNow } from './useNow.ts';
+export { useReveal } from './useReveal.ts';

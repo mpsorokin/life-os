@@ -16,6 +16,7 @@ export {
   ruleLabel,
 } from './model/repeats.ts';
 export * from './model/schedule.ts';
+export { searchPlanner, type Found } from './model/search.ts';
 export * from './model/skills.ts';
 export { changePlanner, changeWithUndo, usePlanner } from './model/store.ts';
 export * from './model/time.ts';

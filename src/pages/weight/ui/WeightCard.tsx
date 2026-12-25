@@ -65,17 +65,17 @@ export default function WeightCard(props: { planner: Planner; today: string }) {
   return (
     <section className="card weight">
       <div className="weight-now">
-        <h2>Weight</h2>
+        <h2>7-day average</h2>
         <p className="weight-value">
           <b>{average === null ? '–' : formatKg(average)}</b>
           {average !== null && ' kg'}
         </p>
-        <p className="muted">
-          7-day average
-          {average !== null &&
-            before !== null &&
-            `, ${average < before ? 'down' : 'up'} ${formatKg(Math.abs(average - before))} in 4 weeks`}
-        </p>
+        {average !== null && before !== null && (
+          <p className="muted">
+            {average < before ? 'Down' : 'Up'}{' '}
+            {formatKg(Math.abs(average - before))} in 4 weeks
+          </p>
+        )}
         <input
           type="date"
           aria-label="Day of weighing"

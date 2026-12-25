@@ -41,6 +41,8 @@ export default function GoalCard({ goal, planner, today, onEdit }: Props) {
 
   return (
     <section
+      id={goal.id}
+      tabIndex={-1}
       className="card goal tinted"
       aria-label={goal.title}
       style={color(goal.color, share)}

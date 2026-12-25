@@ -30,9 +30,13 @@ A colour stands for an area and is the same everywhere: in tasks, on the day lin
 - Card: radius 24, padding 22–24, soft shadow. Header: radius 28. Menu and buttons: pill.
 - Sticky tape: only on the note.
 
+## Header
+
+Five sections, the quick entry field that takes the rest of the width, search and the avatar. The theme and the accent are in the profile, behind the avatar. Search opens at the top of the screen, so the field does not move while the list below it changes.
+
 ## Phone
 
-One column, menu at the bottom. Order on Today: header, day summary, tasks, then the rest. Unfinished items go above finished ones.
+One column. Quick entry, search and the avatar at the top, five equal buttons at the bottom. The on-screen keyboard covers the menu, while dialogs and the message stay above it. The inbox is an icon with a number, hidden at zero. Order on Today: header, day summary, tasks, then the rest. Unfinished items go above finished ones.
 
 ## Violet
 
@@ -56,4 +60,4 @@ Always the light theme, without the menu and buttons (`src/app/styles/print.css`
 
 ## Dark theme
 
-Follows the system by default, a button in the header switches it by hand. The colours are matched to the light theme: a warm dark brown background `#1a1411`, cards `#29211d`, text `#f3e9e4`. The header stays coloured, and area colours are lightened for contrast. The values are in `src/app/styles/base.css`; add new colours there for both themes.
+Follows the system by default, a button in the profile switches it by hand. The colours are matched to the light theme: a warm dark brown background `#1a1411`, cards `#29211d`, text `#f3e9e4`. The header stays coloured, and area colours are lightened for contrast. The values are in `src/app/styles/base.css`; add new colours there for both themes.

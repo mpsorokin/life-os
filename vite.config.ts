@@ -22,11 +22,11 @@ const iconPreset = {
 
 // Manifest URLs are relative: the site lives in a GitHub Pages subfolder.
 // `npm run pwa-images` makes the shortcut icons and screenshots.
-const shortcut = (name: string, path: string) => ({
+const shortcut = (name: string, path: string, icon: string) => ({
   name,
   url: path,
   icons: [
-    { src: `shortcuts/${path}.png`, sizes: '192x192', type: 'image/png' },
+    { src: `shortcuts/${icon}.png`, sizes: '192x192', type: 'image/png' },
   ],
 });
 const screenshot = (
@@ -67,9 +67,9 @@ export default defineConfig({
         background_color: '#f8f3f0',
         // The long-press menu of the icon
         shortcuts: [
-          shortcut('Plan', 'week'),
-          shortcut('Habits', 'habits'),
-          shortcut('Gym', 'gym'),
+          shortcut('Planner', 'planner', 'planner'),
+          shortcut('Habits', 'lifestyle/habits', 'habits'),
+          shortcut('Gym', 'lifestyle/gym', 'gym'),
         ],
         // Chrome's install dialog. The service worker does not cache the screenshots.
         screenshots: [
@@ -78,14 +78,14 @@ export default defineConfig({
             'narrow',
             'Today: the plan and the habits of the day',
           ),
-          screenshot('week', 'narrow', 'Week: tasks by day'),
-          screenshot('tree', 'narrow', 'Skill tree'),
+          screenshot('planner', 'narrow', 'Week: tasks by day'),
+          screenshot('roadmaps', 'narrow', 'Roadmap of skills'),
           screenshot(
             'today',
             'wide',
             'Today: the plan and the habits of the day',
           ),
-          screenshot('week', 'wide', 'Week: tasks by day'),
+          screenshot('planner', 'wide', 'Week: tasks by day'),
         ],
       },
       workbox: {

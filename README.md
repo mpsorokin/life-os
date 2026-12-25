@@ -2,24 +2,30 @@
 
 Planner 2027: a personal planner for the day, the week and the year. Tasks, habits, weight, workouts, skills and goals can be added, changed and removed. There are no reminders or sync yet, see `docs/PLAN.md`.
 
-On first launch the app shows a made-up example. "Start fresh" removes its tasks, marks, weight, workouts and goals, and keeps the habits and the skill trees as a starting point.
+On first launch the app shows a made-up example. "Start fresh" removes its tasks, marks, weight, workouts and goals, and keeps the habits and the roadmaps as a starting point.
 
 Data is stored only on the device, in this browser. Clearing the browser data deletes it.
 
 ## Sections
 
 - **Today**: the day at a glance, a day ribbon with draggable tasks, habits and a focus timer.
-- **Plan**: the week by days, the week by hours, and the month.
+- **Planner**: the week by days, the week by hours, the month and the year, where every day is coloured by the share done. The selected day stays when the scale changes. The inbox holds tasks without a day or a week.
 - **Work**: a kanban board, projects, time tracking and invoices.
-- **Habits**, **Gym** (workouts and weight), **Tree** (skill trees).
-- **Year**: every day by share done, and goals split into steps.
+- **Goals**: goals for the year split into steps, and roadmaps: skills that open one after another.
+- **Lifestyle**: habits, the gym and weight.
+
+Addresses from before these sections (`/week`, `/year`, `/tree`, `/habits`, `/gym`) lead to the new ones.
+
+## Search
+
+The magnifier or Ctrl+Shift+F looks through the titles of tasks, projects, goals, skills and steps. Arrows choose a result, Enter opens it on its page, a task on its day. Completed ones are folded away. Of a repeating task only the nearest occurrence is listed.
 
 ## Tasks
 
 A task is planned for a day (with or without a time), for a whole week, or has no date at all. Any task may also have a deadline: a date and a time to finish by. A deadline is shown on its day, and on Today until the task is done.
 
 - **Repeats:** every few days, weeks (on chosen weekdays), months or years, with an optional last day. An occurrence can be done, moved, changed or removed alone, or together with all later ones.
-- **Quick entry** (Ctrl+K): `gym tue 19:00`, `report by fri 18:00`, `clean up this week`, `stand-up every mon 10:00`, `mail every weekday`, `water the plants every week`.
+- **Quick entry** (Ctrl+K): `gym tue 19:00`, `report by fri 18:00`, `clean up this week`, `stand-up every mon 10:00`, `mail every weekday`, `water the plants every week`. Before saving, it shows where the task goes: a day, a week or the inbox.
 - **Time:** the play button on a task starts its timer. The task dialog lists when it was worked on.
 
 ## Dragging tasks
@@ -43,7 +49,7 @@ The plan, the time report and invoices have a print button. Choose "Save as PDF"
 
 ## Colours
 
-There are four colours and a dark theme, both switched in the header. Violet changes the whole palette: lavender in the light theme, plum in the dark one.
+There are four colours and a dark theme, both switched in the profile, behind the avatar. Violet changes the whole palette: lavender in the light theme, plum in the dark one.
 
 ## Installing on a phone or computer
 
@@ -74,8 +80,9 @@ A push to `main` runs the checks and publishes the site to GitHub Pages (`.githu
 
 ## Layout
 
-- `src/app`: startup, routes, menu, colours, shared styles
-- `src/pages`: one folder per section
+- `src/app`: startup, routes, menu, search, profile, colours, shared styles
+- `src/pages`: one folder per page
+- `src/widgets`: tabs shared by the pages of a section
 - `src/features`: task and habit dialogs, the focus timer, time tracking, the install card
 - `src/entities/planner`: planner data, rules and the example
 - `src/shared`: dates, dragging, on-device storage, icons

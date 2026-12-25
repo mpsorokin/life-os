@@ -17,7 +17,7 @@ export default function ExampleNotice() {
         onClick={() =>
           changeWithUndo(
             (planner) => cleanStart(planner, today),
-            'Example removed, the habits and the trees stay',
+            'Example removed, the habits and the roadmaps stay',
           )
         }
       >

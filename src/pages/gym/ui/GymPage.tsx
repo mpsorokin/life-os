@@ -7,8 +7,8 @@ import {
   usePlanner,
 } from '@/entities/planner/index.ts';
 import { shortDate, toDay, uid, useNow } from '@/shared/lib/index.ts';
+import { LifestyleTabs } from '@/widgets/section-tabs/index.ts';
 import WeekGoal from './WeekGoal.tsx';
-import WeightCard from './WeightCard.tsx';
 import WorkoutCard from './WorkoutCard.tsx';
 import './gym.css';
 
@@ -32,13 +32,13 @@ export default function GymPage() {
   return (
     <>
       <div className="page-head">
-        <h1>Gym and weight</h1>
-      </div>
-      <div className="gym-top">
-        <WeekGoal planner={planner} today={today} />
-        <WeightCard planner={planner} today={today} />
+        <h1>Gym</h1>
+        <div className="head-actions">
+          <LifestyleTabs />
+        </div>
       </div>
       <div className="gym-main">
+        <WeekGoal planner={planner} today={today} />
         {current ? (
           <WorkoutCard
             key={current.id}
