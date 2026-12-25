@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { DIRECTIONS, statusOf, usePlanner } from '@/entities/planner/index.ts';
 import { toDay, useNow } from '@/shared/lib/index.ts';
-import { color, Icon } from '@/shared/ui/index.ts';
+import { color, Icon, Segment } from '@/shared/ui/index.ts';
 import SkillEditor from './SkillEditor.tsx';
 import SkillPanel from './SkillPanel.tsx';
 import TreeEditor from './TreeEditor.tsx';
@@ -24,39 +24,32 @@ export default function TreePage() {
     skills.find((s) => s.id === skillId) ??
     skills.find((s) => statusOf(s, skills) === 'started') ??
     skills[0];
+  const openTree = (id: string) => {
+    setTreeId(id);
+    setSkillId(null);
+  };
   const close = () => setEditing(null);
 
   return (
     <>
       <div className="page-head">
-        <h1>Дерево</h1>
+        <h1>Tree</h1>
         <div className="head-actions">
           {planner.trees.length > 0 && (
-            <div
-              className="segment tree-tabs"
-              role="group"
-              aria-label="Деревья"
-            >
-              {planner.trees.map((t) => (
-                <button
-                  type="button"
-                  key={t.id}
-                  aria-pressed={t.id === tree?.id}
-                  onClick={() => {
-                    setTreeId(t.id);
-                    setSkillId(null);
-                  }}
-                >
-                  {t.name}
-                </button>
-              ))}
+            <div className="tree-tabs">
+              <Segment
+                label="Trees"
+                options={planner.trees.map((t) => [t.id, t.name] as const)}
+                value={tree?.id}
+                onChange={openTree}
+              />
             </div>
           )}
           {tree && (
             <button
               type="button"
               className="icon-button"
-              aria-label={`Изменить дерево: ${tree.name}`}
+              aria-label={`Edit the tree: ${tree.name}`}
               onClick={() => setEditing('edit-tree')}
             >
               <Icon name="pencil" />
@@ -67,7 +60,7 @@ export default function TreePage() {
             className="btn soft"
             onClick={() => setEditing('new-tree')}
           >
-            Новое дерево
+            New tree
           </button>
         </div>
       </div>
@@ -84,8 +77,8 @@ export default function TreePage() {
               />
             ) : (
               <p className="muted">
-                В этом дереве пока нет навыков. Начните с основы, от неё
-                вырастут остальные.
+                No skills in this tree yet. Start with the basics, the rest will
+                grow from them.
               </p>
             )}
             <button
@@ -94,7 +87,7 @@ export default function TreePage() {
               onClick={() => setEditing('new-skill')}
             >
               <Icon name="plus" />
-              Добавить навык
+              Add a skill
             </button>
           </section>
           {skill && (
@@ -110,18 +103,13 @@ export default function TreePage() {
         </div>
       ) : (
         <p className="muted">
-          Деревьев нет. Создайте первое: например, «Английский» или «Гитара».
+          No trees yet. Create the first one: for example, “English” or
+          “Guitar”.
         </p>
       )}
 
       {editing === 'new-tree' && (
-        <TreeEditor
-          onClose={close}
-          onSaved={(id) => {
-            setTreeId(id);
-            setSkillId(null);
-          }}
-        />
+        <TreeEditor onClose={close} onSaved={openTree} />
       )}
       {editing === 'edit-tree' && tree && (
         <TreeEditor tree={tree} onClose={close} onSaved={setTreeId} />

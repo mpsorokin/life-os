@@ -1,7 +1,6 @@
 import { useState, type SubmitEvent } from 'react';
 import {
   activeProjects,
-  clockOf,
   entriesBetween,
   entryMinutes,
   findProject,
@@ -17,24 +16,33 @@ import {
 import { startTracking } from '@/features/track-time/index.ts';
 import {
   addDays,
-  dayAndMonth,
-  fromDay,
+  clockOf,
   groupBy,
-  monthName,
   monthStart,
+  monthTitle,
   shortDate,
   useDayParam,
+  weekLabel,
   weekOf,
 } from '@/shared/lib/index.ts';
-import { color, Icon, PrintButton, WeekSwitch } from '@/shared/ui/index.ts';
+import {
+  color,
+  Icon,
+  PrintButton,
+  Segment,
+  WeekSwitch,
+} from '@/shared/ui/index.ts';
 import EntryEditor, { type EntryDraft } from './EntryEditor.tsx';
 import SlotsView from './SlotsView.tsx';
 import WorkTabs from './WorkTabs.tsx';
 import './time.css';
 
-const VIEWS = { week: 'Неделя', month: 'Месяц', slots: 'По часам' };
-type View = keyof typeof VIEWS;
-const VIEW_IDS = Object.keys(VIEWS) as View[];
+const VIEWS = [
+  ['week', 'Week'],
+  ['month', 'Month'],
+  ['slots', 'By hour'],
+] as const;
+type View = (typeof VIEWS)[number][0];
 
 export default function TimeView() {
   const { now, today, day, openDay } = useDayParam();
@@ -52,11 +60,9 @@ export default function TimeView() {
   const report = reportOf(planner, entries);
   const total = sumMinutes(entries);
   const earned = moneyTotal(report);
-  const period = monthly
-    ? `${monthName(day)} ${fromDay(day).getFullYear()}`
-    : `${dayAndMonth(from)} – ${dayAndMonth(to)}`;
+  const period = monthly ? monthTitle(day) : weekLabel(day);
   const nameOf = (id: string | null) =>
-    findProject(planner, id)?.name ?? 'Без проекта';
+    findProject(planner, id)?.name ?? 'No project';
   const colorOf = (id: string | null) =>
     findProject(planner, id)?.color ?? 'var(--ring)';
 
@@ -98,7 +104,7 @@ export default function TimeView() {
     <>
       <div className="page-head">
         <div>
-          <h1>Время</h1>
+          <h1>Time</h1>
           <p className="muted">
             {period}: {lengthLabel(total)}
             {earned && `, ${earned}`}
@@ -106,21 +112,15 @@ export default function TimeView() {
         </div>
         <div className="head-actions">
           <WorkTabs />
-          <div className="segment" role="group" aria-label="Вид времени">
-            {VIEW_IDS.map((id) => (
-              <button
-                type="button"
-                key={id}
-                aria-pressed={view === id}
-                onClick={() => setView(id)}
-              >
-                {VIEWS[id]}
-              </button>
-            ))}
-          </div>
+          <Segment
+            label="Time view"
+            options={VIEWS}
+            value={view}
+            onChange={setView}
+          />
           <WeekSwitch
-            label="Сейчас"
-            names={monthly ? ['Прошлый месяц', 'Следующий месяц'] : undefined}
+            label="Now"
+            names={monthly ? ['Previous month', 'Next month'] : undefined}
             onPrevious={() =>
               openDay(monthly ? monthStart(day, -1) : addDays(day, -7))
             }
@@ -129,24 +129,24 @@ export default function TimeView() {
               openDay(monthly ? monthStart(day, 1) : addDays(day, 7))
             }
           />
-          <PrintButton name={`Время, ${period}`} />
+          <PrintButton name={`Time, ${period}`} />
         </div>
       </div>
       {!running && (
         <form className="card time-start" data-noprint onSubmit={start}>
           <input
-            aria-label="Чем занимаетесь"
-            placeholder="Чем занимаетесь?"
+            aria-label="What are you working on"
+            placeholder="What are you working on?"
             enterKeyHint="go"
             value={note}
             onChange={(event) => setNote(event.target.value)}
           />
           <select
-            aria-label="Проект"
+            aria-label="Project"
             value={project}
             onChange={(event) => setProject(event.target.value)}
           >
-            <option value="">Без проекта</option>
+            <option value="">No project</option>
             {activeProjects(planner).map(({ id, name }) => (
               <option key={id} value={id}>
                 {name}
@@ -155,7 +155,7 @@ export default function TimeView() {
           </select>
           <button type="submit" className="btn">
             <Icon name="play" />
-            Начать
+            Start
           </button>
         </form>
       )}
@@ -173,25 +173,24 @@ export default function TimeView() {
               onAdd={add}
             />
             <p className="muted time-tip">
-              Нажмите на запись, чтобы поправить её, или на пустое место, чтобы
-              добавить новую.
+              Tap an entry to edit it or an empty place to add a new one.
             </p>
           </div>
         ) : (
-          <section className="card time-list" aria-label="Записи">
+          <section className="card time-list" aria-label="Entries">
             <div className="card-top">
-              <h2>Записи</h2>
+              <h2>Entries</h2>
               <button
                 type="button"
                 className="add"
                 onClick={() => add(day, '10:00', '11:00')}
               >
                 <Icon name="plus" />
-                Вручную
+                Add by hand
               </button>
             </div>
             {entries.length === 0 && (
-              <p className="muted">За это время записей нет.</p>
+              <p className="muted">No entries for this time.</p>
             )}
             {[...groupBy(entries, (entry) => entry.date)].map(
               ([date, list]) => (
@@ -218,7 +217,7 @@ export default function TimeView() {
                             <span>
                               <i className="dot" />
                               {nameOf(entry.project)}
-                              {entry.invoice && ', в счёте'}
+                              {entry.invoice && ', billed'}
                             </span>
                           </button>
                           <span className="time-span">
@@ -229,8 +228,8 @@ export default function TimeView() {
                           <button
                             type="button"
                             className="icon-button"
-                            title="Продолжить"
-                            aria-label={`Продолжить: ${title}`}
+                            title="Continue"
+                            aria-label={`Continue: ${title}`}
                             onClick={() => again(entry)}
                           >
                             <Icon name="play" />
@@ -245,8 +244,8 @@ export default function TimeView() {
           </section>
         )}
         {report.length > 0 && (
-          <section className="card time-report" aria-label="По проектам">
-            <h2>По проектам</h2>
+          <section className="card time-report" aria-label="By project">
+            <h2>By project</h2>
             <ul>
               {report.map((row) => (
                 <li

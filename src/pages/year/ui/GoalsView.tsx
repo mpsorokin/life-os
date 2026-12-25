@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { COLORS, goalYear, usePlanner } from '@/entities/planner/index.ts';
+import { goalYear, nextColor, usePlanner } from '@/entities/planner/index.ts';
 import { toDay, useNow } from '@/shared/lib/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
+import { Icon, Segment } from '@/shared/ui/index.ts';
 import GoalCard from './GoalCard.tsx';
 import GoalEditor, { type GoalDraft } from './GoalEditor.tsx';
 import YearTabs from './YearTabs.tsx';
@@ -25,25 +25,20 @@ export default function GoalsView() {
     <>
       <div className="page-head">
         <div>
-          <h1>Цели на {year}</h1>
+          <h1>Goals for {year}</h1>
           <p className="muted">
-            Большое разбито на шаги. Шаг можно отдать месяцу и добавить в план.
+            Big things split into steps. Give a step a month or add it to the
+            plan.
           </p>
         </div>
         <div className="head-actions">
           <YearTabs />
-          <div className="segment" role="group" aria-label="Год">
-            {years.map((y) => (
-              <button
-                type="button"
-                key={y}
-                aria-pressed={y === year}
-                onClick={() => setYear(y)}
-              >
-                {y}
-              </button>
-            ))}
-          </div>
+          <Segment
+            label="Year"
+            options={years.map((y) => [y, String(y)] as const)}
+            value={year}
+            onChange={setYear}
+          />
           <button
             type="button"
             className="btn"
@@ -52,19 +47,19 @@ export default function GoalsView() {
                 year,
                 title: '',
                 why: '',
-                color: COLORS[goals.length % COLORS.length]?.[1] ?? '#6b45b8',
+                color: nextColor(goals.length),
                 steps: [],
               })
             }
           >
-            Новая цель
+            New goal
           </button>
         </div>
       </div>
       {goals.length === 0 && (
         <div className="card goals-empty">
           <Icon name="target" />
-          <p>На {year} год целей пока нет. Хватит двух или трёх.</p>
+          <p>No goals for {year} yet. Two or three are enough.</p>
         </div>
       )}
       <div className="goals">

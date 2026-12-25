@@ -11,17 +11,17 @@ export default function ExampleNotice() {
   if (!usePlanner(today).example) return null;
   return (
     <div className="notice">
-      Это пример, данные вымышлены.
+      This is an example with made-up data.
       <button
         type="button"
         onClick={() =>
           changeWithUndo(
             (planner) => cleanStart(planner, today),
-            'Пример убран, привычки и дерево остались',
+            'Example removed, the habits and the trees stay',
           )
         }
       >
-        Начать с чистого
+        Start fresh
       </button>
     </div>
   );

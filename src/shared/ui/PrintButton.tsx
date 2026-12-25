@@ -7,8 +7,8 @@ export function PrintButton({ name }: { name: string }) {
     <button
       type="button"
       className="icon-button print-button"
-      title="Печать или PDF"
-      aria-label="Печать или PDF"
+      title="Print or PDF"
+      aria-label="Print or PDF"
       onClick={() => printPage(name)}
     >
       <Icon name="printer" />

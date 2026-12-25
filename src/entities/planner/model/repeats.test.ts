@@ -21,7 +21,7 @@ const empty: Planner = {
 };
 const task: Task = {
   id: 'new',
-  title: 'Отчёт',
+  title: 'Report',
   date: MONDAY,
   time: '10:00',
   dir: 'life',
@@ -79,23 +79,21 @@ describe('rules', () => {
     // Changed from February on, it is still the last day.
     const later = repeatTask(
       { ...empty, repeats: [repeat] },
-      { ...task, id: 'r@2027-02-28', date: '2027-02-28', title: 'Аренда' },
+      { ...task, id: 'r@2027-02-28', date: '2027-02-28', title: 'Rent' },
       repeat.rule,
       null,
       'r2',
     );
-    expect(tasksOn(later, '2027-03-31').map((t) => t.title)).toEqual([
-      'Аренда',
-    ]);
+    expect(tasksOn(later, '2027-03-31').map((t) => t.title)).toEqual(['Rent']);
     expect(tasksOn(later, '2027-03-28')).toEqual([]);
   });
 
   it('is told in words', () => {
     expect(ruleLabel({ unit: 'week', every: 2, days: [1, 3] })).toBe(
-      'каждые 2 недели: пн, ср',
+      'every 2 weeks: Mon, Wed',
     );
-    expect(ruleLabel({ unit: 'year', every: 5 })).toBe('каждые 5 лет');
-    expect(ruleLabel({ unit: 'day', every: 1 })).toBe('каждый день');
+    expect(ruleLabel({ unit: 'year', every: 5 })).toBe('every 5 years');
+    expect(ruleLabel({ unit: 'day', every: 1 })).toBe('every day');
   });
 });
 
@@ -106,10 +104,10 @@ describe('occurrences', () => {
 
   it('closing one leaves the others open', () => {
     const next = toggleTask(daily, 'r@2026-12-22');
-    expect(titles(next, '2026-12-22')).toEqual([['Отчёт', true]]);
-    expect(titles(next, '2026-12-23')).toEqual([['Отчёт', false]]);
+    expect(titles(next, '2026-12-22')).toEqual([['Report', true]]);
+    expect(titles(next, '2026-12-23')).toEqual([['Report', false]]);
     expect(titles(toggleTask(next, 'r@2026-12-22'), '2026-12-22')).toEqual([
-      ['Отчёт', false],
+      ['Report', false],
     ]);
   });
 
@@ -143,15 +141,15 @@ describe('occurrences', () => {
     const done = toggleTask(daily, 'r@2026-12-24');
     const next = repeatTask(
       done,
-      { ...task, id: 'r@2026-12-23', date: '2026-12-23', title: 'Итог' },
+      { ...task, id: 'r@2026-12-23', date: '2026-12-23', title: 'Summary' },
       { unit: 'day', every: 1 },
       null,
       'r2',
     );
-    expect(titles(next, '2026-12-22')).toEqual([['Отчёт', false]]);
-    expect(titles(next, '2026-12-23')).toEqual([['Итог', false]]);
-    expect(titles(next, '2026-12-24')).toEqual([['Отчёт', true]]);
-    expect(titles(next, '2026-12-25')).toEqual([['Итог', false]]);
+    expect(titles(next, '2026-12-22')).toEqual([['Report', false]]);
+    expect(titles(next, '2026-12-23')).toEqual([['Summary', false]]);
+    expect(titles(next, '2026-12-24')).toEqual([['Report', true]]);
+    expect(titles(next, '2026-12-25')).toEqual([['Summary', false]]);
   });
 
   it('a task that starts to repeat keeps its state and its time', () => {
@@ -177,8 +175,8 @@ describe('occurrences', () => {
       null,
       'r',
     );
-    expect(titles(next, MONDAY)).toEqual([['Отчёт', true]]);
-    expect(titles(next, '2026-12-22')).toEqual([['Отчёт', false]]);
+    expect(titles(next, MONDAY)).toEqual([['Report', true]]);
+    expect(titles(next, '2026-12-22')).toEqual([['Report', false]]);
     expect(next.time[0]?.task).toBe(`r@${MONDAY}`);
   });
 

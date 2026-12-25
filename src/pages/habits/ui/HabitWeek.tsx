@@ -23,10 +23,10 @@ export default function HabitWeek({ planner, days, today }: Props) {
     const done = isHabitDone(planner, habit, day);
     const state =
       habit.target > 1
-        ? `${value} из ${habit.target}`
+        ? `${value} of ${habit.target}`
         : done
-          ? 'сделано'
-          : 'нет';
+          ? 'done'
+          : 'not done';
     return (
       <div role="cell" key={day}>
         <button
@@ -48,9 +48,9 @@ export default function HabitWeek({ planner, days, today }: Props) {
   };
 
   return (
-    <div className="card habit-week" role="table" aria-label="Неделя">
+    <div className="card habit-week" role="table" aria-label="Week">
       <div role="row" className="habit-week-head">
-        <span role="columnheader">Привычка</span>
+        <span role="columnheader">Habit</span>
         {days.map((day) => (
           <span
             role="columnheader"

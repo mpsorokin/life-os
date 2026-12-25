@@ -2,6 +2,10 @@ import { useSearchParams } from 'react-router';
 import { isDay, toDay } from './dates.ts';
 import { useNow } from './useNow.ts';
 
+// Where the plan of a day is. Today has no parameter.
+export const dayLink = (day: string, today: string) =>
+  day === today ? '/' : `/?day=${day}`;
+
 // The selected day lives in the URL (?day=2027-01-05), today has no parameter,
 // so after midnight the page moves to the new day by itself.
 export function useDayParam() {

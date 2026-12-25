@@ -13,7 +13,7 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     serviceWorkers: 'block',
-    locale: 'ru-RU',
+    locale: 'en-GB',
     timezoneId: 'Europe/Moscow',
     trace: 'on-first-retry',
   },

@@ -22,30 +22,27 @@ const skill = (id: string): Skill => {
   return found;
 };
 
-it('последний шаг открывает следующие навыки', () => {
+it('the last step opens the next skills', () => {
   const next = toggleTask(planner, 'b');
   const skills = skillsOf(next, 'algorithms');
   expect(statusOf(skill('hash'), skillsOf(planner, 'algorithms'))).toBe(
     'locked',
   );
-  expect(openedBetween(planner, next)).toEqual([
-    'Хеш-таблицы',
-    'Два указателя',
-  ]);
+  expect(openedBetween(planner, next)).toEqual(['Hash tables', 'Two pointers']);
   expect(skills.some((s) => statusOf(s, skills) === 'learned')).toBe(true);
 });
 
-it('шаг из дерева закрывает связанное дело', () => {
+it('a step in the tree closes the linked task', () => {
   const next = setStep(planner, 'arrays', 'arrays-1', true);
   expect(next.tasks.find((t) => t.id === 'b')?.done).toBe(true);
 });
 
-it('удалённый навык отдаёт детей своим родителям', () => {
+it('a removed skill gives its children to its parents', () => {
   const skills = skillsOf(planner, 'algorithms');
   const middle = skills.find(
     (s) => s.requires.length > 0 && descendantsOf(s.id, skills).size > 0,
   );
-  if (!middle) throw new Error('нет среднего навыка');
+  if (!middle) throw new Error('no skill in the middle');
   const children = skills.filter((s) => s.requires.includes(middle.id));
   const next = skillsOf(
     removeSkill(planner, 'algorithms', middle.id),
@@ -59,7 +56,7 @@ it('удалённый навык отдаёт детей своим родит�
   }
 });
 
-it('дело переживает удаление шага и дерева', () => {
+it('a task outlives its step and its tree', () => {
   const noSteps = saveSkill(planner, 'algorithms', {
     ...skill('arrays'),
     steps: [],

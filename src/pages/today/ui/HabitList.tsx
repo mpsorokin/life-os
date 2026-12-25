@@ -26,14 +26,12 @@ export default function HabitList({ planner, day, today }: Props) {
   return (
     <section className="card">
       <div className="card-top">
-        <h2>Привычки</h2>
+        <h2>Habits</h2>
         <span>
-          {done} из {habits.length}
+          {done} of {habits.length}
         </span>
       </div>
-      {habits.length === 0 && (
-        <p className="muted">На этот день привычек нет.</p>
-      )}
+      {habits.length === 0 && <p className="muted">No habits on this day.</p>}
       <ul className="habits">
         {habits.map((habit) => {
           const value = markOf(planner, habit, day);
@@ -49,7 +47,7 @@ export default function HabitList({ planner, day, today }: Props) {
                 <b>{habit.name}</b>
                 {habit.target > 1 && (
                   <span>
-                    {value} из {habit.target} {habit.unit}
+                    {value} of {habit.target} {habit.unit}
                   </span>
                 )}
               </div>
@@ -58,7 +56,7 @@ export default function HabitList({ planner, day, today }: Props) {
                   <button
                     type="button"
                     className="step"
-                    aria-label={`${habit.name}: меньше`}
+                    aria-label={`${habit.name}: less`}
                     disabled={value === 0}
                     onClick={() => onMark(habit, value - 1)}
                   >
@@ -67,7 +65,7 @@ export default function HabitList({ planner, day, today }: Props) {
                   <button
                     type="button"
                     className="step"
-                    aria-label={`${habit.name}: больше`}
+                    aria-label={`${habit.name}: more`}
                     onClick={() => onMark(habit, value + 1)}
                   >
                     +
@@ -90,7 +88,7 @@ export default function HabitList({ planner, day, today }: Props) {
         onClick={() => newHabit(today, planner.habits.length)}
       >
         <Icon name="plus" />
-        Добавить привычку
+        Add a habit
       </button>
     </section>
   );

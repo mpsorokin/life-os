@@ -11,7 +11,7 @@ const skill = (id: string, ...requires: string[]): Skill => ({
   steps: [],
 });
 
-it('ставит родителя над серединой детей, а общий навык ниже обоих', () => {
+it('puts a parent over the middle of its children and a shared skill below both', () => {
   const { at } = layoutTree([
     skill('root'),
     skill('a', 'root'),
@@ -23,13 +23,13 @@ it('ставит родителя над серединой детей, а об�
   expect(at('both').y).toBeGreaterThan(at('b').y);
 });
 
-it('навыки одного яруса не перекрываются', () => {
+it('skills of one tier do not overlap', () => {
   const skills = ['a', 'b', 'c', 'd'].map((id) => skill(id));
   const { at } = layoutTree(skills);
   expect(new Set(skills.map((s) => at(s.id).x)).size).toBe(4);
 });
 
-it('переживает пустое дерево, цикл и потерянное требование', () => {
+it('survives an empty tree, a cycle and a missing requirement', () => {
   expect(layoutTree([]).width).toBeGreaterThan(0);
   const { at } = layoutTree([
     skill('x', 'y'),

@@ -14,11 +14,11 @@ const parse = (text: string) => {
   return clean && Number.isFinite(value) && value >= 0 ? value : null;
 };
 
-// A number typed as «2,5» or «2.5». The text stays as typed.
+// A number typed as “2,5” or “2.5”. The text stays as typed.
 export default function DecimalInput(props: Props) {
   const { label, value, scale = 1, placeholder, onChange } = props;
   const [text, setText] = useState(() =>
-    value === null ? '' : String(value / scale).replace('.', ','),
+    value === null ? '' : String(value / scale),
   );
   return (
     <input

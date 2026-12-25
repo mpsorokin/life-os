@@ -89,10 +89,10 @@ describe('own columns', () => {
   const withColumns = (p: Planner, columns: Project['columns']) =>
     saveProject(p, { ...p1, columns });
   const own = withColumns(planner, [
-    { id: 'todo', name: 'Очередь', stage: 'todo' },
-    { id: 'doing', name: 'Делаю', stage: 'doing' },
-    { id: 'review', name: 'На проверке', stage: 'doing' },
-    { id: 'done', name: 'Сдано', stage: 'done' },
+    { id: 'todo', name: 'Queue', stage: 'todo' },
+    { id: 'doing', name: 'Doing', stage: 'doing' },
+    { id: 'review', name: 'In review', stage: 'doing' },
+    { id: 'done', name: 'Delivered', stage: 'done' },
   ]);
 
   it('a card keeps its column and has a stage on the common board', () => {
@@ -182,7 +182,7 @@ describe('time', () => {
       { amount: 1_00, currency: 'RUB' },
       { amount: null, currency: 'USD' },
     ]).replace(/\s/g, ' ');
-    expect(text).toBe('101 ₽ + 50,50 €');
+    expect(text).toBe('₽101 + €50.50');
   });
 });
 
@@ -194,12 +194,12 @@ describe('invoices', () => {
     if (!invoice) throw new Error('no invoice');
     // 135 + 105 minutes of the menu page are one line
     expect(invoice.lines.map((l) => [l.title, l.quantity])).toEqual([
-      ['Страница меню', 4],
-      ['Созвон и правки', 1.5],
+      ['Menu page', 4],
+      ['Call and fixes', 1.5],
     ]);
     expect(amount).toBe(11_000_00);
     expect(invoiceTotal(invoice)).toBe(amount);
-    expect(invoice.to).toBe('Кофейня «Утро»');
+    expect(invoice.to).toBe('Morning Café');
     expect(invoice.due).toBe('2027-01-07');
     expect(unbilledOf(next, 'p1')).toEqual([]);
     expect(unbilledAmount(removeInvoice(next, 'new'), 'p1')).toBe(amount);
@@ -236,8 +236,8 @@ describe('invoices', () => {
       nextNumber({ ...planner, invoices: [{ ...first, number }] }, today);
     expect(after('2026-009')).toBe('2026-010');
     expect(after('2026-009', '2027-01-02')).toBe('2027-001');
-    expect(after('СЧ-99')).toBe('СЧ-100');
-    expect(after('без номера')).toBe('2026-001');
+    expect(after('INV-99')).toBe('INV-100');
+    expect(after('no number')).toBe('2026-001');
     expect(isOverdue({ ...first, paid: false, due: '2026-12-23' }, TODAY)).toBe(
       true,
     );

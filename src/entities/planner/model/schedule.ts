@@ -1,6 +1,6 @@
 // Tasks on the clock: length, moving, overlaps and side-by-side lanes.
 // Time inside a day is counted in minutes from midnight.
-import { dayAndMonth } from '@/shared/lib/index.ts';
+import { dayAndMonth, toMinutes, toTime } from '@/shared/lib/index.ts';
 import { saveTask } from './planner.ts';
 import { findTask } from './repeats.ts';
 import type { Deadline, Planner, Task } from './types.ts';
@@ -22,14 +22,6 @@ export interface Place {
   time: string | null;
   minutes?: number;
 }
-
-export function toMinutes(time: string): number {
-  const [h = 0, m = 0] = time.split(':').map(Number);
-  return h * 60 + m;
-}
-
-export const toTime = (minutes: number) =>
-  `${String(Math.floor(minutes / 60) % 24).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 
 export const minutesOf = (task: { minutes?: number }) =>
   task.minutes ?? DEFAULT_MINUTES;
@@ -55,22 +47,36 @@ export const slotAt = (minute: number) => Math.floor(minute / 30) * 30;
 export const snapLength = (minutes: number, start: number) =>
   clamp(snap(minutes), SNAP, DAY - start);
 
-// «1 ч 15 мин»
+// The part of a day that a grid shows: from 7 to 23, wider for earlier or later items
+export function hourScale(spans: Span[]) {
+  const from = Math.min(7, ...spans.map((s) => Math.floor(s.start / 60))) * 60;
+  const to = Math.max(23, ...spans.map((s) => Math.ceil(s.end / 60))) * 60;
+  return {
+    from,
+    to,
+    hours: Array.from({ length: (to - from) / 60 }, (_, i) => from + i * 60),
+    share: (minute: number) => ((minute - from) / (to - from)) * 100, // percent
+    minuteAt: (share: number) => from + share * (to - from), // share: 0 to 1
+  };
+}
+export type HourScale = ReturnType<typeof hourScale>;
+
+// “1 h 15 min”
 export const lengthLabel = (minutes: number) =>
   [
-    minutes >= 60 && `${Math.floor(minutes / 60)} ч`,
-    (minutes % 60 > 0 || minutes === 0) && `${minutes % 60} мин`,
+    minutes >= 60 && `${Math.floor(minutes / 60)} h`,
+    (minutes % 60 > 0 || minutes === 0) && `${minutes % 60} min`,
   ]
     .filter(Boolean)
     .join(' ');
 
-// «19:00–20:15»
+// “19:00–20:15”
 export const spanLabel = ({ start, end }: Span) =>
   `${toTime(start)}–${toTime(end)}`;
 
-// «до 28 декабря, 18:00»
+// “by 28 December, 18:00”
 export const dueLabel = ({ date, time }: Deadline) =>
-  `до ${[dayAndMonth(date), time].filter(Boolean).join(', ')}`;
+  `by ${[dayAndMonth(date), time].filter(Boolean).join(', ')}`;
 
 export function placeTask(planner: Planner, id: string, place: Place): Planner {
   const task = findTask(planner, id);

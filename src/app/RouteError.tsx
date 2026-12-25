@@ -13,14 +13,14 @@ export default function RouteError() {
 
   return (
     <main className="app-message" role="alert">
-      <p className="hand">Страница не открылась</p>
-      <p>Проверьте сеть и попробуйте ещё раз.</p>
+      <p className="hand">The page did not open</p>
+      <p>Check your connection and try again.</p>
       <button
         type="button"
         className="btn"
         onClick={() => window.location.reload()}
       >
-        Обновить
+        Reload
       </button>
     </main>
   );

@@ -6,7 +6,7 @@ import {
   type Planner,
 } from '@/entities/planner/index.ts';
 import { editHabit } from '@/features/edit-habit/index.ts';
-import { addDays, dayAndMonth, plural, weekOf } from '@/shared/lib/index.ts';
+import { addDays, counted, dayAndMonth, mondayOf } from '@/shared/lib/index.ts';
 import { color, Icon } from '@/shared/ui/index.ts';
 
 interface Props {
@@ -16,7 +16,7 @@ interface Props {
 }
 
 export default function HabitCard({ planner, habit, today }: Props) {
-  const from = addDays(weekOf(today)[0] ?? today, -28);
+  const from = addDays(mondayOf(today), -28);
   const days = Array.from({ length: 35 }, (_, i) => addDays(from, i));
   const planned = days.filter((d) => d <= today && isPlanned(habit, d)).length;
   const done = days.filter((d) => isHabitDone(planner, habit, d)).length;
@@ -29,7 +29,7 @@ export default function HabitCard({ planner, habit, today }: Props) {
         <button
           type="button"
           className="icon-button"
-          aria-label={`Изменить: ${habit.name}`}
+          aria-label={`Edit: ${habit.name}`}
           onClick={() => editHabit(habit)}
         >
           <Icon name="pencil" />
@@ -46,8 +46,7 @@ export default function HabitCard({ planner, habit, today }: Props) {
         ))}
       </div>
       <p className="muted">
-        {done} {plural(done, 'раз', 'раза', 'раз')} за 5 недель, планировали{' '}
-        {planned}
+        {counted(done, 'time')} in 5 weeks, {planned} planned
       </p>
     </section>
   );

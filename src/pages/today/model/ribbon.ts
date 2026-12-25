@@ -1,11 +1,12 @@
 import {
+  hourScale,
   laneOut,
   spanOf,
+  type HourScale,
   type Span,
   type Task,
 } from '@/entities/planner/index.ts';
 
-const HOUR = 60;
 // A block this long fits its own label, a shorter one has it on the right.
 const WIDE = 105;
 const LABEL = 135;
@@ -16,10 +17,7 @@ export interface RibbonTask extends Span {
   lane: number;
 }
 
-export interface Ribbon {
-  from: number;
-  to: number;
-  hours: number[];
+export interface Ribbon extends HourScale {
   lanes: number;
   items: RibbonTask[];
 }
@@ -59,8 +57,6 @@ export function layoutRibbon(tasks: Task[]): Ribbon {
     const span = spanOf(task);
     return span ? [{ task, ...span }] : [];
   });
-  const from = Math.min(7, ...timed.map((t) => Math.floor(t.start / HOUR)));
-  const to = Math.max(23, ...timed.map((t) => Math.ceil(t.end / HOUR)));
   const items = laneOut(
     timed.map((t) => ({
       task: t.task,
@@ -76,9 +72,7 @@ export function layoutRibbon(tasks: Task[]): Ribbon {
     lane,
   }));
   return {
-    from: from * HOUR,
-    to: to * HOUR,
-    hours: Array.from({ length: to - from + 1 }, (_, i) => (from + i) * HOUR),
+    ...hourScale(timed),
     lanes: Math.max(2, ...items.map((item) => item.lane + 1)),
     items,
   };

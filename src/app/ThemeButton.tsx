@@ -7,9 +7,9 @@ export default function ThemeButton() {
     <button
       type="button"
       className="theme-button"
-      aria-label="Тёмная тема"
+      aria-label="Dark theme"
       aria-pressed={dark}
-      title={dark ? 'Включить светлую тему' : 'Включить тёмную тему'}
+      title={dark ? 'Switch to the light theme' : 'Switch to the dark theme'}
       onClick={toggleTheme}
     >
       <Icon name={dark ? 'sun' : 'moon'} />

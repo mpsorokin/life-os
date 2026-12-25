@@ -29,7 +29,7 @@ export default function InvoicePage({ id }: { id: string }) {
   const remove = () => {
     changeWithUndo(
       (p) => removeInvoice(p, id),
-      `Счёт ${invoice.number} удалён, время снова можно выставить`,
+      `Invoice ${invoice.number} deleted, its time can be billed again`,
     );
     void navigate('/work/invoices');
   };
@@ -37,18 +37,18 @@ export default function InvoicePage({ id }: { id: string }) {
   return (
     <>
       <div className="page-head" data-noprint>
-        <h1>Счёт {invoice.number}</h1>
+        <h1>Invoice {invoice.number}</h1>
         <div className="head-actions">
           <Link className="btn soft invoice-back" to="/work/invoices">
-            Все счета
+            All invoices
           </Link>
           <button
             type="button"
             className="btn invoice-print"
-            onClick={() => printPage(`Счёт ${invoice.number}`)}
+            onClick={() => printPage(`Invoice ${invoice.number}`)}
           >
             <Icon name="printer" />
-            Печать или PDF
+            Print or PDF
           </button>
         </div>
       </div>

@@ -10,7 +10,7 @@ import {
   type Planner,
 } from '@/entities/planner/index.ts';
 import { newTask, whenLabel } from '@/features/edit-task/index.ts';
-import { monthName, toDay, uid } from '@/shared/lib/index.ts';
+import { MONTH_NAMES, uid } from '@/shared/lib/index.ts';
 import { CheckButton, color, Icon } from '@/shared/ui/index.ts';
 
 interface Props {
@@ -19,10 +19,6 @@ interface Props {
   today: string;
   onEdit: () => void;
 }
-
-const MONTHS = Array.from({ length: 12 }, (_, i) =>
-  monthName(toDay(new Date(2027, i, 1))),
-);
 
 export default function GoalCard({ goal, planner, today, onEdit }: Props) {
   const [text, setText] = useState('');
@@ -54,7 +50,7 @@ export default function GoalCard({ goal, planner, today, onEdit }: Props) {
         <button
           type="button"
           className="icon-button"
-          aria-label={`Изменить: ${goal.title}`}
+          aria-label={`Edit: ${goal.title}`}
           onClick={onEdit}
         >
           <Icon name="pencil" />
@@ -85,12 +81,12 @@ export default function GoalCard({ goal, planner, today, onEdit }: Props) {
                 <span>{step.text}</span>
                 {planned && (
                   <small>
-                    В плане: {whenLabel({ ...planned, time: null })}
+                    Planned: {whenLabel({ ...planned, time: null })}
                   </small>
                 )}
               </div>
               <select
-                aria-label={`Месяц: ${step.text}`}
+                aria-label={`Month: ${step.text}`}
                 value={step.month ?? ''}
                 onChange={(event) => {
                   const month = Number(event.target.value) || null;
@@ -103,8 +99,8 @@ export default function GoalCard({ goal, planner, today, onEdit }: Props) {
                   );
                 }}
               >
-                <option value="">месяц</option>
-                {MONTHS.map((name, i) => (
+                <option value="">month</option>
+                {MONTH_NAMES.map((name, i) => (
                   <option key={name} value={i + 1}>
                     {name}
                   </option>
@@ -114,8 +110,8 @@ export default function GoalCard({ goal, planner, today, onEdit }: Props) {
                 <button
                   type="button"
                   className="icon-button"
-                  title="В план"
-                  aria-label={`В план: ${step.text}`}
+                  title="Plan"
+                  aria-label={`Plan: ${step.text}`}
                   onClick={() =>
                     newTask(today, {
                       title: step.text,
@@ -129,13 +125,13 @@ export default function GoalCard({ goal, planner, today, onEdit }: Props) {
               <button
                 type="button"
                 className="icon-button"
-                aria-label={`Удалить шаг: ${step.text}`}
+                aria-label={`Delete the step: ${step.text}`}
                 onClick={() =>
                   changeWithUndo(
                     changeSteps((steps) =>
                       steps.filter((s) => s.id !== step.id),
                     ),
-                    `Шаг «${step.text}» удалён`,
+                    `Step “${step.text}” deleted`,
                   )
                 }
               >
@@ -148,8 +144,8 @@ export default function GoalCard({ goal, planner, today, onEdit }: Props) {
       <form onSubmit={addStep}>
         <Icon name="plus" />
         <input
-          aria-label={`Новый шаг: ${goal.title}`}
-          placeholder="Добавить шаг"
+          aria-label={`New step: ${goal.title}`}
+          placeholder="Add a step"
           enterKeyHint="done"
           value={text}
           onChange={(event) => setText(event.target.value)}

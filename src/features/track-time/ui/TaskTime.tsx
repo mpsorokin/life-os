@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  clockOf,
   entriesOf,
   entryMinutes,
   lengthLabel,
@@ -8,7 +7,7 @@ import {
   usePlanner,
   type Task,
 } from '@/entities/planner/index.ts';
-import { shortDate, toDay, useNow } from '@/shared/lib/index.ts';
+import { clockOf, shortDate, toDay, useNow } from '@/shared/lib/index.ts';
 import { TimerButton } from './TimerButton.tsx';
 import './taskTime.css';
 
@@ -20,13 +19,13 @@ export function TaskTime({ task }: { task: Task }) {
   const [all, setAll] = useState(false);
   const entries = entriesOf(planner, task.id);
   return (
-    <section className="task-time" aria-label="Учёт времени">
+    <section className="task-time" aria-label="Tracked time">
       <div>
-        <h3>Учёт времени</h3>
+        <h3>Tracked time</h3>
         <span>
           {entries.length > 0
             ? lengthLabel(sumMinutes(entries))
-            : 'ещё не засекали'}
+            : 'nothing yet'}
         </span>
         <TimerButton planner={planner} task={task} />
       </div>
@@ -38,14 +37,16 @@ export function TaskTime({ task }: { task: Task }) {
               {entry.end !== null && clockOf(entry.end)}
             </span>
             <b>
-              {entry.end === null ? 'идёт' : lengthLabel(entryMinutes(entry))}
+              {entry.end === null
+                ? 'running'
+                : lengthLabel(entryMinutes(entry))}
             </b>
           </li>
         ))}
       </ul>
       {!all && entries.length > SHOWN && (
         <button type="button" className="add" onClick={() => setAll(true)}>
-          Показать ещё {entries.length - SHOWN}
+          Show {entries.length - SHOWN} more
         </button>
       )}
     </section>

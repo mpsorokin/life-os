@@ -8,11 +8,12 @@
 .tree-tabs {
   max-width: 100%;
   overflow-x: auto;
+  border-radius: 99px;
   scrollbar-width: none;
 }
 
-.tree-tabs button {
-  flex: none;
+.tree-tabs .segment {
+  width: max-content;
 }
 
 .tree-scroll {

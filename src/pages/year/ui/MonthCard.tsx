@@ -4,6 +4,7 @@ import { shareOf, type Planner } from '@/entities/planner/index.ts';
 import {
   addDays,
   dayAndMonth,
+  dayLink,
   monthName,
   toDay,
   WEEKDAY_LABELS,
@@ -39,13 +40,13 @@ export default function MonthCard(props: Props) {
           const interview = day === planner.interview;
           const label = [
             dayAndMonth(day),
-            share !== null && `сделано ${Math.round(share * 100)}%`,
-            interview && 'собеседование',
+            share !== null && `${Math.round(share * 100)}% done`,
+            interview && 'interview',
           ];
           return (
             <Link
               key={day}
-              to={day === today ? '/' : `/?day=${day}`}
+              to={dayLink(day, today)}
               aria-label={label.filter(Boolean).join(', ')}
               data-today={day === today || undefined}
               data-interview={interview || undefined}

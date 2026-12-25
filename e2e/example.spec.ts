@@ -7,37 +7,39 @@ test.beforeEach(async ({ page }) => {
 const theme = (page: Page) =>
   page.evaluate(() => document.documentElement.dataset.theme);
 
-test('пример подписан, отметки сохраняются', async ({ page }) => {
+test('the example is labelled, marks are kept', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByText('Это пример, данные вымышлены.')).toBeVisible();
-  await expect(page.getByText('Осталось 4 дела. По одному.')).toBeVisible();
+  await expect(
+    page.getByText('This is an example with made-up data.'),
+  ).toBeVisible();
+  await expect(page.getByText('4 tasks left. One at a time.')).toBeVisible();
   await expect(page.getByText('24%')).toBeVisible();
 
-  await page.getByRole('checkbox', { name: 'Забрать посылку' }).click();
-  await page.getByRole('button', { name: 'Готово' }).click(); // the main task
-  await page.getByRole('button', { name: 'Вода: больше' }).click();
+  await page.getByRole('checkbox', { name: 'Pick up a parcel' }).click();
+  await page.getByRole('button', { name: 'Done' }).click(); // the main task
+  await page.getByRole('button', { name: 'Water: more' }).click();
   await page.reload();
-  await expect(page.getByText('Осталось 2 дела. По одному.')).toBeVisible();
-  await expect(page.getByText('4 из 8 стаканов')).toBeVisible();
+  await expect(page.getByText('2 tasks left. One at a time.')).toBeVisible();
+  await expect(page.getByText('4 of 8 glasses')).toBeVisible();
   await expect(
-    page.getByRole('checkbox', { name: 'Забрать посылку' }),
+    page.getByRole('checkbox', { name: 'Pick up a parcel' }),
   ).toBeChecked();
 });
 
-test('пример можно убрать и вернуть', async ({ page }) => {
+test('the example can be removed and brought back', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Начать с чистого' }).click();
-  await expect(page.getByText('Это пример')).toHaveCount(0);
-  await expect(page.getByText('Повторить замыкания и this')).toHaveCount(0);
-  await expect(page.getByText('0 из 8 стаканов')).toBeVisible();
-  await page.getByRole('button', { name: 'Вернуть' }).click();
-  await expect(page.getByText('Осталось 4 дела. По одному.')).toBeVisible();
+  await page.getByRole('button', { name: 'Start fresh' }).click();
+  await expect(page.getByText('This is an example')).toHaveCount(0);
+  await expect(page.getByText('Review closures and this')).toHaveCount(0);
+  await expect(page.getByText('0 of 8 glasses')).toBeVisible();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByText('4 tasks left. One at a time.')).toBeVisible();
 });
 
-test('тема идёт за системой, пока её не выбрали вручную', async ({ page }) => {
+test('the theme follows the system until chosen by hand', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/');
-  const button = page.getByRole('button', { name: 'Тёмная тема' });
+  const button = page.getByRole('button', { name: 'Dark theme' });
   await expect(button).toHaveAttribute('aria-pressed', 'true');
   expect(await theme(page)).toBe('dark');
 

@@ -1,11 +1,12 @@
 import { MAX_EVERY, type RepeatRule } from '@/entities/planner/index.ts';
-import { weekdayOf, WEEKDAY_LABELS } from '@/shared/lib/index.ts';
+import { weekdayOf } from '@/shared/lib/index.ts';
+import { WeekdayPicker } from '@/shared/ui/index.ts';
 
 const UNITS: Record<RepeatRule['unit'], { name: string; every: string }> = {
-  day: { name: 'По дням', every: 'Раз в сколько дней' },
-  week: { name: 'По неделям', every: 'Раз в сколько недель' },
-  month: { name: 'По месяцам', every: 'Раз в сколько месяцев' },
-  year: { name: 'По годам', every: 'Раз в сколько лет' },
+  day: { name: 'Daily', every: 'Days apart' },
+  week: { name: 'Weekly', every: 'Weeks apart' },
+  month: { name: 'Monthly', every: 'Months apart' },
+  year: { name: 'Yearly', every: 'Years apart' },
 };
 const UNIT_IDS = Object.keys(UNITS) as RepeatRule['unit'][];
 
@@ -25,7 +26,7 @@ export default function RepeatFields(props: Props) {
   return (
     <>
       <label>
-        Повтор
+        Repeat
         <select
           value={rule?.unit ?? ''}
           onChange={({ target: { value } }) => {
@@ -41,7 +42,7 @@ export default function RepeatFields(props: Props) {
             );
           }}
         >
-          <option value="">Не повторять</option>
+          <option value="">Does not repeat</option>
           {units.map((unit) => (
             <option key={unit} value={unit}>
               {UNITS[unit].name}
@@ -50,25 +51,11 @@ export default function RepeatFields(props: Props) {
         </select>
       </label>
       {rule?.unit === 'week' && !weekly && (
-        <div className="weekday-picker" role="group" aria-label="Дни повтора">
-          {WEEKDAY_LABELS.map((label, i) => (
-            <button
-              type="button"
-              key={label}
-              aria-pressed={days.includes(i + 1)}
-              onClick={() =>
-                onRule({
-                  ...rule,
-                  days: days.includes(i + 1)
-                    ? days.filter((day) => day !== i + 1)
-                    : [...days, i + 1].sort((a, b) => a - b),
-                })
-              }
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <WeekdayPicker
+          label="Repeat on"
+          days={days}
+          onChange={(chosen) => onRule({ ...rule, days: chosen })}
+        />
       )}
       {rule && (
         <div className="form-pair">
@@ -88,7 +75,7 @@ export default function RepeatFields(props: Props) {
             </select>
           </label>
           <label>
-            Повторять до
+            Repeat until
             <input
               type="date"
               min={start}

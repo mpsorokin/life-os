@@ -10,8 +10,9 @@ import {
 import { newTask, TaskItem } from '@/features/edit-task/index.ts';
 import { TimerButton } from '@/features/track-time/index.ts';
 import {
-  dayAndMonth,
+  dayLink,
   fromDay,
+  longDate,
   mondayOf,
   weekdayName,
   weekOf,
@@ -58,7 +59,7 @@ export default function DaysView({ planner, day, today, now }: ViewProps) {
         onClick={() => newTask(date, { week })}
       >
         <Icon name="plus" />
-        Добавить
+        Add
       </button>
     </>
   );
@@ -67,12 +68,12 @@ export default function DaysView({ planner, day, today, now }: ViewProps) {
     <>
       <section
         className="week-day week-whole"
-        aria-label="За неделю"
+        aria-label="For the week"
         {...column(null, monday)}
       >
         <h2>
           <Icon name="calendar-days" />
-          За неделю
+          For the week
         </h2>
         {content(tasksOfWeek(planner, monday), null, monday)}
       </section>
@@ -81,11 +82,11 @@ export default function DaysView({ planner, day, today, now }: ViewProps) {
           <section
             key={d}
             className="week-day"
-            aria-label={`${weekdayName(d)}, ${dayAndMonth(d)}`}
+            aria-label={longDate(d)}
             data-today={d === today || undefined}
             {...column(d)}
           >
-            <Link to={d === today ? '/' : `/?day=${d}`} draggable={false}>
+            <Link to={dayLink(d, today)} draggable={false}>
               <b>{fromDay(d).getDate()}</b>
               {weekdayName(d)}
             </Link>
@@ -94,19 +95,19 @@ export default function DaysView({ planner, day, today, now }: ViewProps) {
         ))}
         <section
           className="week-day week-inbox"
-          aria-label="Без даты"
+          aria-label="No date"
           {...column(null)}
         >
           <h2>
             <Icon name="inbox" />
-            Без даты
+            No date
           </h2>
           {content(inboxTasks(planner), null)}
         </section>
       </div>
       <p className="muted week-tip">
-        Перетащите дело на другой день или нажмите на него, чтобы изменить дату.
-        На телефоне сначала задержите палец на деле.
+        Drag a task to another day or tap it to change its date. On a phone,
+        hold the task first.
       </p>
       {dragged && <TaskGhost {...dragged} />}
     </>

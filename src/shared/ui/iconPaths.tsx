@@ -1,4 +1,4 @@
-// Lucide icons (ISC), the same as in the prototype
+// Lucide icons (ISC)
 import type { ReactNode } from 'react';
 
 export const ICONS = {

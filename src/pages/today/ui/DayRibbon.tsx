@@ -18,11 +18,15 @@ import {
   snapStart,
   spanLabel,
   spanOf,
-  toTime,
   type Task,
 } from '@/entities/planner/index.ts';
 import { editTask, moveTask, newTask } from '@/features/edit-task/index.ts';
-import { startDrag, type DragPoint } from '@/shared/lib/index.ts';
+import {
+  minuteOf,
+  startDrag,
+  toTime,
+  type DragPoint,
+} from '@/shared/lib/index.ts';
 import { color, DragGhost, Icon } from '@/shared/ui/index.ts';
 import { isWide, laneFor, layoutRibbon } from '../model/ribbon.ts';
 import './dayRibbon.css';
@@ -50,9 +54,8 @@ export default function DayRibbon({ tasks, day, now, isToday }: Props) {
   const [drag, setDrag] = useState<Drag | null>(null);
 
   const ribbon = layoutRibbon(tasks);
-  const { from, to, hours, lanes, items } = ribbon;
-  const share = (minute: number) => ((minute - from) / (to - from)) * 100;
-  const current = now.getHours() * 60 + now.getMinutes();
+  const { from, to, hours, lanes, items, share } = ribbon;
+  const current = minuteOf(now);
   const showNow = isToday && current >= from && current <= to;
 
   // While a task is dragged, everything shows the day as if it were dropped.
@@ -85,16 +88,18 @@ export default function DayRibbon({ tasks, day, now, isToday }: Props) {
     // oxlint-disable-next-line react/exhaustive-deps
   }, [day]);
 
+  const minuteUnder = (box: Element, x: number) => {
+    const rect = box.getBoundingClientRect();
+    return ribbon.minuteAt((x - rect.left) / rect.width);
+  };
+
   const grab = (event: PointerEvent, task: Task, mode: Mode) => {
     const box = track.current;
     if (!box) return;
     event.stopPropagation();
     const span = spanOf(task);
     const minutes = span ? span.end - span.start : minutesOf(task);
-    const minuteAt = (x: number) => {
-      const rect = box.getBoundingClientRect();
-      return from + ((x - rect.left) / rect.width) * (to - from);
-    };
+    const minuteAt = (x: number) => minuteUnder(box, x);
     // Keep the grabbed spot under the pointer.
     const held = span && (mode === 'end' ? span.end : span.start);
     const offset = held === null ? SNAP : minuteAt(event.clientX) - held;
@@ -158,9 +163,7 @@ export default function DayRibbon({ tasks, day, now, isToday }: Props) {
 
   const onEmptyClick = (event: MouseEvent) => {
     if (event.target !== event.currentTarget) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const minute =
-      from + ((event.clientX - rect.left) / rect.width) * (to - from);
+    const minute = minuteUnder(event.currentTarget, event.clientX);
     newTask(day, { time: toTime(slotAt(minute)) });
   };
 
@@ -171,12 +174,12 @@ export default function DayRibbon({ tasks, day, now, isToday }: Props) {
       : items;
 
   return (
-    <section className="ribbon" aria-label="Линия дня">
+    <section className="ribbon" aria-label="Day line">
       <div className="ribbon-top">
-        <h2>Линия дня</h2>
+        <h2>Day line</h2>
         {next && (
           <span className="ribbon-next">
-            {next.task.title} через {lengthLabel(next.start - current)}
+            {next.task.title} in {lengthLabel(next.start - current)}
           </span>
         )}
       </div>
@@ -187,7 +190,7 @@ export default function DayRibbon({ tasks, day, now, isToday }: Props) {
           style={{ '--lanes': lanes } as CSSProperties}
           onClick={onEmptyClick}
         >
-          {hours.map((hour) => (
+          {[...hours, to].map((hour) => (
             <span
               key={hour}
               className="ribbon-hour"
@@ -199,7 +202,7 @@ export default function DayRibbon({ tasks, day, now, isToday }: Props) {
           {showNow && (
             <i
               className="ribbon-now"
-              title="Сейчас"
+              title="Now"
               style={{ left: `${share(current)}%` }}
             />
           )}
@@ -274,7 +277,7 @@ export default function DayRibbon({ tasks, day, now, isToday }: Props) {
         className="ribbon-tray"
         data-over={(drag && drag.start === null) || undefined}
       >
-        <span>Без времени</span>
+        <span>No time</span>
         {untimed.map((task) => (
           <button
             type="button"
@@ -291,15 +294,15 @@ export default function DayRibbon({ tasks, day, now, isToday }: Props) {
           </button>
         ))}
         <p id="ribbon-help">
-          Тяните дело по времени, а его край — чтобы изменить длительность. С
-          клавиатуры: стрелки и Shift со стрелками.
+          Drag a task to change its time and its edge to change its length. On
+          the keyboard: arrows and Shift with arrows.
         </p>
       </div>
       {overlap && (
         <div className="ribbon-alert">
           <Icon name="triangle-alert" />
           <p>
-            «{overlap.first.title}» и «{overlap.second.title}» пересекаются на{' '}
+            “{overlap.first.title}” and “{overlap.second.title}” overlap by{' '}
             {lengthLabel(overlap.end - overlap.start)}
           </p>
           <button
@@ -312,7 +315,7 @@ export default function DayRibbon({ tasks, day, now, isToday }: Props) {
               });
             }}
           >
-            Развести
+            Move apart
           </button>
         </div>
       )}
@@ -322,7 +325,7 @@ export default function DayRibbon({ tasks, day, now, isToday }: Props) {
           y={drag.y}
           tint={DIRECTIONS[drag.task.dir].color}
           title={drag.task.title}
-          hint="без времени"
+          hint="no time"
         />
       )}
     </section>

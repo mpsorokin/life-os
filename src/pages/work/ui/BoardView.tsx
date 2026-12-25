@@ -35,14 +35,14 @@ function lanesOf(planner: Planner, today: string): (Project | null)[] {
 }
 
 const hintFor = (planner: Planner, { spot }: DraggedCard) => {
-  if (!spot) return 'сюда нельзя';
+  if (!spot) return 'not here';
   const column = columnsOf(planner, spot.lane).find(
     ({ id }) => id === spot.column,
   );
   return [
     spot.lane === undefined
       ? null
-      : (findProject(planner, spot.lane)?.name ?? 'Без проекта'),
+      : (findProject(planner, spot.lane)?.name ?? 'No project'),
     column?.name,
   ]
     .filter(Boolean)
@@ -68,15 +68,15 @@ export default function BoardView() {
           : { project: value },
       { replace: true },
     );
-  const editColumns = (of: Project, label = 'Колонки') => (
+  const editColumns = (of: Project) => (
     <button
       type="button"
       className="add"
-      aria-label={`Настроить колонки: ${of.name}`}
+      aria-label={`Edit columns: ${of.name}`}
       onClick={() => setEdited(of)}
     >
       <Icon name="pencil" />
-      {label}
+      Columns
     </button>
   );
   const shared = { planner, now, dragged, onGrab: grab };
@@ -85,9 +85,9 @@ export default function BoardView() {
     <>
       <div className="page-head">
         <div>
-          <h1>{project ? project.name : 'Доска'}</h1>
+          <h1>{project ? project.name : 'Board'}</h1>
           <p className="muted" id="board-help">
-            Тяните карточку между колонками. С клавиатуры: стрелки.
+            Drag a card between columns. On the keyboard: arrows.
           </p>
         </div>
         <div className="head-actions">
@@ -96,12 +96,12 @@ export default function BoardView() {
           {planner.projects.length > 0 && (
             <select
               className="work-select"
-              aria-label="Проект"
+              aria-label="Project"
               value={project?.id ?? (byLanes ? LANES : ALL)}
               onChange={(event) => show(event.target.value)}
             >
-              <option value={ALL}>Все дела вместе</option>
-              <option value={LANES}>Дорожки по проектам</option>
+              <option value={ALL}>All tasks together</option>
+              <option value={LANES}>Lanes by project</option>
               {planner.projects.map(({ id, name }) => (
                 <option key={id} value={id}>
                   {name}
@@ -113,7 +113,7 @@ export default function BoardView() {
       </div>
       {byLanes ? (
         lanesOf(planner, today).map((lane) => {
-          const name = lane?.name ?? 'Без проекта';
+          const name = lane?.name ?? 'No project';
           return (
             <div key={lane?.id ?? ''} className="board-lane">
               <div

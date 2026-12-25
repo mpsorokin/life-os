@@ -12,36 +12,36 @@ const fullDate = (day: string) => `${dayAndMonth(day)} ${day.slice(0, 4)}`;
 export default function InvoiceSheet({ invoice }: { invoice: Invoice }) {
   const sum = (cents: number) => money(cents, invoice.currency);
   return (
-    <article className="sheet" aria-label="Как будет напечатан счёт">
+    <article className="sheet" aria-label="How the invoice will print">
       <header>
-        <h2>Счёт {invoice.number}</h2>
+        <h2>Invoice {invoice.number}</h2>
         <p>
-          от {fullDate(invoice.date)}
+          {fullDate(invoice.date)}
           {invoice.due && (
             <>
               <br />
-              оплатить до {fullDate(invoice.due)}
+              due {fullDate(invoice.due)}
             </>
           )}
         </p>
       </header>
       <div className="sheet-sides">
         <div>
-          <h3>От кого</h3>
+          <h3>From</h3>
           <p>{invoice.from || '—'}</p>
         </div>
         <div>
-          <h3>Кому</h3>
+          <h3>To</h3>
           <p>{invoice.to || '—'}</p>
         </div>
       </div>
       <table>
         <thead>
           <tr>
-            <th>За что</th>
-            <th>Кол-во</th>
-            <th>Цена</th>
-            <th>Сумма</th>
+            <th>Description</th>
+            <th>Qty</th>
+            <th>Price</th>
+            <th>Amount</th>
           </tr>
         </thead>
         <tbody>
@@ -49,7 +49,7 @@ export default function InvoiceSheet({ invoice }: { invoice: Invoice }) {
             <tr key={line.id}>
               <td>{line.title}</td>
               <td>
-                {line.quantity.toLocaleString('ru-RU')} {line.unit}
+                {line.quantity.toLocaleString('en')} {line.unit}
               </td>
               <td>{sum(line.price)}</td>
               <td>{sum(lineAmount(line))}</td>
@@ -58,7 +58,7 @@ export default function InvoiceSheet({ invoice }: { invoice: Invoice }) {
         </tbody>
       </table>
       <p className="sheet-total">
-        Итого <b>{sum(invoiceTotal(invoice))}</b>
+        Total <b>{sum(invoiceTotal(invoice))}</b>
       </p>
       {invoice.note && <p className="sheet-note">{invoice.note}</p>}
     </article>

@@ -1,10 +1,12 @@
+export { clockOf, minuteOf, pad2, toMinutes, toTime } from './clock.ts';
 export * from './dates.ts';
 export { groupBy } from './groupBy.ts';
-export { plural } from './plural.ts';
+export { counted } from './counted.ts';
 export { printPage } from './printPage.ts';
 export * from './staleBuild.ts';
 export { startDrag, type DragPoint } from './startDrag.ts';
 export { memoryValue, storedValue, useStoredValue } from './storage.ts';
 export { uid } from './uid.ts';
-export { useDayParam } from './useDayParam.ts';
+export { upsert } from './upsert.ts';
+export { dayLink, useDayParam } from './useDayParam.ts';
 export { useNow } from './useNow.ts';

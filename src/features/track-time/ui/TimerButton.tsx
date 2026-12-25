@@ -19,8 +19,8 @@ export function TimerButton({ planner, task }: Props) {
     <button
       type="button"
       className="icon-button timer-button"
-      title={running ? 'Остановить' : 'Засечь время'}
-      aria-label={`${running ? 'Остановить время' : 'Засечь время'}: ${task.title}`}
+      title={running ? 'Stop the timer' : 'Start the timer'}
+      aria-label={`${running ? 'Stop the timer' : 'Start the timer'}: ${task.title}`}
       data-running={running || undefined}
       onClick={() =>
         running

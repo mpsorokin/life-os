@@ -7,7 +7,6 @@
   "sortPackageJson": false,
   "ignorePatterns": [
     "docs",
-    "reference",
     "dist",
     "node_modules",
     "package-lock.json",

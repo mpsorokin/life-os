@@ -55,10 +55,10 @@ export default defineConfig({
         injectThemeColor: false,
       },
       manifest: {
-        name: 'Планер 2027',
-        short_name: 'Планер',
-        description: 'Личный планер на 2027 год',
-        lang: 'ru',
+        name: 'Planner 2027',
+        short_name: 'Planner',
+        description: 'A personal planner for 2027',
+        lang: 'en',
         categories: ['productivity', 'lifestyle'],
         // No id: it resolves from the domain root, so './' would clash with other sites
         // on the same github.io. The default is start_url, that is /life-os/.
@@ -67,17 +67,25 @@ export default defineConfig({
         background_color: '#f8f3f0',
         // The long-press menu of the icon
         shortcuts: [
-          shortcut('План', 'week'),
-          shortcut('Привычки', 'habits'),
-          shortcut('Зал', 'gym'),
+          shortcut('Plan', 'week'),
+          shortcut('Habits', 'habits'),
+          shortcut('Gym', 'gym'),
         ],
         // Chrome's install dialog. The service worker does not cache the screenshots.
         screenshots: [
-          screenshot('today', 'narrow', 'Сегодня: план и привычки на день'),
-          screenshot('week', 'narrow', 'Неделя: дела по дням'),
-          screenshot('tree', 'narrow', 'Дерево навыков'),
-          screenshot('today', 'wide', 'Сегодня: план и привычки на день'),
-          screenshot('week', 'wide', 'Неделя: дела по дням'),
+          screenshot(
+            'today',
+            'narrow',
+            'Today: the plan and the habits of the day',
+          ),
+          screenshot('week', 'narrow', 'Week: tasks by day'),
+          screenshot('tree', 'narrow', 'Skill tree'),
+          screenshot(
+            'today',
+            'wide',
+            'Today: the plan and the habits of the day',
+          ),
+          screenshot('week', 'wide', 'Week: tasks by day'),
         ],
       },
       workbox: {
@@ -97,8 +105,6 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
-  // Otherwise the dev server also scans the prototype's HTML in reference/.
-  optimizeDeps: { entries: ['index.html'] },
   build: {
     rollupOptions: {
       output: {

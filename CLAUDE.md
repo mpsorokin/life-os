@@ -1,6 +1,6 @@
 # Планер 2027
 
-Личный планер: план на день, привычки, вес, дерево навыков, подготовка к собеседованиям, позже полный трекер зала. Один пользователь, но данные всегда отделены по `user_id`. Интерфейс на русском.
+Личный планер: план на день, привычки, вес, дерево навыков, подготовка к собеседованиям, позже полный трекер зала. Один пользователь, но данные всегда отделены по `user_id`. Интерфейс на английском, быстрый ввод понимает и русский.
 
 Перед работой прочитай `docs/VISION.md` (что берём и чего не берём), `docs/PLAN.md` (этапы и критерии готовности) и `docs/DESIGN.md` (вид). Делай один этап за раз и останавливайся после него.
 
@@ -9,10 +9,10 @@
 - Vite, React с React Compiler, TypeScript (strict), React Router
 - vite-plugin-pwa: service worker собирает Workbox (`generateSW`), push позже подключить через `importScripts`
 - oxlint, oxfmt, steiger (слои FSD), vitest, Playwright. Prettier и ESLint не использовать
-- Дерево рисуем сами, как в прототипе (`src/pages/tree/model/layoutTree.ts`). React Flow 12 (`@xyflow/react`) понадобится, если навыки захочется перетаскивать
+- Дерево рисуем сами (`src/pages/tree/model/layoutTree.ts`). React Flow 12 (`@xyflow/react`) понадобится, если навыки захочется перетаскивать
 - Публикация: GitHub Pages из `main` (`.github/workflows/ci.yml`)
 
-**Пока без Supabase.** Данные хранятся на устройстве, читать и писать их только через `src/shared/lib/storage.ts`. Supabase (Postgres, Auth, RLS, Cron, Edge Functions) и TanStack Query подключаются отдельным шагом, см. `docs/PLAN.md`. До первой правки приложение показывает пример из прототипа (`src/entities/planner/model/example.ts`), и он всегда подписан как вымышленный. Если меняется вид данных, старые сохранённые нужно переводить в `src/entities/planner/model/migrate.ts`. Правила ниже про базу и ключи начнут действовать тогда.
+**Пока без Supabase.** Данные хранятся на устройстве, читать и писать их только через `src/shared/lib/storage.ts`. Supabase (Postgres, Auth, RLS, Cron, Edge Functions) и TanStack Query подключаются отдельным шагом, см. `docs/PLAN.md`. До первой правки приложение показывает пример (`src/entities/planner/model/example.ts`), и он всегда подписан как вымышленный. Если меняется вид данных, старые сохранённые нужно переводить в `src/entities/planner/model/migrate.ts`. Правила ниже про базу и ключи начнут действовать тогда.
 
 Не добавлять без согласования: Next.js, отдельный сервер, UI-кит, Redux.
 
@@ -36,6 +36,5 @@ Conventional Commits: `feat(today): add week strip`. Хук `post-commit` пов
 
 ## Справка
 
-- `reference/prototype` — рабочий прототип всех экранов на React. Главный образец вида и поведения: `styles.css` — размеры и цвета, `lib.js` — даты, разбор быстрого ввода, подсчёты, `App.jsx` — экраны и связи между частями. Переписать на TypeScript, разбить на файлы, `store.js` заменить на Supabase. `index.artifact.html` — обёртка для просмотра, в проект не переносить.
-- `docs/mockups/*.png` — снимки прототипа. Данные вымышлены.
-- `reference/skill-tree` — дерево на React Flow: перетаскивание, добавление навыков и связей. Взять поведение отсюда, а вид — из прототипа.
+- `docs/mockups/*.png` — снимки первого прототипа, с русским интерфейсом. Данные вымышлены.
+- Сам прототип удалён из проекта, код остался в истории git (`git show d9a40dc:reference/prototype/App.jsx`).

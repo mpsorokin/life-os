@@ -215,11 +215,20 @@
   padding-block: 0;
 }
 
-.hours-task[data-short] b {
+/* In a narrow column the time gives way to the title. */
+.hours-task[data-short] :is(b, small) {
   display: block;
-  flex: 0 1 auto;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.hours-task[data-short] b {
+  max-width: 100%;
+}
+
+.hours-task[data-short] small {
+  flex: 0 1 auto;
 }
 
 .hours-task[data-done] {

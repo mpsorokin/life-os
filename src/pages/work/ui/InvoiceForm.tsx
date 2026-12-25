@@ -1,11 +1,7 @@
-import {
-  CURRENCIES,
-  CURRENCY_IDS,
-  type Invoice,
-  type InvoiceLine,
-} from '@/entities/planner/index.ts';
+import type { Invoice, InvoiceLine } from '@/entities/planner/index.ts';
 import { uid } from '@/shared/lib/index.ts';
 import { Icon } from '@/shared/ui/index.ts';
+import CurrencySelect from './CurrencySelect.tsx';
 import DecimalInput from './DecimalInput.tsx';
 
 interface Props {
@@ -27,7 +23,7 @@ export default function InvoiceForm({ invoice, onChange, onRemove }: Props) {
   return (
     <section
       className="card form invoice-form"
-      aria-label="Данные счёта"
+      aria-label="Invoice details"
       data-noprint
     >
       <label className="form-check">
@@ -36,37 +32,24 @@ export default function InvoiceForm({ invoice, onChange, onRemove }: Props) {
           checked={invoice.paid}
           onChange={(event) => onChange({ paid: event.target.checked })}
         />
-        Оплачен
+        Paid
       </label>
       <div className="form-pair">
         <label>
-          Номер
+          Number
           <input
             value={invoice.number}
             onChange={(event) => onChange({ number: event.target.value })}
           />
         </label>
-        <label>
-          Валюта
-          <select
-            value={invoice.currency}
-            onChange={({ target: { value } }) =>
-              onChange({
-                currency: CURRENCY_IDS.find((id) => id === value) ?? 'RUB',
-              })
-            }
-          >
-            {CURRENCY_IDS.map((id) => (
-              <option key={id} value={id}>
-                {CURRENCIES[id]} {id}
-              </option>
-            ))}
-          </select>
-        </label>
+        <CurrencySelect
+          value={invoice.currency}
+          onChange={(currency) => onChange({ currency })}
+        />
       </div>
       <div className="form-pair">
         <label>
-          Дата
+          Date
           <input
             type="date"
             value={invoice.date}
@@ -76,7 +59,7 @@ export default function InvoiceForm({ invoice, onChange, onRemove }: Props) {
           />
         </label>
         <label>
-          Оплатить до
+          Due date
           <input
             type="date"
             value={invoice.due ?? ''}
@@ -85,28 +68,28 @@ export default function InvoiceForm({ invoice, onChange, onRemove }: Props) {
         </label>
       </div>
       <label>
-        От кого
+        From
         <textarea
           value={invoice.from}
-          placeholder="Имя и реквизиты. В следующий счёт подставятся сами"
+          placeholder="Name and bank details. The next invoice fills them in by itself"
           onChange={(event) => onChange({ from: event.target.value })}
         />
       </label>
       <label>
-        Кому
+        To
         <textarea
           value={invoice.to}
           onChange={(event) => onChange({ to: event.target.value })}
         />
       </label>
       <fieldset>
-        <legend>За что</legend>
+        <legend>For what</legend>
         <ul>
           {lines.map((line, i) => (
             <li key={line.id}>
               <input
-                aria-label={`Строка ${i + 1}: описание`}
-                placeholder="Описание"
+                aria-label={`Line ${i + 1}: description`}
+                placeholder="Description"
                 value={line.title}
                 onChange={(event) =>
                   patchLine(line.id, { title: event.target.value })
@@ -114,26 +97,26 @@ export default function InvoiceForm({ invoice, onChange, onRemove }: Props) {
               />
               <div>
                 <DecimalInput
-                  label={`Строка ${i + 1}: количество`}
+                  label={`Line ${i + 1}: quantity`}
                   value={line.quantity}
                   onChange={(quantity) =>
                     patchLine(line.id, { quantity: quantity ?? 0 })
                   }
                 />
                 <select
-                  aria-label={`Строка ${i + 1}: единица`}
+                  aria-label={`Line ${i + 1}: unit`}
                   value={line.unit}
                   onChange={(event) =>
                     patchLine(line.id, {
-                      unit: event.target.value === 'ч' ? 'ч' : 'шт',
+                      unit: event.target.value === 'h' ? 'h' : 'pcs',
                     })
                   }
                 >
-                  <option>ч</option>
-                  <option>шт</option>
+                  <option>h</option>
+                  <option>pcs</option>
                 </select>
                 <DecimalInput
-                  label={`Строка ${i + 1}: цена`}
+                  label={`Line ${i + 1}: price`}
                   value={line.price}
                   scale={100}
                   onChange={(price) =>
@@ -143,7 +126,7 @@ export default function InvoiceForm({ invoice, onChange, onRemove }: Props) {
                 <button
                   type="button"
                   className="icon-button"
-                  aria-label={`Удалить строку ${i + 1}`}
+                  aria-label={`Delete line ${i + 1}`}
                   onClick={() =>
                     onChange({ lines: lines.filter((l) => l.id !== line.id) })
                   }
@@ -161,24 +144,24 @@ export default function InvoiceForm({ invoice, onChange, onRemove }: Props) {
             onChange({
               lines: [
                 ...lines,
-                { id: uid(), title: '', quantity: 1, unit: 'шт', price: 0 },
+                { id: uid(), title: '', quantity: 1, unit: 'pcs', price: 0 },
               ],
             })
           }
         >
           <Icon name="plus" />
-          Добавить строку
+          Add a line
         </button>
       </fieldset>
       <label>
-        Примечание
+        Note
         <textarea
           value={invoice.note}
           onChange={(event) => onChange({ note: event.target.value })}
         />
       </label>
       <button type="button" className="btn soft" onClick={onRemove}>
-        Удалить счёт
+        Delete the invoice
       </button>
     </section>
   );

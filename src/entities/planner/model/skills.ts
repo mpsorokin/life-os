@@ -1,5 +1,6 @@
 // Skill trees. A skill is learned when all its steps are done, and open when all
 // skills in `requires` are learned.
+import { upsert } from '@/shared/lib/index.ts';
 import type { Planner, Skill, Task, Tree } from './types.ts';
 
 export type SkillStatus = 'locked' | 'open' | 'started' | 'learned';
@@ -84,12 +85,7 @@ function dropLostSteps(planner: Planner): Planner {
 }
 
 export const saveTree = (planner: Planner, tree: Tree): Planner =>
-  dropLostSteps({
-    ...planner,
-    trees: planner.trees.some((t) => t.id === tree.id)
-      ? planner.trees.map((t) => (t.id === tree.id ? tree : t))
-      : [...planner.trees, tree],
-  });
+  dropLostSteps({ ...planner, trees: upsert(planner.trees, tree) });
 
 export const removeTree = (planner: Planner, id: string): Planner =>
   dropLostSteps({
@@ -103,11 +99,9 @@ export const saveSkill = (
   skill: Skill,
 ): Planner => {
   const tree = planner.trees.find((t) => t.id === treeId);
-  if (!tree) return planner;
-  const skills = tree.skills.some((s) => s.id === skill.id)
-    ? tree.skills.map((s) => (s.id === skill.id ? skill : s))
-    : [...tree.skills, skill];
-  return saveTree(planner, { ...tree, skills });
+  return tree
+    ? saveTree(planner, { ...tree, skills: upsert(tree.skills, skill) })
+    : planner;
 };
 
 // Skills that grew from the removed one move to its parents.

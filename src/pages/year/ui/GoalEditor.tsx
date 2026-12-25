@@ -2,13 +2,13 @@ import { useState, type SubmitEvent } from 'react';
 import {
   changePlanner,
   changeWithUndo,
-  COLORS,
+  ColorPicker,
   removeGoal,
   saveGoal,
   type Goal,
 } from '@/entities/planner/index.ts';
 import { uid } from '@/shared/lib/index.ts';
-import { Dialog } from '@/shared/ui/index.ts';
+import { Dialog, FormActions } from '@/shared/ui/index.ts';
 
 // A goal without an id is not saved yet.
 export type GoalDraft = Omit<Goal, 'id'> & { id?: string };
@@ -35,60 +35,41 @@ export default function GoalEditor({ draft, onClose }: Props) {
     changePlanner((planner) => saveGoal(planner, saved));
     onClose();
   };
-  const remove = (id: string) => {
-    changeWithUndo((p) => removeGoal(p, id), `Цель «${draft.title}» удалена`);
-    onClose();
-  };
+  const { id } = draft;
+  const remove = id
+    ? () => {
+        changeWithUndo(
+          (planner) => removeGoal(planner, id),
+          `Goal “${draft.title}” deleted`,
+        );
+        onClose();
+      }
+    : undefined;
 
   return (
-    <Dialog title={goal.id ? 'Цель' : 'Новая цель'} onClose={onClose}>
+    <Dialog title={goal.id ? 'Goal' : 'New goal'} onClose={onClose}>
       <form onSubmit={submit}>
         <label>
-          Чего хочу
+          What I want
           <input
             autoFocus
             value={goal.title}
-            placeholder="Например, пробежать 10 км"
+            placeholder="For example, run 10 km"
             onChange={(event) => patch({ title: event.target.value })}
           />
         </label>
         <label>
-          Зачем
+          Why
           <input
             value={goal.why}
             onChange={(event) => patch({ why: event.target.value })}
           />
         </label>
-        <fieldset>
-          <legend>Цвет</legend>
-          <div className="accents">
-            {COLORS.map(([label, value]) => (
-              <button
-                type="button"
-                key={value}
-                aria-label={label}
-                aria-pressed={goal.color === value}
-                onClick={() => patch({ color: value })}
-              >
-                <i style={{ background: value }} />
-              </button>
-            ))}
-          </div>
-        </fieldset>
-        <div className="form-actions">
-          <button type="submit" className="btn" disabled={!title}>
-            {goal.id ? 'Сохранить' : 'Добавить'}
-          </button>
-          {goal.id && (
-            <button
-              type="button"
-              className="btn soft"
-              onClick={() => goal.id && remove(goal.id)}
-            >
-              Удалить
-            </button>
-          )}
-        </div>
+        <ColorPicker
+          value={goal.color}
+          onChange={(color) => patch({ color })}
+        />
+        <FormActions ready={title !== ''} onRemove={remove} />
       </form>
     </Dialog>
   );

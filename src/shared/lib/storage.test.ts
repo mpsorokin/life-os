@@ -5,19 +5,19 @@ import { storedValue } from './storage.ts';
 const parse = (raw: unknown) => (typeof raw === 'number' ? raw : 0);
 
 describe('storedValue', () => {
-  it('сохраняет значение для следующего запуска', () => {
+  it('keeps a value for the next start', () => {
     storedValue('n', parse).set(5);
     expect(storedValue('n', parse).get()).toBe(5);
   });
 
-  it('не ломается на испорченных данных', () => {
+  it('survives broken data', () => {
     localStorage.setItem('planner:n', '{oops');
     expect(storedValue('n', parse).get()).toBe(0);
     localStorage.setItem('planner:m', '"text"');
     expect(storedValue('m', parse).get()).toBe(0);
   });
 
-  it('подхватывает правку из другой вкладки', () => {
+  it('picks up a change from another tab', () => {
     const n = storedValue('n', parse);
     const listener = vi.fn();
     const stop = n.subscribe(listener);
@@ -29,7 +29,7 @@ describe('storedValue', () => {
     stop();
   });
 
-  it('держит значение в памяти, если записать нельзя', () => {
+  it('keeps the value in memory if it cannot be written', () => {
     const setItem = vi
       .spyOn(Storage.prototype, 'setItem')
       .mockImplementation(() => {

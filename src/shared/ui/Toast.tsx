@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useStoredValue } from '@/shared/lib/index.ts';
-import { toastStore } from './toastStore.ts';
+import { hideToast, toastStore } from './toastStore.ts';
 
 const SHOW_MS = 10_000;
 
@@ -9,7 +9,7 @@ export function Toast() {
   const message = useStoredValue(toastStore);
   useEffect(() => {
     if (!message) return;
-    const timer = setTimeout(() => toastStore.set(null), SHOW_MS);
+    const timer = setTimeout(hideToast, SHOW_MS);
     return () => clearTimeout(timer);
   }, [message]);
   return (
@@ -22,10 +22,10 @@ export function Toast() {
               type="button"
               onClick={() => {
                 message.undo?.();
-                toastStore.set(null);
+                hideToast();
               }}
             >
-              Вернуть
+              Undo
             </button>
           )}
         </p>

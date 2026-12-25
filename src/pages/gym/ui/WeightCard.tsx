@@ -23,8 +23,8 @@ function WeightForm({ day, saved }: { day: string; saved?: number }) {
     <form onSubmit={submit}>
       <input
         inputMode="decimal"
-        aria-label="Вес, кг"
-        placeholder="Вес, кг"
+        aria-label="Weight, kg"
+        placeholder="Weight, kg"
         value={text}
         onChange={(event) => setText(event.target.value)}
       />
@@ -33,7 +33,7 @@ function WeightForm({ day, saved }: { day: string; saved?: number }) {
         className="btn dark"
         disabled={kg === null || kg === saved}
       >
-        {saved ? 'Обновить' : 'Записать'}
+        {saved ? 'Update' : 'Record'}
       </button>
       {saved !== undefined && (
         <button
@@ -42,11 +42,11 @@ function WeightForm({ day, saved }: { day: string; saved?: number }) {
           onClick={() =>
             changeWithUndo(
               (p) => setWeight(p, day, null),
-              `Вес за ${dayAndMonth(day)} удалён`,
+              `Weight for ${dayAndMonth(day)} deleted`,
             )
           }
         >
-          Удалить запись
+          Delete the entry
         </button>
       )}
     </form>
@@ -65,20 +65,20 @@ export default function WeightCard(props: { planner: Planner; today: string }) {
   return (
     <section className="card weight">
       <div className="weight-now">
-        <h2>Вес</h2>
+        <h2>Weight</h2>
         <p className="weight-value">
           <b>{average === null ? '–' : formatKg(average)}</b>
-          {average !== null && ' кг'}
+          {average !== null && ' kg'}
         </p>
         <p className="muted">
-          среднее за 7 дней
+          7-day average
           {average !== null &&
             before !== null &&
-            `, ${average < before ? 'минус' : 'плюс'} ${formatKg(Math.abs(average - before))} за 4 недели`}
+            `, ${average < before ? 'down' : 'up'} ${formatKg(Math.abs(average - before))} in 4 weeks`}
         </p>
         <input
           type="date"
-          aria-label="День взвешивания"
+          aria-label="Day of weighing"
           max={today}
           value={day}
           onChange={({ target: { value } }) =>
@@ -91,7 +91,7 @@ export default function WeightCard(props: { planner: Planner; today: string }) {
         <div
           className="weight-chart"
           role="img"
-          aria-label={`Вес за 6 недель: от ${formatKg(chart.min.value)} до ${formatKg(chart.max.value)} кг`}
+          aria-label={`Weight over 6 weeks: from ${formatKg(chart.min.value)} to ${formatKg(chart.max.value)} kg`}
         >
           <span style={bottom(chart.max.y)}>{formatKg(chart.max.value)}</span>
           <span style={bottom(chart.min.y)}>{formatKg(chart.min.value)}</span>
@@ -100,7 +100,7 @@ export default function WeightCard(props: { planner: Planner; today: string }) {
               <i key={point.day} style={{ left: percent(point.x) }}>
                 {point.value !== undefined && (
                   <em
-                    title={`${dayAndMonth(point.day)}: ${formatKg(point.value)} кг`}
+                    title={`${dayAndMonth(point.day)}: ${formatKg(point.value)} kg`}
                     style={bottom(point.valueY)}
                   />
                 )}

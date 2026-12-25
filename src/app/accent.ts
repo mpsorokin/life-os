@@ -1,10 +1,10 @@
 import { storedValue } from '@/shared/lib/index.ts';
 
 export const ACCENTS = {
-  brick: { name: 'Терракота', color: '#b8432b' },
-  berry: { name: 'Малина', color: '#a3263f' },
-  pine: { name: 'Хвоя', color: '#2f6655' },
-  violet: { name: 'Фиалка', color: '#5b3fa6' },
+  brick: { name: 'Terracotta', color: '#b8432b' },
+  berry: { name: 'Raspberry', color: '#a3263f' },
+  pine: { name: 'Pine', color: '#2f6655' },
+  violet: { name: 'Violet', color: '#5b3fa6' },
 } as const;
 
 export type Accent = keyof typeof ACCENTS;

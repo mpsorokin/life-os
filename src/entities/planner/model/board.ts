@@ -1,13 +1,14 @@
 // The board. It shows the tasks of the plan, a project may have its own columns.
+import { upsert } from '@/shared/lib/index.ts';
 import { findProject } from './projects.ts';
-import { saveTask, toggleTask, upsert } from './planner.ts';
+import { saveTask, toggleTask } from './planner.ts';
 import { nextOccurrences } from './repeats.ts';
 import type { BoardColumn, Planner, Project, Stage, Task } from './types.ts';
 
 export const DEFAULT_COLUMNS: BoardColumn[] = [
-  { id: 'todo', name: 'Сделать', stage: 'todo' },
-  { id: 'doing', name: 'В работе', stage: 'doing' },
-  { id: 'done', name: 'Готово', stage: 'done' },
+  { id: 'todo', name: 'To do', stage: 'todo' },
+  { id: 'doing', name: 'In progress', stage: 'doing' },
+  { id: 'done', name: 'Done', stage: 'done' },
 ];
 
 // What a board shows: a project, tasks without one (null) or everything.

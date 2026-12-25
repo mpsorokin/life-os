@@ -1,7 +1,13 @@
 // Tracked time. One entry runs at a time: it has no end yet.
-import { addDays, fromDay, groupBy, toDay } from '@/shared/lib/index.ts';
+import {
+  addDays,
+  fromDay,
+  groupBy,
+  toDay,
+  toMinutes,
+  upsert,
+} from '@/shared/lib/index.ts';
 import { findProject } from './projects.ts';
-import { upsert } from './planner.ts';
 import type { Currency, Planner, TimeEntry } from './types.ts';
 
 export const runningEntry = (planner: Planner) =>
@@ -69,17 +75,8 @@ export const entriesBetween = (planner: Planner, from: string, to: string) =>
     .sort((a, b) => b.start - a.start);
 
 // A local day and HH:MM → a moment
-export function momentOf(day: string, time: string): number {
-  const [hours = 0, minutes = 0] = time.split(':').map(Number);
-  return fromDay(day).setHours(hours, minutes, 0, 0);
-}
-
-export const clockOf = (moment: number) => {
-  const d = new Date(moment);
-  return [d.getHours(), d.getMinutes()]
-    .map((n) => String(n).padStart(2, '0'))
-    .join(':');
-};
+export const momentOf = (day: string, time: string): number =>
+  fromDay(day).setHours(0, toMinutes(time));
 
 // An end earlier than the start means the next day.
 export function spanFrom(day: string, from: string, to: string) {
@@ -100,9 +97,10 @@ export const amountOf = (quantity: number, price: number) =>
   Math.round(quantity * price);
 
 export const money = (cents: number, currency: Currency) =>
-  new Intl.NumberFormat('ru-RU', {
+  new Intl.NumberFormat('en', {
     style: 'currency',
     currency,
+    currencyDisplay: 'narrowSymbol', // ₽, not RUB
     minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
   }).format(cents / 100);
 
@@ -133,7 +131,7 @@ export function reportOf(planner: Planner, entries: TimeEntry[]): ReportRow[] {
     .sort((a, b) => b.minutes - a.minutes);
 }
 
-// «12 000 ₽ + 300 €»: different currencies are never added up.
+// “₽12,000 + €300”: different currencies are never added up.
 export function moneyTotal(
   rows: { amount: number | null; currency: Currency }[],
 ) {

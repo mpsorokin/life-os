@@ -4,8 +4,8 @@ import {
   lengthLabel,
   type Planner,
 } from '@/entities/planner/index.ts';
-import { useStoredValue } from '@/shared/lib/index.ts';
-import { Icon, shareStyle } from '@/shared/ui/index.ts';
+import { pad2, useStoredValue } from '@/shared/lib/index.ts';
+import { Icon, Segment, shareStyle } from '@/shared/ui/index.ts';
 import {
   finishTimer,
   idleTimer,
@@ -17,9 +17,11 @@ import {
 } from '../model.ts';
 import './focusCard.css';
 
+const OPTIONS = LENGTHS.map((length) => [length, `${length} min`] as const);
+
 const clock = (ms: number) => {
   const seconds = Math.ceil(ms / 1000);
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  return `${Math.floor(seconds / 60)}:${pad2(seconds % 60)}`;
 };
 
 export function FocusCard({
@@ -44,19 +46,19 @@ export function FocusCard({
   return (
     <section className="card focus" style={shareStyle(1 - left / total)}>
       <div className="card-top">
-        <h2>Фокус</h2>
+        <h2>Focus</h2>
         <span>
-          {spent > 0 ? `${lengthLabel(spent)} сегодня` : 'Без отвлечений'}
+          {spent > 0 ? `${lengthLabel(spent)} today` : 'No distractions'}
         </span>
       </div>
       <div className="focus-main">
-        <b role="timer" aria-label={`Осталось ${clock(left)}`}>
+        <b role="timer" aria-label={`${clock(left)} left`}>
           {clock(left)}
         </b>
         <button
           type="button"
           className="focus-play"
-          aria-label={running ? 'Пауза' : 'Начать фокус'}
+          aria-label={running ? 'Pause' : 'Start focus'}
           onClick={() => {
             setNow(Date.now());
             if (running) pauseTimer();
@@ -70,21 +72,15 @@ export function FocusCard({
       {timer.id ? (
         <button type="button" className="add" onClick={finishTimer}>
           <Icon name="check" />
-          Закончить и записать
+          Finish and record
         </button>
       ) : (
-        <div className="segment" role="group" aria-label="Сколько минут">
-          {LENGTHS.map((length) => (
-            <button
-              type="button"
-              key={length}
-              aria-pressed={timer.length === length}
-              onClick={() => timerStore.set(idleTimer(length))}
-            >
-              {length} мин
-            </button>
-          ))}
-        </div>
+        <Segment
+          label="How many minutes"
+          options={OPTIONS}
+          value={timer.length}
+          onChange={(length) => timerStore.set(idleTimer(length))}
+        />
       )}
     </section>
   );

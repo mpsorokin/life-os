@@ -33,7 +33,7 @@ export function useTaskDrag() {
   return { dragged, drag };
 }
 
-// Places are marked with data-drop: a day, a week («week:» and its Monday)
+// Places are marked with data-drop: a day, a week (“week:” and its Monday)
 // or '' for the inbox.
 export const WEEK = 'week:';
 

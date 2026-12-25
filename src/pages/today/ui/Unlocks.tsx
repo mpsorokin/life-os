@@ -20,8 +20,7 @@ export default function Unlocks({ planner, tasks, title }: Props) {
       <h2>{title}</h2>
       {unlocks.length === 0 && (
         <p className="muted">
-          Запланируйте последний шаг любого навыка, и здесь появится, что он
-          откроет.
+          Plan the last step of any skill to see here what it unlocks.
         </p>
       )}
       <ul className="unlocks">
@@ -39,7 +38,7 @@ export default function Unlocks({ planner, tasks, title }: Props) {
               {opens.length > 0 ? (
                 opens.map((name) => <b key={name}>{name}</b>)
               ) : (
-                <b>{skill.name} будет выучен</b>
+                <b>{skill.name} will be learned</b>
               )}
             </p>
           </li>
@@ -47,7 +46,7 @@ export default function Unlocks({ planner, tasks, title }: Props) {
       </ul>
       <Link className="add" to="/tree">
         <Icon name="network" />
-        Выбрать шаг в дереве
+        Pick a step in the tree
       </Link>
     </section>
   );

@@ -2,13 +2,12 @@ import { Navigate, NavLink, useLocation, useParams } from 'react-router';
 import { tasksOfWeek, tasksOn, usePlanner } from '@/entities/planner/index.ts';
 import {
   addDays,
-  dayAndMonth,
-  fromDay,
-  monthName,
+  counted,
   monthStart,
+  monthTitle,
   monthWeeks,
-  plural,
   useDayParam,
+  weekLabel,
   weekOf,
 } from '@/shared/lib/index.ts';
 import { PrintButton, WeekSwitch } from '@/shared/ui/index.ts';
@@ -18,9 +17,9 @@ import MonthView from './MonthView.tsx';
 import './week.css';
 
 const VIEWS = [
-  { path: '', label: 'Дни' },
-  { path: '/hours', label: 'Часы' },
-  { path: '/month', label: 'Месяц' },
+  { path: '', label: 'Days' },
+  { path: '/hours', label: 'Hours' },
+  { path: '/month', label: 'Month' },
 ];
 
 export default function WeekPage() {
@@ -44,9 +43,7 @@ export default function WeekPage() {
       ];
   const done = shown.filter((task) => task.done).length;
   const props = { planner, day, today, now };
-  const title = month
-    ? `${monthName(day)} ${fromDay(day).getFullYear()}`
-    : `${dayAndMonth(days[0] ?? day)} – ${dayAndMonth(days[6] ?? day)}`;
+  const title = month ? monthTitle(day) : weekLabel(day);
 
   return (
     <>
@@ -54,12 +51,11 @@ export default function WeekPage() {
         <div>
           <h1>{title}</h1>
           <p className="muted">
-            {shown.length} {plural(shown.length, 'дело', 'дела', 'дел')},
-            сделано {done}
+            {counted(shown.length, 'task')}, {done} done
           </p>
         </div>
         <div className="head-actions">
-          <nav className="segment" aria-label="Вид плана">
+          <nav className="segment" aria-label="Plan view">
             {VIEWS.map(({ path, label }) => (
               <NavLink key={path} end to={{ pathname: `/week${path}`, search }}>
                 {label}
@@ -68,21 +64,21 @@ export default function WeekPage() {
           </nav>
           {month ? (
             <WeekSwitch
-              label="Этот месяц"
-              names={['Прошлый месяц', 'Следующий месяц']}
+              label="This month"
+              names={['Previous month', 'Next month']}
               onPrevious={() => openDay(monthStart(day, -1))}
               onReset={() => openDay(today)}
               onNext={() => openDay(monthStart(day, 1))}
             />
           ) : (
             <WeekSwitch
-              label="Эта неделя"
+              label="This week"
               onPrevious={() => openDay(addDays(day, -7))}
               onReset={() => openDay(today)}
               onNext={() => openDay(addDays(day, 7))}
             />
           )}
-          <PrintButton name={`План, ${title}`} />
+          <PrintButton name={`Plan, ${title}`} />
         </div>
       </div>
       {month ? (

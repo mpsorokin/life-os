@@ -2,15 +2,14 @@ import { useState, type SubmitEvent } from 'react';
 import {
   changePlanner,
   changeWithUndo,
-  COLORS,
-  CURRENCIES,
-  CURRENCY_IDS,
+  ColorPicker,
   removeProject,
   saveProject,
   type Project,
 } from '@/entities/planner/index.ts';
 import { uid } from '@/shared/lib/index.ts';
-import { Dialog } from '@/shared/ui/index.ts';
+import { Dialog, FormActions } from '@/shared/ui/index.ts';
+import CurrencySelect from './CurrencySelect.tsx';
 import DecimalInput from './DecimalInput.tsx';
 
 // A project without an id is not saved yet.
@@ -40,19 +39,22 @@ export default function ProjectEditor({ draft, onClose }: Props) {
     changePlanner((planner) => saveProject(planner, saved));
     onClose();
   };
-  const remove = (id: string) => {
-    changeWithUndo(
-      (planner) => removeProject(planner, id),
-      `Проект «${draft.name}» удалён, дела и время остались`,
-    );
-    onClose();
-  };
+  const { id } = draft;
+  const remove = id
+    ? () => {
+        changeWithUndo(
+          (planner) => removeProject(planner, id),
+          `Project “${draft.name}” deleted, its tasks and time stay`,
+        );
+        onClose();
+      }
+    : undefined;
 
   return (
-    <Dialog title={project.id ? 'Проект' : 'Новый проект'} onClose={onClose}>
+    <Dialog title={project.id ? 'Project' : 'New project'} onClose={onClose}>
       <form onSubmit={submit}>
         <label>
-          Название
+          Name
           <input
             autoFocus
             value={project.name}
@@ -60,58 +62,33 @@ export default function ProjectEditor({ draft, onClose }: Props) {
           />
         </label>
         <label>
-          Заказчик
+          Client
           <input
             value={project.client}
-            placeholder="Попадёт в счёт"
+            placeholder="Goes on the invoice"
             onChange={(event) => patch({ client: event.target.value })}
           />
         </label>
         <div className="form-pair">
           <label>
-            Ставка в час
+            Hourly rate
             <DecimalInput
-              label="Ставка в час"
+              label="Hourly rate"
               value={project.rate}
               scale={100}
-              placeholder="без ставки"
+              placeholder="no rate"
               onChange={(rate) => patch({ rate })}
             />
           </label>
-          <label>
-            Валюта
-            <select
-              value={project.currency}
-              onChange={({ target: { value } }) =>
-                patch({
-                  currency: CURRENCY_IDS.find((id) => id === value) ?? 'RUB',
-                })
-              }
-            >
-              {CURRENCY_IDS.map((id) => (
-                <option key={id} value={id}>
-                  {CURRENCIES[id]} {id}
-                </option>
-              ))}
-            </select>
-          </label>
+          <CurrencySelect
+            value={project.currency}
+            onChange={(currency) => patch({ currency })}
+          />
         </div>
-        <fieldset>
-          <legend>Цвет</legend>
-          <div className="accents">
-            {COLORS.map(([label, value]) => (
-              <button
-                type="button"
-                key={value}
-                aria-label={label}
-                aria-pressed={project.color === value}
-                onClick={() => patch({ color: value })}
-              >
-                <i style={{ background: value }} />
-              </button>
-            ))}
-          </div>
-        </fieldset>
+        <ColorPicker
+          value={project.color}
+          onChange={(color) => patch({ color })}
+        />
         {project.id && (
           <label className="form-check">
             <input
@@ -119,23 +96,10 @@ export default function ProjectEditor({ draft, onClose }: Props) {
               checked={project.archived}
               onChange={(event) => patch({ archived: event.target.checked })}
             />
-            В архиве
+            Archived
           </label>
         )}
-        <div className="form-actions">
-          <button type="submit" className="btn" disabled={!name}>
-            {project.id ? 'Сохранить' : 'Добавить'}
-          </button>
-          {project.id && (
-            <button
-              type="button"
-              className="btn soft"
-              onClick={() => project.id && remove(project.id)}
-            >
-              Удалить
-            </button>
-          )}
-        </div>
+        <FormActions ready={name !== ''} onRemove={remove} />
       </form>
     </Dialog>
   );

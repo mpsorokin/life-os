@@ -3,7 +3,12 @@ import {
   startedSkills,
   type Planner,
 } from '@/entities/planner/index.ts';
-import { dayAndMonth, daysBetween, isDay, plural } from '@/shared/lib/index.ts';
+import {
+  counted,
+  dayAndMonth,
+  daysBetween,
+  isDay,
+} from '@/shared/lib/index.ts';
 
 interface Props {
   interview: string | null;
@@ -15,7 +20,7 @@ export default function Interview({ interview, planner, today }: Props) {
   const input = (
     <input
       type="date"
-      aria-label="Дата собеседования"
+      aria-label="Interview date"
       min={today}
       value={interview ?? ''}
       onChange={(event) => {
@@ -28,7 +33,7 @@ export default function Interview({ interview, planner, today }: Props) {
     />
   );
   if (!interview || interview < today)
-    return <label className="interview-date">Дата собеседования{input}</label>;
+    return <label className="interview-date">Interview date{input}</label>;
 
   const left = daysBetween(today, interview);
   const started = startedSkills(planner).slice(0, 4);
@@ -36,13 +41,13 @@ export default function Interview({ interview, planner, today }: Props) {
     <section className="note">
       <p className="hand">
         {left === 0
-          ? 'Собеседование сегодня'
-          : `${left} ${plural(left, 'день', 'дня', 'дней')} до собеседования`}
+          ? 'The interview is today'
+          : `${counted(left, 'day')} until the interview`}
       </p>
       <p>
         {started.length > 0
-          ? `Начато и не закончено: ${started.join(', ')}.`
-          : 'Начатые темы закончены.'}
+          ? `Started but not finished: ${started.join(', ')}.`
+          : 'Everything you started is finished.'}
       </p>
       <label>
         {dayAndMonth(interview)}

@@ -32,7 +32,7 @@ export default function GymPage() {
   return (
     <>
       <div className="page-head">
-        <h1>Зал и вес</h1>
+        <h1>Gym and weight</h1>
       </div>
       <div className="gym-top">
         <WeekGoal planner={planner} today={today} />
@@ -49,20 +49,20 @@ export default function GymPage() {
           />
         ) : (
           <section className="card gym-start">
-            <h2>Сегодня тренировки ещё нет</h2>
+            <h2>No workout today yet</h2>
             <p className="muted">
-              Возьмём упражнения из прошлого раза, останется вписать повторения.
-              Чтобы записать прошедшую тренировку, поменяйте в ней дату.
+              It starts with the exercises of the last one, you only fill in the
+              reps. To record a past workout, change its date.
             </p>
             <button type="button" className="btn" onClick={start}>
-              Начать тренировку
+              Start a workout
             </button>
           </section>
         )}
         <section className="card">
-          <h2>Прошлые</h2>
+          <h2>Past workouts</h2>
           {past.length === 0 && (
-            <p className="muted">Здесь появятся законченные тренировки.</p>
+            <p className="muted">Finished workouts will appear here.</p>
           )}
           <ul className="gym-log">
             {past.slice(0, showAll ? undefined : 6).map((workout) => (
@@ -84,7 +84,7 @@ export default function GymPage() {
               className="add"
               onClick={() => setShowAll(!showAll)}
             >
-              {showAll ? 'Показать последние' : `Показать все ${past.length}`}
+              {showAll ? 'Show the latest' : `Show all ${past.length}`}
             </button>
           )}
         </section>

@@ -49,8 +49,8 @@ export default function WorkoutCard(props: Props) {
     const previous = previousOf(planner, workout, item.exercise);
     const goal = goalFor(planner, item.exercise);
     return [
-      previous ? `В прошлый раз ${previous.sets.join(', ')}` : 'Первый раз',
-      goal && `Цель навыка: ${goal}`,
+      previous ? `Last time ${previous.sets.join(', ')}` : 'First time',
+      goal && `Skill goal: ${goal}`,
     ]
       .filter(Boolean)
       .join('. ');
@@ -60,14 +60,12 @@ export default function WorkoutCard(props: Props) {
     <section className="card">
       <div className="card-top">
         <h2>
-          {workout.done
-            ? `Тренировка, ${shortDate(workout.date)}`
-            : 'Новая тренировка'}
+          {workout.done ? `Workout, ${shortDate(workout.date)}` : 'New workout'}
         </h2>
         {!workout.done && (
           <input
             type="date"
-            aria-label="День тренировки"
+            aria-label="Day of the workout"
             max={today}
             value={workout.date}
             onChange={({ target: { value } }) => {
@@ -94,7 +92,7 @@ export default function WorkoutCard(props: Props) {
                       // Sets differ only by their place in the list
                       key={i}
                       inputMode="numeric"
-                      aria-label={`${item.exercise}, подход ${i + 1}`}
+                      aria-label={`${item.exercise}, set ${i + 1}`}
                       value={reps ?? ''}
                       placeholder={String(previous?.sets[i] ?? '–')}
                       data-up={(reps ?? 0) > bestSet(previous) || undefined}
@@ -114,7 +112,7 @@ export default function WorkoutCard(props: Props) {
                   <button
                     type="button"
                     className="icon-button"
-                    aria-label={`${item.exercise}: ещё подход`}
+                    aria-label={`${item.exercise}: add a set`}
                     onClick={() =>
                       saveItem(item.exercise, [...item.sets, null])
                     }
@@ -124,7 +122,7 @@ export default function WorkoutCard(props: Props) {
                   <button
                     type="button"
                     className="icon-button"
-                    aria-label={`Убрать: ${item.exercise}`}
+                    aria-label={`Remove: ${item.exercise}`}
                     onClick={() =>
                       save({ items: workout.items.filter((x) => x !== item) })
                     }
@@ -140,13 +138,13 @@ export default function WorkoutCard(props: Props) {
       {!workout.done && (
         <form className="exercise-new" onSubmit={addExercise}>
           <input
-            aria-label="Новое упражнение"
-            placeholder="Добавить упражнение"
+            aria-label="New exercise"
+            placeholder="Add an exercise"
             value={name}
             onChange={(event) => setName(event.target.value)}
           />
           <button type="submit" className="btn dark" disabled={!name.trim()}>
-            Добавить
+            Add
           </button>
         </form>
       )}
@@ -158,10 +156,10 @@ export default function WorkoutCard(props: Props) {
               className="btn soft"
               onClick={() => save({ done: false })}
             >
-              Исправить
+              Edit
             </button>
             <button type="button" className="btn" onClick={onStart}>
-              Новая тренировка
+              New workout
             </button>
           </>
         ) : (
@@ -172,11 +170,11 @@ export default function WorkoutCard(props: Props) {
             onClick={() =>
               changePlanner(
                 (p) => finishWorkout(p, workout),
-                'Тренировка записана',
+                'Workout recorded',
               )
             }
           >
-            Закончить тренировку
+            Finish the workout
           </button>
         )}
         <button
@@ -185,11 +183,11 @@ export default function WorkoutCard(props: Props) {
           onClick={() =>
             changeWithUndo(
               (p) => removeWorkout(p, workout.id),
-              `Тренировка за ${shortDate(workout.date)} удалена`,
+              `Workout of ${shortDate(workout.date)} deleted`,
             )
           }
         >
-          Удалить
+          Delete
         </button>
       </div>
     </section>

@@ -1,9 +1,10 @@
+import { pad2 } from './clock.ts';
+
 // A date in the planner is the user's local day as a YYYY-MM-DD string.
 // No toISOString() here: it converts to UTC, so the day shifts in the evening or at night.
-const pad = (n: number) => String(n).padStart(2, '0');
 
 export const toDay = (d: Date) =>
-  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 
 export function fromDay(day: string): Date {
   const [y = 0, m = 1, d = 1] = day.split('-').map(Number);
@@ -33,39 +34,42 @@ export const weekOf = (day: string) =>
   Array.from({ length: 7 }, (_, i) => addDays(mondayOf(day), i));
 
 const WEEKDAYS = [
-  ['Пн', 'Понедельник'],
-  ['Вт', 'Вторник'],
-  ['Ср', 'Среда'],
-  ['Чт', 'Четверг'],
-  ['Пт', 'Пятница'],
-  ['Сб', 'Суббота'],
-  ['Вс', 'Воскресенье'],
-] as const;
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+];
 
+export const WEEKDAY_LABELS = WEEKDAYS.map((name) => name.slice(0, 3));
+
+export const weekdayName = (day: string) => WEEKDAYS[weekdayOf(day) - 1] ?? '';
 export const weekdayShort = (day: string) =>
-  WEEKDAYS[weekdayOf(day) - 1]?.[0] ?? '';
-export const weekdayName = (day: string) =>
-  WEEKDAYS[weekdayOf(day) - 1]?.[1] ?? '';
+  WEEKDAY_LABELS[weekdayOf(day) - 1] ?? '';
 
-export const WEEKDAY_LABELS = WEEKDAYS.map(([short]) => short);
-
-const MONTHS = [
-  ['январь', 'января'],
-  ['февраль', 'февраля'],
-  ['март', 'марта'],
-  ['апрель', 'апреля'],
-  ['май', 'мая'],
-  ['июнь', 'июня'],
-  ['июль', 'июля'],
-  ['август', 'августа'],
-  ['сентябрь', 'сентября'],
-  ['октябрь', 'октября'],
-  ['ноябрь', 'ноября'],
-  ['декабрь', 'декабря'],
-] as const;
+export const MONTH_NAMES = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
 
 export const monthName = (day: string) =>
-  MONTHS[fromDay(day).getMonth()]?.[0] ?? '';
+  MONTH_NAMES[fromDay(day).getMonth()] ?? '';
+
+// “December 2026”
+export const monthTitle = (day: string) =>
+  `${monthName(day)} ${day.slice(0, 4)}`;
 
 // First day of the month, `offset` months away
 export function monthStart(day: string, offset = 0): string {
@@ -89,17 +93,19 @@ export function monthWeeks(day: string): string[][] {
   return weeks;
 }
 
-// «24 декабря»
-export const dayAndMonth = (day: string) => {
-  const d = fromDay(day);
-  return `${d.getDate()} ${MONTHS[d.getMonth()]?.[1] ?? ''}`;
-};
+// “24 December”
+export const dayAndMonth = (day: string) =>
+  `${fromDay(day).getDate()} ${monthName(day)}`;
 
-// «Чт, 24 декабря»
+// “Thu, 24 December”
 export const shortDate = (day: string) =>
   `${weekdayShort(day)}, ${dayAndMonth(day)}`;
 
-// «21–27 декабря», «28 декабря – 3 января»
+// “Thursday, 24 December”
+export const longDate = (day: string) =>
+  `${weekdayName(day)}, ${dayAndMonth(day)}`;
+
+// “21–27 December”, “28 December – 3 January”
 export function weekLabel(day: string): string {
   const from = mondayOf(day);
   const to = addDays(from, 6);

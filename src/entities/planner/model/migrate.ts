@@ -1,5 +1,6 @@
 // Validates stored data and converts older shapes to the current one.
 import { EXAMPLE_TREES } from './exampleTrees.ts';
+import { inEnglish } from './legacyRussian.ts';
 import type { Planner, Task } from './types.ts';
 
 const isRecord = (raw: unknown): raw is Record<string, unknown> =>
@@ -60,8 +61,8 @@ const RECORDS = ['marks', 'weights'];
 
 export function readPlanner(raw: unknown): Planner | null {
   if (hasShape(raw, [...LISTS, 'trees'], RECORDS))
-    return withNewParts(raw as Planner);
+    return inEnglish(withNewParts(raw as Planner));
   if (hasShape(raw, LISTS, [...RECORDS, 'steps']))
-    return withNewParts(fromV1(raw as PlannerV1));
+    return inEnglish(withNewParts(fromV1(raw as PlannerV1)));
   return null;
 }

@@ -31,7 +31,7 @@ async function screenshots(
     colorScheme: 'light',
     reducedMotion: 'reduce',
     serviceWorkers: 'block',
-    locale: 'ru-RU',
+    locale: 'en-GB',
   });
   await page.clock.setFixedTime(NOW);
   for (const name of names) {

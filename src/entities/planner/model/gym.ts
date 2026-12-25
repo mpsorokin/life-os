@@ -1,28 +1,42 @@
 // Workouts and weight
-import { addDays, weekOf } from '@/shared/lib/index.ts';
+import { addDays, upsert, weekOf } from '@/shared/lib/index.ts';
 import { findSkill, setStep } from './skills.ts';
 import type { Exercise, Planner, Workout } from './types.ts';
-import { saveTask, setMark, tasksOn, upsert } from './planner.ts';
+import { saveTask, setMark, tasksOn } from './planner.ts';
 
-// The result that closes a skill step (GYM_GOALS in the prototype)
+// Results that close the steps of a skill, in the order of the steps. Names are
+// compared in lower case; the Russian ones may still be typed in by hand.
 const GOALS = [
-  { exercise: 'Подтягивания', reps: 5, skill: 'pullups', step: 'pullups-0' },
-  { exercise: 'Подтягивания', reps: 10, skill: 'pullups', step: 'pullups-1' },
-  { exercise: 'Брусья', reps: 8, skill: 'dips', step: 'dips-0' },
-  { exercise: 'Брусья', reps: 15, skill: 'dips', step: 'dips-1' },
-  { exercise: 'Отжимания', reps: 20, skill: 'pushups', step: 'pushups-0' },
-  { exercise: 'Отжимания', reps: 30, skill: 'pushups', step: 'pushups-1' },
-  { exercise: 'Приседания', reps: 30, skill: 'squats', step: 'squats-0' },
-  { exercise: 'Приседания', reps: 50, skill: 'squats', step: 'squats-1' },
+  {
+    skill: 'pullups',
+    names: ['pull-ups', 'pullups', 'подтягивания'],
+    reps: [5, 10],
+  },
+  { skill: 'dips', names: ['dips', 'брусья'], reps: [8, 15] },
+  {
+    skill: 'pushups',
+    names: ['push-ups', 'pushups', 'отжимания'],
+    reps: [20, 30],
+  },
+  { skill: 'squats', names: ['squats', 'приседания'], reps: [30, 50] },
 ];
+const GYM_HABITS = ['gym', 'зал'];
 
-const isOpenGoal = (planner: Planner, goal: (typeof GOALS)[number]) =>
-  findSkill(planner, goal.skill)?.steps.some(
-    (step) => step.id === goal.step && !step.done,
-  ) ?? false;
+const lower = (name: string) => name.trim().toLowerCase();
+
+// Steps the exercise can still close, and the reps each of them takes
+function openGoals(planner: Planner, exercise: string) {
+  const goal = GOALS.find(({ names }) => names.includes(lower(exercise)));
+  if (!goal) return [];
+  const { skill } = goal;
+  const open = findSkill(planner, skill)?.steps.filter((step) => !step.done);
+  return goal.reps
+    .map((reps, i) => ({ skill, step: `${skill}-${i}`, reps }))
+    .filter(({ step }) => open?.some(({ id }) => id === step));
+}
 
 export const goalFor = (planner: Planner, exercise: string) =>
-  GOALS.find((g) => g.exercise === exercise && isOpenGoal(planner, g))?.reps;
+  openGoals(planner, exercise)[0]?.reps;
 
 export const bestSet = (item: Exercise | undefined) =>
   Math.max(0, ...(item?.sets ?? []).map((reps) => reps ?? 0));
@@ -57,7 +71,7 @@ export const newWorkout = (
 ): Workout => ({
   id,
   date,
-  name: 'Тренировка',
+  name: 'Workout',
   done: false,
   items: (pastWorkouts(planner)[0]?.items ?? []).map(({ exercise }) => ({
     exercise,
@@ -83,17 +97,12 @@ export function finishWorkout(planner: Planner, workout: Workout): Planner {
     .filter((item) => item.sets.length > 0);
   let next = saveWorkout(planner, { ...workout, items, done: true });
 
-  const habit = next.habits.find((h) => h.name.trim().toLowerCase() === 'зал');
+  const habit = next.habits.find((h) => GYM_HABITS.includes(lower(h.name)));
   if (habit) next = setMark(next, habit, workout.date, habit.target);
 
   for (const item of items)
-    for (const goal of GOALS)
-      if (
-        goal.exercise === item.exercise &&
-        bestSet(item) >= goal.reps &&
-        isOpenGoal(next, goal)
-      )
-        next = setStep(next, goal.skill, goal.step, true);
+    for (const { skill, step, reps } of openGoals(next, item.exercise))
+      if (bestSet(item) >= reps) next = setStep(next, skill, step, true);
 
   return tasksOn(next, workout.date)
     .filter((task) => task.dir === 'gym' && !task.step)

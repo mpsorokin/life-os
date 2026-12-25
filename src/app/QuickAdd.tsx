@@ -47,7 +47,7 @@ export default function QuickAdd() {
         rule
           ? repeatTask(planner, task, rule, null, id)
           : saveTask(planner, task),
-      `Добавлено: ${parsed.title}, ${details}`,
+      `Added: ${parsed.title}, ${details}`,
     );
     setText('');
   };
@@ -57,8 +57,8 @@ export default function QuickAdd() {
       <Icon name="plus" />
       <input
         ref={input}
-        aria-label="Быстро добавить дело"
-        placeholder="Зал вт 19:00"
+        aria-label="Quick add a task"
+        placeholder="Gym tue 19:00"
         enterKeyHint="done"
         value={text}
         onChange={(event) => setText(event.target.value)}
@@ -74,7 +74,7 @@ export default function QuickAdd() {
             {DIRECTIONS[parsed.dir].name}, {details}
           </span>
           <button type="submit" className="btn dark">
-            Добавить
+            Add
           </button>
         </div>
       )}

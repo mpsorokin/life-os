@@ -2,10 +2,11 @@ import { Link } from 'react-router';
 import { deadlinesOn, DIRECTIONS, tasksOn } from '@/entities/planner/index.ts';
 import { editTask } from '@/features/edit-task/index.ts';
 import {
+  counted,
   dayAndMonth,
+  dayLink,
   fromDay,
   monthWeeks,
-  plural,
   WEEKDAY_LABELS,
 } from '@/shared/lib/index.ts';
 import { color, Icon } from '@/shared/ui/index.ts';
@@ -41,9 +42,9 @@ export default function MonthView({ planner, day, today }: ViewProps) {
               >
                 {/* The link covers the whole cell, tasks lie above it */}
                 <Link
-                  to={date === today ? '/' : `/?day=${date}`}
+                  to={dayLink(date, today)}
                   draggable={false}
-                  aria-label={`${dayAndMonth(date)}, ${tasks.length} ${plural(tasks.length, 'дело', 'дела', 'дел')}`}
+                  aria-label={`${dayAndMonth(date)}, ${counted(tasks.length, 'task')}`}
                 >
                   <b>{fromDay(date).getDate()}</b>
                 </Link>
@@ -65,14 +66,14 @@ export default function MonthView({ planner, day, today }: ViewProps) {
                     {planned.includes(task) ? (
                       task.time && <small>{task.time}</small>
                     ) : (
-                      <i role="img" aria-label="Срок:">
+                      <i role="img" aria-label="Deadline:">
                         <Icon name="flag" />
                       </i>
                     )}
                     {task.title}
                   </button>
                 ))}
-                {hidden > 0 && <span className="plan-more">ещё {hidden}</span>}
+                {hidden > 0 && <span className="plan-more">{hidden} more</span>}
                 <span className="plan-bars" aria-hidden="true">
                   {tasks.slice(0, SHOWN).map((task) => (
                     <i
@@ -87,8 +88,7 @@ export default function MonthView({ planner, day, today }: ViewProps) {
           })}
       </div>
       <p className="muted week-tip">
-        Нажмите на день, чтобы открыть его. Дела можно перетаскивать между днями
-        на широком экране.
+        Tap a day to open it. On a wide screen you can drag tasks between days.
       </p>
       {dragged && <TaskGhost {...dragged} />}
     </>

@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import {
-  COLORS,
   hoursOf,
   lengthLabel,
   money,
+  nextColor,
   stageOf,
   sumMinutes,
   unbilledAmount,
@@ -13,7 +13,7 @@ import {
   type Project,
 } from '@/entities/planner/index.ts';
 import { startTracking } from '@/features/track-time/index.ts';
-import { plural, toDay, useNow } from '@/shared/lib/index.ts';
+import { counted, toDay, useNow } from '@/shared/lib/index.ts';
 import { color, Icon } from '@/shared/ui/index.ts';
 import { addInvoice } from '../model/addInvoice.ts';
 import ProjectEditor, { type ProjectDraft } from './ProjectEditor.tsx';
@@ -35,8 +35,8 @@ export default function ProjectsView() {
     const open = tasks.filter((task) => !task.done).length;
     const doing = tasks.filter((task) => stageOf(task) === 'doing').length;
     return [
-      `${open} ${plural(open, 'дело', 'дела', 'дел')} впереди`,
-      doing > 0 && `${doing} в работе`,
+      `${counted(open, 'task')} ahead`,
+      doing > 0 && `${doing} in progress`,
     ]
       .filter(Boolean)
       .join(', ');
@@ -46,9 +46,9 @@ export default function ProjectsView() {
     <>
       <div className="page-head">
         <div>
-          <h1>Проекты</h1>
+          <h1>Projects</h1>
           <p className="muted">
-            Дела, время и счета одного заказа или своей затеи.
+            Tasks, time and invoices of one order or of your own idea.
           </p>
         </div>
         <div className="head-actions">
@@ -60,24 +60,21 @@ export default function ProjectsView() {
               setEdited({
                 name: '',
                 client: '',
-                color:
-                  COLORS[planner.projects.length % COLORS.length]?.[1] ??
-                  '#6b45b8',
+                color: nextColor(planner.projects.length),
                 rate: null,
                 currency: planner.projects.at(-1)?.currency ?? 'RUB',
                 archived: false,
               })
             }
           >
-            Новый проект
+            New project
           </button>
         </div>
       </div>
       {projects.length === 0 && (
         <p className="card work-empty">
           <Icon name="briefcase" />
-          Проектов пока нет. Добавьте первый, и к нему можно будет привязать
-          дела и время.
+          No projects yet. Add the first one to link tasks and time to it.
         </p>
       )}
       <div className="projects">
@@ -99,7 +96,7 @@ export default function ProjectsView() {
                 <button
                   type="button"
                   className="icon-button"
-                  aria-label={`Изменить: ${project.name}`}
+                  aria-label={`Edit: ${project.name}`}
                   onClick={() => setEdited(project)}
                 >
                   <Icon name="pencil" />
@@ -107,63 +104,63 @@ export default function ProjectsView() {
               </div>
               <p className="muted">
                 {[
-                  project.archived && 'В архиве',
+                  project.archived && 'Archived',
                   project.client,
                   project.rate &&
-                    `${money(project.rate, project.currency)} в час`,
+                    `${money(project.rate, project.currency)} per hour`,
                 ]
                   .filter(Boolean)
-                  .join(', ') || 'Без заказчика'}
+                  .join(', ') || 'No client'}
               </p>
               <dl>
                 <div>
-                  <dt>Дела</dt>
+                  <dt>Tasks</dt>
                   <dd>{facts(project)}</dd>
                 </div>
                 <div>
-                  <dt>Время</dt>
+                  <dt>Time</dt>
                   <dd>{lengthLabel(spent)}</dd>
                 </div>
                 {project.rate !== null && (
                   <div>
-                    <dt>Не в счетах</dt>
+                    <dt>Not billed</dt>
                     <dd>
                       {waiting > 0
-                        ? `${hoursOf(waiting).toLocaleString('ru-RU')} ч, ${money(unbilledAmount(planner, project.id), project.currency)}`
-                        : 'всё выставлено'}
+                        ? `${hoursOf(waiting).toLocaleString('en')} h, ${money(unbilledAmount(planner, project.id), project.currency)}`
+                        : 'all billed'}
                     </dd>
                   </div>
                 )}
               </dl>
               <div className="project-actions">
                 <Link className="btn soft" to={`/work?project=${project.id}`}>
-                  Доска
+                  Board
                 </Link>
                 {!project.archived && (
                   <button
                     type="button"
                     className="btn soft"
-                    aria-label={`Засечь время: ${project.name}`}
+                    aria-label={`Start the timer: ${project.name}`}
                     onClick={() =>
                       startTracking({ project: project.id, note: '' })
                     }
                   >
                     <Icon name="play" />
-                    Засечь
+                    Start
                   </button>
                 )}
                 {waiting > 0 && project.rate !== null && (
                   <button
                     type="button"
                     className="btn"
-                    aria-label={`Выставить счёт: ${project.name}`}
+                    aria-label={`Create an invoice: ${project.name}`}
                     onClick={() =>
                       void navigate(
                         `/work/invoices/${addInvoice(today, project.id)}`,
                       )
                     }
                   >
-                    Счёт
+                    Invoice
                   </button>
                 )}
               </div>

@@ -1,13 +1,13 @@
 // Repeating tasks. A repeat holds a rule, its occurrences are worked out on the
-// fly and have stable ids: «repeat@day». A changed occurrence is stored among
+// fly and have stable ids: “repeat@day”. A changed occurrence is stored among
 // the tasks under the same id and takes the place of the computed one.
 import {
   addDays,
+  counted,
   dateInMonth,
   daysBetween,
   fromDay,
   mondayOf,
-  plural,
   WEEKDAY_LABELS,
   weekdayOf,
 } from '@/shared/lib/index.ts';
@@ -246,20 +246,10 @@ export function repeatTask(
   };
 }
 
-const EVERY = {
-  day: ['каждый день', 'дня', 'дней'],
-  week: ['каждую неделю', 'недели', 'недель'],
-  month: ['каждый месяц', 'месяца', 'месяцев'],
-  year: ['каждый год', 'года', 'лет'],
-} as const;
-
-// «каждый день», «каждые 2 недели: пн, ср»
+// “every day”, “every 2 weeks: Mon, Wed”
 export function ruleLabel({ unit, every, days }: RepeatRule): string {
-  const [one, few, many] = EVERY[unit];
-  const label =
-    every === 1 ? one : `каждые ${every} ${plural(every, few, few, many)}`;
+  const label = `every ${every === 1 ? unit : counted(every, unit)}`;
   const names =
-    unit === 'week' &&
-    days?.map((day) => WEEKDAY_LABELS[day - 1]?.toLowerCase()).join(', ');
+    unit === 'week' && days?.map((day) => WEEKDAY_LABELS[day - 1]).join(', ');
   return names ? `${label}: ${names}` : label;
 }

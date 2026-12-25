@@ -1,11 +1,6 @@
 import { usePlanner } from '@/entities/planner/index.ts';
 import { newHabit } from '@/features/edit-habit/index.ts';
-import {
-  addDays,
-  dayAndMonth,
-  useDayParam,
-  weekOf,
-} from '@/shared/lib/index.ts';
+import { addDays, useDayParam, weekLabel, weekOf } from '@/shared/lib/index.ts';
 import { Icon, WeekSwitch } from '@/shared/ui/index.ts';
 import HabitCard from './HabitCard.tsx';
 import HabitWeek from './HabitWeek.tsx';
@@ -22,13 +17,13 @@ export default function HabitsPage() {
     <>
       <div className="page-head">
         <div>
-          <h1>Привычки</h1>
+          <h1>Habits</h1>
           <p className="muted">
-            Пропуск ничего не обнуляет, считаем дни, а не серию.
+            A missed day resets nothing: we count days, not streaks.
           </p>
         </div>
         <WeekSwitch
-          label={`${dayAndMonth(days[0] ?? day)} – ${dayAndMonth(last)}`}
+          label={weekLabel(day)}
           onPrevious={() => openDay(addDays(day, -7))}
           onReset={() => openDay(today)}
           onNext={() => openDay(addDays(day, 7))}
@@ -53,7 +48,7 @@ export default function HabitsPage() {
           onClick={() => newHabit(today, planner.habits.length)}
         >
           <Icon name="plus" />
-          Новая привычка
+          New habit
         </button>
       </div>
     </>

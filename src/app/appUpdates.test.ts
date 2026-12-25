@@ -3,7 +3,7 @@ import { createMemoryRouter } from 'react-router';
 import { expect, it, vi } from 'vitest';
 import { loadNextPageInFull } from './appUpdates.ts';
 
-it('новая версия открывается со следующей страницей и один раз', async () => {
+it('the new version opens with the next page, and only once', async () => {
   const router = createMemoryRouter([{ path: '/' }, { path: '/week' }]);
   const go = vi.fn();
   loadNextPageInFull(router, go);

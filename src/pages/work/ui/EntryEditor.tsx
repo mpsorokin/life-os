@@ -9,7 +9,7 @@ import {
   type TimeEntry,
 } from '@/entities/planner/index.ts';
 import { uid } from '@/shared/lib/index.ts';
-import { Dialog } from '@/shared/ui/index.ts';
+import { Dialog, FormActions } from '@/shared/ui/index.ts';
 
 // An entry without an id is not saved yet. Start and end are edited as HH:MM.
 export type EntryDraft = Omit<TimeEntry, 'id' | 'start' | 'end'> & {
@@ -44,19 +44,19 @@ export default function EntryEditor({ draft, planner, onClose }: Props) {
     changePlanner((p) => saveEntry(p, saved));
     onClose();
   };
-  const remove = (id: string) => {
-    changeWithUndo((p) => removeEntry(p, id), 'Запись удалена');
-    onClose();
-  };
+  const { id } = draft;
+  const remove = id
+    ? () => {
+        changeWithUndo((p) => removeEntry(p, id), 'Entry deleted');
+        onClose();
+      }
+    : undefined;
 
   return (
-    <Dialog
-      title={entry.id ? 'Запись времени' : 'Новая запись'}
-      onClose={onClose}
-    >
+    <Dialog title={entry.id ? 'Time entry' : 'New entry'} onClose={onClose}>
       <form onSubmit={submit}>
         <label>
-          Чем занимались
+          What you did
           <input
             autoFocus
             value={entry.note}
@@ -65,16 +65,16 @@ export default function EntryEditor({ draft, planner, onClose }: Props) {
         </label>
         {invoice && (
           <p className="muted">
-            Уже в счёте {invoice.number}. Правка здесь счёт не изменит.
+            Already in invoice {invoice.number}. Changes here do not affect it.
           </p>
         )}
         <label>
-          Проект
+          Project
           <select
             value={entry.project ?? ''}
             onChange={(event) => patch({ project: event.target.value || null })}
           >
-            <option value="">Без проекта</option>
+            <option value="">No project</option>
             {planner.projects.map(({ id, name }) => (
               <option key={id} value={id}>
                 {name}
@@ -83,7 +83,7 @@ export default function EntryEditor({ draft, planner, onClose }: Props) {
           </select>
         </label>
         <label>
-          День
+          Day
           <input
             type="date"
             required
@@ -93,7 +93,7 @@ export default function EntryEditor({ draft, planner, onClose }: Props) {
         </label>
         <div className="form-pair">
           <label>
-            Начало
+            Start
             <input
               type="time"
               required
@@ -102,7 +102,7 @@ export default function EntryEditor({ draft, planner, onClose }: Props) {
             />
           </label>
           <label>
-            Конец
+            End
             <input
               type="time"
               required
@@ -111,20 +111,7 @@ export default function EntryEditor({ draft, planner, onClose }: Props) {
             />
           </label>
         </div>
-        <div className="form-actions">
-          <button type="submit" className="btn" disabled={!ready}>
-            {entry.id ? 'Сохранить' : 'Добавить'}
-          </button>
-          {entry.id && (
-            <button
-              type="button"
-              className="btn soft"
-              onClick={() => entry.id && remove(entry.id)}
-            >
-              Удалить
-            </button>
-          )}
-        </div>
+        <FormActions ready={Boolean(ready)} onRemove={remove} />
       </form>
     </Dialog>
   );

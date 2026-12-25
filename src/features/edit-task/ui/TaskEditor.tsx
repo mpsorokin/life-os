@@ -3,8 +3,7 @@ import {
   activeProjects,
   changePlanner,
   changeWithUndo,
-  DIRECTION_IDS,
-  DIRECTIONS,
+  DirectionPicker,
   endRepeat,
   lengthLabel,
   minutesOf,
@@ -26,7 +25,7 @@ import {
   weekdayOf,
   weekLabel,
 } from '@/shared/lib/index.ts';
-import { color, Dialog } from '@/shared/ui/index.ts';
+import { Dialog, FormActions, Segment } from '@/shared/ui/index.ts';
 import { editedTask, type TaskDraft } from '../model.ts';
 import RepeatFields from './RepeatFields.tsx';
 
@@ -34,9 +33,17 @@ const close = () => editedTask.set(null);
 
 const LENGTHS = [15, 30, 45, 60, 75, 90, 120, 180, 240];
 
-const KINDS = { day: 'В день', week: 'За неделю', none: 'Без даты' };
-type Kind = keyof typeof KINDS;
-const KIND_IDS = Object.keys(KINDS) as Kind[];
+const KINDS = [
+  ['day', 'Day'],
+  ['week', 'Week'],
+  ['none', 'No date'],
+] as const;
+type Kind = (typeof KINDS)[number][0];
+
+const SCOPES = [
+  ['one', 'Only this one'],
+  ['later', 'This and later'],
+] as const;
 
 interface Props {
   extra?: (task: Task) => ReactNode; // shown for a saved task
@@ -56,8 +63,8 @@ function TaskForm({ draft, extra }: Props & { draft: TaskDraft }) {
   const [rule, setRule] = useState(repeat?.rule ?? null);
   const [until, setUntil] = useState(repeat?.until ?? null);
   // An occurrence is changed alone or together with all later ones.
-  const [alone, setAlone] = useState(true);
-  const single = repeat !== undefined && alone;
+  const [scope, setScope] = useState<'one' | 'later'>('one');
+  const single = repeat !== undefined && scope === 'one';
   const week = task.week ?? mondayOf(task.date ?? today);
   const start = kind === 'day' ? task.date : kind === 'week' ? week : null;
   const projects = planner.projects.filter(
@@ -116,83 +123,63 @@ function TaskForm({ draft, extra }: Props & { draft: TaskDraft }) {
       time: date && task.time,
       main: Boolean(date && task.main),
     };
-    const id = uid();
+    const repeatId = uid();
     changePlanner((p) =>
       !single && (repeat || chosen)
-        ? repeatTask(p, saved, chosen, until, id)
+        ? repeatTask(p, saved, chosen, until, repeatId)
         : saveTask(p, saved),
     );
     close();
   };
-  const remove = (id: string) => {
-    if (repeat && !alone)
-      changeWithUndo(
-        (p) => endRepeat(p, id),
-        `Дело «${draft.title}» больше не повторяется`,
-      );
-    else
-      changeWithUndo((p) => removeTask(p, id), `Дело «${draft.title}» удалено`);
-    close();
-  };
+  const { id } = draft;
+  const remove = id
+    ? () => {
+        if (repeat && !single)
+          changeWithUndo(
+            (p) => endRepeat(p, id),
+            `“${draft.title}” no longer repeats`,
+          );
+        else
+          changeWithUndo(
+            (p) => removeTask(p, id),
+            `Task “${draft.title}” deleted`,
+          );
+        close();
+      }
+    : undefined;
 
   return (
     <form onSubmit={submit}>
       <label>
-        Что сделать
+        What to do
         <input
           autoFocus
           value={task.title}
           onChange={(event) => patch({ title: event.target.value })}
         />
       </label>
-      {task.step && <p className="muted">Закроет шаг навыка.</p>}
-      {task.goal && <p className="muted">Закроет шаг цели.</p>}
+      {task.step && <p className="muted">Completes a skill step.</p>}
+      {task.goal && <p className="muted">Completes a goal step.</p>}
       {repeat && (
         <fieldset>
-          <legend>Повторяется {ruleLabel(repeat.rule)}. Что изменить?</legend>
-          <div className="segment">
-            <button
-              type="button"
-              aria-pressed={alone}
-              onClick={() => setAlone(true)}
-            >
-              Только это
-            </button>
-            <button
-              type="button"
-              aria-pressed={!alone}
-              onClick={() => setAlone(false)}
-            >
-              Это и следующие
-            </button>
-          </div>
+          <legend>Repeats {ruleLabel(repeat.rule)}. What to change?</legend>
+          <Segment options={SCOPES} value={scope} onChange={setScope} />
         </fieldset>
       )}
       <fieldset>
-        <legend>Когда сделать</legend>
-        <div className="segment">
-          {KIND_IDS.map((id) => (
-            <button
-              type="button"
-              key={id}
-              aria-pressed={kind === id}
-              onClick={() => choose(id)}
-            >
-              {KINDS[id]}
-            </button>
-          ))}
-        </div>
+        <legend>When</legend>
+        <Segment options={KINDS} value={kind} onChange={choose} />
       </fieldset>
       {kind === 'week' && (
         <label>
-          Какая неделя
+          Which week
           <select
             value={week}
             onChange={(event) => patch({ week: event.target.value })}
           >
             {weeks.map((monday) => (
               <option key={monday} value={monday}>
-                {monday === mondayOf(today) && 'Эта: '}
+                {monday === mondayOf(today) && 'This one: '}
                 {weekLabel(monday)}
               </option>
             ))}
@@ -203,7 +190,7 @@ function TaskForm({ draft, extra }: Props & { draft: TaskDraft }) {
         <>
           <div className="form-pair">
             <label>
-              День
+              Day
               <input
                 type="date"
                 value={task.date ?? ''}
@@ -211,7 +198,7 @@ function TaskForm({ draft, extra }: Props & { draft: TaskDraft }) {
               />
             </label>
             <label>
-              Время
+              Time
               <input
                 type="time"
                 disabled={!task.date}
@@ -223,7 +210,7 @@ function TaskForm({ draft, extra }: Props & { draft: TaskDraft }) {
             </label>
           </div>
           <label>
-            Сколько займёт
+            How long it takes
             <select
               disabled={!task.time}
               value={minutes}
@@ -252,7 +239,7 @@ function TaskForm({ draft, extra }: Props & { draft: TaskDraft }) {
       )}
       <div className="form-pair">
         <label>
-          Срок, если есть
+          Deadline, if any
           <input
             type="date"
             value={task.due?.date ?? ''}
@@ -266,7 +253,7 @@ function TaskForm({ draft, extra }: Props & { draft: TaskDraft }) {
           />
         </label>
         <label>
-          До какого часа
+          By what time
           <input
             type="time"
             disabled={!task.due}
@@ -280,34 +267,17 @@ function TaskForm({ draft, extra }: Props & { draft: TaskDraft }) {
           />
         </label>
       </div>
-      <fieldset>
-        <legend>Направление</legend>
-        <div className="chips">
-          {DIRECTION_IDS.map((id) => (
-            <button
-              type="button"
-              key={id}
-              className="tinted"
-              style={color(DIRECTIONS[id].color)}
-              aria-pressed={task.dir === id}
-              onClick={() => patch({ dir: id })}
-            >
-              <i className="dot" />
-              {DIRECTIONS[id].name}
-            </button>
-          ))}
-        </div>
-      </fieldset>
+      <DirectionPicker value={task.dir} onChange={(dir) => patch({ dir })} />
       {projects.length > 0 && (
         <label>
-          Проект
+          Project
           <select
             value={task.project ?? ''}
             onChange={(event) =>
               patch({ project: event.target.value || undefined })
             }
           >
-            <option value="">Без проекта</option>
+            <option value="">No project</option>
             {projects.map(({ id, name }) => (
               <option key={id} value={id}>
                 {name}
@@ -324,24 +294,11 @@ function TaskForm({ draft, extra }: Props & { draft: TaskDraft }) {
             disabled={!task.date}
             onChange={(event) => patch({ main: event.target.checked })}
           />
-          Главное дело этого дня
+          Main task of the day
         </label>
       )}
       {draft.id && extra?.({ ...draft, id: draft.id })}
-      <div className="form-actions">
-        <button type="submit" className="btn" disabled={!ready}>
-          {task.id ? 'Сохранить' : 'Добавить'}
-        </button>
-        {task.id && (
-          <button
-            type="button"
-            className="btn soft"
-            onClick={() => task.id && remove(task.id)}
-          >
-            Удалить
-          </button>
-        )}
-      </div>
+      <FormActions ready={ready} onRemove={remove} />
     </form>
   );
 }
@@ -351,7 +308,7 @@ export function TaskEditor({ extra }: Props) {
   const draft = useStoredValue(editedTask);
   if (!draft) return null;
   return (
-    <Dialog title={draft.id ? 'Дело' : 'Новое дело'} onClose={close}>
+    <Dialog title={draft.id ? 'Task' : 'New task'} onClose={close}>
       <TaskForm draft={draft} extra={extra} />
     </Dialog>
   );

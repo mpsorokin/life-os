@@ -1,5 +1,5 @@
 // Goals for a year: a few steps, each may be put on a month and into the plan.
-import { fromDay } from '@/shared/lib/index.ts';
+import { fromDay, upsert } from '@/shared/lib/index.ts';
 import type { Goal, Planner } from './types.ts';
 
 // From November on, goals are about the next year.
@@ -29,12 +29,7 @@ function dropLostGoals(planner: Planner): Planner {
 }
 
 export const saveGoal = (planner: Planner, goal: Goal): Planner =>
-  dropLostGoals({
-    ...planner,
-    goals: planner.goals.some((g) => g.id === goal.id)
-      ? planner.goals.map((g) => (g.id === goal.id ? goal : g))
-      : [...planner.goals, goal],
-  });
+  dropLostGoals({ ...planner, goals: upsert(planner.goals, goal) });
 
 export const removeGoal = (planner: Planner, id: string): Planner =>
   dropLostGoals({

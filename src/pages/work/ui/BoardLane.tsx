@@ -119,15 +119,15 @@ export default function BoardLane(props: Props) {
                     onClick={() => setAllDone(!allDone)}
                   >
                     {allDone
-                      ? 'Свернуть'
-                      : `Показать ещё ${cards.length - SHOWN_DONE}`}
+                      ? 'Show less'
+                      : `Show ${cards.length - SHOWN_DONE} more`}
                   </button>
                 )
               : !dragged && (
                   <button
                     type="button"
                     className="add"
-                    aria-label={`Добавить в «${column.name}»${name ? `, ${name}` : ''}`}
+                    aria-label={`Add to “${column.name}”${name ? `, ${name}` : ''}`}
                     onClick={() =>
                       newTask(null, {
                         project: lane ?? undefined,
@@ -137,7 +137,7 @@ export default function BoardLane(props: Props) {
                     }
                   >
                     <Icon name="plus" />
-                    Добавить
+                    Add
                   </button>
                 )}
           </section>

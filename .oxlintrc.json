@@ -13,7 +13,6 @@
   },
   "ignorePatterns": [
     "docs/**",
-    "reference/**",
     "dist/**",
     "test-results/**",
     "playwright-report/**"

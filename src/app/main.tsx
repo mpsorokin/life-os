@@ -42,7 +42,7 @@ registerSW({
 });
 
 const root = document.getElementById('root');
-if (!root) throw new Error('Нет элемента #root');
+if (!root) throw new Error('No #root element');
 
 createRoot(root).render(
   <StrictMode>

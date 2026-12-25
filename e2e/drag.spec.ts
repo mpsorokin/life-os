@@ -1,21 +1,21 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import type { Locator } from '@playwright/test';
+import {
+  button,
+  expect,
+  heading,
+  NOW,
+  region,
+  test,
+  type Page,
+} from './fixtures.ts';
 
 // Positions are measured, so nothing may glide.
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
-const errors: string[] = [];
 test.beforeEach(async ({ page }) => {
-  errors.length = 0;
-  page.on('pageerror', (error) => errors.push(error.message));
-  page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
-  });
-  await page.clock.setFixedTime(new Date('2026-12-24T14:10:00+03:00'));
+  await page.clock.setFixedTime(NOW);
 });
-test.afterEach(() => expect(errors).toEqual([]));
 
-const button = (page: Page, name: string | RegExp) =>
-  page.getByRole('button', { name });
 const status = (page: Page) => page.getByRole('status');
 
 async function boxOf(locator: Locator) {
@@ -42,38 +42,36 @@ async function pull(
   await page.mouse.move(x + dx, y + dy, { steps: 4 });
 }
 
-test.describe('мышь', () => {
-  test.skip(({ isMobile }) => isMobile, 'только компьютер');
+test.describe('mouse', () => {
+  test.skip(({ isMobile }) => isMobile, 'desktop only');
 
-  test('линия дня: перенос, пересечение и отмена', async ({ page }) => {
+  test('day line: moving, overlap and undo', async ({ page }) => {
     await page.goto('/');
     const hour = (await boxOf(page.locator('.ribbon-track'))).width / 16;
-    const gym = button(page, /^Тренировка: верх тела, /);
+    const gym = button(page, /^Workout: upper body, /);
     const block = gym.locator('.ribbon-block');
 
     // From 19:00 to 16:15, over the task at 16:00
     await pull(page, block, -2.75 * hour, 0);
-    await expect(gym).toHaveAccessibleName(
-      'Тренировка: верх тела, 16:15–17:30',
-    );
-    await expect(page.getByText(/пересекаются на 45 мин/)).toBeVisible();
+    await expect(gym).toHaveAccessibleName('Workout: upper body, 16:15–17:30');
+    await expect(page.getByText(/overlap by 45 min/)).toBeVisible();
     await page.mouse.up();
     await expect(status(page)).toContainText(
-      'Тренировка: верх тела: Чт, 24 декабря, 16:15–17:30',
+      'Workout: upper body: Thu, 24 December, 16:15–17:30',
     );
     await expect(page.getByRole('dialog')).toHaveCount(0);
 
-    await button(page, 'Развести').click();
+    await button(page, 'Move apart').click();
     await expect(gym).toHaveAccessibleName(/17:00–18:15$/);
-    await expect(page.getByText(/пересекаются/)).toHaveCount(0);
-    await button(page, 'Вернуть').click();
+    await expect(page.getByText(/overlap by/)).toHaveCount(0);
+    await button(page, 'Undo').click();
     await expect(gym).toHaveAccessibleName(/16:15–17:30$/);
   });
 
-  test('линия дня: край, Escape, клавиатура, без времени', async ({ page }) => {
+  test('day line: edge, Escape, keyboard, no time', async ({ page }) => {
     await page.goto('/');
     const hour = (await boxOf(page.locator('.ribbon-track'))).width / 16;
-    const gym = button(page, /^Тренировка: верх тела, /);
+    const gym = button(page, /^Workout: upper body, /);
     const edge = gym.locator('[data-edge=end]');
 
     await pull(page, edge, 0.75 * hour, 0);
@@ -97,7 +95,7 @@ test.describe('мышь', () => {
     await expect(gym).toHaveCount(0);
     const chip = page
       .locator('.ribbon-chip')
-      .filter({ hasText: 'Тренировка: верх тела' });
+      .filter({ hasText: 'Workout: upper body' });
     await pull(page, chip, 300, -110);
     await page.mouse.up();
     await expect(gym).toBeVisible();
@@ -105,28 +103,26 @@ test.describe('мышь', () => {
     await expect(gym).toBeVisible();
   });
 
-  test('сетка по часам: другой день и время, во весь день, длительность', async ({
-    page,
-  }) => {
+  test('hour grid: another day and time, all day, length', async ({ page }) => {
     await page.goto('/week/hours');
     const field = await boxOf(page.locator('.hours-field'));
     const column = field.width / 7;
-    const task = button(page, /^Написать обобщённую/);
+    const task = button(page, /^Write a generic/);
     await pull(page, task, column, 62 * 1.5, 0.3);
     await page.mouse.up();
-    await expect(task).toHaveAccessibleName(/, 25 декабря, 17:30–18:30$/);
+    await expect(task).toHaveAccessibleName(/, 25 December, 17:30–18:30$/);
 
     await pull(page, task.locator('[data-edge]'), 0, 31);
     await page.mouse.up();
-    await expect(task).toHaveAccessibleName(/, 25 декабря, 17:30–19:00$/);
+    await expect(task).toHaveAccessibleName(/, 25 December, 17:30–19:00$/);
 
     await task.focus();
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('ArrowUp');
-    await expect(task).toHaveAccessibleName(/, 26 декабря, 17:15–18:45$/);
+    await expect(task).toHaveAccessibleName(/, 26 December, 17:15–18:45$/);
 
     const from = await boxOf(task);
-    const head = await boxOf(page.getByRole('link', { name: '23 декабря' }));
+    const head = await boxOf(page.getByRole('link', { name: '23 December' }));
     await pull(
       page,
       task,
@@ -134,40 +130,41 @@ test.describe('мышь', () => {
       head.y + 20 - (from.y + from.height / 2),
     );
     await page.mouse.up();
-    await expect(status(page)).toContainText('Ср, 23 декабря');
-    await expect(task).toHaveAccessibleName(/ограничением$/); // a chip now
+    await expect(status(page)).toContainText('Wed, 23 December');
+    await expect(task).toHaveAccessibleName(/constraint$/); // a chip now
   });
 
-  test('нажатие на пустой час открывает новое дело', async ({ page }) => {
+  test('a click on an empty hour opens a new task', async ({ page }) => {
     await page.goto('/week/hours');
     const field = await boxOf(page.locator('.hours-field'));
     const lunch = await boxOf(page.getByText('15:00', { exact: true }));
     await page.mouse.click(field.x + field.width * 0.93, lunch.y + 25);
-    await expect(page.getByLabel('День')).toHaveValue('2026-12-27');
-    await expect(page.getByLabel('Время')).toHaveValue('15:00');
+    await expect(page.getByLabel('Day', { exact: true })).toHaveValue(
+      '2026-12-27',
+    );
+    await expect(page.getByLabel('Time', { exact: true })).toHaveValue('15:00');
   });
 
-  test('месяц: перенос на другой день', async ({ page }) => {
+  test('month: moving to another day', async ({ page }) => {
     await page.goto('/week/month');
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'декабрь 2026' }),
-    ).toBeVisible();
+    await expect(heading(page, 'December 2026')).toBeVisible();
     const target = page.locator('[data-drop="2026-12-30"]');
-    await button(page, /Созвон с рекрутером/).dragTo(target);
-    await expect(target.getByText('Созвон с рекрутером')).toBeVisible();
-    await button(page, 'Следующий месяц').click();
+    await button(page, /Call with a recruiter/).dragTo(target);
+    await expect(target.getByText('Call with a recruiter')).toBeVisible();
+    await button(page, 'Next month').click();
     await expect(page).toHaveURL(/day=2027-01-01/);
   });
 });
 
-test('палец: долгое нажатие поднимает дело, быстрый жест листает', async ({
+test('finger: a long press lifts a task, a quick swipe scrolls', async ({
   page,
   isMobile,
 }) => {
-  test.skip(!isMobile, 'только телефон');
+  test.skip(!isMobile, 'phone only');
   await page.goto('/week');
-  const day = (name: string) => page.getByRole('region', { name });
-  const task = day('Вторник, 22 декабря').getByRole('listitem').first();
+  const task = region(page, 'Tuesday, 22 December')
+    .getByRole('listitem')
+    .first();
   // The middle of the screen: the menu covers the bottom.
   await task.evaluate((el) => el.scrollIntoView({ block: 'center' }));
   const fire = (type: string, x: number, y: number) =>
@@ -189,7 +186,7 @@ test('палец: долгое нажатие поднимает дело, бы�
       [type, x, y] as const,
     );
   const from = await boxOf(task);
-  const to = await boxOf(day('Понедельник, 21 декабря'));
+  const to = await boxOf(region(page, 'Monday, 21 December'));
   const [x, y] = [from.x + 120, from.y + 25];
   const end = Math.max(to.y + 30, 100);
 
@@ -202,9 +199,9 @@ test('палец: долгое нажатие поднимает дело, бы�
   await fire('pointerdown', x, y);
   await expect(page.locator('.ghost')).toBeVisible();
   await fire('pointermove', x, end);
-  await expect(page.locator('.ghost')).toContainText('Пн, 21 декабря');
+  await expect(page.locator('.ghost')).toContainText('Mon, 21 December');
   await fire('pointerup', x, end);
   await expect(
-    day('Понедельник, 21 декабря').getByText('Тренировка'),
+    region(page, 'Monday, 21 December').getByText('Workout'),
   ).toBeVisible();
 });

@@ -13,12 +13,12 @@ import {
 import { findSkill, startedSkills, unlocksBy } from './skills.ts';
 import type { Planner } from './types.ts';
 
-const TODAY = '2026-12-24'; // a Thursday, as in the prototype screenshots
+const TODAY = '2026-12-24'; // a Thursday
 const planner = examplePlanner(TODAY);
 const unlocksOn = (p: Planner, day: string) => unlocksBy(p, tasksOn(p, day));
 
-describe('пример', () => {
-  it('совпадает со снимком прототипа', () => {
+describe('the example', () => {
+  it('shows what the screenshots in docs/mockups do', () => {
     expect(tasksOn(planner, TODAY).map((t) => t.id)).toEqual([
       'b',
       'c',
@@ -32,19 +32,19 @@ describe('пример', () => {
     expect(startedSkills(planner)).toContain('React');
     expect(unlocksOn(planner, TODAY).map((u) => [u.skill.id, u.opens])).toEqual(
       [
-        ['arrays', ['Хеш-таблицы', 'Два указателя']],
-        ['pullups', ['С весом']],
+        ['arrays', ['Hash tables', 'Two pointers']],
+        ['pullups', ['Weighted pull-ups']],
       ],
     );
   });
 
-  it('одинаков при каждой загрузке', () => {
+  it('is the same on every load', () => {
     expect(examplePlanner(TODAY)).toEqual(planner);
   });
 });
 
-describe('правки', () => {
-  it('дело закрывает шаг навыка и возвращает его обратно', () => {
+describe('changes', () => {
+  it('a task closes its skill step and opens it again', () => {
     const closed = toggleTask(planner, 'b');
     expect(findSkill(closed, 'arrays')?.steps[1]?.done).toBe(true);
     expect(unlocksOn(closed, TODAY).map((u) => u.skill.id)).toEqual([
@@ -53,17 +53,17 @@ describe('правки', () => {
     expect(toggleTask(closed, 'b')).toEqual(planner);
   });
 
-  it('отметка привычки не уходит ниже нуля и не трогает другие', () => {
+  it('a habit mark never goes below zero and leaves the others alone', () => {
     const water = habitsOn(planner, TODAY).find((h) => h.id === 'water');
-    if (!water) throw new Error('нет привычки');
+    if (!water) throw new Error('no habit');
     const more = setMark(planner, water, TODAY, 8);
     expect(markOf(more, water, TODAY)).toBe(8);
     expect(more.marks[TODAY]?.task).toBe(1);
     expect(markOf(setMark(planner, water, TODAY, -1), water, TODAY)).toBe(0);
   });
 
-  it('главное дело на день одно', () => {
-    const task = { id: 'new', title: 'Новое', time: null, done: false };
+  it('there is one main task a day', () => {
+    const task = { id: 'new', title: 'New', time: null, done: false };
     const next = saveTask(planner, {
       ...task,
       date: TODAY,
@@ -77,17 +77,17 @@ describe('правки', () => {
     ).toEqual(['new']);
   });
 
-  it('чистый старт убирает вымысел, но не своё', () => {
+  it('a clean start removes what is made up, but not the own', () => {
     const own = saveTask(planner, {
       id: '0b7e1c52-6a0f-4d1c-9a55-1f7f7c0c2f11',
-      title: 'Моё',
+      title: 'Mine',
       date: TODAY,
       time: null,
       dir: 'life',
       done: false,
     });
     const clean = cleanStart(own, TODAY);
-    expect(clean.tasks.map((t) => t.title)).toEqual(['Моё']);
+    expect(clean.tasks.map((t) => t.title)).toEqual(['Mine']);
     expect(clean.habits).toHaveLength(5);
     expect(clean.workouts).toEqual([]);
     expect(startedSkills(clean)).toEqual([]);

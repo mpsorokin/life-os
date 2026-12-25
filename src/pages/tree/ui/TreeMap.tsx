@@ -1,11 +1,11 @@
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useRef } from 'react';
 import {
   isLearned,
   statusOf,
   type Skill,
   type SkillStatus,
 } from '@/entities/planner/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
+import { Icon, shareStyle } from '@/shared/ui/index.ts';
 import { layoutTree, NODE_WIDTH } from '../model/layoutTree.ts';
 
 interface Props {
@@ -15,10 +15,10 @@ interface Props {
 }
 
 const STATUS: Record<SkillStatus, string> = {
-  locked: 'пока закрыт',
-  open: 'можно начинать',
-  started: 'в процессе',
-  learned: 'выучен',
+  locked: 'locked for now',
+  open: 'ready to start',
+  started: 'in progress',
+  learned: 'learned',
 };
 
 const CIRCLE = 68;
@@ -79,15 +79,13 @@ export default function TreeMap({ skills, selected, onSelect }: Props) {
               className="skill-node"
               data-status={status}
               aria-pressed={skill.id === selected}
-              aria-label={`${skill.name}, ${STATUS[status]}, шаги: ${done} из ${skill.steps.length}`}
-              style={
-                {
-                  left: x - NODE_WIDTH / 2,
-                  top: y,
-                  width: NODE_WIDTH,
-                  '--p': `${(done / Math.max(1, skill.steps.length)) * 100}%`,
-                } as CSSProperties
-              }
+              aria-label={`${skill.name}, ${STATUS[status]}, steps: ${done} of ${skill.steps.length}`}
+              style={{
+                ...shareStyle(done / Math.max(1, skill.steps.length)),
+                left: x - NODE_WIDTH / 2,
+                top: y,
+                width: NODE_WIDTH,
+              }}
               onClick={() => onSelect(skill.id)}
             >
               <i>

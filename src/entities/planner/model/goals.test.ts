@@ -7,7 +7,7 @@ import { saveTask, toggleTask } from './planner.ts';
 const TODAY = '2026-12-24';
 const planner = saveTask(examplePlanner(TODAY), {
   id: 'new',
-  title: 'Резюме',
+  title: 'CV',
   date: TODAY,
   time: null,
   dir: 'life',

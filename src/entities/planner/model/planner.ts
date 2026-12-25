@@ -1,5 +1,11 @@
 // Tasks, habits and day totals. All functions are pure: planner in, new planner out.
-import { mondayOf, toDay, weekdayOf } from '@/shared/lib/index.ts';
+import {
+  clockOf,
+  mondayOf,
+  toDay,
+  upsert,
+  weekdayOf,
+} from '@/shared/lib/index.ts';
 import { setGoalStep } from './goals.ts';
 import {
   findTask,
@@ -12,36 +18,34 @@ import type { Direction, Habit, Planner, Task } from './types.ts';
 
 // A direction has the same colour in tasks, on the day line and in the tree.
 export const DIRECTIONS: Record<Direction, { name: string; color: string }> = {
-  alg: { name: 'Алгоритмы', color: 'var(--accent)' },
-  front: { name: 'Фронтенд', color: '#a8701a' },
-  gym: { name: 'Зал', color: '#22604f' },
-  life: { name: 'Личное', color: 'var(--life)' },
+  alg: { name: 'Algorithms', color: 'var(--accent)' },
+  front: { name: 'Frontend', color: '#a8701a' },
+  gym: { name: 'Gym', color: '#22604f' },
+  life: { name: 'Personal', color: 'var(--life)' },
 };
 
-// Colours to pick from for habits and goals
+// Colours to pick from for habits, goals and projects
 export const COLORS = [
-  ['Терракота', '#b8432b'],
-  ['Охра', '#a8701a'],
-  ['Зелёный', '#22604f'],
-  ['Синий', '#3f7fb5'],
-  ['Сиреневый', '#75628f'],
-  ['Фиолетовый', '#6b45b8'],
-  ['Розовый', '#b0527a'],
+  ['Terracotta', '#b8432b'],
+  ['Ochre', '#a8701a'],
+  ['Green', '#22604f'],
+  ['Blue', '#3f7fb5'],
+  ['Lilac', '#75628f'],
+  ['Purple', '#6b45b8'],
+  ['Pink', '#b0527a'],
 ] as const;
 
-export const DIRECTION_IDS = Object.keys(DIRECTIONS) as Direction[];
+// The next colour for a new item, so that neighbours differ
+export const nextColor = (count: number): string =>
+  COLORS[count % COLORS.length]?.[1] ?? COLORS[0][1];
 
-// New list: an item with the same id is replaced, a new one goes last
-export const upsert = <T extends { id: string }>(list: T[], item: T): T[] =>
-  list.some((x) => x.id === item.id)
-    ? list.map((x) => (x.id === item.id ? item : x))
-    : [...list, item];
+export const DIRECTION_IDS = Object.keys(DIRECTIONS) as Direction[];
 
 /* Tasks */
 
 export const byTime = (a: Task, b: Task) =>
   (a.time ?? '99').localeCompare(b.time ?? '99') ||
-  a.title.localeCompare(b.title, 'ru');
+  a.title.localeCompare(b.title, 'en');
 
 // Open tasks above done ones, each group sorted by time
 const openFirst = (a: Task, b: Task) =>
@@ -99,10 +103,9 @@ export const missedDeadlines = (planner: Planner, day: string) =>
 export function isOverdueTask({ done, due }: Task, now: Date): boolean {
   if (done || !due) return false;
   const today = toDay(now);
-  const clock = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
   return (
     due.date < today ||
-    (due.date === today && due.time !== null && due.time < clock)
+    (due.date === today && due.time !== null && due.time < clockOf(now))
   );
 }
 

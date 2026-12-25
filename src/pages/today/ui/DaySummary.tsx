@@ -20,30 +20,30 @@ export default function DaySummary({ planner, day, today }: Props) {
   const habits = habitsOn(planner, day);
   return (
     <section className="card summary">
-      <h2>Итог дня</h2>
+      <h2>Day summary</h2>
       <div className="summary-ring" style={shareStyle(share)}>
         <b>{Math.round(share * 100)}%</b>
-        <span>сделано</span>
+        <span>done</span>
       </div>
       <ul>
         <li>
           <b>
             {tasks.filter((t) => t.done).length}/{tasks.length}
           </b>
-          дела
+          tasks
         </li>
         <li>
           <b>
             {habits.filter((h) => isHabitDone(planner, h, day)).length}/
             {habits.length}
           </b>
-          привычки
+          habits
         </li>
         <li>
           <b>
             {workoutsInWeek(planner, today)}/{planner.workoutGoal}
           </b>
-          зал
+          gym
         </li>
       </ul>
     </section>

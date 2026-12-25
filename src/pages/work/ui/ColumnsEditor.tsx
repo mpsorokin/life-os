@@ -41,24 +41,22 @@ export default function ColumnsEditor({ project, onClose }: Props) {
     const saved = columns.map((c) => ({ ...c, name: c.name.trim() }));
     changeWithUndo(
       (planner) => saveProject(planner, { ...project, columns: saved }),
-      `${project.name}: колонки изменены`,
+      `${project.name}: columns changed`,
     );
     onClose();
   };
 
   return (
-    <Dialog title={`Колонки: ${project.name}`} onClose={onClose}>
+    <Dialog title={`Columns: ${project.name}`} onClose={onClose}>
       <form onSubmit={submit}>
         <ul className="columns-list">
           {columns.map((column, at) => {
-            const label = column.name || `колонка ${at + 1}`;
+            const label = column.name || `column ${at + 1}`;
             const done = column.stage === 'done';
             return (
               <li key={column.id}>
                 <label>
-                  {done
-                    ? 'Последняя колонка, закрывает дела'
-                    : `Колонка ${at + 1}`}
+                  {done ? 'Last column, completes tasks' : `Column ${at + 1}`}
                   <input
                     autoFocus={!column.name}
                     value={column.name}
@@ -71,7 +69,7 @@ export default function ColumnsEditor({ project, onClose }: Props) {
                   <>
                     <label>
                       <select
-                        aria-label={`На общей доске: ${label}`}
+                        aria-label={`On the common board: ${label}`}
                         value={column.stage}
                         onChange={({ target: { value } }) =>
                           patch(column.id, {
@@ -79,14 +77,14 @@ export default function ColumnsEditor({ project, onClose }: Props) {
                           })
                         }
                       >
-                        <option value="todo">Не начато</option>
-                        <option value="doing">В работе</option>
+                        <option value="todo">Not started</option>
+                        <option value="doing">In progress</option>
                       </select>
                     </label>
                     <button
                       type="button"
                       className="icon-button"
-                      aria-label={`Выше: ${label}`}
+                      aria-label={`Move up: ${label}`}
                       disabled={at === 0}
                       onClick={() => swap(at, at - 1)}
                     >
@@ -95,7 +93,7 @@ export default function ColumnsEditor({ project, onClose }: Props) {
                     <button
                       type="button"
                       className="icon-button"
-                      aria-label={`Ниже: ${label}`}
+                      aria-label={`Move down: ${label}`}
                       disabled={at === open.length - 1}
                       onClick={() => swap(at, at + 1)}
                     >
@@ -104,7 +102,7 @@ export default function ColumnsEditor({ project, onClose }: Props) {
                     <button
                       type="button"
                       className="icon-button"
-                      aria-label={`Убрать: ${label}`}
+                      aria-label={`Remove: ${label}`}
                       disabled={open.length === 1}
                       onClick={() =>
                         setColumns(columns.filter((c) => c.id !== column.id))
@@ -120,21 +118,21 @@ export default function ColumnsEditor({ project, onClose }: Props) {
         </ul>
         <button type="button" className="add" onClick={add}>
           <Icon name="plus" />
-          Ещё колонка
+          Add a column
         </button>
         <p className="muted">
-          Дела из убранной колонки останутся на доске и перейдут в другую.
+          Tasks of a removed column stay on the board and move to another one.
         </p>
         <div className="form-actions">
           <button type="submit" className="btn" disabled={!ready}>
-            Сохранить
+            Save
           </button>
           <button
             type="button"
             className="btn soft"
             onClick={() => setColumns(DEFAULT_COLUMNS)}
           >
-            Как обычно
+            Reset to default
           </button>
         </div>
       </form>

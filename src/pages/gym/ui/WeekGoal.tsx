@@ -15,9 +15,9 @@ export default function WeekGoal(props: { planner: Planner; today: string }) {
   return (
     <section className="card gym-goal">
       <div className="card-top">
-        <h2>Эта неделя</h2>
+        <h2>This week</h2>
         <label>
-          Цель
+          Goal
           <select
             value={planner.workoutGoal}
             onChange={(event) => {
@@ -32,7 +32,7 @@ export default function WeekGoal(props: { planner: Planner; today: string }) {
         </label>
       </div>
       <p>
-        <b>{workoutsInWeek(planner, today)}</b> из {planner.workoutGoal}
+        <b>{workoutsInWeek(planner, today)}</b> of {planner.workoutGoal}
       </p>
       <div className="gym-days">
         {weekOf(today).map((day) => (

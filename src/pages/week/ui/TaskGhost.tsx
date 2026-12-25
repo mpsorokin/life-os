@@ -11,9 +11,7 @@ export default function TaskGhost({ x, y, task, place }: Dragged) {
       tint={DIRECTIONS[task.dir].color}
       title={task.title}
       hint={
-        place
-          ? whenLabel({ minutes: minutesOf(task), ...place })
-          : 'сюда нельзя'
+        place ? whenLabel({ minutes: minutesOf(task), ...place }) : 'not here'
       }
     />
   );

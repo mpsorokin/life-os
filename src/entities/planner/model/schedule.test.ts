@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { toTime } from '@/shared/lib/index.ts';
 import { examplePlanner } from './example.ts';
 import { tasksOn } from './planner.ts';
 import {
@@ -9,7 +10,6 @@ import {
   snapLength,
   snapStart,
   spanOf,
-  toTime,
 } from './schedule.ts';
 
 const TODAY = '2026-12-24';
@@ -37,11 +37,11 @@ describe('time', () => {
     expect(spanOf({ ...find('c'), time: '23:30' })?.end).toBe(1440);
   });
 
-  it('writes lengths in Russian', () => {
+  it('writes lengths', () => {
     expect([15, 60, 75].map(lengthLabel)).toEqual([
-      '15 мин',
-      '1 ч',
-      '1 ч 15 мин',
+      '15 min',
+      '1 h',
+      '1 h 15 min',
     ]);
   });
 });

@@ -1,21 +1,17 @@
 import type { KeyboardEvent, PointerEvent } from 'react';
 import {
   DIRECTIONS,
-  dueLabel,
   findProject,
-  isOverdueTask,
-  repeatOf,
+  GAP,
+  TaskMarks,
   type Planner,
   type Task,
 } from '@/entities/planner/index.ts';
 import { editTask } from '@/features/edit-task/index.ts';
 import { TimerButton } from '@/features/track-time/index.ts';
 import { mondayOf, shortDate, toDay, weekLabel } from '@/shared/lib/index.ts';
-import { color, Icon } from '@/shared/ui/index.ts';
+import { color } from '@/shared/ui/index.ts';
 import { cardColor } from '../model/cardColor.ts';
-
-// An en space: it stays at the end of the line if what follows wraps.
-const GAP = '\u2002';
 
 interface Props {
   planner: Planner;
@@ -37,9 +33,9 @@ export default function BoardCard(props: Props) {
     (date ? date < today : week !== undefined && week < mondayOf(today));
   const when = date
     ? date === today
-      ? 'сегодня'
+      ? 'today'
       : shortDate(date)
-    : week && (week === mondayOf(today) ? 'на этой неделе' : weekLabel(week));
+    : week && (week === mondayOf(today) ? 'this week' : weekLabel(week));
   return (
     <li
       className="board-card tinted"
@@ -70,22 +66,7 @@ export default function BoardCard(props: Props) {
               <em data-late={late || undefined}>{when}</em>
             </>
           )}
-          {repeatOf(planner, task.id) && (
-            <>
-              {GAP}
-              <i role="img" aria-label="повторяется">
-                <Icon name="repeat" />
-              </i>
-            </>
-          )}
-          {task.due && (
-            <>
-              {GAP}
-              <em data-late={isOverdueTask(task, now) || undefined}>
-                {dueLabel(task.due)}
-              </em>
-            </>
-          )}
+          <TaskMarks planner={planner} task={task} now={now} />
         </span>
       </button>
       <TimerButton planner={planner} task={task} />

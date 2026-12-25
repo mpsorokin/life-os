@@ -41,11 +41,11 @@ export default function SkillPanel(props: Props) {
     const task = planner.tasks.find(
       (t) => t.step?.skill === skill.id && t.step.step === step.id && !t.done,
     );
-    if (task) return <span>В плане: {whenLabel({ ...task, time: null })}</span>;
+    if (task) return <span>Planned: {whenLabel({ ...task, time: null })}</span>;
     return (
       <button
         type="button"
-        aria-label={`В план: ${step.text}`}
+        aria-label={`Plan: ${step.text}`}
         onClick={() =>
           newTask(today, {
             title: step.text,
@@ -54,7 +54,8 @@ export default function SkillPanel(props: Props) {
           })
         }
       >
-        <Icon name="calendar" />В план
+        <Icon name="calendar" />
+        Plan
       </button>
     );
   };
@@ -66,7 +67,7 @@ export default function SkillPanel(props: Props) {
         <button
           type="button"
           className="icon-button"
-          aria-label={`Изменить навык: ${skill.name}`}
+          aria-label={`Edit the skill: ${skill.name}`}
           onClick={onEdit}
         >
           <Icon name="pencil" />
@@ -76,7 +77,7 @@ export default function SkillPanel(props: Props) {
       {locked && (
         <p className="skill-lock">
           <Icon name="lock" />
-          Сначала:{' '}
+          First:{' '}
           {missingFor(skill, tree.skills)
             .map((s) => s.name)
             .join(', ')}
@@ -101,15 +102,15 @@ export default function SkillPanel(props: Props) {
       </ul>
       <form className="step-new" onSubmit={addStep}>
         <input
-          aria-label="Новый шаг"
-          placeholder="Добавить шаг"
+          aria-label="New step"
+          placeholder="Add a step"
           value={text}
           onChange={(event) => setText(event.target.value)}
         />
         <button
           type="submit"
           className="icon-button"
-          aria-label="Добавить шаг"
+          aria-label="Add a step"
           disabled={!text.trim()}
         >
           <Icon name="plus" />

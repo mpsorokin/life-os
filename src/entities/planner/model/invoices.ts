@@ -1,9 +1,8 @@
 // Invoices. Tracked time that went into an invoice is marked with its id,
 // so it is never billed twice.
-import { addDays, groupBy } from '@/shared/lib/index.ts';
-import { upsert } from './planner.ts';
+import { addDays, groupBy, upsert } from '@/shared/lib/index.ts';
 import { findProject } from './projects.ts';
-import { amountOf, entryMinutes, hoursOf } from './time.ts';
+import { amountOf, entryMinutes, hoursOf, sumMinutes } from './time.ts';
 import type { Invoice, InvoiceLine, Planner, TimeEntry } from './types.ts';
 
 const DUE_DAYS = 14;
@@ -23,7 +22,7 @@ export const unbilledOf = (planner: Planner, project: string) =>
       entry.project === project && !entry.invoice && entryMinutes(entry) > 0,
   );
 
-// The last number plus one. «2026-009» → «2026-010», and «2027-001» in a new year.
+// The last number plus one. “2026-009” → “2026-010”, and “2027-001” in a new year.
 export function nextNumber(planner: Planner, today: string): string {
   const year = today.slice(0, 4);
   const last = planner.invoices.at(-1)?.number ?? '';
@@ -43,8 +42,8 @@ export function linesFrom(
   return [...groups].map(([title, list], i) => ({
     id: `line-${i}`, // unique inside one invoice
     title,
-    quantity: hoursOf(list.reduce((sum, e) => sum + entryMinutes(e), 0)),
-    unit: 'ч',
+    quantity: hoursOf(sumMinutes(list)),
+    unit: 'h',
     price,
   }));
 }
@@ -85,7 +84,7 @@ export function createInvoice(
               id: 'line-0',
               title: project?.name ?? '',
               quantity: 1,
-              unit: 'шт',
+              unit: 'pcs',
               price: 0,
             },
           ],

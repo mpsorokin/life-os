@@ -9,3 +9,5 @@ export const toastStore = memoryValue<ToastMessage | null>(null);
 
 export const showToast = (text: string, undo?: () => void) =>
   toastStore.set({ text, undo });
+
+export const hideToast = () => toastStore.set(null);

@@ -1,150 +1,143 @@
-import { expect, test, type Page } from '@playwright/test';
+import { button, expect, NOW, region, test } from './fixtures.ts';
 
 // On every page: add an entry, edit it and check it after a reload.
-const errors: string[] = [];
 test.beforeEach(async ({ page }) => {
-  errors.length = 0;
-  page.on('pageerror', (error) => errors.push(error.message));
-  page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
-  });
-  await page.clock.setFixedTime(new Date('2026-12-24T14:10:00+03:00'));
+  await page.clock.setFixedTime(NOW);
 });
-test.afterEach(() => expect(errors).toEqual([]));
 
-const button = (page: Page, name: string) =>
-  page.getByRole('button', { name, exact: true });
-const day = (page: Page, name: string) => page.getByRole('region', { name });
-
-test('быстрый ввод и окно дела', async ({ page }) => {
+test('quick entry and the task dialog', async ({ page }) => {
   await page.goto('/week');
-  await page.getByLabel('Быстро добавить дело').fill('созвон сб в 11');
-  await expect(page.getByText('Личное, Сб, 26 декабря, 11:00')).toBeVisible();
+  await page.getByLabel('Quick add a task').fill('call sat at 11');
+  await expect(
+    page.getByText('Personal, Sat, 26 December, 11:00'),
+  ).toBeVisible();
   await page.keyboard.press('Enter');
-  const saturday = day(page, 'Суббота, 26 декабря');
-  await saturday.getByText('Созвон').click();
+  const saturday = region(page, 'Saturday, 26 December');
+  await saturday.getByText('Call').click();
 
-  const dialog = page.getByRole('dialog', { name: 'Дело' });
-  await dialog.getByLabel('Что сделать').fill('Созвон с командой');
-  await dialog.getByLabel('День').fill('2026-12-27');
-  await dialog.getByRole('button', { name: 'Сохранить' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Task' });
+  await dialog.getByLabel('What to do').fill('Call with the team');
+  await dialog.getByLabel('Day', { exact: true }).fill('2026-12-27');
+  await dialog.getByRole('button', { name: 'Save' }).click();
   await page.reload();
-  const sunday = day(page, 'Воскресенье, 27 декабря');
-  await expect(sunday.getByText('Созвон с командой')).toBeVisible();
+  const sunday = region(page, 'Sunday, 27 December');
+  await expect(sunday.getByText('Call with the team')).toBeVisible();
 
-  await sunday.getByText('Созвон с командой').click();
-  await button(page, 'Удалить').click();
-  await expect(sunday.getByText('Созвон с командой')).toHaveCount(0);
-  await button(page, 'Вернуть').click();
-  await expect(sunday.getByText('Созвон с командой')).toBeVisible();
+  await sunday.getByText('Call with the team').click();
+  await button(page, 'Delete').click();
+  await expect(sunday.getByText('Call with the team')).toHaveCount(0);
+  await button(page, 'Undo').click();
+  await expect(sunday.getByText('Call with the team')).toBeVisible();
 });
 
-test('дело на день недели и перетаскивание в «Без даты»', async ({
+test('a task on a weekday and dragging to No date', async ({
   page,
   isMobile,
 }) => {
   await page.goto('/week');
-  const friday = day(page, 'Пятница, 25 декабря');
-  await friday.getByRole('button', { name: 'Добавить' }).click();
-  await page.getByLabel('Что сделать').fill('Купить билеты');
+  const friday = region(page, 'Friday, 25 December');
+  await friday.getByRole('button', { name: 'Add' }).click();
+  await page.getByLabel('What to do').fill('Buy tickets');
   await page.keyboard.press('Enter');
-  const task = friday
-    .getByRole('listitem')
-    .filter({ hasText: 'Купить билеты' });
+  const task = friday.getByRole('listitem').filter({ hasText: 'Buy tickets' });
   await expect(task).toBeVisible();
   if (isMobile) return; // e2e/drag.spec.ts drags with a finger
-  const inbox = day(page, 'Без даты');
+  const inbox = region(page, 'No date');
   await task.dragTo(inbox);
-  await expect(inbox.getByText('Купить билеты')).toBeVisible();
+  await expect(inbox.getByText('Buy tickets')).toBeVisible();
 });
 
-test('новая привычка', async ({ page }) => {
+test('a new habit', async ({ page }) => {
   await page.goto('/habits');
-  await button(page, 'Новая привычка').click();
-  await page.getByLabel('Название').fill('Растяжка');
-  await page.getByLabel('Сколько раз в день').fill('2');
-  await page.getByLabel('Чего').fill('раза');
+  await button(page, 'New habit').click();
+  await page.getByLabel('Name', { exact: true }).fill('Stretching');
+  await page.getByLabel('Times a day').fill('2');
+  await page.getByLabel('Of what').fill('times');
   await page.keyboard.press('Enter');
-  const cell = page.getByRole('button', { name: /^Растяжка, 24 декабря/ });
+  const cell = page.getByRole('button', { name: /^Stretching, 24 December/ });
   await cell.click();
-  await expect(cell).toHaveAccessibleName('Растяжка, 24 декабря: 1 из 2');
+  await expect(cell).toHaveAccessibleName('Stretching, 24 December: 1 of 2');
   await cell.click();
   await expect(cell).toHaveAttribute('aria-pressed', 'true');
   await page.reload();
   await expect(cell).toHaveAttribute('aria-pressed', 'true');
 
-  await button(page, 'Изменить: Растяжка').click();
-  await button(page, 'Удалить').click();
+  await button(page, 'Edit: Stretching').click();
+  await button(page, 'Delete').click();
   await expect(cell).toHaveCount(0);
 });
 
-test('тренировка и вес', async ({ page }) => {
+test('a workout and the weight', async ({ page }) => {
   await page.goto('/gym');
-  await button(page, 'Начать тренировку').click();
-  await page.getByLabel('Подтягивания, подход 1').fill('10');
-  await page.getByLabel('Новое упражнение').fill('Планка');
+  await button(page, 'Start a workout').click();
+  await page.getByLabel('Pull-ups, set 1').fill('10');
+  await page.getByLabel('New exercise').fill('Plank');
   await page.keyboard.press('Enter');
-  await page.getByLabel('Планка, подход 1').fill('60');
+  await page.getByLabel('Plank, set 1').fill('60');
   await page.reload();
-  await expect(page.getByLabel('Подтягивания, подход 1')).toHaveValue('10');
-  await button(page, 'Закончить тренировку').click();
+  await expect(page.getByLabel('Pull-ups, set 1')).toHaveValue('10');
+  await button(page, 'Finish the workout').click();
   await expect(page.getByRole('status')).toContainText(
-    'Тренировка записана. Открылось: С весом',
+    'Workout recorded. Unlocked: Weighted pull-ups',
   );
   await expect(
-    page.getByRole('heading', { name: 'Тренировка, Чт, 24 декабря' }),
+    page.getByRole('heading', { name: 'Workout, Thu, 24 December' }),
   ).toBeVisible();
 
-  const weight = page.getByLabel('Вес, кг');
+  const weight = page.getByLabel('Weight, kg');
   await weight.fill('79,4');
   await weight.press('Enter');
-  await expect(button(page, 'Обновить')).toBeVisible();
+  await expect(button(page, 'Update')).toBeVisible();
   await page.reload();
-  await expect(weight).toHaveValue('79,4');
+  await expect(weight).toHaveValue('79.4');
 });
 
-test('дерево, навык и шаг', async ({ page }) => {
+test('a tree, a skill and a step', async ({ page }) => {
   await page.goto('/tree');
-  await button(page, 'Новое дерево').click();
-  await page.getByLabel('Название').fill('Английский');
+  await button(page, 'New tree').click();
+  await page.getByLabel('Name', { exact: true }).fill('English');
   await page.keyboard.press('Enter');
-  await expect(page.getByText('пока нет навыков')).toBeVisible();
+  await expect(page.getByText('No skills in this tree yet')).toBeVisible();
 
   const addSkill = async (name: string, step: string) => {
-    await button(page, 'Добавить навык').click();
-    await page.getByLabel('Название').fill(name);
-    await page.getByLabel('Шаг 1', { exact: true }).fill(step);
+    await button(page, 'Add a skill').click();
+    await page.getByLabel('Name', { exact: true }).fill(name);
+    await page.getByLabel('Step 1', { exact: true }).fill(step);
     await page.keyboard.press('Enter');
   };
-  await addSkill('Основы', 'Пройти курс');
-  await addSkill('Разговор', 'Поговорить час');
-  await expect(page.getByText('Сначала: Основы')).toBeVisible();
+  await addSkill('Basics', 'Take a course');
+  await addSkill('Conversation', 'Talk for an hour');
+  await expect(page.getByText('First: Basics')).toBeVisible();
 
-  await page.getByRole('button', { name: /^Основы, можно начинать/ }).click();
-  await button(page, 'В план: Пройти курс').click();
-  await button(page, 'Добавить').last().click();
-  await expect(page.getByText('В плане: Чт, 24 декабря')).toBeVisible();
-  await page.getByRole('checkbox', { name: 'Пройти курс' }).click();
-  await expect(page.getByRole('status')).toContainText('Открылось: Разговор');
+  await page.getByRole('button', { name: /^Basics, ready to start/ }).click();
+  await button(page, 'Plan: Take a course').click();
+  await button(page, 'Add').last().click();
+  await expect(page.getByText('Planned: Thu, 24 December')).toBeVisible();
+  await page.getByRole('checkbox', { name: 'Take a course' }).click();
+  await expect(page.getByRole('status')).toContainText(
+    'Unlocked: Conversation',
+  );
 
-  await page.getByLabel('Новый шаг').fill('Повторить времена');
+  await page.getByLabel('New step').fill('Revise the tenses');
   await page.keyboard.press('Enter');
   await expect(
-    page.getByRole('checkbox', { name: 'Повторить времена' }),
+    page.getByRole('checkbox', { name: 'Revise the tenses' }),
   ).toBeVisible();
   await page.reload();
-  await button(page, 'Английский').click();
-  await expect(page.getByRole('button', { name: /^Разговор,/ })).toBeVisible();
+  await button(page, 'English').click();
+  await expect(
+    page.getByRole('button', { name: /^Conversation,/ }),
+  ).toBeVisible();
 });
 
-test('год открывает день, где можно добавить дело', async ({ page }) => {
+test('the year opens a day where a task can be added', async ({ page }) => {
   await page.goto('/year');
-  await button(page, 'Добавить дело').click();
-  await page.getByLabel('Что сделать').fill('Подвести итоги');
-  await page.getByLabel('День').fill('2026-12-30');
+  await button(page, 'Add a task').click();
+  await page.getByLabel('What to do').fill('Sum up the year');
+  await page.getByLabel('Day', { exact: true }).fill('2026-12-30');
   await page.keyboard.press('Enter');
-  await page.getByRole('link', { name: '30 декабря' }).click();
+  await page.getByRole('link', { name: '30 December' }).click();
   await expect(
-    page.getByRole('checkbox', { name: 'Подвести итоги' }),
+    page.getByRole('checkbox', { name: 'Sum up the year' }),
   ).toBeVisible();
 });

@@ -13,10 +13,19 @@
 }
 
 .gym-goal {
+  --goal: var(--accent);
+
   display: flex;
   flex-direction: column;
-  background: #22604f;
+  background: var(--goal);
   color: #fff;
+}
+
+/* Darker, as on the hero of Today, so the white text stays readable */
+@media screen {
+  [data-theme='dark'] .gym-goal {
+    --goal: color-mix(in oklab, var(--accent) 88%, #000);
+  }
 }
 
 .gym-goal :focus-visible {
@@ -27,7 +36,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #cfe5dc;
+  color: #ffffffd9;
   font-size: 15px;
 }
 
@@ -44,13 +53,13 @@
 }
 
 .gym-goal option {
-  background: #22604f;
+  background: var(--goal);
 }
 
 .gym-goal p {
   flex: 1;
   margin: 8px 0 16px;
-  color: #cfe5dc;
+  color: #ffffffd9;
   font-size: 19px;
 }
 
@@ -85,7 +94,7 @@
 
 .gym-days [data-on] {
   background: #fff;
-  color: #22604f;
+  color: var(--accent);
   font-weight: 650;
 }
 

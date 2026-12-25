@@ -2,16 +2,16 @@ import { expect, it } from 'vitest';
 import { titleFor } from './titleFor.ts';
 
 it.each([
-  [0, 'Доброй ночи'],
-  [5, 'Доброе утро'],
-  [12, 'Добрый день'],
-  [18, 'Добрый вечер'],
-  [23, 'Добрый вечер'],
-])('в %i ч здоровается по времени', (hour, title) => {
+  [0, 'Good night'],
+  [5, 'Good morning'],
+  [12, 'Good afternoon'],
+  [18, 'Good evening'],
+  [23, 'Good evening'],
+])('greets by the time of day at %i:00', (hour, title) => {
   expect(titleFor('2027-01-01', '2027-01-01', hour)).toBe(title);
 });
 
-it('различает прошлое и будущее', () => {
-  expect(titleFor('2026-12-31', '2027-01-01', 12)).toBe('Как прошёл день');
-  expect(titleFor('2027-01-02', '2027-01-01', 12)).toBe('План на день');
+it('tells the past from the future', () => {
+  expect(titleFor('2026-12-31', '2027-01-01', 12)).toBe('How the day went');
+  expect(titleFor('2027-01-02', '2027-01-01', 12)).toBe('Plan for the day');
 });

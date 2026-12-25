@@ -1,4 +1,4 @@
-// Tree layout from the prototype. A tier is the longest chain of requirements
+// Tree layout. A tier is the longest chain of requirements
 // below a skill. A parent is centred over the skills it is the main one for.
 import type { Skill } from '@/entities/planner/index.ts';
 

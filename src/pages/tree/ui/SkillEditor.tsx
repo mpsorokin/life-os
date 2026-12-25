@@ -9,7 +9,7 @@ import {
   type Tree,
 } from '@/entities/planner/index.ts';
 import { uid } from '@/shared/lib/index.ts';
-import { Dialog, Icon, SKILL_ICONS } from '@/shared/ui/index.ts';
+import { Dialog, FormActions, Icon, SKILL_ICONS } from '@/shared/ui/index.ts';
 
 interface Props {
   tree: Tree;
@@ -61,11 +61,19 @@ export default function SkillEditor(props: Props) {
     onClose();
   };
 
+  const remove = () => {
+    changeWithUndo(
+      (p) => removeSkill(p, tree.id, skill.id),
+      `Skill “${props.skill?.name}” deleted`,
+    );
+    onClose();
+  };
+
   return (
-    <Dialog title={props.skill ? 'Навык' : 'Новый навык'} onClose={onClose}>
+    <Dialog title={props.skill ? 'Skill' : 'New skill'} onClose={onClose}>
       <form onSubmit={submit}>
         <label>
-          Название
+          Name
           <input
             autoFocus
             value={skill.name}
@@ -73,20 +81,20 @@ export default function SkillEditor(props: Props) {
           />
         </label>
         <label>
-          Заметка
+          Note
           <input
             value={skill.note}
-            placeholder="Зачем он нужен"
+            placeholder="What it is for"
             onChange={(event) => patch({ note: event.target.value })}
           />
         </label>
         <fieldset>
-          <legend>Шаги: навык выучен, когда закрыты все</legend>
+          <legend>Steps: the skill is learned when all are done</legend>
           <ul className="step-fields">
             {skill.steps.map((step, i) => (
               <li key={step.id}>
                 <input
-                  aria-label={`Шаг ${i + 1}`}
+                  aria-label={`Step ${i + 1}`}
                   value={step.text}
                   onChange={(event) =>
                     patch({
@@ -101,7 +109,7 @@ export default function SkillEditor(props: Props) {
                 <button
                   type="button"
                   className="icon-button"
-                  aria-label={`Убрать шаг ${i + 1}`}
+                  aria-label={`Remove step ${i + 1}`}
                   onClick={() =>
                     patch({
                       steps: skill.steps.filter((s) => s.id !== step.id),
@@ -119,12 +127,12 @@ export default function SkillEditor(props: Props) {
             onClick={() => patch({ steps: [...skill.steps, emptyStep()] })}
           >
             <Icon name="plus" />
-            Ещё шаг
+            Add a step
           </button>
         </fieldset>
         {parents.length > 0 && (
           <fieldset>
-            <legend>Откроется после</legend>
+            <legend>Opens after</legend>
             <div className="skill-parents">
               {parents.map((s) => (
                 <label key={s.id} className="form-check">
@@ -146,13 +154,13 @@ export default function SkillEditor(props: Props) {
           </fieldset>
         )}
         <fieldset>
-          <legend>Значок</legend>
+          <legend>Icon</legend>
           <div className="icon-picker">
             {SKILL_ICONS.map((name) => (
               <button
                 type="button"
                 key={name}
-                aria-label={`Значок ${name}`}
+                aria-label={`Icon ${name}`}
                 aria-pressed={skill.icon === name}
                 onClick={() => patch({ icon: name })}
               >
@@ -161,26 +169,7 @@ export default function SkillEditor(props: Props) {
             ))}
           </div>
         </fieldset>
-        <div className="form-actions">
-          <button type="submit" className="btn" disabled={!valid}>
-            {props.skill ? 'Сохранить' : 'Добавить'}
-          </button>
-          {props.skill && (
-            <button
-              type="button"
-              className="btn soft"
-              onClick={() => {
-                changeWithUndo(
-                  (p) => removeSkill(p, tree.id, skill.id),
-                  `Навык «${props.skill?.name}» удалён`,
-                );
-                onClose();
-              }}
-            >
-              Удалить
-            </button>
-          )}
-        </div>
+        <FormActions ready={valid} onRemove={props.skill && remove} />
       </form>
     </Dialog>
   );

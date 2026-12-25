@@ -147,8 +147,8 @@
   height: 25px;
   background: repeating-linear-gradient(
     115deg,
-    #22604fd9 0 7px,
-    #5f9c88d9 7px 14px
+    color-mix(in srgb, var(--note-hand) 85%, transparent) 0 7px,
+    color-mix(in srgb, var(--note-hand) 60%, transparent) 7px 14px
   );
   content: '';
   rotate: -1.5deg;

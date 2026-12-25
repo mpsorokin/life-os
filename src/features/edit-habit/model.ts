@@ -1,4 +1,4 @@
-import { COLORS, type Habit } from '@/entities/planner/index.ts';
+import { nextColor, type Habit } from '@/entities/planner/index.ts';
 import { memoryValue } from '@/shared/lib/index.ts';
 
 export type HabitDraft = Omit<Habit, 'id'> & { id?: string };
@@ -11,7 +11,7 @@ export const editHabit = (habit: Habit) => editedHabit.set(habit);
 export const newHabit = (today: string, count: number) =>
   editedHabit.set({
     name: '',
-    color: COLORS[count % COLORS.length]?.[1] ?? '#b8432b',
+    color: nextColor(count),
     days: [1, 2, 3, 4, 5, 6, 7],
     target: 1,
     unit: null,

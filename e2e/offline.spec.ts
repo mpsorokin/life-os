@@ -2,14 +2,14 @@ import { expect, test } from '@playwright/test';
 
 test.use({ serviceWorkers: 'allow' });
 
-test('после первого захода работает без сети', async ({
+test('works offline after the first visit', async ({
   page,
   context,
   browserName,
 }) => {
   test.skip(
     browserName !== 'chromium',
-    'Playwright умеет service worker только в Chromium',
+    'Playwright supports service workers only in Chromium',
   );
   await page.goto('/');
   await page.evaluate(() => navigator.serviceWorker.ready);
@@ -19,20 +19,23 @@ test('после первого захода работает без сети', 
   // Full load of a section never opened while online
   await page.goto('/tree');
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Дерево' }),
+    page.getByRole('heading', { level: 1, name: 'Tree' }),
   ).toBeVisible();
   await page.goto('/');
   await expect(page.locator('.hero')).toBeVisible();
   const fonts = await page.evaluate(async () => {
-    await document.fonts.ready;
-    return ['16px "Onest Variable"', '600 24px Caveat'].map((font) =>
-      document.fonts.check(font, 'Пока'),
+    // Both alphabets: the interface is in English, the user's own text in any.
+    const loaded = await Promise.all(
+      ['16px "Onest Variable"', '600 24px Caveat'].map((font) =>
+        document.fonts.load(font, 'Plan Пока'),
+      ),
     );
+    return loaded.map((files) => files.length);
   });
-  expect(fonts).toEqual([true, true]);
+  expect(fonts).toEqual([2, 2]);
 });
 
-test('манифест: все картинки и разделы на месте', async ({ page }) => {
+test('manifest: all images and sections are in place', async ({ page }) => {
   await page.goto('/');
   const href = await page.locator('link[rel=manifest]').getAttribute('href');
   const url = new URL(href ?? '', page.url());

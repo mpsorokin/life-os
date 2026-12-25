@@ -2,10 +2,10 @@ import { useRef, type TouchEvent } from 'react';
 import { shareOf, tasksOn, type Planner } from '@/entities/planner/index.ts';
 import {
   addDays,
-  dayAndMonth,
+  counted,
   fromDay,
+  longDate,
   monthName,
-  plural,
   weekOf,
   weekdayName,
   weekdayShort,
@@ -26,9 +26,9 @@ interface Props {
 }
 
 function noteFor(left: number, total: number): string {
-  if (total === 0) return 'Пока пусто. Это нормально.';
-  if (left === 0) return 'Всё сделано. Отдыхайте.';
-  return `Осталось ${left} ${plural(left, 'дело', 'дела', 'дел')}. По одному.`;
+  if (total === 0) return 'Nothing here yet. That is fine.';
+  if (left === 0) return 'All done. Time to rest.';
+  return `${counted(left, 'task')} left. One at a time.`;
 }
 
 export default function DayHero({
@@ -46,7 +46,7 @@ export default function DayHero({
   const previous = () => onOpen(addDays(day, -7));
   const next = () => onOpen(addDays(day, 7));
 
-  // No arrows on a phone, as in the prototype: swipe to change the week.
+  // No arrows on a phone: swipe to change the week.
   const onTouchStart = (event: TouchEvent) => {
     const t = event.touches[0];
     touch.current =
@@ -80,16 +80,16 @@ export default function DayHero({
         </div>
         {!main && tasks.length > 0 && (
           <div className="hero-main">
-            <span>Если только одно</span>
-            <p>Откройте дело и отметьте его главным</p>
+            <span>If only one thing</span>
+            <p>Open a task and mark it as the main one</p>
           </div>
         )}
         {main && (
           <div className="hero-main" data-done={main.done || undefined}>
-            <span>Если только одно</span>
+            <span>If only one thing</span>
             <b>{main.title}</b>
             <button type="button" onClick={() => onToggleTask(main.id)}>
-              {main.done ? 'Вернуть' : 'Готово'}
+              {main.done ? 'Reopen' : 'Done'}
             </button>
           </div>
         )}
@@ -97,14 +97,14 @@ export default function DayHero({
       <div
         className="hero-week"
         role="group"
-        aria-label="Неделя"
+        aria-label="Week"
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
       >
         <button
           type="button"
           className="hero-arrow"
-          aria-label="Прошлая неделя"
+          aria-label="Previous week"
           onClick={previous}
         >
           <Icon name="chevron-left" />
@@ -115,7 +115,7 @@ export default function DayHero({
             key={d}
             className="hero-day"
             aria-current={d === day ? 'date' : undefined}
-            aria-label={`${weekdayName(d)}, ${dayAndMonth(d)}${d === today ? ', сегодня' : ''}`}
+            aria-label={`${longDate(d)}${d === today ? ', today' : ''}`}
             onClick={() => onOpen(d)}
           >
             {weekdayShort(d)}
@@ -126,7 +126,7 @@ export default function DayHero({
         <button
           type="button"
           className="hero-arrow"
-          aria-label="Следующая неделя"
+          aria-label="Next week"
           onClick={next}
         >
           <Icon name="chevron-right" />

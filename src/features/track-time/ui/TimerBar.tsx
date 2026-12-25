@@ -6,15 +6,14 @@ import {
   usePlanner,
   type TimeEntry,
 } from '@/entities/planner/index.ts';
-import { toDay, useNow } from '@/shared/lib/index.ts';
+import { pad2, toDay, useNow } from '@/shared/lib/index.ts';
 import { color, Icon } from '@/shared/ui/index.ts';
 import { stopTracking } from '../model.ts';
 import './timerBar.css';
 
 const clock = (ms: number) => {
   const seconds = Math.max(0, Math.floor(ms / 1000));
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${Math.floor(seconds / 3600)}:${pad(Math.floor(seconds / 60) % 60)}:${pad(seconds % 60)}`;
+  return `${Math.floor(seconds / 3600)}:${pad2(Math.floor(seconds / 60) % 60)}:${pad2(seconds % 60)}`;
 };
 
 function Clock({ entry }: { entry: TimeEntry }) {
@@ -35,16 +34,16 @@ export function TimerBar() {
   return (
     <section
       className="timer-bar tinted"
-      aria-label="Идёт учёт времени"
+      aria-label="Timer running"
       style={color(project?.color ?? 'var(--accent)')}
     >
       <i aria-hidden="true" />
       <Link to="/work/time">
-        <b>{entry.note || project?.name || 'Без описания'}</b>
+        <b>{entry.note || project?.name || 'No description'}</b>
         {entry.note && project && <span>{project.name}</span>}
       </Link>
       <Clock entry={entry} />
-      <button type="button" aria-label="Остановить" onClick={stopTracking}>
+      <button type="button" aria-label="Stop" onClick={stopTracking}>
         <Icon name="square" />
       </button>
     </section>

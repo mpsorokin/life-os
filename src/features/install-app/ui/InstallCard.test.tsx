@@ -32,7 +32,7 @@ const offerInstall = (prompt = vi.fn(() => Promise.resolve())) => {
 };
 const pressInstall = () =>
   act(async () => {
-    fireEvent.click(screen.getByRole('button', { name: 'Установить' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Install' }));
     await Promise.resolve();
   });
 const title = () => screen.queryByRole('heading');
@@ -48,7 +48,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it('показывает кнопку, только когда браузер разрешил установку, и один раз', async () => {
+it('shows the button only when the browser allows it, and only once', async () => {
   render(<InstallCard />);
   expect(title()).toBeNull();
   const event = offerInstall();
@@ -58,32 +58,32 @@ it('показывает кнопку, только когда браузер р
   expect(title()).toBeNull();
 });
 
-it('не падает, если браузер отказал', async () => {
+it('survives a refusal of the browser', async () => {
   render(<InstallCard />);
-  offerInstall(vi.fn(() => Promise.reject(new Error('нельзя'))));
+  offerInstall(vi.fn(() => Promise.reject(new Error('not allowed'))));
   await pressInstall();
   expect(title()).toBeNull();
 });
 
-it('на iPhone показывает шаги вместо кнопки', () => {
+it('shows steps instead of a button on an iPhone', () => {
   onIphone();
   render(<InstallCard />);
-  expect(screen.getByText(/На экран/)).toBeTruthy();
-  expect(screen.queryByRole('button', { name: 'Установить' })).toBeNull();
+  expect(screen.getByText(/Add to Home Screen/)).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Install' })).toBeNull();
 });
 
-it('после закрытия больше не появляется', () => {
+it('does not come back once dismissed', () => {
   render(<InstallCard />);
   offerInstall();
   fireEvent.click(
-    screen.getByRole('button', { name: 'Не предлагать установку' }),
+    screen.getByRole('button', { name: 'Do not offer to install' }),
   );
   offerInstall();
   expect(title()).toBeNull();
   expect(localStorage.getItem('planner:installDismissed')).toBe('true');
 });
 
-it('в установленном приложении карточки нет, а данные просит не стирать', () => {
+it('an installed app has no card and asks to keep its data', () => {
   const persist = vi.fn(() => Promise.resolve(true));
   Object.defineProperty(navigator, 'storage', {
     value: { persist },

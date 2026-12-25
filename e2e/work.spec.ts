@@ -1,30 +1,20 @@
-import { expect, test, type Page } from '@playwright/test';
+import {
+  button,
+  expect,
+  heading,
+  noSideScroll,
+  NOW,
+  region,
+  test,
+} from './fixtures.ts';
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
-const errors: string[] = [];
-test.beforeEach(({ page }) => {
-  errors.length = 0;
-  page.on('pageerror', (error) => errors.push(error.message));
-  page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
-  });
-});
-test.afterEach(() => expect(errors).toEqual([]));
-
-const NOW = new Date('2026-12-24T14:10:00+03:00');
-const button = (page: Page, name: string | RegExp) =>
-  page.getByRole('button', { name });
-const region = (page: Page, name: string) =>
-  page.getByRole('region', { name, exact: true });
-const noSideScroll = (page: Page) =>
-  page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
-
-test('доска: карточка переносится мышью в нужное место', async ({
+test('board: the mouse moves a card to the right place', async ({
   page,
   isMobile,
 }) => {
-  test.skip(isMobile, 'только компьютер');
+  test.skip(isMobile, 'desktop only');
   await page.clock.setFixedTime(NOW);
   // Both cards have to be on the screen at once.
   await page.setViewportSize({ width: 1440, height: 1400 });
@@ -40,75 +30,75 @@ test('доска: карточка переносится мышью в нужн
   await page.mouse.move(to.x + 60, to.y + 8, { steps: 5 });
   await page.mouse.up();
   await expect(
-    region(page, 'В работе').getByRole('listitem').first(),
-  ).toContainText('Форма заказа столика');
+    region(page, 'In progress').getByRole('listitem').first(),
+  ).toContainText('Table booking form');
   await expect(page.getByRole('dialog')).toHaveCount(0);
 
-  await card.dragTo(region(page, 'Готово'));
+  await card.dragTo(region(page, 'Done'));
   await page.reload();
   await expect(
-    region(page, 'Готово').getByText('Форма заказа столика'),
+    region(page, 'Done').getByText('Table booking form'),
   ).toBeVisible();
 });
 
-test('доска: стрелки двигают карточку, фокус идёт за ней', async ({ page }) => {
+test('board: arrows move a card, the focus follows it', async ({ page }) => {
   await page.clock.setFixedTime(NOW);
   await page.goto('/work?project=p1');
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Сайт кофейни' }),
-  ).toBeVisible();
+  await expect(heading(page, 'Café website')).toBeVisible();
   // Two tasks and the nearest call of a weekly one
   await expect(page.locator('[data-card]')).toHaveCount(3);
 
   const card = page.locator('[data-card=k2]').getByRole('button').first();
   await card.focus();
   await page.keyboard.press('ArrowRight');
-  await expect(card).toHaveAccessibleName('Форма заказа столика, В работе');
+  await expect(card).toHaveAccessibleName('Table booking form, In progress');
   await expect(card).toBeFocused();
-  const doing = region(page, 'В работе').getByRole('listitem');
-  await expect(doing.first()).toContainText('Форма заказа');
+  const doing = region(page, 'In progress').getByRole('listitem');
+  await expect(doing.first()).toContainText('Table booking');
   await page.keyboard.press('ArrowDown');
-  await expect(doing.last()).toContainText('Форма заказа');
+  await expect(doing.last()).toContainText('Table booking');
   await expect(card).toBeFocused();
   await page.keyboard.press('ArrowRight');
-  await expect(card).toHaveAccessibleName('Форма заказа столика, Готово');
+  await expect(card).toHaveAccessibleName('Table booking form, Done');
 });
 
-test('новый проект, дело в нём и учёт времени', async ({ page }) => {
+test('a new project, a task in it and tracked time', async ({ page }) => {
   await page.clock.install({ time: NOW });
   await page.goto('/work/projects');
-  await button(page, 'Новый проект').click();
-  await page.getByLabel('Название').fill('Лендинг');
-  await page.getByLabel('Ставка в час').fill('12,50');
-  await page.getByLabel('Валюта').selectOption('EUR');
-  await button(page, 'Добавить').click();
-  const project = region(page, 'Лендинг');
-  await expect(project).toContainText(/12,50\s€ в час/);
+  await button(page, 'New project').click();
+  await page.getByLabel('Name', { exact: true }).fill('Landing page');
+  await page.getByLabel('Hourly rate').fill('12,50');
+  await page.getByLabel('Currency').selectOption('EUR');
+  await button(page, 'Add').click();
+  const project = region(page, 'Landing page');
+  await expect(project).toContainText(/€12\.50 per hour/);
   expect(await noSideScroll(page)).toBe(true);
 
-  await project.getByRole('link', { name: 'Доска' }).click();
-  await button(page, 'Добавить в «Сделать»').click();
-  await page.getByLabel('Что сделать').fill('Первый экран');
+  await project.getByRole('link', { name: 'Board' }).click();
+  await button(page, 'Add to “To do”').click();
+  await page.getByLabel('What to do').fill('First screen');
   await page.keyboard.press('Enter');
-  await button(page, 'Засечь время: Первый экран').click();
+  await button(page, 'Start the timer: First screen').click();
 
   // The timer goes on on every page and after a reload.
-  const timer = region(page, 'Идёт учёт времени');
+  const timer = region(page, 'Timer running');
   await page.clock.fastForward('30:00');
-  await page.getByRole('link', { name: 'Привычки' }).click();
-  await expect(timer).toContainText('Первый экран');
+  await page.getByRole('link', { name: 'Habits' }).click();
+  await expect(timer).toContainText('First screen');
   await page.reload();
   await page.clock.fastForward('30:00');
   await expect(timer.getByRole('timer')).toHaveText(/^1:00:0\d$/);
-  await timer.getByRole('button', { name: 'Остановить' }).click();
+  await timer.getByRole('button', { name: 'Stop' }).click();
   await expect(timer).toHaveCount(0);
 
   await page.goto('/work/time');
-  await expect(region(page, 'Записи')).toContainText('Первый экран');
-  await expect(region(page, 'По проектам')).toContainText(/12,50\s€/);
+  await expect(region(page, 'Entries')).toContainText('First screen');
+  await expect(region(page, 'By project')).toContainText(/€12\.50/);
 });
 
-test('счёт из времени: правка, печать, удаление', async ({ page }) => {
+test('an invoice from tracked time: editing, printing, removal', async ({
+  page,
+}) => {
   await page.clock.setFixedTime(NOW);
   await page.addInitScript(() => {
     window.print = () => {
@@ -117,45 +107,43 @@ test('счёт из времени: правка, печать, удаление
     };
   });
   await page.goto('/work/invoices');
-  await button(page, /Счёт по проекту «Сайт кофейни»/).click();
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Счёт 2026-002' }),
-  ).toBeVisible();
+  await button(page, /Invoice for “Café website”/).click();
+  await expect(heading(page, 'Invoice 2026-002')).toBeVisible();
   const sheet = page.getByRole('article');
-  await expect(sheet).toContainText(/Итого 11\s000\s₽/);
-  await page.getByLabel('Строка 1: количество').fill('4,5');
-  await page.getByLabel('Кому').fill('ООО «Утро»');
-  await expect(sheet).toContainText(/Итого 12\s000\s₽/);
-  await expect(sheet).toContainText('ООО «Утро»');
+  await expect(sheet).toContainText(/Total ₽11,000/);
+  await page.getByLabel('Line 1: quantity').fill('4,5');
+  await page.getByLabel(/^To/).fill('Morning Ltd');
+  await expect(sheet).toContainText(/Total ₽12,000/);
+  await expect(sheet).toContainText('Morning Ltd');
   expect(await noSideScroll(page)).toBe(true);
 
   const title = await page.title();
-  await button(page, 'Печать или PDF').click();
+  await button(page, 'Print or PDF').click();
   await expect(page.locator('html')).toHaveAttribute(
     'data-printed',
-    'Счёт 2026-002',
+    'Invoice 2026-002',
   );
   expect(await page.title()).toBe(title);
 
   // Only the sheet gets on paper.
   await page.emulateMedia({ media: 'print' });
   await expect(sheet).toBeVisible();
-  await expect(region(page, 'Данные счёта')).toBeHidden();
+  await expect(region(page, 'Invoice details')).toBeHidden();
   await expect(page.locator('.main-nav')).toBeHidden();
   await page.emulateMedia({ media: 'screen' });
 
   await page.goto('/work/invoices');
-  await expect(page.getByText(/Ждут оплаты: 12\s000\s₽/)).toBeVisible();
-  await expect(button(page, /Счёт по проекту/)).toHaveCount(0);
+  await expect(page.getByText(/Awaiting payment: ₽12,000/)).toBeVisible();
+  await expect(button(page, /Invoice for/)).toHaveCount(0);
   await page.getByRole('link', { name: /2026-002/ }).click();
-  await button(page, 'Удалить счёт').click();
-  await expect(button(page, /Счёт по проекту/)).toBeVisible();
-  await button(page, 'Вернуть').click();
+  await button(page, 'Delete the invoice').click();
+  await expect(button(page, /Invoice for/)).toBeVisible();
+  await button(page, 'Undo').click();
   await expect(page.getByRole('link', { name: /2026-002/ })).toBeVisible();
 });
 
-for (const accent of ['Терракота', 'Фиалка'])
-  test(`печать всегда светлая, даже из тёмной темы: ${accent}`, async ({
+for (const accent of ['Terracotta', 'Violet'])
+  test(`print is always light, even from the dark theme: ${accent}`, async ({
     page,
   }) => {
     await page.clock.setFixedTime(NOW);
@@ -179,7 +167,7 @@ for (const accent of ['Терракота', 'Фиалка'])
       await page.emulateMedia({ media: 'screen' });
       return colours;
     };
-    const dark = button(page, 'Тёмная тема');
+    const dark = button(page, 'Dark theme');
     await page.goto('/');
     await button(page, accent).click();
     for (const path of [
@@ -202,18 +190,18 @@ for (const accent of ['Терракота', 'Фиалка'])
     }
   });
 
-test('запись времени вручную через полночь', async ({ page }) => {
+test('a time entry by hand over midnight', async ({ page }) => {
   await page.clock.setFixedTime(NOW);
   await page.goto('/work/time');
-  await button(page, 'Вручную').click();
-  await page.getByLabel('Чем занимались').fill('Ночной выпуск');
-  await page.getByLabel('Начало').fill('23:30');
-  await page.getByLabel('Конец').fill('00:15');
-  await button(page, 'Добавить').click();
-  const list = region(page, 'Записи');
-  await expect(list).toContainText('Ночной выпуск');
-  await expect(list).toContainText('45 мин');
-  await button(page, /^Ночной выпуск/).click();
-  await button(page, 'Удалить').click();
-  await expect(list).not.toContainText('Ночной выпуск');
+  await button(page, 'Add by hand').click();
+  await page.getByLabel('What you did').fill('Night release');
+  await page.getByLabel('Start', { exact: true }).fill('23:30');
+  await page.getByLabel('End', { exact: true }).fill('00:15');
+  await button(page, 'Add').click();
+  const list = region(page, 'Entries');
+  await expect(list).toContainText('Night release');
+  await expect(list).toContainText('45 min');
+  await button(page, /^Night release/).click();
+  await button(page, 'Delete').click();
+  await expect(list).not.toContainText('Night release');
 });

@@ -132,7 +132,7 @@ export interface Project {
   rate: number | null; // per hour, in cents
   currency: Currency;
   archived: boolean;
-  columns?: BoardColumn[]; // own board columns, the «done» one is last
+  columns?: BoardColumn[]; // own board columns, the “done” one is last
 }
 
 export interface TimeEntry {
@@ -150,7 +150,7 @@ export interface InvoiceLine {
   id: string;
   title: string;
   quantity: number;
-  unit: 'ч' | 'шт';
+  unit: 'h' | 'pcs';
   price: number; // in cents
 }
 
@@ -168,7 +168,7 @@ export interface Invoice {
 }
 
 export interface Planner {
-  example: boolean; // made-up data from the prototype
+  example: boolean; // made-up data, see example.ts
   workoutGoal: number; // workouts per week
   interview: string | null;
   tasks: Task[];

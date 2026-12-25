@@ -192,7 +192,7 @@
   flex: none;
 }
 
-/* 20px circle as in the prototype, 44px tap target */
+/* 20px circle, 44px tap target */
 .accents button {
   display: grid;
   place-items: center;

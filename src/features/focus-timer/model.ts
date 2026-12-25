@@ -65,6 +65,6 @@ export function finishTimer(): void {
   const date = toDay(new Date(Math.min(now, endsAt ?? now)));
   changePlanner(
     (planner) => saveFocus(planner, { id, date, minutes }),
-    `Фокус: ${minutes} мин записано`,
+    `Focus: ${minutes} min recorded`,
   );
 }

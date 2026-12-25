@@ -26,10 +26,10 @@ export const newTask = (date: string | null, extra: Partial<TaskDraft> = {}) =>
     ...extra,
   });
 
-// «Пт, 25 декабря, 19:00–20:15»
+// “Fri, 25 December, 19:00–20:15”
 export function whenLabel(place: Place): string {
   if (!place.date)
-    return place.week ? `на неделе ${weekLabel(place.week)}` : 'без даты';
+    return place.week ? `week of ${weekLabel(place.week)}` : 'no date';
   const span = spanOf({
     ...place,
     id: '',

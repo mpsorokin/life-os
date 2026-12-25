@@ -32,7 +32,7 @@ export function Dialog({ title, onClose, children }: Props) {
           <button
             type="button"
             className="icon-button"
-            aria-label="Закрыть"
+            aria-label="Close"
             onClick={onClose}
           >
             <Icon name="x" />

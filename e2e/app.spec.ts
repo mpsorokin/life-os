@@ -1,51 +1,39 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, heading, noSideScroll, test, type Page } from './fixtures.ts';
 
-// Any error on the page fails the test.
-const errors: string[] = [];
 test.beforeEach(async ({ page }) => {
-  errors.length = 0;
-  page.on('pageerror', (error) => errors.push(error.message));
-  page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
-  });
   // Late evening in Moscow: UTC is hours behind, but the day must be the local one.
   await page.clock.setFixedTime(new Date('2026-12-31T23:30:00+03:00'));
 });
-test.afterEach(() => expect(errors).toEqual([]));
 
-const heading = (page: Page, name: string) =>
-  page.getByRole('heading', { level: 1, name });
-const nav = (page: Page) => page.getByRole('navigation', { name: 'Разделы' });
-const noSideScroll = (page: Page) =>
-  page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+const nav = (page: Page) => page.getByRole('navigation', { name: 'Sections' });
 
-test('«Сегодня» показывает местный день и листает недели через год', async ({
+test('Today shows the local day and turns weeks over the new year', async ({
   page,
 }) => {
   await page.goto('/');
-  await expect(heading(page, 'Добрый вечер')).toBeVisible();
-  await expect(page.getByText('Четверг, декабрь')).toBeVisible();
+  await expect(heading(page, 'Good evening')).toBeVisible();
+  await expect(page.getByText('Thursday, December')).toBeVisible();
   const today = page.getByRole('button', {
-    name: 'Четверг, 31 декабря, сегодня',
+    name: 'Thursday, 31 December, today',
   });
   await expect(today).toHaveAttribute('aria-current', 'date');
 
-  await page.getByRole('button', { name: 'Пятница, 1 января' }).click();
-  await expect(heading(page, 'План на день')).toBeVisible();
+  await page.getByRole('button', { name: 'Friday, 1 January' }).click();
+  await expect(heading(page, 'Plan for the day')).toBeVisible();
   await expect(page).toHaveURL(/day=2027-01-01/);
   await page.reload();
-  await expect(heading(page, 'План на день')).toBeVisible();
+  await expect(heading(page, 'Plan for the day')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Следующая неделя' }).press('Enter');
+  await page.getByRole('button', { name: 'Next week' }).press('Enter');
   await expect(page).toHaveURL(/day=2027-01-08/);
-  await nav(page).getByRole('link', { name: 'Сегодня' }).click();
-  await expect(heading(page, 'Добрый вечер')).toBeVisible();
+  await nav(page).getByRole('link', { name: 'Today' }).click();
+  await expect(heading(page, 'Good evening')).toBeVisible();
 });
 
-test('смахивание листает неделю', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'только телефон');
+test('a swipe turns the week', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone only');
   await page.goto('/');
-  const week = page.getByRole('group', { name: 'Неделя' });
+  const week = page.getByRole('group', { name: 'Week' });
   await expect(week).toBeVisible();
   const swipe = (from: number, to: number) =>
     week.evaluate(
@@ -64,21 +52,21 @@ test('смахивание листает неделю', async ({ page, isMobile
   await swipe(300, 100);
   await expect(page).toHaveURL(/day=2027-01-07/);
   await swipe(100, 300);
-  await expect(heading(page, 'Добрый вечер')).toBeVisible();
+  await expect(heading(page, 'Good evening')).toBeVisible();
   await swipe(100, 120); // accidental finger movement
-  await expect(heading(page, 'Добрый вечер')).toBeVisible();
+  await expect(heading(page, 'Good evening')).toBeVisible();
 });
 
-test('все разделы открываются и не шире экрана', async ({ page }) => {
+test('all sections open and fit the screen', async ({ page }) => {
   await page.goto('/');
   expect(await noSideScroll(page)).toBe(true);
   for (const [name, title] of [
-    ['План', '28 декабря – 3 января'],
-    ['Работа', 'Доска'],
-    ['Привычки', 'Привычки'],
-    ['Зал', 'Зал и вес'],
-    ['Дерево', 'Дерево'],
-    ['Год', '2026'],
+    ['Plan', '28 December – 3 January'],
+    ['Work', 'Board'],
+    ['Habits', 'Habits'],
+    ['Gym', 'Gym and weight'],
+    ['Tree', 'Tree'],
+    ['Year', '2026'],
   ] as const) {
     const link = nav(page).getByRole('link', { name, exact: true });
     await link.click();
@@ -87,39 +75,39 @@ test('все разделы открываются и не шире экрана
     expect(await noSideScroll(page)).toBe(true);
   }
   await page.goto('/no-such-page');
-  await expect(heading(page, 'Добрый вечер')).toBeVisible();
+  await expect(heading(page, 'Good evening')).toBeVisible();
 });
 
-test('цвет сохраняется после перезагрузки', async ({ page }) => {
+test('the colour survives a reload', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Хвоя' }).click();
+  await page.getByRole('button', { name: 'Pine' }).click();
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Хвоя' })).toHaveAttribute(
+  await expect(page.getByRole('button', { name: 'Pine' })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
-  await expect(page.locator('.hero')).toHaveCSS(
-    'background-color',
-    'rgb(47, 102, 85)',
-  );
+  const pine = 'rgb(47, 102, 85)';
+  await expect(page.locator('.hero')).toHaveCSS('background-color', pine);
+  await page.goto('/gym');
+  await expect(page.locator('.gym-goal')).toHaveCSS('background-color', pine);
 });
 
-test('фиолетовый меняет всю палитру, день и ночь', async ({ page }) => {
+test('violet changes the whole palette, day and night', async ({ page }) => {
   const pageColor = () =>
     page.evaluate(() =>
       getComputedStyle(document.documentElement).getPropertyValue('--page'),
     );
   await page.goto('/');
-  await page.getByRole('button', { name: 'Фиалка' }).click();
+  await page.getByRole('button', { name: 'Violet' }).click();
   expect(await pageColor()).toBe('#f6f2fd');
-  await page.getByRole('button', { name: 'Тёмная тема' }).click();
+  await page.getByRole('button', { name: 'Dark theme' }).click();
   expect(await pageColor()).toBe('#1c0a21');
   await page.reload();
   expect(await pageColor()).toBe('#1c0a21');
 });
 
-test('цели нажатия не меньше 44px на телефоне', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'только телефон');
+test('tap targets are at least 44px on a phone', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone only');
   for (const path of [
     '/',
     '/week',

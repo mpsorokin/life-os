@@ -39,20 +39,20 @@ export default function InvoicesView() {
     <>
       <div className="page-head">
         <div>
-          <h1>Счета</h1>
+          <h1>Invoices</h1>
           <p className="muted">
-            {waiting ? `Ждут оплаты: ${waiting}` : 'Всё оплачено.'}
+            {waiting ? `Awaiting payment: ${waiting}` : 'Everything is paid.'}
           </p>
         </div>
         <div className="head-actions">
           <WorkTabs />
           <button type="button" className="btn" onClick={() => create(null)}>
-            Пустой счёт
+            Blank invoice
           </button>
         </div>
       </div>
       {ready.length > 0 && (
-        <section className="invoice-ready" aria-label="Можно выставить">
+        <section className="invoice-ready" aria-label="Ready to bill">
           {ready.map((project) => {
             const hours = hoursOf(sumMinutes(unbilledOf(planner, project.id)));
             const amount = unbilledAmount(planner, project.id);
@@ -66,8 +66,8 @@ export default function InvoicesView() {
               >
                 <Icon name="plus" />
                 <span>
-                  <b>Счёт по проекту «{project.name}»</b>
-                  {hours.toLocaleString('ru-RU')} ч,{' '}
+                  <b>Invoice for “{project.name}”</b>
+                  {hours.toLocaleString('en')} h,{' '}
                   {money(amount, project.currency)}
                 </span>
               </button>
@@ -78,8 +78,8 @@ export default function InvoicesView() {
       {planner.invoices.length === 0 ? (
         <p className="card work-empty">
           <Icon name="file-text" />
-          Счетов пока нет. Засеките время по проекту со ставкой или создайте
-          пустой счёт.
+          No invoices yet. Track time on a project with a rate or create a blank
+          invoice.
         </p>
       ) : (
         <ul className="card invoices">
@@ -89,17 +89,17 @@ export default function InvoicesView() {
               <li key={invoice.id}>
                 <Link to={`/work/invoices/${invoice.id}`}>
                   <span>
-                    <b>{invoice.number || 'Без номера'}</b>
+                    <b>{invoice.number || 'No number'}</b>
                     {[dayAndMonth(invoice.date), invoice.to.split('\n')[0]]
                       .filter(Boolean)
                       .join(', ')}
                   </span>
                   <em data-overdue={overdue || undefined}>
                     {invoice.paid
-                      ? 'Оплачен'
+                      ? 'Paid'
                       : overdue
-                        ? 'Просрочен'
-                        : 'Ждёт оплаты'}
+                        ? 'Overdue'
+                        : 'Awaiting payment'}
                   </em>
                   <b>{money(invoiceTotal(invoice), invoice.currency)}</b>
                 </Link>

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { usePlanner } from '@/entities/planner/index.ts';
 import { newTask } from '@/features/edit-task/index.ts';
 import { fromDay, toDay, useNow } from '@/shared/lib/index.ts';
-import { color, Icon } from '@/shared/ui/index.ts';
+import { color, Icon, Segment } from '@/shared/ui/index.ts';
 import MonthCard from './MonthCard.tsx';
 import YearTabs from './YearTabs.tsx';
 
@@ -44,30 +44,24 @@ export default function YearDays() {
             className="btn soft"
             onClick={() => newTask(today)}
           >
-            Добавить дело
+            Add a task
           </button>
-          <div className="segment" role="group" aria-label="Год">
-            {years.map((y) => (
-              <button
-                type="button"
-                key={y}
-                aria-pressed={y === year}
-                onClick={() => setYear(y)}
-              >
-                {y}
-              </button>
-            ))}
-          </div>
+          <Segment
+            label="Year"
+            options={years.map((y) => [y, String(y)] as const)}
+            value={year}
+            onChange={setYear}
+          />
         </div>
       </div>
-      <div className="chips" role="group" aria-label="Что показать">
+      <div className="chips" role="group" aria-label="What to show">
         <button
           type="button"
           aria-pressed={!habit}
           onClick={() => setOnly(null)}
         >
           {!habit && <Icon name="check" />}
-          Весь день
+          Whole day
         </button>
         {planner.habits.map((h) => (
           <button
@@ -84,8 +78,8 @@ export default function YearDays() {
         ))}
       </div>
       <p className="muted year-tip">
-        Чем темнее день, тем больше сделано. Точка отмечает тренировку, нажатие
-        открывает день: там можно добавить дела и отметить привычки.
+        The darker the day, the more is done. A dot marks a workout. Tap a day
+        to open it, add tasks and mark habits.
       </p>
       <div
         ref={months}

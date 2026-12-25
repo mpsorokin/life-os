@@ -6,7 +6,9 @@ import {
   monthName,
   monthStart,
   monthWeeks,
+  shortDate,
   toDay,
+  weekLabel,
   weekOf,
   weekdayName,
   weekdayOf,
@@ -14,18 +16,18 @@ import {
 } from './dates.ts';
 
 describe('dates', () => {
-  it('берёт локальный день поздно вечером и сразу после полуночи', () => {
+  it('takes the local day late in the evening and right after midnight', () => {
     expect(toDay(new Date(2026, 11, 31, 23, 59))).toBe('2026-12-31');
     expect(toDay(new Date(2027, 0, 1, 0, 1))).toBe('2027-01-01');
   });
 
-  it('листает через год и високосный февраль', () => {
+  it('goes over the new year and a leap February', () => {
     expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
     expect(addDays('2027-01-01', -1)).toBe('2026-12-31');
     expect(addDays('2028-02-28', 1)).toBe('2028-02-29');
   });
 
-  it('листает каждый день 2027 года без пропусков и повторов', () => {
+  it('goes through every day of 2027 without gaps or repeats', () => {
     let day = '2027-01-01';
     const seen = new Set<string>();
     while (day < '2028-01-01') {
@@ -35,27 +37,30 @@ describe('dates', () => {
     expect(seen.size).toBe(365);
   });
 
-  it('начинает неделю с понедельника', () => {
+  it('starts the week on Monday', () => {
     const week = weekOf('2027-01-03'); // Sunday
     expect(week[0]).toBe('2026-12-28');
     expect(week[6]).toBe('2027-01-03');
     expect(weekdayOf('2027-01-03')).toBe(7);
   });
 
-  it('называет дни и месяцы', () => {
-    expect(weekdayShort('2026-12-24')).toBe('Чт');
-    expect(weekdayName('2026-12-24')).toBe('Четверг');
-    expect(monthName('2026-12-24')).toBe('декабрь');
-    expect(dayAndMonth('2027-05-09')).toBe('9 мая');
+  it('names days and months', () => {
+    expect(weekdayShort('2026-12-24')).toBe('Thu');
+    expect(weekdayName('2026-12-24')).toBe('Thursday');
+    expect(monthName('2026-12-24')).toBe('December');
+    expect(dayAndMonth('2027-05-09')).toBe('9 May');
+    expect(shortDate('2026-12-24')).toBe('Thu, 24 December');
+    expect(weekLabel('2026-12-24')).toBe('21–27 December');
+    expect(weekLabel('2026-12-31')).toBe('28 December – 3 January');
   });
 
-  it('отличает настоящую дату от похожей', () => {
+  it('tells a real date from a lookalike', () => {
     expect(isDay('2027-02-28')).toBe(true);
     for (const bad of [null, '', '2027-02-30', '2027-13-01', '27-1-1', 'x'])
       expect(isDay(bad)).toBe(false);
   });
 
-  it('листает месяцы через год и собирает недели месяца', () => {
+  it('goes through months over the new year and collects the weeks of a month', () => {
     expect(monthStart('2026-12-31', 1)).toBe('2027-01-01');
     expect(monthStart('2027-01-31', -1)).toBe('2026-12-01');
     const december = monthWeeks('2026-12-24');

@@ -1,4 +1,4 @@
-// Made-up data from the prototype (demo() in reference/prototype/lib.js).
+// Made-up data, shown until the first change.
 // Dates are relative to today, so the example is always fresh.
 import { addDays, mondayOf, weekdayOf } from '@/shared/lib/index.ts';
 import { EXAMPLE_TREES } from './exampleTrees.ts';
@@ -38,11 +38,11 @@ function exampleHabits(since: string): Habit[] {
     unit: string | null = null,
   ): Habit => ({ id, name, color, days, target, unit, since });
   return [
-    habit('gym', 'Зал', '#22604f', [2, 4, 6]),
-    habit('task', 'Решить задачу', '#b8432b', [1, 2, 3, 4, 5]),
-    habit('water', 'Вода', '#3f7fb5', EVERY_DAY, 8, 'стаканов'),
-    habit('read', 'Чтение 20 минут', '#a8701a'),
-    habit('sleep', 'Лечь до 23:30', '#75628f'),
+    habit('gym', 'Gym', '#22604f', [2, 4, 6]),
+    habit('task', 'Solve a problem', '#b8432b', [1, 2, 3, 4, 5]),
+    habit('water', 'Water', '#3f7fb5', EVERY_DAY, 8, 'glasses'),
+    habit('read', 'Read for 20 minutes', '#a8701a'),
+    habit('sleep', 'In bed by 23:30', '#75628f'),
   ];
 }
 
@@ -68,8 +68,8 @@ function exampleTasks(today: string): Task[] {
   });
   const done = { done: true };
   return [
-    task('a', 0, '09:00', 'Повторить замыкания и this', 'front', done),
-    task('b', 0, '12:30', 'Решить 3 задачи на префиксные суммы', 'alg', {
+    task('a', 0, '09:00', 'Review closures and this', 'front', done),
+    task('b', 0, '12:30', 'Solve 3 prefix sum problems', 'alg', {
       minutes: 90,
       ...step('arrays', 1),
       main: true,
@@ -78,48 +78,48 @@ function exampleTasks(today: string): Task[] {
       'c',
       0,
       '16:00',
-      'Написать обобщённую функцию с ограничением',
+      'Write a generic function with a constraint',
       'front',
       step('ts', 1),
     ),
-    task('d', 0, '19:00', 'Тренировка: верх тела', 'gym', {
+    task('d', 0, '19:00', 'Workout: upper body', 'gym', {
       ...step('pullups', 1),
       minutes: 75,
     }),
-    task('e', 0, null, 'Забрать посылку', 'life'),
-    task('f', 1, '11:00', 'Созвон с рекрутером', 'life', { minutes: 30 }),
+    task('e', 0, null, 'Pick up a parcel', 'life'),
+    task('f', 1, '11:00', 'Call with a recruiter', 'life', { minutes: 30 }),
     task(
       'g',
       1,
       null,
-      'Нарисовать дерево вызовов для Фибоначчи',
+      'Draw the call tree for Fibonacci',
       'alg',
       step('recursion', 0),
     ),
-    task('h', 2, '12:00', 'Тренировка', 'gym'),
+    task('h', 2, '12:00', 'Workout', 'gym'),
     task(
       'i',
       3,
       null,
-      'Пройти проект только с клавиатуры',
+      'Go through the project with the keyboard only',
       'front',
       step('a11y', 0),
     ),
-    task('j', -1, '10:00', 'Решить 5 задач на проход', 'alg', done),
-    task('k', -1, null, 'Ответить на письма', 'life', done),
-    task('l', -2, '19:00', 'Тренировка', 'gym', done),
-    task('m', -3, null, 'Составить план на неделю', 'life', done),
-    task('n', null, null, 'Обновить резюме', 'life'),
-    task('o', null, null, 'Записаться к стоматологу', 'life'),
-    task('k1', null, null, 'Сверстать страницу меню', 'front', {
+    task('j', -1, '10:00', 'Solve 5 traversal problems', 'alg', done),
+    task('k', -1, null, 'Reply to emails', 'life', done),
+    task('l', -2, '19:00', 'Workout', 'gym', done),
+    task('m', -3, null, 'Make a plan for the week', 'life', done),
+    task('n', null, null, 'Update my CV', 'life'),
+    task('o', null, null, 'Book a dentist appointment', 'life'),
+    task('k1', null, null, 'Build the menu page', 'front', {
       project: 'p1',
       doing: true,
     }),
-    task('k2', null, null, 'Форма заказа столика', 'front', {
+    task('k2', null, null, 'Table booking form', 'front', {
       project: 'p1',
       due: { date: addDays(today, 3), time: '18:00' },
     }),
-    task('k3', null, null, 'Подготовить вопросы к собеседованию', 'life', {
+    task('k3', null, null, 'Prepare interview questions', 'life', {
       week: mondayOf(today),
     }),
   ];
@@ -135,7 +135,7 @@ const exampleRepeat = (today: string): Repeat => {
     skip: [],
     weekly: false,
     task: {
-      title: 'Созвон с заказчиком',
+      title: 'Client call',
       time: '15:00',
       minutes: 30,
       dir: 'front',
@@ -147,8 +147,8 @@ const exampleRepeat = (today: string): Repeat => {
 const EXAMPLE_PROJECTS: Project[] = [
   {
     id: 'p1',
-    name: 'Сайт кофейни',
-    client: 'Кофейня «Утро»',
+    name: 'Café website',
+    client: 'Morning Café',
     color: '#a8701a',
     rate: 2_000_00,
     currency: 'RUB',
@@ -156,7 +156,7 @@ const EXAMPLE_PROJECTS: Project[] = [
   },
   {
     id: 'p2',
-    name: 'Свой планер',
+    name: 'My planner',
     client: '',
     color: '#3f7fb5',
     rate: null,
@@ -187,14 +187,16 @@ function exampleTime(today: string): TimeEntry[] {
     };
   };
   return [
-    entry('t1', 16, '10:00', '14:00', 'p1', 'Макет главной', { invoice: 'v1' }),
-    entry('t2', 15, '11:00', '14:30', 'p1', 'Вёрстка главной', {
+    entry('t1', 16, '10:00', '14:00', 'p1', 'Home page mockup', {
       invoice: 'v1',
     }),
-    entry('t3', 3, '10:00', '12:15', 'p1', 'Страница меню'),
-    entry('t4', 2, '15:00', '16:30', 'p2', 'Перетаскивание дел'),
-    entry('t5', 2, '10:30', '12:00', 'p1', 'Созвон и правки'),
-    entry('t6', 1, '11:15', '13:00', 'p1', 'Страница меню'),
+    entry('t2', 15, '11:00', '14:30', 'p1', 'Home page build', {
+      invoice: 'v1',
+    }),
+    entry('t3', 3, '10:00', '12:15', 'p1', 'Menu page'),
+    entry('t4', 2, '15:00', '16:30', 'p2', 'Dragging tasks'),
+    entry('t5', 2, '10:30', '12:00', 'p1', 'Call and fixes'),
+    entry('t6', 1, '11:15', '13:00', 'p1', 'Menu page'),
   ];
 }
 
@@ -203,26 +205,26 @@ const exampleInvoice = (today: string): Invoice => ({
   number: `${addDays(today, -14).slice(0, 4)}-001`,
   date: addDays(today, -14),
   due: today,
-  from: 'Имя Фамилия\nРеквизиты для оплаты',
-  to: 'Кофейня «Утро»',
+  from: 'First Last\nPayment details',
+  to: 'Morning Café',
   currency: 'RUB',
   lines: [
     {
       id: 'v1-0',
-      title: 'Макет главной',
+      title: 'Home page mockup',
       quantity: 4,
-      unit: 'ч',
+      unit: 'h',
       price: 2_000_00,
     },
     {
       id: 'v1-1',
-      title: 'Вёрстка главной',
+      title: 'Home page build',
       quantity: 3.5,
-      unit: 'ч',
+      unit: 'h',
       price: 2_000_00,
     },
   ],
-  note: 'Спасибо за работу!',
+  note: 'Thank you for your business!',
   paid: true,
 });
 
@@ -247,20 +249,20 @@ function exampleGoals(today: string): Goal[] {
     })),
   });
   return [
-    goal('g1', 'Работа фронтендером', 'Делать то, что нравится', '#6b45b8', [
-      ['Обновить резюме', 1, true],
-      ['Пройти пять собеседований', 3],
-      ['Получить предложение', 5],
+    goal('g1', 'A frontend job', 'Do what I enjoy', '#6b45b8', [
+      ['Update my CV', 1, true],
+      ['Go through five interviews', 3],
+      ['Get an offer', 5],
     ]),
-    goal('g2', 'Пробежать 10 км', 'Чувствовать себя сильным', '#22604f', [
-      ['Бегать три раза в неделю', 2],
-      ['Записаться на забег', 4],
-      ['Забег', 6],
+    goal('g2', 'Run 10 km', 'Feel strong', '#22604f', [
+      ['Run three times a week', 2],
+      ['Sign up for a race', 4],
+      ['The race', 6],
     ]),
-    goal('g3', 'Прочитать 24 книги', 'По две в месяц', '#a8701a', [
-      ['Составить список', 1, true],
-      ['Дочитать шестую', 3],
-      ['Дочитать двенадцатую', null],
+    goal('g3', 'Read 24 books', 'Two a month', '#a8701a', [
+      ['Make a list', 1, true],
+      ['Finish the sixth', 3],
+      ['Finish the twelfth', null],
     ]),
   ];
 }
@@ -308,12 +310,12 @@ export function examplePlanner(today: string): Planner {
       planner.workouts.push({
         id: `d${ago}`,
         date,
-        name: 'Верх тела',
+        name: 'Upper body',
         done: true,
         items: [
-          { exercise: 'Подтягивания', sets: [5 + up, 5 + up, 4 + up] },
-          { exercise: 'Брусья', sets: [8 + up, 7 + up, 6 + up] },
-          { exercise: 'Отжимания', sets: [30, 26 + up, 22 + up] },
+          { exercise: 'Pull-ups', sets: [5 + up, 5 + up, 4 + up] },
+          { exercise: 'Dips', sets: [8 + up, 7 + up, 6 + up] },
+          { exercise: 'Push-ups', sets: [30, 26 + up, 22 + up] },
         ],
       });
     }
@@ -322,7 +324,7 @@ export function examplePlanner(today: string): Planner {
 }
 
 // Example entries have short ids, the user's own entries have long ones.
-const isExampleId = (id: string) =>
+export const isExampleId = (id: string) =>
   /^([a-o]|[dfgkprtv]\d+)(@[\d-]+)?$/.test(id);
 
 const EXAMPLE_STEPS = new Set(

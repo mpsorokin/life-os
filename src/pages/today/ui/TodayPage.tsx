@@ -70,29 +70,29 @@ export default function TodayPage() {
       <div className="today-cards">
         <section className="card">
           <div className="card-top">
-            <h2>Дела</h2>
+            <h2>Tasks</h2>
             <span>
-              {tasks.filter((t) => t.done).length} из {tasks.length}
+              {tasks.filter((t) => t.done).length} of {tasks.length}
             </span>
           </div>
           {list(tasks)}
           <button type="button" className="add" onClick={() => newTask(day)}>
             <Icon name="plus" />
-            Добавить дело
+            Add a task
           </button>
           {deadlines.length > 0 && (
-            <section className="today-group" aria-label="Сроки">
+            <section className="today-group" aria-label="Deadlines">
               <h3>
                 <Icon name="flag" />
-                Сроки
+                Deadlines
               </h3>
               {list(deadlines)}
             </section>
           )}
-          <section className="today-group" aria-label="За неделю">
+          <section className="today-group" aria-label="For the week">
             <h3>
               <Icon name="calendar-days" />
-              За неделю
+              For the week
             </h3>
             {list(ofWeek)}
             <button
@@ -101,7 +101,7 @@ export default function TodayPage() {
               onClick={() => newTask(null, { week: mondayOf(day) })}
             >
               <Icon name="plus" />
-              Добавить на неделю
+              Add for the week
             </button>
           </section>
         </section>
@@ -111,7 +111,7 @@ export default function TodayPage() {
           <Unlocks
             planner={planner}
             tasks={tasks}
-            title={isToday ? 'Сегодня может открыться' : 'Может открыться'}
+            title={isToday ? 'Can unlock today' : 'Can unlock'}
           />
           <Interview
             interview={planner.interview}
@@ -121,7 +121,7 @@ export default function TodayPage() {
         </div>
       </div>
       <InstallCard />
-      <p className="today-version">Версия {appVersion}</p>
+      <p className="today-version">Version {appVersion}</p>
     </>
   );
 }
