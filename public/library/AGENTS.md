@@ -25,7 +25,16 @@ updatedAt: 2026-12-25
 ```
 
 4. Write the requested content using standard Markdown. Use H2 for sections. Include vocabulary, grammar explanations, translations and exercises when requested. Check the requested language, level, length and any source requirements. Do not embed binary data, Base64 assets, raw HTML or private information.
-5. From the repository root run `npm run library`. Resolve errors in the new document. Check the generated metadata, path, ID uniqueness and word count. Review heading order, tables, links and code fences. Inspect the document in the reader when available.
+5. After the last edit, run these commands from the repository root in order. Replace the example path with the exact path of each new or edited document, separated by spaces. Always scope formatting to your own files.
+
+   ```sh
+   npm run format -- public/library/french/newspapers/journal-003.md
+   npm run library
+   npm run format:check
+   ```
+
+   The indexer validates metadata. CI also checks formatting across the project. If a document fails, fix it and repeat all three commands. Report unrelated failures without changing other files. Check the generated metadata, path, ID uniqueness and word count. Review heading order, tables, links and code fences. Inspect the document in the reader when available.
+
 6. Review `git status --short`, the new file and the manifest diff. Stage only the exact document path and `public/library/manifest.json`. Inspect the staged diff. Preserve unrelated changes, including staged files. If the manifest includes unrelated edits, isolate them before committing or report the conflict. Do not modify application code.
 7. For an authorized content commit, use a descriptive conventional message and explicit paths. For example, `git commit --only -m "content(reading): add french story about Phuket" -- public/library/french/stories/phuket.md public/library/manifest.json`. Observe the repository version hook. Do not change the app version by hand.
 8. Push the content commit to the current authorized remote branch. Check its upstream and outgoing commits first. Never force-push, switch branches, include unrelated work or publish without authorization. If a commit or push is unavailable, preserve the files and report what remains.
