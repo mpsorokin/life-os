@@ -9,13 +9,12 @@ import {
   editSet,
   isAhead,
   isFilled,
+  parseReps,
   type WorkoutItem,
   type WorkoutSet,
 } from '@/entities/planner/index.ts';
 import { setLabel } from '@/features/pick-exercise/index.ts';
-import { CheckButton, Icon } from '@/shared/ui/index.ts';
-import { parseReps } from '../model/labels.ts';
-import SetField from './SetField.tsx';
+import { CheckButton, Icon, NumberInput } from '@/shared/ui/index.ts';
 
 interface Props {
   exercise: string;
@@ -31,8 +30,12 @@ interface Props {
 
 export default function SetRow(props: Props) {
   const { set, previous, units, onChange } = props;
+  const { target } = set;
   const name = `${props.exercise}, set ${props.number}`;
   const last = doneSets(previous)[props.number - 1];
+  // In an empty field stands what the template aims at, else what was done last time.
+  const load =
+    target?.loadKg ?? (previous?.loadUnclear ? null : (last?.loadKg ?? null));
   // Typing other reps into a done set clears the field on the way. The mark comes
   // back with the new reps, but not one that the user has taken away.
   const wasDone = useRef(false);
@@ -46,18 +49,23 @@ export default function SetRow(props: Props) {
         {props.letter}
         {props.number}
       </span>
-      {last && (
+      {(target ?? last) && (
         <span className="set-last">
-          Last time {setLabel(last, units)}
-          {previous?.loadUnclear && ', weight not clear'}
+          {target && <b>Target {setLabel(target, units)}</b>}
+          {last && (
+            <span>
+              Last time {setLabel(last, units)}
+              {previous?.loadUnclear && ', weight not clear'}
+            </span>
+          )}
         </span>
       )}
-      <SetField
+      <NumberInput
         className="set-reps"
         label={`${name}, reps`}
         inputMode="numeric"
         hint="Reps are a whole number from 1 to 999."
-        placeholder={String(last?.reps ?? '–')}
+        placeholder={String(target?.reps ?? last?.reps ?? '–')}
         value={set.reps}
         isAhead={isAhead(set, previous)}
         parse={parseReps}
@@ -70,16 +78,12 @@ export default function SetRow(props: Props) {
           onChange((now) => editSet(now, { reps, completed }));
         }}
       />
-      <SetField
+      <NumberInput
         className="set-load"
         label={`${name}, weight, ${units}`}
         inputMode="decimal"
         hint={`A weight is a number like 42.5, up to ${formatLoad(1000, units)} ${units}.`}
-        placeholder={
-          typeof last?.loadKg === 'number' && !previous?.loadUnclear
-            ? formatLoad(last.loadKg, units)
-            : '–'
-        }
+        placeholder={load === null ? '–' : formatLoad(load, units)}
         value={set.loadKg}
         parse={(text) => parseLoad(text, units)}
         format={(kg) => formatLoad(kg, units)}

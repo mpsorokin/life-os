@@ -13,7 +13,7 @@ Data is stored only on the device, in this browser. Clearing the browser data de
 - **Work**: a kanban board, projects, time tracking and invoices.
 - **Goals**: goals with their progress and next step, roadmaps (skills that open one after another), milestones and completed goals.
 - **Lifestyle** tracks habits and body weight.
-- **Gym** has two pages: Journal with the workout log, the current session and the weekly training goal, and Exercises with the catalogue.
+- **Gym** has three pages: Journal with the workout log, the current session and the weekly training goal, Exercises with the catalogue, and Templates with the programs to train by.
 - **Reading** opens the library and reader.
 
 ## Today
@@ -45,6 +45,7 @@ A task is planned for a day (with or without a time), for a whole week, or waits
 - **Top three:** up to three results for a week, picked from tasks, the inbox and the steps of goals and roadmaps. A step without a task gets one. The share done is of what was picked: one of two is 50%. If a result moves to another week, it can be pinned there or give up its place.
 - **Time:** the play button on a task starts its timer. The task dialog lists when it was worked on. The focus timer can be given a task too, or takes the one whose timer is running.
 - **Workouts** may have a name and a length in minutes, which counts in Insights. A set has reps, a weight if there is one, and a mark that it is done: only marked sets count. The weight is what you enter, in the units of the profile; the weight of the body or of a second dumbbell is not added. Finishing first asks about sets that are filled in without a mark and about empty ones. The volume is reps × weight over the sets with a weight, other reps are counted apart. An unfinished one is resumed from Gym or from its card on Today, and no second one starts beside it. The journal is searched by name, exercise and period. Correcting a finished workout changes the workout alone: the habit, the steps and the tasks it closed stay as they are.
+- **Templates of workouts** are made by hand or from a finished workout, which gives every done set as a target: 40, 45 and 50 kg stay three different numbers, and they can be cleared. A workout started from a template is a copy. Its sets are empty, the targets stand beside them as hints and count nowhere, and later changes of the template do not touch it. Repeat this workout does the same without a template and without targets. These are not the templates of days and weeks in Planner.
 - **Exercises** are picked from the catalogue: the field under a workout finds them by name, the last ones first, and creates one that is not there. Other case, spaces and known spellings (`pullups` and `Pull-ups`) are one exercise. The card of an exercise has its last sets with links to the workouts, its muscle group, equipment and other names, in any language. A new name changes the catalogue, past workouts keep the old one, and results and skill steps stay. An archived exercise is not offered any more and loses nothing. Only an exercise of your own that no workout has can be deleted.
 
 ## Events and free time

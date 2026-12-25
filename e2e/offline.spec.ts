@@ -23,6 +23,8 @@ test('works offline after the first visit', async ({
   ).toBeVisible();
   await page.goto('/gym/exercises?name=press');
   await expect(page.getByRole('link', { name: /^Bench press/ })).toBeVisible();
+  await page.goto('/gym/templates');
+  await expect(page.getByText('No templates yet')).toBeVisible();
   await page.goto('/');
   await expect(page.locator('.hero')).toBeVisible();
   const fonts = await page.evaluate(async () => {

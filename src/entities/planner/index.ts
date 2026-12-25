@@ -28,6 +28,7 @@ export * from './model/growth/progress.ts';
 export { bestSet } from './model/growth/results.ts';
 export * from './model/growth/session.ts';
 export * from './model/growth/sets.ts';
+export * from './model/growth/workoutTemplates.ts';
 export {
   doneTimes,
   isHistory,

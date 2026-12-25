@@ -261,6 +261,38 @@ it('takes a file from before the templates, but not a damaged one', () => {
   );
 });
 
+it('takes a file from before the workout templates, but not a damaged one', () => {
+  const read = (workoutTemplates: unknown, format = 4) =>
+    backup.readBackup(
+      fileOf({ format, planner: { ...plan, workoutTemplates } }),
+    ).planner;
+  expect(read(undefined).workoutTemplates).toEqual([]);
+  const set = { id: 's', reps: 8, loadKg: 42.5 };
+  const item = { id: 'i', exerciseId: 'gone', exercise: 'Row', sets: [set] };
+  const upper = {
+    id: 'own-t',
+    name: 'Upper',
+    category: 'upper',
+    items: [item],
+  };
+  const planner = read([upper]);
+  expect(planner.workoutTemplates).toEqual([upper]);
+  // An exercise that is nowhere else comes back from the template.
+  expect(planner.exercises).toMatchObject([{ id: 'gone', name: 'Row' }]);
+  expect(planner.templates).toEqual(plan.templates);
+
+  expect(() => read({})).toThrow('“workoutTemplates”');
+  expect(() => read([null])).toThrow('Workout template 1 is damaged');
+  for (const part of [{ category: 'arms' }, { items: [item, item] }])
+    expect(() => read([{ ...upper, ...part }])).toThrow(
+      'Workout template 1 (Upper) has a wrong',
+    );
+  for (const part of [{ reps: 0 }, { reps: 8.5 }, { loadKg: -1 }, { id: '' }])
+    expect(() =>
+      read([{ ...upper, items: [{ ...item, sets: [{ ...set, ...part }] }] }]),
+    ).toThrow('has a wrong “items”');
+});
+
 it('puts defaults in place of wrong settings', () => {
   const { settings } = backup.readBackup(
     fileOf({ settings: { accent: 'none', profile: { name: 'Alex' } } }),

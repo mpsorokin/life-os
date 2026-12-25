@@ -1,15 +1,21 @@
+import { Link } from 'react-router';
+import { PATHS } from '@/shared/config/index.ts';
+
 interface Props {
   onStart: () => void;
   onLog: () => void;
 }
 
-// The two ways to begin: with a clock from this moment, or by hand afterwards
+// The ways to begin: with a clock from this moment, by a template, or by hand afterwards
 export default function StartButtons({ onStart, onLog }: Props) {
   return (
     <div className="form-actions">
       <button type="button" className="btn" onClick={onStart}>
         Start now
       </button>
+      <Link className="btn soft" to={PATHS.workoutTemplates}>
+        From template
+      </Link>
       <button type="button" className="btn soft" onClick={onLog}>
         Log past workout
       </button>

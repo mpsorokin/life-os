@@ -71,6 +71,7 @@ test('seven sections fit 360px and leave the end of the page free', async ({
     '/lifestyle/weight',
     '/gym',
     '/gym/exercises',
+    '/gym/templates',
     '/reading',
   ]) {
     await page.goto(path);

@@ -9,6 +9,7 @@ import {
   itemOf,
   markFilled,
   openSets,
+  parseReps,
   totalsOf,
 } from './sets.ts';
 import { bestSet } from './results.ts';
@@ -117,4 +118,10 @@ it('travels between tabs inside its workout', () => {
   const next = applyRows(before, changes);
   expect(next.workouts).toEqual(after.workouts);
   expect(isNothing(rowsBetween(next, applyRows(next, changes)))).toBe(true);
+});
+
+it('takes whole reps only', () => {
+  expect(parseReps(' 12 ')).toBe(12);
+  for (const text of ['', '0', '8.5', '8,5', '-3', '1000', 'ten'])
+    expect(parseReps(text)).toBeNull();
 });

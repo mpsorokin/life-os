@@ -121,7 +121,14 @@ export function makeBackup(
 // What the first copies could not have yet
 const ADDED_LATER = ['countdowns', 'priorities', 'notes'];
 // Added without a new format, so any file may lack it
-const OPTIONAL = ['reviews', 'events', 'templates', 'dayStarts', 'imports'];
+const OPTIONAL = [
+  'reviews',
+  'events',
+  'templates',
+  'workoutTemplates',
+  'dayStarts',
+  'imports',
+];
 // What the format before it did not have
 const ADDED_IN_4 = ['exercises'];
 

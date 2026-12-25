@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { itemOf } from '@/entities/planner/index.ts';
-import { parseReps, totalsLabel } from './labels.ts';
+import { totalsLabel } from './labels.ts';
 
 const press = itemOf('press', 'Bench press', [8, null, 6], 42.5);
 const pullUps = itemOf('pull-ups', 'Pull-ups', [10]);
@@ -23,10 +23,4 @@ it('adds up weights and other reps apart', () => {
   expect(
     totalsLabel({ ...workout, items: [{ ...press, loadUnclear: true }] }, 'kg'),
   ).toBe('Not counted: 2 sets whose weight is not clear.');
-});
-
-it('takes whole reps only', () => {
-  expect(parseReps(' 12 ')).toBe(12);
-  for (const text of ['', '0', '8.5', '8,5', '-3', '1000', 'ten'])
-    expect(parseReps(text)).toBeNull();
 });

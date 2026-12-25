@@ -13,13 +13,14 @@ const SHOWN = 20;
 
 interface Props {
   planner: Planner;
+  label?: string; // what is picked, if it is not one more exercise
   // One that is not in the catalogue yet has a new id.
   onPick: (exercise: NamedExercise) => void;
 }
 
 // A field with the exercises of the catalogue under it. The focus stays in the field,
 // arrows choose, Enter takes, Escape closes the list and not the dialog around it.
-export function ExercisePicker({ planner, onPick }: Props) {
+export function ExercisePicker({ planner, label, onPick }: Props) {
   const listId = useId();
   const list = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
@@ -86,14 +87,14 @@ export function ExercisePicker({ planner, onPick }: Props) {
       <input
         type="text"
         role="combobox"
-        aria-label="New exercise"
+        aria-label={label ?? 'New exercise'}
         aria-expanded={isOpen && count > 0}
         aria-controls={listId}
         aria-activedescendant={activeId}
         aria-autocomplete="list"
         autoComplete="off"
         enterKeyHint="done"
-        placeholder="Add an exercise"
+        placeholder={label ?? 'Add an exercise'}
         value={query}
         onClick={() => setOpen(true)}
         onChange={(event) => {

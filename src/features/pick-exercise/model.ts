@@ -5,12 +5,12 @@ import {
   MUSCLES,
   type FoundExercise,
   type WorkoutItem,
-  type WorkoutSet,
+  type SetTarget,
 } from '@/entities/planner/index.ts';
 import { fullDate } from '@/shared/lib/index.ts';
 
 // “8 × 42.5 kg”, or “10” without a weight
-export const setLabel = ({ reps, loadKg }: WorkoutSet, units: WeightUnit) =>
+export const setLabel = ({ reps, loadKg }: SetTarget, units: WeightUnit) =>
   loadKg === null
     ? String(reps ?? '–')
     : `${reps ?? '–'} × ${loadLabel(loadKg, units)}`;

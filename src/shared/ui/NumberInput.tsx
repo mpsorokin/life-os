@@ -16,7 +16,7 @@ interface Props {
 
 // Keeps the text while it is typed, “42,” too, and then shows the stored number. A
 // text that is no number stays with a hint and is stored as nothing.
-export default function SetField(props: Props) {
+export function NumberInput(props: Props) {
   const { value, parse, onChange } = props;
   const hintId = useId();
   const [text, setText] = useState<string | null>(null); // null: nobody types
@@ -47,7 +47,7 @@ export default function SetField(props: Props) {
         }}
       />
       {isShown && (
-        <small id={hintId} className="set-hint" role="alert">
+        <small id={hintId} className="field-hint" role="alert">
           {props.hint}
         </small>
       )}

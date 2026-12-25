@@ -48,7 +48,7 @@ export interface JournalFilter {
 // The name of today. That of the workout is for one that is not in the catalogue.
 export const exerciseName = (
   planner: Planner,
-  { exerciseId, exercise }: WorkoutItem,
+  { exerciseId, exercise }: Pick<WorkoutItem, 'exerciseId' | 'exercise'>,
 ) => findExercise(planner, exerciseId)?.name ?? exercise;
 
 export interface NamedExercise {
@@ -123,18 +123,24 @@ export const saveWorkout = (planner: Planner, workout: Workout): Planner =>
 
 // One unfinished workout at a time: another one is not started beside it. With the
 // moment of the start it has a clock, without it a past one is written down.
-export const startWorkout = (
+export const beginWorkout = (
   planner: Planner,
-  id: string,
-  today: string,
+  workout: Workout,
   startedAt?: number,
 ): Planner =>
   draftsOf(planner).length > 0
     ? planner
     : saveWorkout(planner, {
-        ...newWorkout(planner, id, today),
+        ...workout,
         ...(startedAt !== undefined && { clock: clockFrom(startedAt) }),
       });
+
+export const startWorkout = (
+  planner: Planner,
+  id: string,
+  today: string,
+  startedAt?: number,
+): Planner => beginWorkout(planner, newWorkout(planner, id, today), startedAt);
 
 // Changes what is stored now, not what the page showed. A workout that has been
 // finished or deleted meanwhile stays as it is.

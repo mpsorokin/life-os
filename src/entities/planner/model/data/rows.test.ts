@@ -92,6 +92,13 @@ describe('a change put into a plan', () => {
     ['a goal of the week', { ...PLANNER, workoutGoal: 6 }],
     ['templates', { ...PLANNER, templates: PLANNER.templates.slice(1) }],
     [
+      'a template of a workout',
+      {
+        ...PLANNER,
+        workoutTemplates: [{ id: 'own-t', name: 'Upper', items: [] }],
+      },
+    ],
+    [
       'the catalogue',
       saveExercise(archiveExercise(PLANNER, 'dips', true), {
         ...{ id: 'own-x', name: 'Row', aliases: [], muscle: 'back' },

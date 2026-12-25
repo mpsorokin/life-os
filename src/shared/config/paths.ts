@@ -20,6 +20,7 @@ export const PATHS = {
   habits: '/lifestyle/habits',
   gym: '/gym',
   exercises: '/gym/exercises',
+  workoutTemplates: '/gym/templates',
   weight: '/lifestyle/weight',
   reading: '/reading',
   insights: '/insights',

@@ -18,7 +18,7 @@ import {
   type Workout,
 } from '@/entities/planner/index.ts';
 import { isDay, shortDate, useFocusNext } from '@/shared/lib/index.ts';
-import { hasWrongField } from '../model/wrongField.ts';
+import { hasWrongField } from '@/shared/ui/index.ts';
 import Exercises from './Exercises.tsx';
 import FinishSummary from './FinishSummary.tsx';
 import MinutesField from './MinutesField.tsx';
@@ -31,6 +31,8 @@ interface Props {
   today: string;
   starts: ReactNode; // nothing while another workout is unfinished
   onEdit: () => void;
+  onSaveTemplate: () => void;
+  onRepeat?: () => void; // nothing while another workout is unfinished
   onFinished: () => void;
   onDelete: () => void;
 }
@@ -168,6 +170,9 @@ export default function WorkoutCard(props: Props) {
           onChange={(length) => change((w) => ({ ...w, minutes: length }))}
         />
       )}
+      {workout.template && (
+        <p className="muted">From the template “{workout.template.name}”</p>
+      )}
       {done && workout.minutes !== undefined && (
         <p className="muted">It took {lengthLabel(workout.minutes)}</p>
       )}
@@ -191,9 +196,27 @@ export default function WorkoutCard(props: Props) {
       )}
       <div className="form-actions">
         {done ? (
-          <button type="button" className="btn soft" onClick={props.onEdit}>
-            Edit
-          </button>
+          <>
+            {props.onRepeat && (
+              <button
+                type="button"
+                className="btn soft"
+                onClick={props.onRepeat}
+              >
+                Repeat this workout
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn soft"
+              onClick={props.onSaveTemplate}
+            >
+              Save as template
+            </button>
+            <button type="button" className="btn soft" onClick={props.onEdit}>
+              Edit
+            </button>
+          </>
         ) : (
           !asks && (
             <button

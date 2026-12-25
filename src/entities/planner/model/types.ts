@@ -143,6 +143,12 @@ export interface Habit {
   remind?: string; // HH:MM on its days, while it is not done
 }
 
+// What a template aims at with a set, null: nothing is said
+export interface SetTarget {
+  reps: number | null;
+  loadKg: number | null;
+}
+
 export interface WorkoutSet {
   id: string;
   reps: number | null; // null: not filled in yet
@@ -150,6 +156,7 @@ export interface WorkoutSet {
   // not added. null: not written down, while 0 is an answer.
   loadKg: number | null;
   completed: boolean; // needs reps
+  target?: SetTarget; // only a hint, it counts nowhere
 }
 
 export type Muscle =
@@ -195,6 +202,35 @@ export interface Workout {
   clock?: WorkoutClock;
   rest?: WorkoutRest;
   source?: WorkoutSource;
+  // The template it was started from, under the name of that moment. The template may
+  // be changed or deleted later.
+  template?: { id: string; name: string };
+}
+
+/* Templates of workouts. Those of days and weeks are above. */
+
+export type WorkoutCategory =
+  | 'push'
+  | 'pull'
+  | 'legs'
+  | 'upper'
+  | 'lower'
+  | 'full';
+
+export interface WorkoutTemplateItem {
+  id: string;
+  exerciseId: string;
+  exercise: string; // the name it had when it was added
+  sets: (SetTarget & { id: string })[];
+  groupId?: string; // a superset, as in a workout
+}
+
+export interface WorkoutTemplate {
+  id: string;
+  name: string;
+  category?: WorkoutCategory;
+  items: WorkoutTemplateItem[];
+  archived?: boolean;
 }
 
 // Milliseconds, the moments since the epoch. See growth/session.ts
@@ -504,7 +540,8 @@ export interface Planner {
   time: TimeEntry[];
   invoices: Invoice[];
   reviews: Review[];
-  templates: Template[];
+  templates: Template[]; // of days and weeks
+  workoutTemplates: WorkoutTemplate[];
   dayStarts: Record<string, DayStart>;
   imports: GymImport[];
 }

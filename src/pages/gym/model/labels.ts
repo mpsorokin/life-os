@@ -24,9 +24,3 @@ export function stopwatchLabel(ms: number): string {
   const minutes = Math.floor(seconds / 60) % 60;
   return `${hours > 0 ? `${hours}:${pad2(minutes)}` : minutes}:${pad2(seconds % 60)}`;
 }
-
-// Reps are whole numbers from 1 to 999, null is anything else.
-export function parseReps(text: string): number | null {
-  const clean = text.trim();
-  return /^\d{1,3}$/.test(clean) ? Number(clean) || null : null;
-}

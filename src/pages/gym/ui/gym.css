@@ -413,7 +413,18 @@
   grid-column: 2 / -1;
 }
 
-.set > .set-hint {
+/* What to aim at stands before last time and is the darker of the two. */
+.set-last b {
+  display: inline;
+  margin-right: 10px;
+  color: var(--ink);
+}
+
+.set-last > * {
+  display: inline-block;
+}
+
+.set > .field-hint {
   grid-row: auto;
   grid-column: 2 / -1;
   color: var(--accent-ink, var(--accent));

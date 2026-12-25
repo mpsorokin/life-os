@@ -62,6 +62,7 @@ const LATER_LISTS = [
   'invoices',
   'reviews',
   'templates',
+  'workoutTemplates',
   'exercises',
   'imports',
 ] as const;
@@ -107,7 +108,8 @@ export function damagedPart(raw: unknown, optional?: string[]): string | null {
 // projects, tracked time and invoices (added in 0.5), repeats (added in 0.6),
 // countdowns, priorities and notes (added in 0.13), reviews (added in 0.16),
 // events (added in 0.18), templates and starts of days (added in 0.19), the
-// catalogue of exercises (added in 0.26), imports (added in 0.27).
+// catalogue of exercises (added in 0.26), imports (added in 0.27), templates of
+// workouts (added in 1.1).
 const withNewParts = ({
   interview,
   ...planner
@@ -125,6 +127,7 @@ const withNewParts = ({
   invoices: planner.invoices ?? [],
   reviews: planner.reviews ?? [],
   templates: planner.templates ?? STARTER_TEMPLATES,
+  workoutTemplates: planner.workoutTemplates ?? [],
   dayStarts: planner.dayStarts ?? {},
   exercises: planner.exercises ?? [],
   imports: planner.imports ?? [],

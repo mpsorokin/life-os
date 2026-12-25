@@ -1,0 +1,146 @@
+dialog:has(.program-form) {
+  width: min(640px, calc(100vw - 24px));
+}
+
+.dialog-body .program-form > .muted {
+  margin: 0;
+}
+
+.program-form .form-pair {
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, calc(140px * var(--text))), 1fr)
+  );
+}
+
+.program-items > li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.program-items > li:first-child {
+  padding-top: 0;
+}
+
+/* A superset: one line along its exercises, as in a workout */
+.program-items > li[data-group] {
+  padding-left: 12px;
+  border-left: 3px solid var(--note-hand);
+}
+
+.program-top,
+.program-actions {
+  display: flex;
+  align-items: center;
+}
+
+.program-top > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.program-top b {
+  display: block;
+  overflow-wrap: anywhere;
+  font-weight: 560;
+}
+
+.program-top span,
+.program-set > span {
+  color: var(--soft);
+  font-size: calc(14.5px * var(--text));
+}
+
+.program-items ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.program-set {
+  display: grid;
+  grid-template-columns: 20px repeat(2, minmax(0, 1fr)) 44px;
+  align-items: center;
+  gap: 2px 8px;
+  padding: 4px 0;
+}
+
+.program-head {
+  padding: 0;
+  text-align: center;
+}
+
+.program-reps {
+  grid-column: 2;
+}
+
+.program-load {
+  grid-column: 3;
+}
+
+.program-set > :not(.field-hint) {
+  grid-row: 1;
+}
+
+.dialog-body .program-set input {
+  padding: 0;
+  font-size: calc(19px * var(--text));
+  font-weight: 560;
+  text-align: center;
+}
+
+.program-set input::placeholder {
+  color: var(--soft);
+  font-weight: 400;
+}
+
+.dialog-body .program-set input[aria-invalid='true'] {
+  border-color: var(--accent);
+}
+
+.program-set > .field-hint {
+  grid-column: 2 / -1;
+  color: var(--accent-ink, var(--accent));
+  font-size: calc(14.5px * var(--text));
+}
+
+.program-items .icon-button:disabled {
+  opacity: 0.3;
+}
+
+.program-actions {
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+
+.program-copy {
+  margin-left: auto;
+}
+
+.program-copy + .icon-button {
+  margin-left: -18px;
+}
+
+.program-items .chips {
+  margin: 4px 0 8px;
+}
+
+.program-items .chips button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.program-add .exercise-picker {
+  margin: 0;
+}
+
+/* For a screen reader only: the eyes see where the exercise went */
+.program-said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

@@ -21,6 +21,7 @@ const LISTS = [
   'countdowns',
   'reviews',
   'templates',
+  'workoutTemplates',
   'imports',
 ] as const;
 // One value for a day or, for the top three, for a week

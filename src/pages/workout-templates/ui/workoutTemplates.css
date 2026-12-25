@@ -1,0 +1,85 @@
+.programs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: calc(16px * var(--space));
+}
+
+.programs-head {
+  margin: calc(18px * var(--space)) 4px 10px;
+}
+
+.program {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.program h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: calc(18px * var(--text));
+  font-weight: 620;
+  letter-spacing: -0.01em;
+}
+
+.program > ul {
+  display: grid;
+  gap: 7px;
+}
+
+.program > ul li {
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+
+.program > ul .muted {
+  margin: 0;
+}
+
+.program small {
+  display: block;
+  color: var(--soft);
+  font-size: calc(14px * var(--text));
+}
+
+.program .form-actions {
+  align-items: center;
+  margin-top: auto;
+}
+
+.program-draft {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: calc(16px * var(--space));
+}
+
+.program-draft p {
+  flex: 1 1 240px;
+  overflow-wrap: anywhere;
+}
+
+.program-draft .btn {
+  display: inline-grid;
+  place-items: center;
+  text-decoration: none;
+}
+
+.program-none .form-actions {
+  margin-top: 16px;
+}
+
+.programs-archive {
+  margin-top: calc(20px * var(--space));
+}
+
+.programs-archive summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-left: 4px;
+  color: var(--soft);
+  cursor: pointer;
+}

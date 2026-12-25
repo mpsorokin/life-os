@@ -12,6 +12,7 @@ import {
 import { lostSources } from '../growth/goalParts.ts';
 import { MUSCLE_IDS } from '../growth/catalogue.ts';
 import { isFilled } from '../growth/sets.ts';
+import { WORKOUT_CATEGORY_IDS } from '../growth/workoutTemplates.ts';
 import { DIRECTION_IDS } from '../planner.ts';
 import { MAX_PRIORITIES } from '../tasks/priorities.ts';
 import { CURRENCY_IDS } from '../work/projects.ts';
@@ -43,6 +44,7 @@ import type {
   ReviewOutcome,
   ReviewPlan,
   ReviewTask,
+  SetTarget,
   Skill,
   Step,
   Task,
@@ -58,6 +60,8 @@ import type {
   WorkoutRest,
   WorkoutSet,
   WorkoutSource,
+  WorkoutTemplate,
+  WorkoutTemplateItem,
 } from '../types.ts';
 
 type Check = (value: unknown) => boolean;
@@ -181,11 +185,16 @@ const SKILL: Fields<Skill> = {
   requires: listOf(id),
   steps: entries(STEP),
 };
+const TARGET: Fields<SetTarget> = {
+  reps: orNull(from1to(999)),
+  loadKg: orNull(amount),
+};
 const SET: Fields<WorkoutSet> = {
   id,
   reps: orNull(count),
   loadKg: orNull(amount),
   completed: isBoolean,
+  target: maybe(shape(TARGET)),
 };
 const WORKOUT_ITEM: Fields<WorkoutItem> = {
   id,
@@ -345,6 +354,20 @@ const WORKOUT: Fields<Workout> = {
   ),
   rest: maybe(shape<WorkoutRest>({ set: id, endsAt: number })),
   source: maybe(shape<WorkoutSource>({ key: id, batch: id })),
+  template: maybe(shape<Workout['template'] & {}>({ id, name: isText })),
+};
+const WORKOUT_TEMPLATE: Fields<WorkoutTemplate> = {
+  id,
+  name: isText,
+  category: maybe(oneOf(...WORKOUT_CATEGORY_IDS)),
+  items: entries<WorkoutTemplateItem>({
+    id,
+    exerciseId: id,
+    exercise: isText,
+    sets: entries<WorkoutTemplateItem['sets'][number]>({ id, ...TARGET }),
+    groupId: maybe(id),
+  }),
+  archived: maybe(isBoolean),
 };
 const IMPORT: Fields<GymImport> = {
   id,
@@ -538,6 +561,7 @@ const LISTS = {
   countdowns: ['Countdown', COUNTDOWN],
   reviews: ['Weekly review', REVIEW],
   templates: ['Template', DAY_TEMPLATE],
+  workoutTemplates: ['Workout template', WORKOUT_TEMPLATE],
   imports: ['Gym import', IMPORT],
 } satisfies Partial<Record<keyof Planner, [string, Record<string, Check>]>>;
 

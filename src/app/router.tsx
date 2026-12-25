@@ -80,6 +80,10 @@ export const router = createBrowserRouter(
               path: 'exercises',
               lazy: page(() => import('@/pages/exercises/index.ts')),
             },
+            {
+              path: 'templates',
+              lazy: page(() => import('@/pages/workout-templates/index.ts')),
+            },
             { path: '*', element: <Navigate to="/gym" replace /> },
           ],
         },

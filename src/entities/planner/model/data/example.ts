@@ -378,6 +378,7 @@ export function examplePlanner(today: string): Planner {
     invoices: [exampleInvoice(today)],
     reviews: [],
     templates: STARTER_TEMPLATES,
+    workoutTemplates: [],
     dayStarts: {},
     imports: [],
   };
@@ -506,6 +507,7 @@ export const cleanStart = (planner: Planner, today: string): Planner => ({
             ),
         },
   ),
+  workoutTemplates: planner.workoutTemplates,
   dayStarts: planner.dayStarts,
   imports: planner.imports,
   trees: planner.trees.map((tree) => ({

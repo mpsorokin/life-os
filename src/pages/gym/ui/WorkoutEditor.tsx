@@ -10,9 +10,8 @@ import {
   type Workout,
 } from '@/entities/planner/index.ts';
 import { isSame, shortDate, useFocusNext } from '@/shared/lib/index.ts';
-import { Dialog } from '@/shared/ui/index.ts';
+import { Dialog, hasWrongField } from '@/shared/ui/index.ts';
 import { sizeLabel } from '../model/journal.ts';
-import { hasWrongField } from '../model/wrongField.ts';
 import Exercises from './Exercises.tsx';
 import MinutesField from './MinutesField.tsx';
 import OpenSets from './OpenSets.tsx';

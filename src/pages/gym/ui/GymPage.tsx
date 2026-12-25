@@ -13,8 +13,11 @@ import {
   currentWorkout,
   draftsOf,
   removeWorkout,
+  repeatWorkout,
   startWorkout,
+  templateOfWorkout,
   usePlanner,
+  type Planner,
   type Workout,
 } from '@/entities/planner/index.ts';
 import { PATHS, pathTo } from '@/shared/config/index.ts';
@@ -26,8 +29,9 @@ import {
   useReveal,
   useToday,
 } from '@/shared/lib/index.ts';
-import { Icon, PageHead } from '@/shared/ui/index.ts';
+import { Icon, PageHead, showToast } from '@/shared/ui/index.ts';
 import { GymTabs } from '@/widgets/section-tabs/index.ts';
+import { WorkoutTemplateEditor } from '@/widgets/workout-template-editor/index.ts';
 import Drafts from './Drafts.tsx';
 import Journal, { JOURNAL } from './Journal.tsx';
 import StartButtons from './StartButtons.tsx';
@@ -51,6 +55,7 @@ export default function GymPage() {
   const root = useRef<HTMLDivElement>(null);
   const focusNext = useFocusNext(root);
   const [editing, setEditing] = useState<Workout | null>(null);
+  const [saving, setSaving] = useState<Workout | null>(null); // as a template
 
   const asked = params.get('workout');
   const current = currentWorkout(planner, today);
@@ -83,15 +88,20 @@ export default function GymPage() {
     });
   };
 
-  const begin = (now?: number) => {
-    const day = now === undefined ? today : planDay(now);
-    changePlanner((p) => startWorkout(p, uid(), day, now));
+  const begin = (start: (planner: Planner) => Planner) => {
+    changePlanner(start);
     const [draft] = draftsOf(currentPlanner());
     if (draft) void navigate(linkTo(draft.id));
   };
 
   const starts = (
-    <StartButtons onStart={() => begin(Date.now())} onLog={() => begin()} />
+    <StartButtons
+      onStart={() => {
+        const now = Date.now();
+        begin((p) => startWorkout(p, uid(), planDay(now), now));
+      }}
+      onLog={() => begin((p) => startWorkout(p, uid(), today))}
+    />
   );
 
   const remove = async (workout: Workout) => {
@@ -137,6 +147,24 @@ export default function GymPage() {
               today={today}
               starts={drafts.length === 0 && starts}
               onEdit={() => setEditing(open)}
+              onSaveTemplate={() => setSaving(open)}
+              onRepeat={
+                drafts.length > 0
+                  ? undefined
+                  : () => {
+                      const now = Date.now();
+                      begin((p) =>
+                        repeatWorkout(
+                          p,
+                          open.id,
+                          uid(),
+                          planDay(now),
+                          now,
+                          uid,
+                        ),
+                      );
+                    }
+              }
               onFinished={() =>
                 void navigate(linkTo(open.id), { replace: true })
               }
@@ -187,6 +215,14 @@ export default function GymPage() {
           planner={planner}
           workout={editing}
           onClose={() => setEditing(null)}
+        />
+      )}
+      {saving && (
+        <WorkoutTemplateEditor
+          planner={planner}
+          template={() => templateOfWorkout(saving, uid)}
+          onSaved={(name) => showToast(`Template “${name}” saved`)}
+          onClose={() => setSaving(null)}
         />
       )}
     </>

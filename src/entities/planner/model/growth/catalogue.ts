@@ -7,6 +7,7 @@ import type {
   Muscle,
   Planner,
   WorkoutItem,
+  WorkoutTemplateItem,
 } from '../types.ts';
 
 export const MUSCLES: Record<Muscle, string> = {
@@ -119,7 +120,8 @@ function idOfName({ byName }: Catalogue, name: string): string {
 const NONE: ExerciseDefinition[] = [];
 export const builtInId = (name: string) => idOfName(catalogueOf(NONE), name);
 
-// Every exercise of a workout is in the catalogue after this. It gives ids to the
+// Every exercise of a workout or of a template is in the catalogue after this. It gives
+// ids to the
 // items stored before 0.26, and takes the name out of a workout when an exercise is
 // new or has left the app. The plan may be from a file that is not checked yet, so
 // what is damaged stays as it is.
@@ -148,6 +150,21 @@ export function withExercises(planner: Planner): Planner {
       ? workout
       : { ...workout, items };
   });
+
+  // Templates came after the ids, so only the definition may be missing.
+  const known = ({
+    exerciseId: id,
+    exercise,
+  }: Partial<WorkoutTemplateItem>) => {
+    if (typeof id !== 'string' || typeof exercise !== 'string') return;
+    if (id && !catalogue.byId.has(id) && !added.has(id))
+      added.set(id, ownDefinition(id, tidyName(exercise)));
+  };
+  for (const template of planner.workoutTemplates) {
+    const raw: unknown = template;
+    if (isRecord(raw) && Array.isArray(raw.items))
+      raw.items.filter(isRecord).forEach(known);
+  }
 
   if (!hasNewIds && added.size === 0) return planner;
   return {
@@ -215,10 +232,11 @@ export function archiveExercise(
     : planner;
 }
 
-// Only the user's own one that no workout has: a mistake in typing, for example
+// Only the user's own one that no workout and no template has: a mistake in typing, for
+// example
 export const canRemove = (planner: Planner, id: string) =>
   !isBuiltIn(id) &&
-  !planner.workouts.some(({ items }) =>
+  ![...planner.workouts, ...planner.workoutTemplates].some(({ items }) =>
     items.some(({ exerciseId }) => exerciseId === id),
   );
 

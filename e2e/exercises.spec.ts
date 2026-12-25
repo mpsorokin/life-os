@@ -154,7 +154,11 @@ test('the catalogue shows the last results and keeps its place', async ({
     '/gym',
   );
   const tabs = page.getByRole('navigation', { name: 'Gym view' });
-  await expect(tabs.getByRole('link')).toHaveText(['Journal', 'Exercises']);
+  await expect(tabs.getByRole('link')).toHaveText([
+    'Journal',
+    'Exercises',
+    'Templates',
+  ]);
   await tabs.getByRole('link', { name: 'Exercises' }).click();
   await expect(heading(page, 'Exercises')).toBeVisible();
   await expect(tabs.locator('[aria-current]')).toHaveText('Exercises');

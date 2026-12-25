@@ -38,6 +38,7 @@ The main difference from the planners it was modelled on: the parts are connecte
 | Habits by week and over 5 weeks | A miss does not reset progress, days are counted |
 | Gym: goal of the week, sets, last time | A base for the future full tracker |
 | A clock for the workout, rest and supersets | The phone can be locked between the sets, and the length is right in the end |
+| Templates of workouts with a target for each set | A program is started again in one tap, and what was planned is not taken for what was done |
 | Weight: 7-day average | Daily jumps do not mislead |
 | Year: colour of the day, filter by habit | The whole year at a glance |
 

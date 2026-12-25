@@ -1,0 +1,18 @@
+/* Three names on a narrow phone: with large text they scroll. */
+@media (max-width: 400px) {
+  .head-actions:has(.gym-tabs) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .gym-tabs {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .gym-tabs.segment a {
+    flex: none;
+    padding: 0 9px;
+  }
+}

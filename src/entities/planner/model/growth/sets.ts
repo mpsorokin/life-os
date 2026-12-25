@@ -18,6 +18,12 @@ export const isFilled = ({ reps }: WorkoutSet) =>
 export const isItemDone = ({ sets }: WorkoutItem) =>
   sets.length > 0 && sets.every(({ completed }) => completed);
 
+// Reps are whole numbers from 1 to 999, null is anything else.
+export function parseReps(text: string): number | null {
+  const clean = text.trim();
+  return /^\d{1,3}$/.test(clean) ? Number(clean) || null : null;
+}
+
 export const emptySet = (id: string): WorkoutSet => ({
   id,
   reps: null,

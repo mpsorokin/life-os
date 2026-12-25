@@ -101,21 +101,26 @@ export function withoutRest(workout: Workout): Workout {
   return kept;
 }
 
-/* Supersets */
+/* Supersets, in a workout or in a template of one */
+
+interface Grouped {
+  id: string;
+  groupId?: string;
+}
 
 // The exercises done in turn with this one, itself too
-export const groupOf = (items: WorkoutItem[], item: WorkoutItem) =>
+export const groupOf = <T extends Grouped>(items: T[], item: T) =>
   item.groupId === undefined
     ? [item]
     : items.filter(({ groupId }) => groupId === item.groupId);
 
 // The second one moves next to the first. The sets stay as they are.
-export function linkItems(
-  items: WorkoutItem[],
+export function linkItems<T extends Grouped>(
+  items: T[],
   first: string,
   second: string,
   groupId: string,
-): WorkoutItem[] {
+): T[] {
   const other = items.find(({ id }) => id === second);
   const isFree = (id: string) =>
     items.some((item) => item.id === id && item.groupId === undefined);
@@ -132,17 +137,17 @@ export function linkItems(
   });
 }
 
-const withoutGroup = (item: WorkoutItem): WorkoutItem => {
+const withoutGroup = <T extends Grouped>(item: T): T => {
   const kept = { ...item };
   delete kept.groupId;
   return kept;
 };
 
-export const unlinkItems = (items: WorkoutItem[], groupId: string) =>
+export const unlinkItems = <T extends Grouped>(items: T[], groupId: string) =>
   items.map((item) => (item.groupId === groupId ? withoutGroup(item) : item));
 
 // One exercise alone is no superset.
-export const tidyGroups = (items: WorkoutItem[]): WorkoutItem[] =>
+export const tidyGroups = <T extends Grouped>(items: T[]): T[] =>
   items.map((item) =>
     item.groupId !== undefined && groupOf(items, item).length < 2
       ? withoutGroup(item)
