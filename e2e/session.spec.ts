@@ -71,6 +71,7 @@ test('a session with a pause takes 55 minutes and is recorded once', async ({
   await page.clock.setFixedTime(at('18:00'));
   await page.goto('/gym');
   await button(page, 'Start now').click();
+  await expect(region(page, 'New workout')).toBeFocused();
   await expect(clock(page)).toContainText('From 18:00');
   await page.getByLabel('Pull-ups, set 1, reps').fill('5');
   await done(page, 'Pull-ups, set 1').click();
@@ -242,6 +243,7 @@ test('a past workout and an older draft have no clock', async ({ page }) => {
   await expect(region(page, 'Workout')).not.toContainText('It took');
 
   await button(page, 'Log past workout').click();
+  await expect(region(page, 'New workout')).toBeFocused();
   await expect(clock(page)).toHaveCount(0);
   await page.getByLabel('Day of the workout').fill('2026-12-20');
   await page.getByLabel('Dips, set 1, reps').fill('7');

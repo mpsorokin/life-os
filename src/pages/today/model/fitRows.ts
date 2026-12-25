@@ -11,7 +11,16 @@ export function fitRows(cell: HTMLElement | null) {
     cell.style.setProperty('--rows', String(rows));
   };
   fit();
-  const observer = new ResizeObserver(fit);
+  // Measured in the next frame: when a row of a card is replaced, WebKit first tells of a
+  // height without it, and measuring at once makes it report an error of the page.
+  let frame = 0;
+  const observer = new ResizeObserver(() => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(fit);
+  });
   observer.observe(cell);
-  return () => observer.disconnect();
+  return () => {
+    observer.disconnect();
+    cancelAnimationFrame(frame);
+  };
 }

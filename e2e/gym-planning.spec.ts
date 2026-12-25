@@ -134,6 +134,8 @@ test('planned on Sunday, moved on Tuesday, done on Wednesday', async ({
   await expect(button(page, 'Start planned workout')).toHaveCount(0);
   await card(page).getByRole('link', { name: 'Continue the workout' }).click();
   await expect(page).toHaveURL(address);
+  // The page moves the focus to the workout, and what is typed before that is lost.
+  await expect(region(page, 'New workout')).toBeFocused();
 
   await doOneSet(page);
   await expect(page.getByLabel('Task to close')).toHaveValue(/.+/);

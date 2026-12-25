@@ -172,6 +172,7 @@ test('last time is copied into a draft and can be taken back', async ({
 }) => {
   await seed(page, HISTORY.slice(0, 3), '/gym');
   await button(page, 'Start now').click();
+  await expect(region(page, 'New workout')).toBeFocused();
   const reps = (n: number) => page.getByLabel(`Bench press, set ${n}, reps`);
   await reps(1).fill('9');
   await button(page, 'Bench press: copy last time').click();

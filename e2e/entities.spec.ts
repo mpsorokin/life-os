@@ -82,6 +82,7 @@ test('a new habit', async ({ page }) => {
 test('a workout and the weight', async ({ page }) => {
   await page.goto('/gym');
   await button(page, 'Start now').click();
+  await expect(region(page, 'New workout')).toBeFocused();
   await page.getByLabel('Pull-ups, set 1, reps').fill('10');
   await page.getByLabel('New exercise').fill('Plank');
   await page.keyboard.press('Enter');
