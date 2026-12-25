@@ -93,6 +93,26 @@
     "minutes": 3
   },
   {
+    "id": "shanghai-tradition-et-modernite",
+    "title": "Shanghai, entre tradition et modernité",
+    "description": "Le Petit Journal, edition 001: a fictional educational feature about Shanghai, travel, technology and everyday life, with French–English vocabulary and grammar.",
+    "language": "fr",
+    "category": "newspapers",
+    "level": "B1–B2",
+    "tags": [
+      "shanghai",
+      "china",
+      "travel",
+      "technology",
+      "culture"
+    ],
+    "createdAt": "2026-12-25",
+    "updatedAt": "2026-12-25",
+    "path": "french/newspapers/shanghai-tradition-et-modernite.md",
+    "words": 1214,
+    "minutes": 7
+  },
+  {
     "id": "phuket",
     "title": "Deux semaines à Phuket",
     "description": "A traveler follows a handwritten invitation across the island.",
