@@ -70,6 +70,8 @@ The open workout is on the left, the goal of the week and the journal on the rig
 
 A set is one row: its number, last time in grey, reps, weight, a round mark and a cross. On a phone and in the dialog last time goes under the fields. Last time is also the pale hint in an empty field, never a value. A done set has a green outline, and reps are filled with green when last time had no set with as much weight and as many reps. What is wrong is said under the row in words. Before finishing, sets without a mark are listed in an outlined box in place of the button.
 
+Journal and Exercises are a switch next to the title. The catalogue has the list on the left and the chosen exercise on the right, on a phone one of them at a time with a link back. In a workout the exercises found lie over what is below the field, so nothing moves. The chosen one has a tint and an outline, and Create comes last, after everything that was found.
+
 ## Goals
 
 A goal takes its own colour for the heading, the bar and the checkboxes. Its page has the numbers and the buttons in one card across the top, then two columns, one from 1000px down: steps and skills first, then what is next. A section with nothing in it is not shown. The percentage is small, next to the bar. A milestone in the calendar has an outline and no fill, so that it is not taken for a task.

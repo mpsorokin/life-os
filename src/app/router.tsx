@@ -74,7 +74,14 @@ export const router = createBrowserRouter(
         {
           path: 'gym',
           ...inSection('gym'),
-          lazy: page(() => import('@/pages/gym/index.ts')),
+          children: [
+            { index: true, lazy: page(() => import('@/pages/gym/index.ts')) },
+            {
+              path: 'exercises',
+              lazy: page(() => import('@/pages/exercises/index.ts')),
+            },
+            { path: '*', element: <Navigate to="/gym" replace /> },
+          ],
         },
         {
           path: 'reading/:id?',

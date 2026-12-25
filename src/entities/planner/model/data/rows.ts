@@ -11,6 +11,7 @@ const LISTS = [
   'repeats',
   'habits',
   'workouts',
+  'exercises',
   'trees',
   'goals',
   'focus',

@@ -12,8 +12,9 @@ import {
   type WorkoutItem,
   type WorkoutSet,
 } from '@/entities/planner/index.ts';
+import { setLabel } from '@/features/pick-exercise/index.ts';
 import { CheckButton, Icon } from '@/shared/ui/index.ts';
-import { parseReps, setLabel } from '../model/labels.ts';
+import { parseReps } from '../model/labels.ts';
 import SetField from './SetField.tsx';
 
 interface Props {

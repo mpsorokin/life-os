@@ -13,7 +13,7 @@ Data is stored only on the device, in this browser. Clearing the browser data de
 - **Work**: a kanban board, projects, time tracking and invoices.
 - **Goals**: goals with their progress and next step, roadmaps (skills that open one after another), milestones and completed goals.
 - **Lifestyle** tracks habits and body weight.
-- **Gym** opens the workout log, the current session and the weekly training goal.
+- **Gym** has two pages: Journal with the workout log, the current session and the weekly training goal, and Exercises with the catalogue.
 - **Reading** opens the library and reader.
 
 ## Today
@@ -33,7 +33,7 @@ The date and the day summary are always on top. The ring shows how much of the d
 
 ## Search
 
-The magnifier or Ctrl+Shift+F opens Insights by its name and looks through the titles of tasks, projects, goals, milestones, skills and steps, the names of exercises and the text of notes. Arrows choose a result, Enter opens it on its page, a task on its day. Completed ones are folded away. Of a repeating task only the nearest occurrence is listed, of an exercise the last workout with it. A note opens on its day even if its card is hidden.
+The magnifier or Ctrl+Shift+F opens Insights by its name and looks through the titles of tasks, projects, goals, milestones, skills and steps, the names of exercises and the text of notes. Arrows choose a result, Enter opens it on its page, a task on its day. Completed ones are folded away. Of a repeating task only the nearest occurrence is listed, of an exercise the last workout with it, or its card in the catalogue if it was never done. An exercise is found by its other names too. A note opens on its day even if its card is hidden.
 
 ## Tasks
 
@@ -45,6 +45,7 @@ A task is planned for a day (with or without a time), for a whole week, or waits
 - **Top three:** up to three results for a week, picked from tasks, the inbox and the steps of goals and roadmaps. A step without a task gets one. The share done is of what was picked: one of two is 50%. If a result moves to another week, it can be pinned there or give up its place.
 - **Time:** the play button on a task starts its timer. The task dialog lists when it was worked on. The focus timer can be given a task too, or takes the one whose timer is running.
 - **Workouts** may have a name and a length in minutes, which counts in Insights. A set has reps, a weight if there is one, and a mark that it is done: only marked sets count. The weight is what you enter, in the units of the profile; the weight of the body or of a second dumbbell is not added. Finishing first asks about sets that are filled in without a mark and about empty ones. The volume is reps × weight over the sets with a weight, other reps are counted apart. An unfinished one is resumed from Gym or from its card on Today, and no second one starts beside it. The journal is searched by name, exercise and period. Correcting a finished workout changes the workout alone: the habit, the steps and the tasks it closed stay as they are.
+- **Exercises** are picked from the catalogue: the field under a workout finds them by name, the last ones first, and creates one that is not there. Other case, spaces and known spellings (`pullups` and `Pull-ups`) are one exercise. The card of an exercise has its last sets with links to the workouts, its muscle group, equipment and other names, in any language. A new name changes the catalogue, past workouts keep the old one, and results and skill steps stay. An archived exercise is not offered any more and loses nothing. Only an exercise of your own that no workout has can be deleted.
 
 ## Events and free time
 
@@ -176,7 +177,7 @@ The avatar opens a menu with the dark theme, the profile and the settings. There
 
 - **Export all data** downloads one JSON file with the plan, the settings, the cards of Today, the picture and the history of changes. It is not encrypted and holds personal details and invoices.
 - **Restore from a file** checks the file, shows what there is now and what there will be, and replaces everything only after a confirmation. A damaged file or one from a newer version changes nothing. A timer that was running in the copy can be stopped at that moment or kept running. The planner that was here before is put aside and can be brought back.
-- **Tables** are CSV files of tasks and workouts for a period, only for reading. Weights in sets are in kilograms, and one that was not written down is empty.
+- **Tables** are CSV files of tasks and workouts for a period, only for reading. Weights in sets are in kilograms, and one that was not written down is empty. An exercise keeps its ID when its name changes.
 - **History:** from this version on the planner records when tasks were added, moved, done, reopened and removed, and when steps and workouts were finished. Nothing is recorded about the example. When a task was done before that is not known.
 - **Starting again:** remove only the example, reset only the appearance, or delete all local data.
 

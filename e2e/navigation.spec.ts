@@ -70,6 +70,7 @@ test('seven sections fit 360px and leave the end of the page free', async ({
     '/goals',
     '/lifestyle/weight',
     '/gym',
+    '/gym/exercises',
     '/reading',
   ]) {
     await page.goto(path);
@@ -155,7 +156,9 @@ test('Back from a workout keeps the filters and the place in the journal', async
   await field.pressSequentially('upper');
   await expect(field).toBeFocused();
   await expect(field).toHaveValue('upper');
-  await page.getByLabel('Exercise', { exact: true }).selectOption('Dips');
+  await page
+    .getByLabel('Exercise', { exact: true })
+    .selectOption({ label: 'Dips' });
   await expect(names).toHaveText(['Upper 5', 'Upper 3', 'Upper 1']);
   await expect(journal).toContainText('3 of 7');
   await page.getByRole('link', { name: 'Back to the journal' }).click();

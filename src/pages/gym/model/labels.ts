@@ -1,28 +1,7 @@
-// Sets and totals in words, in the units of the profile
+// Totals in words, in the units of the profile
 import { loadLabel, type WeightUnit } from '@/entities/account/index.ts';
-import {
-  doneSets,
-  totalsOf,
-  type Workout,
-  type WorkoutItem,
-  type WorkoutSet,
-} from '@/entities/planner/index.ts';
+import { totalsOf, type Workout } from '@/entities/planner/index.ts';
 import { counted } from '@/shared/lib/index.ts';
-
-// “8 × 42.5 kg”, or “10” without a weight
-export const setLabel = ({ reps, loadKg }: WorkoutSet, units: WeightUnit) =>
-  loadKg === null
-    ? String(reps ?? '–')
-    : `${reps ?? '–'} × ${loadLabel(loadKg, units)}`;
-
-export const setsLabel = (
-  item: WorkoutItem,
-  units: WeightUnit,
-  between = ', ',
-) =>
-  doneSets(item)
-    .map((set) => setLabel(set, units))
-    .join(between);
 
 // “Volume 610 kg in 2 sets. 10 reps without a weight.” Empty: nothing is done yet.
 export function totalsLabel(workout: Workout, units: WeightUnit): string {

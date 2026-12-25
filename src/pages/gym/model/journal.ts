@@ -2,7 +2,9 @@
 import {
   doneItems,
   lengthLabel,
+  nameKey,
   type JournalFilter,
+  type NamedExercise,
   type Workout,
 } from '@/entities/planner/index.ts';
 import { addDays, counted } from '@/shared/lib/index.ts';
@@ -24,17 +26,20 @@ export interface JournalQuery extends JournalFilter {
 // What cannot be read or is not there any more filters nothing.
 export function readJournal(
   params: URLSearchParams,
-  exercises: string[],
+  exercises: NamedExercise[],
   today: string,
 ): JournalQuery {
   const name = params.get('name') ?? '';
+  const asked = params.get('exercise') ?? '';
+  // Before 0.26 the address had the name.
   const exercise =
-    exercises.find((other) => other === params.get('exercise')) ?? '';
+    exercises.find(({ id }) => id === asked) ??
+    exercises.find((other) => nameKey(other.name) === nameKey(asked));
   const days = PERIODS.find(([id]) => id === params.get('days'))?.[0] ?? '';
   const rows = Number(params.get('rows'));
   return {
     name,
-    exercise,
+    exercise: exercise?.id ?? '',
     days,
     from: days ? addDays(today, 1 - Number(days)) : null,
     rows: Number.isInteger(rows) && rows > ROWS ? rows : ROWS,

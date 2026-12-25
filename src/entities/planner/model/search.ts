@@ -1,10 +1,13 @@
 // Search over what is stored on the device: titles of tasks, events, projects, goals,
-// milestones, skills and steps, names of exercises and the text of notes.
+// milestones, skills and steps, names of exercises, former ones too, and the text of
+// notes.
+import { exercisesOf } from './growth/catalogue.ts';
 import { goalShare } from './growth/progress.ts';
 import { nextOccurrences } from './tasks/repeats.ts';
 import { isLearned } from './growth/skills.ts';
 import type {
   CalendarEvent,
+  ExerciseDefinition,
   Goal,
   GoalStep,
   Milestone,
@@ -27,7 +30,8 @@ export type Found = { id: string; title: string; done: boolean } & (
   | { kind: 'skill'; tree: Tree; skill: Skill }
   | { kind: 'skill-step'; tree: Tree; skill: Skill; step: Step }
   | { kind: 'note'; day: string }
-  | { kind: 'exercise'; workout: Workout } // the last one with it
+  // `workout` is the last one with it. Without one it is only in the catalogue.
+  | { kind: 'exercise'; exercise: ExerciseDefinition; workout?: Workout }
 );
 
 const whenOf = (task: Task) => task.date ?? task.week ?? '9999';
@@ -37,19 +41,33 @@ const byDay = (a: Task, b: Task) =>
   Number(a.done) - Number(b.done) ||
   (a.done ? -1 : 1) * whenOf(a).localeCompare(whenOf(b));
 
-// Each exercise once: it comes back in most of the workouts.
+// Each exercise once: it comes back in most of the workouts. Those of the last
+// workouts first.
 function exercises(planner: Planner): Found[] {
-  const last = new Map<string, Found>();
+  const last = new Map<string, Workout>();
   for (const workout of [...planner.workouts].sort((a, b) =>
     b.date.localeCompare(a.date),
   ))
-    for (const { exercise: title } of workout.items) {
-      const id = title.toLowerCase();
-      if (!last.has(id))
-        last.set(id, { kind: 'exercise', id, title, done: false, workout });
-    }
-  return [...last.values()];
+    for (const { exerciseId } of workout.items)
+      if (!last.has(exerciseId)) last.set(exerciseId, workout);
+  return exercisesOf(planner)
+    .map((exercise) => ({
+      kind: 'exercise' as const,
+      id: exercise.id,
+      title: exercise.name,
+      done: Boolean(exercise.archived),
+      exercise,
+      workout: last.get(exercise.id),
+    }))
+    .sort((a, b) =>
+      (b.workout?.date ?? '').localeCompare(a.workout?.date ?? ''),
+    );
 }
+
+const titlesOf = (found: Found) =>
+  found.kind === 'exercise'
+    ? [found.title, ...found.exercise.aliases]
+    : [found.title];
 
 const AROUND = 40;
 const LONGEST = 120;
@@ -165,10 +183,12 @@ export function searchPlanner(
   const [first] = words;
   if (first === undefined) return [];
   return everything(planner, today)
-    .filter(({ title }) => {
-      const text = title.toLowerCase();
-      return words.every((word) => text.includes(word));
-    })
+    .filter((found) =>
+      titlesOf(found).some((title) => {
+        const text = title.toLowerCase();
+        return words.every((word) => text.includes(word));
+      }),
+    )
     .map((found) =>
       found.kind === 'note'
         ? { ...found, title: fragment(found.title, first) }

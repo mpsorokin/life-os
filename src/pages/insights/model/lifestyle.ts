@@ -1,6 +1,7 @@
 // Workouts, weight and habits of a period
 import {
   bestSet,
+  exerciseName,
   habitShare,
   habitsOn,
   weightAverage,
@@ -96,19 +97,22 @@ export function bestSets(planner: Planner, to: string): ExerciseRow[] {
     for (const { done, date, items } of planner.workouts)
       if (done && isIn(range, date))
         for (const item of items) {
-          const key = item.exercise.trim().toLowerCase();
+          const { exerciseId } = item;
           const reps = bestSet(item);
-          if (reps > (sets.get(key)?.reps ?? 0))
-            sets.set(key, { exercise: item.exercise, reps });
+          if (reps > (sets.get(exerciseId)?.reps ?? 0))
+            sets.set(exerciseId, {
+              exercise: exerciseName(planner, item),
+              reps,
+            });
         }
     return sets;
   };
   const before = best({ from: addDays(to, -55), to: addDays(to, -28) });
   return [...best({ from: addDays(to, -27), to })].map(
-    ([key, { exercise, reps }]) => ({
+    ([id, { exercise, reps }]) => ({
       exercise,
       now: reps,
-      before: before.get(key)?.reps ?? null,
+      before: before.get(id)?.reps ?? null,
     }),
   );
 }

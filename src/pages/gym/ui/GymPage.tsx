@@ -26,6 +26,7 @@ import {
   useToday,
 } from '@/shared/lib/index.ts';
 import { Icon, PageHead } from '@/shared/ui/index.ts';
+import { GymTabs } from '@/widgets/section-tabs/index.ts';
 import Drafts from './Drafts.tsx';
 import Journal, { JOURNAL } from './Journal.tsx';
 import WeekGoal from './WeekGoal.tsx';
@@ -108,7 +109,9 @@ export default function GymPage() {
 
   return (
     <>
-      <PageHead title="Gym" />
+      <PageHead title="Gym">
+        <GymTabs />
+      </PageHead>
       <div className="gym-main" ref={root}>
         <div className="gym-work">
           {/* What is unfinished stands above a past workout, below another draft */}

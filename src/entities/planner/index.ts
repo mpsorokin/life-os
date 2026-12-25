@@ -1,8 +1,22 @@
 export { lostLinks, plannerError } from './model/data/check.ts';
 export { cleanStart, examplePlanner } from './model/data/example.ts';
 export * from './model/work/board.ts';
+export {
+  archiveExercise,
+  canRemove,
+  exercisesNamed,
+  findExercise,
+  MUSCLES,
+  MUSCLE_IDS,
+  nameKey,
+  removeExercise,
+  saveExercise,
+  takenName,
+  tidyName,
+} from './model/growth/catalogue.ts';
 export * from './model/growth/countdowns.ts';
 export * from './model/tasks/events.ts';
+export * from './model/growth/exercises.ts';
 export * from './model/growth/focus.ts';
 export * from './model/tasks/freeTime.ts';
 export * from './model/growth/goalParts.ts';

@@ -24,6 +24,7 @@ import {
 import type { Planner } from '../types.ts';
 import { examplePlanner, isExampleId } from './example.ts';
 import { planText, readPlanner, withSets } from './migrate.ts';
+import { withExercises } from '../growth/catalogue.ts';
 import {
   applyRows,
   isNothing,
@@ -465,10 +466,12 @@ async function addLate(keys: string[]): Promise<void> {
   if (seen.problem || theirs) return;
   const notes = keys.map((key) => ({ key, text: writtenText(key) }));
   const before = shown(current);
-  const after = notes.reduce((plan, { text }) => {
-    const changes = changesIn(text);
-    return changes ? applyRows(plan, changes) : plan;
-  }, before);
+  const after = withExercises(
+    notes.reduce((plan, { text }) => {
+      const changes = changesIn(text);
+      return changes ? applyRows(plan, changes) : plan;
+    }, before),
+  );
   if (!isNothing(rowsBetween(before, after))) planStore.set(after);
   if (!(await flush())) return;
   for (const { key, text } of notes)

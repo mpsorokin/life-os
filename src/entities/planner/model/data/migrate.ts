@@ -3,6 +3,7 @@ import { isRecord } from '@/shared/lib/index.ts';
 import { EXAMPLE_TREES } from './exampleTrees.ts';
 import { examplePlanner } from './example.ts';
 import { withCurrentTexts } from './legacyTexts.ts';
+import { withExercises } from '../growth/catalogue.ts';
 import { STARTER_TEMPLATES } from '../templates/starters.ts';
 import { CURRENCY_IDS, DEFAULT_CURRENCY } from '../work/projects.ts';
 import type {
@@ -61,6 +62,7 @@ const LATER_LISTS = [
   'invoices',
   'reviews',
   'templates',
+  'exercises',
 ] as const;
 const LATER_RECORDS = ['priorities', 'notes', 'dayStarts'] as const;
 type Later = (typeof LATER_LISTS)[number] | (typeof LATER_RECORDS)[number];
@@ -103,7 +105,8 @@ export function damagedPart(raw: unknown, optional?: string[]): string | null {
 // Older data lacks goals and focus sessions (added in 0.4),
 // projects, tracked time and invoices (added in 0.5), repeats (added in 0.6),
 // countdowns, priorities and notes (added in 0.13), reviews (added in 0.16),
-// events (added in 0.18), templates and starts of days (added in 0.19).
+// events (added in 0.18), templates and starts of days (added in 0.19), the
+// catalogue of exercises (added in 0.26).
 const withNewParts = ({
   interview,
   ...planner
@@ -122,6 +125,7 @@ const withNewParts = ({
   reviews: planner.reviews ?? [],
   templates: planner.templates ?? STARTER_TEMPLATES,
   dayStarts: planner.dayStarts ?? {},
+  exercises: planner.exercises ?? [],
 });
 
 const isCurrency = (currency: Currency) => CURRENCY_IDS.includes(currency);
@@ -199,8 +203,10 @@ export const withSets = (workout: unknown): unknown =>
 /* Reading */
 
 // Grows when an older app could no longer read the plan, on the device as in a
-// backup. 2: countdowns in place of the date of the interview. 3: sets with weights.
-export const PLAN_FORMAT = 3;
+// backup, or would spoil it. 2: countdowns in place of the date of the interview.
+// 3: sets with weights. 4: the catalogue of exercises.
+export const PLAN_FORMAT = 4;
+const FIRST_STORED = 3; // before it the plan stood alone
 
 // The plan as it is stored. It stands under its format, so a tab with an older
 // version finds no plan in it and says so, and does not write over it.
@@ -214,7 +220,9 @@ const RECORDS = ['marks', 'weights'];
 export function readPlanner(raw: unknown): Planner | null {
   if (!isRecord(raw)) return null;
   if (raw.format !== undefined)
-    return raw.format === PLAN_FORMAT ? readPlan(raw.plan) : null;
+    return raw.format === FIRST_STORED || raw.format === PLAN_FORMAT
+      ? readPlan(raw.plan)
+      : null;
   return readPlan(
     Array.isArray(raw.workouts)
       ? { ...raw, workouts: raw.workouts.map(withSets) }
@@ -222,13 +230,15 @@ export function readPlanner(raw: unknown): Planner | null {
   );
 }
 
+// The names of exercises are looked up last, after the texts are up to date.
+const withCurrentParts = (planner: Planner, old = false) =>
+  withExercises(withCurrentMoney(withCurrentTexts(withNewParts(planner), old)));
+
 function readPlan(raw: unknown): Planner | null {
   if (damagedPart(raw)) return null;
   if (hasShape(raw, [...LISTS, 'trees'], RECORDS))
-    return withCurrentMoney(withCurrentTexts(withNewParts(raw as Planner)));
+    return withCurrentParts(raw as Planner);
   if (hasShape(raw, LISTS, [...RECORDS, 'steps']))
-    return withCurrentMoney(
-      withCurrentTexts(withNewParts(fromV1(raw as PlannerV1)), true),
-    );
+    return withCurrentParts(fromV1(raw as PlannerV1), true);
   return null;
 }

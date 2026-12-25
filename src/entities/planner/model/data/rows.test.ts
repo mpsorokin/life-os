@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { archiveExercise, saveExercise } from '../growth/catalogue.ts';
 import { removeTask, saveTask } from '../planner.ts';
 import type { Planner } from '../types.ts';
 import { cleanStart, examplePlanner } from './example.ts';
@@ -90,6 +91,13 @@ describe('a change put into a plan', () => {
     ['days', { ...PLANNER, marks: {}, notes: { '2026-12-24': 'x' } }],
     ['a goal of the week', { ...PLANNER, workoutGoal: 6 }],
     ['templates', { ...PLANNER, templates: PLANNER.templates.slice(1) }],
+    [
+      'the catalogue',
+      saveExercise(archiveExercise(PLANNER, 'dips', true), {
+        ...{ id: 'own-x', name: 'Row', aliases: [], muscle: 'back' },
+        measure: 'reps',
+      }),
+    ],
     [
       'the start of a day',
       {

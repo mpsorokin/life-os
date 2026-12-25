@@ -1,17 +1,18 @@
 // Workouts and weight
 import { addDays, isSame, upsert, weekOf } from '@/shared/lib/index.ts';
+import { findExercise, withExercises } from './catalogue.ts';
 import { bestSet, openResults } from './results.ts';
 import { doneItems, newItem } from './sets.ts';
 import { setStep } from './skills.ts';
-import type { Planner, Workout } from '../types.ts';
+import type { Planner, Workout, WorkoutItem } from '../types.ts';
 import { saveTask, setMark, tasksOn } from '../planner.ts';
 
 const GYM_HABIT = 'gym';
 
 const lower = (name: string) => name.trim().toLowerCase();
 
-export const goalFor = (planner: Planner, exercise: string) =>
-  openResults(planner, exercise)[0]?.reps;
+export const goalFor = (planner: Planner, exerciseId: string) =>
+  openResults(planner, exerciseId)[0]?.reps;
 
 export const workoutsInWeek = (planner: Planner, day: string) =>
   weekOf(day).filter((d) =>
@@ -39,16 +40,30 @@ export const workoutTitle = ({ name }: Workout) => name.trim() || 'Workout';
 
 export interface JournalFilter {
   name: string; // a part of it
-  exercise: string; // the whole name, '' is any
+  exercise: string; // an id of the catalogue, '' is any
   from: string | null; // the first day
 }
 
+// The name of today. That of the workout is for one that is not in the catalogue.
+export const exerciseName = (
+  planner: Planner,
+  { exerciseId, exercise }: WorkoutItem,
+) => findExercise(planner, exerciseId)?.name ?? exercise;
+
+export interface NamedExercise {
+  id: string;
+  name: string;
+}
+
 // Every exercise of the finished workouts once, by the alphabet
-export function pastExercises(planner: Planner): string[] {
+export function pastExercises(planner: Planner): NamedExercise[] {
   const names = new Map<string, string>();
-  for (const { exercise } of pastWorkouts(planner).flatMap((w) => w.items))
-    if (!names.has(lower(exercise))) names.set(lower(exercise), exercise);
-  return [...names.values()].sort((a, b) => a.localeCompare(b));
+  for (const item of pastWorkouts(planner).flatMap((w) => w.items))
+    if (!names.has(item.exerciseId))
+      names.set(item.exerciseId, exerciseName(planner, item));
+  return [...names]
+    .map(([id, name]) => ({ id, name }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export const journalOf = (planner: Planner, filter: JournalFilter) =>
@@ -56,22 +71,31 @@ export const journalOf = (planner: Planner, filter: JournalFilter) =>
     (w) =>
       lower(workoutTitle(w)).includes(lower(filter.name)) &&
       (!filter.exercise ||
-        w.items.some((i) => lower(i.exercise) === lower(filter.exercise))) &&
+        w.items.some((i) => i.exerciseId === filter.exercise)) &&
       (filter.from === null || w.date >= filter.from),
   );
 
-// The same exercise in the last workout before the given one
-export const previousOf = (
+// The same exercise in the last workout before the given one. A workout has no hour,
+// so of one day the earlier one is that which was added earlier.
+export function previousOf(
   planner: Planner,
   workout: Workout,
-  exercise: string,
-) =>
-  pastWorkouts(planner)
-    .filter((w) => w.id !== workout.id && w.date <= workout.date)
+  exerciseId: string,
+) {
+  const at = planner.workouts.findIndex(({ id }) => id === workout.id);
+  const isBefore = ({ date }: Workout, i: number) =>
+    date === workout.date ? at < 0 || i < at : date < workout.date;
+  return newestFirst(
+    planner.workouts.filter(
+      (w, i) => w.done && w.id !== workout.id && isBefore(w, i),
+    ),
+  )
     .flatMap((w) => w.items)
-    .find((item) => item.exercise === exercise);
+    .find((item) => item.exerciseId === exerciseId);
+}
 
-// A new workout copies the last one's exercises with empty sets.
+// A new workout copies the last one's exercises with empty sets, under their names of
+// today and without the archived ones.
 export const newWorkout = (
   planner: Planner,
   id: string,
@@ -81,15 +105,20 @@ export const newWorkout = (
   date,
   name: 'Workout',
   done: false,
-  items: (pastWorkouts(planner)[0]?.items ?? []).map(({ exercise }, i) =>
-    newItem(`${id}-${i}`, exercise),
-  ),
+  items: (pastWorkouts(planner)[0]?.items ?? [])
+    .filter(({ exerciseId }) => !findExercise(planner, exerciseId)?.archived)
+    .map((item, i) =>
+      newItem(`${id}-${i}`, {
+        id: item.exerciseId,
+        name: exerciseName(planner, item),
+      }),
+    ),
 });
 
-export const saveWorkout = (planner: Planner, workout: Workout): Planner => ({
-  ...planner,
-  workouts: upsert(planner.workouts, workout),
-});
+// An exercise that was named in the workout for the first time goes into the
+// catalogue together with it.
+export const saveWorkout = (planner: Planner, workout: Workout): Planner =>
+  withExercises({ ...planner, workouts: upsert(planner.workouts, workout) });
 
 // One unfinished workout at a time: another one is not started beside it.
 export const startWorkout = (
@@ -107,12 +136,13 @@ export const changeDraft = (
   planner: Planner,
   id: string,
   change: (workout: Workout) => Workout,
-): Planner => ({
-  ...planner,
-  workouts: planner.workouts.map((w) =>
-    w.id === id && !w.done ? change(w) : w,
-  ),
-});
+): Planner =>
+  withExercises({
+    ...planner,
+    workouts: planner.workouts.map((w) =>
+      w.id === id && !w.done ? change(w) : w,
+    ),
+  });
 
 // Corrects a finished workout. It was finished once, so the habit, the steps and
 // the tasks stay as they are. `before` is what the correction was made from: if
@@ -153,7 +183,7 @@ export function finishWorkout(planner: Planner, workout: Workout): Planner {
   if (habit) next = setMark(next, habit, workout.date, habit.target);
 
   for (const item of items)
-    for (const { skill, step, reps } of openResults(next, item.exercise))
+    for (const { skill, step, reps } of openResults(next, item.exerciseId))
       if (bestSet(item) >= reps) next = setStep(next, skill, step, true);
 
   return tasksOn(next, workout.date)

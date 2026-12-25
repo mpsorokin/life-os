@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { itemOf } from '@/entities/planner/index.ts';
-import { parseReps, setsLabel, totalsLabel } from './labels.ts';
+import { parseReps, totalsLabel } from './labels.ts';
 
 const press = itemOf('press', 'Bench press', [8, null, 6], 42.5);
 const pullUps = itemOf('pull-ups', 'Pull-ups', [10]);
@@ -11,12 +11,6 @@ const workout = {
   done: true,
   items: [press, pullUps],
 };
-
-it('names the sets that were done', () => {
-  expect(setsLabel(press, 'kg')).toBe('8 × 42.5 kg, 6 × 42.5 kg');
-  expect(setsLabel(press, 'lb', ' / ')).toBe('8 × 93.7 lb / 6 × 93.7 lb');
-  expect(setsLabel(pullUps, 'kg')).toBe('10');
-});
 
 it('adds up weights and other reps apart', () => {
   expect(totalsLabel(workout, 'kg')).toBe(

@@ -1,0 +1,43 @@
+/* The list lies over what is below the field, so nothing on the page moves. */
+.exercise-picker {
+  position: relative;
+  margin: 12px 0 16px;
+}
+
+.exercise-picker input[type='text'] {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid var(--field);
+  border-radius: calc(14px * var(--round));
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: calc(16px * var(--text));
+}
+
+.exercise-picker [role='listbox'] {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  z-index: 3;
+  max-height: min(330px, 45dvh);
+  padding: 6px 18px;
+  overflow-y: auto;
+  border: 1.5px solid var(--field);
+  border-radius: calc(14px * var(--round));
+  background: var(--card);
+  box-shadow: 0 16px 40px #0003;
+}
+
+.exercise-picker .found {
+  min-height: 44px;
+}
+
+/* Above the menu at the bottom */
+@media (max-width: 1000px) {
+  .exercise-picker [role='listbox'] {
+    scroll-margin-bottom: 100px;
+  }
+}

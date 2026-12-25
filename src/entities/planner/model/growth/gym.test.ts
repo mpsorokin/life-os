@@ -143,6 +143,7 @@ it('corrects a finished workout without finishing it again', () => {
       items: [
         {
           id: 'Pull-ups',
+          exerciseId: 'pull-ups',
           exercise: 'Pull-ups',
           sets: [{ id: 'Pull-ups-1', reps: 10, loadKg: null, completed: true }],
         },
@@ -182,10 +183,13 @@ it('looks through the journal by name, exercise and period', () => {
     ids(journalOf(plan, { ...all, ...filter }));
   expect(find({})).toEqual(['second', 'first', 'legs']);
   expect(find({ name: ' LEG' })).toEqual(['legs']);
-  expect(find({ exercise: 'Dips' })).toEqual(['second', 'first']);
+  expect(find({ exercise: 'dips' })).toEqual(['second', 'first']);
   expect(find({ from: '2026-12-10' })).toEqual(['second', 'first']);
   expect(find({ from: '2026-12-02', name: 'legs' })).toEqual([]);
-  expect(pastExercises(plan)).toEqual(['dips', 'Squats']);
+  expect(pastExercises(plan)).toEqual([
+    { id: 'dips', name: 'Dips' },
+    { id: 'squats', name: 'Squats' },
+  ]);
 });
 
 it('finishes nothing without a set that was done', () => {

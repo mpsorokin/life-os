@@ -143,6 +143,7 @@ describe('sets of version 0.24, which were only reps', () => {
         items: [
           {
             id: 'done-0',
+            exerciseId: 'dips',
             exercise: 'Dips',
             sets: [
               set('done-0-0', 10),
@@ -157,10 +158,11 @@ describe('sets of version 0.24, which were only reps', () => {
         items: [
           {
             id: 'empty-0',
+            exerciseId: 'dips',
             exercise: 'Dips',
             sets: [set('empty-0-0', null), set('empty-0-1', null)],
           },
-          { id: 'empty-1', exercise: 'Dips', sets: [] },
+          { id: 'empty-1', exerciseId: 'dips', exercise: 'Dips', sets: [] },
         ],
       },
       {
@@ -168,6 +170,7 @@ describe('sets of version 0.24, which were only reps', () => {
         items: [
           {
             id: 'part-0',
+            exerciseId: 'dips',
             exercise: 'Dips',
             sets: [set('part-0-0', 5), set('part-0-1', null)],
           },
@@ -202,9 +205,79 @@ it('reads the plan only under the format it knows', () => {
   expect(readPlanner(stored)).toEqual(JSON.parse(JSON.stringify(planner)));
   for (const format of [PLAN_FORMAT + 1, 2, '3', null])
     expect(readPlanner({ ...stored, format })).toBeNull();
+  expect(readPlanner({ ...stored, format: 3 })).not.toBeNull();
   // A tab of version 0.24 looks for these at the top, so it does not take the plan.
   expect(stored).not.toHaveProperty('tasks');
   expect(stored).not.toHaveProperty('workouts');
+});
+
+describe('exercises of version 0.25, which were only names', () => {
+  const item = (id: string, exercise: string) => ({
+    ...itemOf(id, exercise, [5]),
+    exerciseId: undefined,
+  });
+  const old = {
+    format: 3,
+    plan: {
+      ...planner,
+      exercises: undefined,
+      workouts: [
+        {
+          ...{ id: 'w', date: '2026-12-20', name: 'Workout', done: true },
+          items: [
+            item('a', ' PULLUPS '),
+            item('b', 'Bench  Press'),
+            item('c', 'abs'),
+            item('d', 'Hummer'),
+            item('e', 'ABS'),
+            item('f', 'Incline bench press'),
+          ],
+        },
+      ],
+    },
+  };
+
+  it('are found in the catalogue, or go there under the same name', () => {
+    const next = readPlanner(old);
+    expect(
+      next?.workouts[0]?.items.map((i) => [i.exerciseId, i.exercise]),
+    ).toEqual([
+      ['pull-ups', ' PULLUPS '],
+      ['bench-press', 'Bench  Press'],
+      ['own:abs', 'abs'],
+      ['own:hummer', 'Hummer'],
+      ['own:abs', 'ABS'],
+      ['own:incline bench press', 'Incline bench press'],
+    ]);
+    // Nobody has said what is trained by them.
+    expect(next?.exercises.map((e) => [e.id, e.name, e.muscle])).toEqual([
+      ['own:abs', 'abs', null],
+      ['own:hummer', 'Hummer', null],
+      ['own:incline bench press', 'Incline bench press', null],
+    ]);
+    expect(next && plannerError(next)).toBeNull();
+  });
+
+  it('get the same ids however often they are read', () => {
+    const once = readPlanner(old);
+    if (!once) throw new Error('not read');
+    expect(readPlanner(old)).toEqual(once);
+    expect(readPlanner(JSON.parse(planText(once)))).toEqual(once);
+  });
+
+  it('come back from the workouts when they are not in the app any more', () => {
+    const [workout] = planner.workouts;
+    if (!workout) throw new Error('the example has changed');
+    const gone = { ...itemOf('i', 'Old machine', [5]), exerciseId: 'gone' };
+    const next = readPlanner({
+      ...planner,
+      workouts: [{ ...workout, items: [gone] }],
+    });
+    expect(next?.workouts[0]?.items).toEqual([gone]);
+    expect(next?.exercises).toMatchObject([
+      { id: 'gone', name: 'Old machine' },
+    ]);
+  });
 });
 
 it('does not take a damaged part for an empty one', () => {

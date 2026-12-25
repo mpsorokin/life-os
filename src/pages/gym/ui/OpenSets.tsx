@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { profileStore } from '@/entities/account/index.ts';
 import { doneItems, openSets, type Workout } from '@/entities/planner/index.ts';
+import { setLabel } from '@/features/pick-exercise/index.ts';
 import { counted, useStoredValue } from '@/shared/lib/index.ts';
-import { setLabel } from '../model/labels.ts';
 
 interface Props {
   workout: Workout;

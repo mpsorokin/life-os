@@ -152,9 +152,31 @@ export interface WorkoutSet {
   completed: boolean; // needs reps
 }
 
+export type Muscle =
+  | 'chest'
+  | 'back'
+  | 'shoulders'
+  | 'biceps'
+  | 'triceps'
+  | 'legs'
+  | 'core'
+  | 'cardio'
+  | 'full';
+
+export interface ExerciseDefinition {
+  id: string;
+  name: string;
+  aliases: string[]; // other names of the same exercise, the former ones too
+  muscle: Muscle | null; // the main group, null: not said
+  equipment?: string;
+  measure: 'reps'; // what a set is counted in, with a weight or without
+  archived?: boolean; // not offered any more
+}
+
 export interface WorkoutItem {
   id: string;
-  exercise: string;
+  exerciseId: string; // see growth/catalogue.ts
+  exercise: string; // the name it had when it was added
   sets: WorkoutSet[];
 }
 
@@ -437,6 +459,7 @@ export interface Planner {
   marks: Record<string, Record<string, number>>; // day → habit → amount
   weights: Record<string, number>;
   workouts: Workout[];
+  exercises: ExerciseDefinition[]; // the user's own, and changes of the built-in ones
   trees: Tree[];
   goals: Goal[];
   focus: FocusSession[];

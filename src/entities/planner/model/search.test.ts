@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { examplePlanner } from './data/example.ts';
 import { saveTask, toggleTask } from './planner.ts';
 import { repeatTask } from './tasks/repeats.ts';
+import { archiveExercise, saveExercise } from './growth/catalogue.ts';
 import { searchPlanner } from './search.ts';
 import type { Planner, Task } from './types.ts';
 import { itemOf } from './growth/sets.ts';
@@ -159,5 +160,21 @@ it('finds an exercise once, in the last workout with it', () => {
   };
   expect(searchPlanner(planner, 'squat', TODAY)).toMatchObject([
     { kind: 'exercise', workout: { id: 'last' } },
+  ]);
+});
+
+it('finds an exercise by its former name, without a workout and archived', () => {
+  const planner = archiveExercise(
+    saveExercise(empty, {
+      ...{ id: 'leg-press', name: 'Sled', aliases: [], muscle: 'legs' },
+      measure: 'reps',
+    }),
+    'bench-press',
+    true,
+  );
+  expect(searchPlanner(planner, 'press', TODAY)).toMatchObject([
+    { id: 'bench-press', done: true, workout: undefined },
+    { id: 'dumbbell-shoulder-press', done: false },
+    { id: 'leg-press', title: 'Sled', done: false },
   ]);
 });

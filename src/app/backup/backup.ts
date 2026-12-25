@@ -122,13 +122,16 @@ export function makeBackup(
 const ADDED_LATER = ['countdowns', 'priorities', 'notes'];
 // Added without a new format, so any file may lack it
 const OPTIONAL = ['reviews', 'events', 'templates', 'dayStarts'];
+// What the format before it did not have
+const ADDED_IN_4 = ['exercises'];
 
 function plannerFrom(raw: unknown, format: number): Planner {
   // Before the conversion: it puts empty lists in place of what is not there.
-  const part = damagedPart(
-    raw,
-    format < 2 ? [...ADDED_LATER, ...OPTIONAL] : OPTIONAL,
-  );
+  const part = damagedPart(raw, [
+    ...OPTIONAL,
+    ...(format < 2 ? ADDED_LATER : []),
+    ...(format < 4 ? ADDED_IN_4 : []),
+  ]);
   if (part)
     throw new Error(`The file is damaged. “${part}” is missing or damaged.`);
   let planner: Planner | null = null;

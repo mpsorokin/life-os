@@ -21,6 +21,7 @@ const set = (reps: number | null, loadKg: number | null, completed = true) => ({
 });
 const item = (exercise: string, ...sets: WorkoutSet[]): WorkoutItem => ({
   id: exercise,
+  exerciseId: exercise,
   exercise,
   sets,
 });

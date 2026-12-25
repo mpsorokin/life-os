@@ -201,7 +201,7 @@ describe('a plan of version 0.24', () => {
     add(tab, task('a'));
     await settled();
     expect(JSON.parse(localStorage.getItem(KEY) ?? '')).toMatchObject({
-      format: 3,
+      format: 4,
     });
     expect(setsIn(await openTab())).toEqual(sets);
   });
@@ -222,13 +222,34 @@ describe('a plan of version 0.24', () => {
       ['own-w-0-1', 9, true],
     ]);
   });
+
+  it('gets the exercises of such a change into the catalogue', async () => {
+    localStorage.setItem(KEY, JSON.stringify(await old()));
+    const value = {
+      ...workout([10]),
+      items: [
+        { exercise: 'pullups', sets: [10] },
+        { exercise: 'Hummer', sets: [8] },
+      ],
+    };
+    const row = { table: 'workouts', key: ['own-w'], value };
+    localStorage.setItem(
+      'planner:late:x',
+      JSON.stringify({ upsert: [row], remove: [], order: {} }),
+    );
+    const tab = await openTab();
+    await settled();
+    const items = plan(tab).workouts.find(({ id }) => id === 'own-w')?.items;
+    expect(items?.map((i) => i.exerciseId)).toEqual(['pull-ups', 'own:hummer']);
+    expect(plan(tab).exercises).toMatchObject([{ name: 'Hummer' }]);
+  });
 });
 
 it('does not write over a format that comes later', async () => {
   const tab = await openTab();
   add(tab, task('a'));
   await settled();
-  const later = JSON.stringify({ format: 4, plan: plan(tab) });
+  const later = JSON.stringify({ format: 5, plan: plan(tab) });
   localStorage.setItem(KEY, later);
   add(tab, task('b'));
   await settled();

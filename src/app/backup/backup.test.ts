@@ -73,7 +73,7 @@ describe('refuses', () => {
       expect(error(fileOf({ format }))).toContain('not a backup');
   });
   it('a newer format', () => {
-    expect(error(fileOf({ format: 4, version: '9.1.0' }))).toContain('9.1.0');
+    expect(error(fileOf({ format: 5, version: '9.1.0' }))).toContain('9.1.0');
   });
 });
 
@@ -129,7 +129,7 @@ describe('sets', () => {
     );
   const old = [{ exercise: 'Squats', sets: [10, null] }];
 
-  it('of the first two formats are converted and stay so in the third', () => {
+  it('of the first two formats are converted and stay so in the last', () => {
     for (const format of [1, 2]) {
       const first = read(format, old);
       expect(first.planner.workouts).toEqual([
@@ -138,6 +138,7 @@ describe('sets', () => {
           items: [
             {
               id: 'own-0',
+              exerciseId: 'squats',
               exercise: 'Squats',
               sets: [
                 { id: 'own-0-0', reps: 10, loadKg: null, completed: true },
@@ -148,18 +149,22 @@ describe('sets', () => {
         },
       ]);
       const again = backup.readBackup(JSON.stringify(first));
-      expect(again.format).toBe(3);
+      expect(again.format).toBe(4);
       expect(again.planner).toEqual(first.planner);
     }
   });
 
   it('that are damaged stop the restore', () => {
     const set = { id: 's', reps: 8, loadKg: 42.5, completed: true };
-    const item = { id: 'i', exercise: 'Squats', sets: [set] };
-    expect(read(3, [item]).planner.workouts[0]?.items).toEqual([item]);
+    const old3 = { id: 'i', exercise: 'Squats', sets: [set] };
+    const item = { ...old3, exerciseId: 'squats' };
+    expect(read(3, [old3]).planner.workouts[0]?.items).toEqual([item]);
+    expect(read(4, [item]).planner.workouts[0]?.items).toEqual([item]);
     const wrong = [
       old,
       [item, item],
+      [{ ...item, exerciseId: 5 }],
+      [{ ...item, exerciseId: '' }],
       [{ ...item, sets: [set, set] }],
       ...[
         { reps: 8.5 },
@@ -185,6 +190,26 @@ it('takes a file from before the events, but not a damaged one', () => {
   expect(() => read([{ ...plan.events[0], time: '25:00' }])).toThrow(
     'Event 1 (Lunch with a friend) has a wrong “time”',
   );
+});
+
+it('takes a file from before the catalogue, but not a damaged one', () => {
+  const read = (format: number, exercises: unknown) =>
+    backup.readBackup(fileOf({ format, planner: { ...plan, exercises } }))
+      .planner.exercises;
+  expect(read(3, undefined)).toEqual([]);
+  expect(() => read(4, undefined)).toThrow('“exercises”');
+  expect(() => read(4, {})).toThrow('“exercises”');
+  const own = {
+    id: 'own-x',
+    name: 'Row',
+    aliases: ['Rows'],
+    muscle: null,
+    measure: 'reps',
+  };
+  expect(read(4, [own])).toEqual([own]);
+  for (const part of [{ muscle: 'tail' }, { measure: 'km' }, { aliases: [1] }])
+    expect(() => read(4, [{ ...own, ...part }])).toThrow();
+  expect(() => read(4, [own, own])).toThrow('Exercise 2 (Row) is there twice');
 });
 
 it('takes a file from before the reviews, but not a damaged one', () => {

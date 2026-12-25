@@ -1,5 +1,11 @@
 // The sets of a workout. What counts as done is decided only here (doneSets).
-import type { Workout, WorkoutItem, WorkoutSet } from '../types.ts';
+import { builtInId } from './catalogue.ts';
+import type {
+  ExerciseDefinition,
+  Workout,
+  WorkoutItem,
+  WorkoutSet,
+} from '../types.ts';
 
 export const doneSets = (item: WorkoutItem | undefined): WorkoutSet[] =>
   item?.sets.filter(({ completed }) => completed) ?? [];
@@ -15,8 +21,8 @@ export const emptySet = (id: string): WorkoutSet => ({
   completed: false,
 });
 
-// Sets of one weight. The ids are those that a workout stored before the weights
-// gets (migrate.ts).
+// Sets of one weight. The ids are those that a workout stored before the weights and
+// the catalogue gets (migrate.ts).
 export const itemOf = (
   id: string,
   exercise: string,
@@ -24,6 +30,7 @@ export const itemOf = (
   loadKg: number | null = null,
 ): WorkoutItem => ({
   id,
+  exerciseId: builtInId(exercise),
   exercise,
   sets: reps.map((n, i) => ({
     id: `${id}-${i}`,
@@ -33,8 +40,10 @@ export const itemOf = (
   })),
 });
 
-export const newItem = (id: string, exercise: string) =>
-  itemOf(id, exercise, [null, null, null]);
+export const newItem = (
+  id: string,
+  { id: exerciseId, name }: Pick<ExerciseDefinition, 'id' | 'name'>,
+): WorkoutItem => ({ ...itemOf(id, name, [null, null, null]), exerciseId });
 
 // A set without reps cannot stay done.
 export function editSet(

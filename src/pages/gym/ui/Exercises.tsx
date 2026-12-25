@@ -1,19 +1,23 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { profileStore, type WeightUnit } from '@/entities/account/index.ts';
 import {
   DIRECTIONS,
   emptySet,
+  findExercise,
   goalFor,
+  nameKey,
   newItem,
   previousOf,
+  type NamedExercise,
   type Planner,
   type Workout,
   type WorkoutItem,
   type WorkoutSet,
 } from '@/entities/planner/index.ts';
+import { ExercisePicker, setsLabel } from '@/features/pick-exercise/index.ts';
 import { uid, useFocusNext, useStoredValue } from '@/shared/lib/index.ts';
 import { color, Icon } from '@/shared/ui/index.ts';
-import { setsLabel, totalsLabel } from '../model/labels.ts';
+import { totalsLabel } from '../model/labels.ts';
 import SetRow from './SetRow.tsx';
 
 // `removed` says what has gone, so that it can be brought back.
@@ -35,7 +39,7 @@ export default function Exercises({ planner, workout, onChange }: Props) {
   const focusNext = useFocusNext(root);
   const totals = totalsLabel(workout, units);
   const about = (item: WorkoutItem, previous: WorkoutItem | undefined) => {
-    const goal = goalFor(planner, item.exercise);
+    const goal = goalFor(planner, item.exerciseId);
     return [
       !previous && 'First time',
       previous && !onChange && `Last time ${setsLabel(previous, units)}`,
@@ -45,13 +49,36 @@ export default function Exercises({ planner, workout, onChange }: Props) {
       .join('. ');
   };
 
+  // One exercise stands in a workout once: picked again, it only gets the focus.
+  const add = (exercise: NamedExercise) => {
+    const isNew = !findExercise(planner, exercise.id);
+    const there = workout.items.find(
+      (item) =>
+        item.exerciseId === exercise.id ||
+        (isNew && nameKey(item.exercise) === nameKey(exercise.name)),
+    );
+    const id = there?.id ?? uid();
+    const fields = ['input', 'button'].map(
+      (field) => `[data-item="${CSS.escape(id)}"] .sets ${field}`,
+    );
+    if (there) root.current?.querySelector<HTMLElement>(fields.join())?.focus();
+    else {
+      focusNext(...fields);
+      onChange?.((items) =>
+        items.some((item) => item.exerciseId === exercise.id)
+          ? items
+          : [...items, newItem(id, exercise)],
+      );
+    }
+  };
+
   return (
     <div ref={root}>
       <ul className="exercises">
         {workout.items.map((item, i) => {
-          const previous = previousOf(planner, workout, item.exercise);
+          const previous = previousOf(planner, workout, item.exerciseId);
           return (
-            <li key={item.id}>
+            <li key={item.id} data-item={item.id}>
               <div className="exercise-top">
                 <div>
                   <b>{item.exercise}</b>
@@ -65,7 +92,7 @@ export default function Exercises({ planner, workout, onChange }: Props) {
                     onClick={() => {
                       focusNext(
                         `.exercises > li:nth-child(${i + 1}) .exercise-remove`,
-                        '.exercise-new input',
+                        '.exercise-picker input',
                       );
                       onChange(
                         (items) => items.filter(({ id }) => id !== item.id),
@@ -92,7 +119,7 @@ export default function Exercises({ planner, workout, onChange }: Props) {
         })}
       </ul>
       {totals && <p className="workout-totals">{totals}</p>}
-      {onChange && <NewExercise onChange={onChange} />}
+      {onChange && <ExercisePicker planner={planner} onPick={add} />}
     </div>
   );
 }
@@ -164,38 +191,5 @@ function Sets(props: {
         Add a set
       </button>
     </div>
-  );
-}
-
-function NewExercise({ onChange }: { onChange: ChangeItems }) {
-  const [name, setName] = useState('');
-  return (
-    <form
-      className="exercise-new"
-      onSubmit={(event) => {
-        event.preventDefault();
-        const exercise = name.trim();
-        if (!exercise) return;
-        const id = uid();
-        onChange((items) =>
-          items.some(
-            (item) => item.exercise.toLowerCase() === exercise.toLowerCase(),
-          )
-            ? items
-            : [...items, newItem(id, exercise)],
-        );
-        setName('');
-      }}
-    >
-      <input
-        aria-label="New exercise"
-        placeholder="Add an exercise"
-        value={name}
-        onChange={(event) => setName(event.target.value)}
-      />
-      <button type="submit" className="btn dark" disabled={!name.trim()}>
-        Add
-      </button>
-    </form>
   );
 }

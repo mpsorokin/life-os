@@ -369,6 +369,7 @@ export function examplePlanner(today: string): Planner {
     marks: {},
     weights: {},
     workouts: [],
+    exercises: [],
     trees: EXAMPLE_TREES,
     goals: exampleGoals(today),
     focus: [{ id: 'f1', date: today, minutes: 25 }],
@@ -471,6 +472,7 @@ export const cleanStart = (planner: Planner, today: string): Planner => ({
   marks: {},
   weights: {},
   workouts: planner.workouts.filter((w) => !isExampleId(w.id)),
+  exercises: planner.exercises,
   goals: planner.goals
     .filter((goal) => !isExampleId(goal.id))
     .map((goal) =>

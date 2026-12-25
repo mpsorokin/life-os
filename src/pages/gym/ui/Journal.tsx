@@ -68,8 +68,10 @@ export default function Journal(props: Props) {
             onChange={(event) => filter({ exercise: event.target.value })}
           >
             <option value="">All exercises</option>
-            {exercises.map((exercise) => (
-              <option key={exercise}>{exercise}</option>
+            {exercises.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
             ))}
           </select>
           <select

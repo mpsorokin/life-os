@@ -3,32 +3,21 @@ import { doneSets } from './sets.ts';
 import { findSkill } from './skills.ts';
 import type { Planner, WorkoutItem } from '../types.ts';
 
-// Names are compared in lower case.
+// `exercise` is an id of the catalogue, so another name of it changes nothing.
 const GOALS = [
-  {
-    skill: 'pullups',
-    names: ['pull-ups', 'pullups'],
-    reps: [5, 10],
-  },
-  { skill: 'dips', names: ['dips'], reps: [8, 15] },
-  {
-    skill: 'pushups',
-    names: ['push-ups', 'pushups'],
-    reps: [20, 30],
-  },
-  { skill: 'squats', names: ['squats'], reps: [30, 50] },
+  { skill: 'pullups', exercise: 'pull-ups', reps: [5, 10] },
+  { skill: 'dips', exercise: 'dips', reps: [8, 15] },
+  { skill: 'pushups', exercise: 'push-ups', reps: [20, 30] },
+  { skill: 'squats', exercise: 'squats', reps: [30, 50] },
 ];
-
-const isOneOf = (names: string[], exercise: string) =>
-  names.includes(exercise.trim().toLowerCase());
 
 // The most reps in a set, whatever the weight
 export const bestSet = (item: WorkoutItem | undefined) =>
   Math.max(0, ...doneSets(item).map(({ reps }) => reps ?? 0));
 
 // Steps the exercise can still close, and the reps each of them takes
-export function openResults(planner: Planner, exercise: string) {
-  const goal = GOALS.find(({ names }) => isOneOf(names, exercise));
+export function openResults(planner: Planner, exerciseId: string) {
+  const goal = GOALS.find(({ exercise }) => exercise === exerciseId);
   if (!goal) return [];
   const { skill } = goal;
   const open = findSkill(planner, skill)?.steps.filter((step) => !step.done);
@@ -48,7 +37,7 @@ export function isProved(planner: Planner, skill: string, step: string) {
       ({ done, items }) =>
         done &&
         items.some(
-          (item) => isOneOf(goal.names, item.exercise) && bestSet(item) >= reps,
+          (item) => item.exerciseId === goal.exercise && bestSet(item) >= reps,
         ),
     )
   );

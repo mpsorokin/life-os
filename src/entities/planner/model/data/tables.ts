@@ -83,15 +83,21 @@ export const workoutsTable = (
     'Load (kg)',
     'Workout ID',
     'Set ID',
+    'Exercise ID',
   ],
   ...planner.workouts
     .filter(({ done, date }) => done && date >= from && date <= to)
     .sort((a, b) => a.date.localeCompare(b.date))
     .flatMap(({ id: workout, date, name, items }) =>
-      items.flatMap(({ exercise, sets }) =>
+      items.flatMap(({ exerciseId, exercise, sets }) =>
         sets.flatMap(({ id, reps, loadKg, completed }, i): Cell[][] =>
           completed
-            ? [[date, name, exercise, i + 1, reps, loadKg, workout, id]]
+            ? [
+                [
+                  ...[date, name, exercise, i + 1, reps, loadKg],
+                  ...[workout, id, exerciseId],
+                ],
+              ]
             : [],
         ),
       ),

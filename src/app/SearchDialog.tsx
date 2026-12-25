@@ -101,7 +101,9 @@ function contextOf(found: Item, planner: Planner, today: string): string {
     case 'note':
       return `Note for ${fullDate(found.day)}`;
     case 'exercise':
-      return `Last on ${fullDate(found.workout.date)}`;
+      return found.workout
+        ? `Last on ${fullDate(found.workout.date)}`
+        : 'Exercise, not done yet';
   }
 }
 
@@ -142,7 +144,9 @@ function pathOf(found: Item, today: string): string {
     case 'note':
       return pathTo.note(found.day, today);
     case 'exercise':
-      return pathTo.workout(found.workout.id);
+      return found.workout
+        ? pathTo.workout(found.workout.id)
+        : pathTo.exercise(found.id);
   }
 }
 
@@ -249,7 +253,9 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
                       <i className="dot" />
                       {contextOf(item, planner, today)}
                       {item.done &&
-                        (item.kind === 'project' ? ', archived' : ', done')}
+                        (item.kind === 'project' || item.kind === 'exercise'
+                          ? ', archived'
+                          : ', done')}
                     </span>
                   </div>
                 );

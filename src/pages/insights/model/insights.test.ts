@@ -3,8 +3,10 @@ import {
   cleanStart,
   doneTimes,
   examplePlanner,
+  findExercise,
   itemOf,
   plannerError,
+  saveExercise,
   type Goal,
   type Plan,
   type PlanChange,
@@ -605,6 +607,12 @@ describe('lifestyle', () => {
     ];
     expect(bestSets({ ...empty, workouts }, SUNDAY)).toEqual([
       { exercise: 'Dips', now: 9, before: 7 },
+    ]);
+    // Another name changes the label and not the comparison.
+    const dips = findExercise(empty, 'dips');
+    const renamed = dips && saveExercise(empty, { ...dips, name: 'Bar dips' });
+    expect(bestSets({ ...empty, ...renamed, workouts }, SUNDAY)).toEqual([
+      { exercise: 'Bar dips', now: 9, before: 7 },
     ]);
   });
 });

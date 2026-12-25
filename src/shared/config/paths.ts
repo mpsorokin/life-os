@@ -19,6 +19,7 @@ export const PATHS = {
   completedGoals: '/goals/completed',
   habits: '/lifestyle/habits',
   gym: '/gym',
+  exercises: '/gym/exercises',
   weight: '/lifestyle/weight',
   reading: '/reading',
   insights: '/insights',
@@ -49,4 +50,10 @@ export const pathTo = {
   tree: (id: string) => `${PATHS.roadmaps}?tree=${id}`,
   skill: (id: string) => `${PATHS.roadmaps}?skill=${id}`,
   workout: (id: string) => `${PATHS.gym}?workout=${id}`,
+  // The id may be made of a name in any language.
+  exercise: (id: string) =>
+    `${PATHS.exercises}?exercise=${encodeURIComponent(id)}`,
+  // The journal with only the workouts that have it
+  workoutsWith: (id: string) =>
+    `${PATHS.gym}?exercise=${encodeURIComponent(id)}#journal`,
 };

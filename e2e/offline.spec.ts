@@ -21,6 +21,8 @@ test('works offline after the first visit', async ({
   await expect(
     page.getByRole('heading', { level: 1, name: 'Roadmaps' }),
   ).toBeVisible();
+  await page.goto('/gym/exercises?name=press');
+  await expect(page.getByRole('link', { name: /^Bench press/ })).toBeVisible();
   await page.goto('/');
   await expect(page.locator('.hero')).toBeVisible();
   const fonts = await page.evaluate(async () => {

@@ -10,6 +10,7 @@ import {
   oneOf,
 } from '@/shared/lib/index.ts';
 import { lostSources } from '../growth/goalParts.ts';
+import { MUSCLE_IDS } from '../growth/catalogue.ts';
 import { isFilled } from '../growth/sets.ts';
 import { DIRECTION_IDS } from '../planner.ts';
 import { MAX_PRIORITIES } from '../tasks/priorities.ts';
@@ -20,6 +21,7 @@ import type {
   DayStart,
   DayTemplate,
   Countdown,
+  ExerciseDefinition,
   FocusSession,
   Goal,
   GoalProgress,
@@ -181,8 +183,9 @@ const SET: Fields<WorkoutSet> = {
   loadKg: orNull(amount),
   completed: isBoolean,
 };
-const EXERCISE: Fields<WorkoutItem> = {
+const WORKOUT_ITEM: Fields<WorkoutItem> = {
   id,
+  exerciseId: id,
   exercise: isText,
   sets: (value) =>
     entries(SET)(value) &&
@@ -325,8 +328,17 @@ const WORKOUT: Fields<Workout> = {
   date: day,
   name: isText,
   done: isBoolean,
-  items: entries(EXERCISE),
+  items: entries(WORKOUT_ITEM),
   minutes: maybe(amount),
+};
+const EXERCISE: Fields<ExerciseDefinition> = {
+  id,
+  name: isText,
+  aliases: listOf(isText),
+  muscle: orNull(oneOf(...MUSCLE_IDS)),
+  equipment: maybe(isText),
+  measure: oneOf('reps'),
+  archived: maybe(isBoolean),
 };
 const TREE: Fields<Tree> = {
   id,
@@ -491,6 +503,7 @@ const LISTS = {
   repeats: ['Repeating task', REPEAT],
   habits: ['Habit', HABIT],
   workouts: ['Workout', WORKOUT],
+  exercises: ['Exercise', EXERCISE],
   trees: ['Roadmap', TREE],
   goals: ['Goal', GOAL],
   focus: ['Focus session', FOCUS],

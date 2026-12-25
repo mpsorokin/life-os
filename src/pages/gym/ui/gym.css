@@ -109,8 +109,7 @@
 /* Workout */
 .sets input:not([type]),
 .workout-name,
-.workout-minutes input,
-.exercise-new input {
+.workout-minutes input {
   flex: 1;
   min-width: 0;
   height: 48px;
@@ -347,12 +346,6 @@
   background: var(--day-c);
 }
 
-.exercise-new {
-  display: flex;
-  gap: 8px;
-  margin: 12px 0 16px;
-}
-
 .exercises + .form-actions,
 div:has(> .exercises) + .form-actions {
   margin-top: 16px;
@@ -415,12 +408,6 @@ div:has(> .exercises) + .form-actions {
 /* Correcting a finished workout */
 .workout-editor {
   margin-top: 8px;
-}
-
-.workout-editor .exercise-new {
-  display: flex;
-  gap: 8px;
-  margin: 12px 0 16px;
 }
 
 .workout-conflict {
