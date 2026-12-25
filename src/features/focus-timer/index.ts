@@ -1,4 +1,9 @@
-export { saveFocusSettings, timerStore } from './model.ts';
+export {
+  saveFocusSettings,
+  sessionOf,
+  timerStore,
+  type FocusTimer,
+} from './model.ts';
 export * from './settings.ts';
 export { playSound } from './sound.ts';
 export { FocusCard } from './ui/FocusCard.tsx';

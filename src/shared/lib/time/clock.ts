@@ -3,6 +3,9 @@ import { formatsStore } from './formats.ts';
 
 export const pad2 = (n: number) => String(n).padStart(2, '0');
 
+export const isTime = (value: unknown): value is string =>
+  typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+
 export function toMinutes(time: string): number {
   const [h = 0, m = 0] = time.split(':').map(Number);
   return h * 60 + m;

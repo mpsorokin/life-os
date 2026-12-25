@@ -2,6 +2,10 @@
 // commit, so a new entry names the version that the commit will get.
 export const CHANGES: [version: string, text: string][] = [
   [
+    '0.11',
+    'Backup and restore, tables for a spreadsheet, and a history of changes for future reports.',
+  ],
+  [
     '0.10',
     'My account: a profile, eight palettes, the calendar, the focus timer and other settings.',
   ],

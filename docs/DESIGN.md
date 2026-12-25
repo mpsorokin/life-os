@@ -61,6 +61,10 @@ Sizes in the styles are multiplied by variables: `--space` for the space between
 
 A dialog with the sections on the left. On a phone there is a list of sections, then one section with a Back button. The preview at the top of Appearance shows the choice, the planner itself changes only after Save.
 
+## Warnings about data
+
+Changes that were not stored: a card with an accent border under the menu, on every page until they are stored. A plan that cannot be read: one card instead of the whole app, saving the data first, deleting it last and in two steps. A restore and a deletion open a dialog over the settings that says what changes, and the way back stands next to the main button.
+
 ## Dragging
 
 A lifted task is a thick glowing tile; on the day line it casts a beam down to the bottom. The step is 15 minutes. An overlap is shown with yellow hatching and a label with the minutes. The mouse drags at once, a finger after a short delay. A move can be undone from the message at the bottom.

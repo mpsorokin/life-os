@@ -4,8 +4,11 @@ import { ACCENTS, accentStore } from '@/app/accent.ts';
 import AccountButton from '@/app/AccountButton.tsx';
 import ExampleNotice from '@/app/ExampleNotice.tsx';
 import MainNav from '@/app/MainNav.tsx';
+import Recovery from '@/app/Recovery.tsx';
 import QuickAdd from '@/app/QuickAdd.tsx';
 import SearchButton from '@/app/SearchButton.tsx';
+import UnsavedNotice from '@/app/UnsavedNotice.tsx';
+import { usePlannerProblem } from '@/entities/planner/index.ts';
 import { HabitEditor } from '@/features/edit-habit/index.ts';
 import { TaskEditor } from '@/features/edit-task/index.ts';
 import { FocusWatcher } from '@/features/focus-timer/index.ts';
@@ -18,8 +21,17 @@ export default function RootLayout() {
   // Labels read the formats while rendering, so a change draws everything anew.
   // The account stays outside: its dialog must not close or lose the focus.
   const formats = JSON.stringify(useStoredValue(formatsStore));
+  const problem = usePlannerProblem();
+  const style = { '--accent': accent.color } as CSSProperties;
+  if (problem)
+    return (
+      <div className="app" style={style}>
+        <Recovery problem={problem} />
+        <Toast />
+      </div>
+    );
   return (
-    <div className="app" style={{ '--accent': accent.color } as CSSProperties}>
+    <div className="app" style={style}>
       <header className="bar">
         <MainNav />
         <QuickAdd key={formats} />
@@ -28,6 +40,7 @@ export default function RootLayout() {
       </header>
       <Fragment key={formats}>
         <main>
+          <UnsavedNotice />
           <ExampleNotice />
           <TimerBar />
           <Outlet />

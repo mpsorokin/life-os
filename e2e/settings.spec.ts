@@ -274,7 +274,7 @@ test('the settings by keyboard, and big enough for a finger', async ({
     'Appearance',
     'Calendar',
     'Focus',
-    'Data',
+    'Data and backup',
     'Keyboard shortcuts',
     'About Life OS',
   ]) {

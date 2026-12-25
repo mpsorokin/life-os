@@ -16,7 +16,11 @@ import {
   saveFocusSettings,
   type FocusSettings,
 } from '@/features/focus-timer/index.ts';
-import { formatsStore, type Formats } from '@/shared/lib/index.ts';
+import {
+  formatsStore,
+  type DeviceValue,
+  type Formats,
+} from '@/shared/lib/index.ts';
 
 export interface Draft {
   profile: Profile;
@@ -27,6 +31,17 @@ export interface Draft {
   calendar: CalendarSettings;
   focus: FocusSettings;
 }
+
+// Where each part is stored. A backup holds all of them (src/app/backup).
+export const SETTINGS_STORES: { [K in keyof Draft]: DeviceValue<Draft[K]> } = {
+  profile: profileStore,
+  formats: formatsStore,
+  theme: themeStore,
+  accent: accentStore,
+  look: lookStore,
+  calendar: calendarStore,
+  focus: focusSettings,
+};
 
 // What a section of the settings gets
 export interface SectionProps {

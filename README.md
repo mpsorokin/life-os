@@ -4,7 +4,7 @@ Planner 2027: a personal planner for the day, the week and the year. Tasks, habi
 
 On first launch the app shows a made-up example. "Start fresh" removes its tasks, marks, weight, workouts and goals, and keeps the habits and the roadmaps as a starting point.
 
-Data is stored only on the device, in this browser. Clearing the browser data deletes it.
+Data is stored only on the device, in this browser. Clearing the browser data deletes it, so export a backup from time to time.
 
 ## Sections
 
@@ -55,7 +55,18 @@ The avatar opens a menu with the dark theme, the profile and the settings. There
 - **Appearance:** light, dark or as in the system, and eight palettes: Terracotta, Raspberry, Forest, Lavender, Ocean, Espresso, Graphite and Sakura. Spacing, text size, corners, handwriting, the colours of weekdays and motion are here too, with a reset.
 - **Calendar:** the view the planner opens with, the hours on the screen, the length of a new task, the step of dragging, working hours, week numbers, and whether to show empty weekends, completed tasks and overlaps.
 - **Focus:** three lengths, the one chosen at first, a break and a sound. A running session is not affected.
-- **Data, Keyboard shortcuts, About:** where the data is and how much there is, the keys, the version, updates and installing.
+- **Data and backup:** see below.
+- **Keyboard shortcuts, About:** the keys, the version, updates and installing.
+
+## Data and backup
+
+- **Export all data** downloads one JSON file with the plan, the settings, the picture and the history of changes. It is not encrypted and holds personal details and invoices.
+- **Restore from a file** checks the file, shows what there is now and what there will be, and replaces everything only after a confirmation. A damaged file or one from a newer version changes nothing. A timer that was running in the copy can be stopped at that moment or kept running. The planner that was here before is put aside and can be brought back.
+- **Tables** are CSV files of tasks and workouts for a period, only for reading.
+- **History:** from this version on the planner records when tasks were added, moved, done, reopened and removed, and when steps and workouts were finished. Nothing is recorded about the example. When a task was done before that is not known.
+- **Starting again:** remove only the example, reset only the appearance, or delete all local data.
+
+If the browser has no room, a notice stays until the changes are stored. If the stored plan cannot be read, the app offers to download it as it is and never writes over it by itself.
 
 ## Installing on a phone or computer
 
@@ -86,7 +97,7 @@ A push to `main` runs the checks and publishes the site to GitHub Pages (`.githu
 
 ## Layout
 
-- `src/app`: startup, routes, menu, search, account menu and settings, palettes, shared styles
+- `src/app`: startup, routes, menu, search, account menu and settings, backup and restore, palettes, shared styles
 - `src/pages`: one folder per page
 - `src/widgets`: tabs shared by the pages of a section
 - `src/features`: task and habit dialogs, the focus timer, time tracking, the install card

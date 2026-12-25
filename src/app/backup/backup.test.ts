@@ -1,0 +1,95 @@
+// @vitest-environment jsdom
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { examplePlanner } from '@/entities/planner/index.ts';
+import { replaceAll, storedKeys } from '@/shared/lib/index.ts';
+
+// theme.ts asks for the scheme of the system when it is loaded.
+vi.stubGlobal('matchMedia', () => ({
+  matches: false,
+  addEventListener: () => {},
+}));
+type Module = typeof import('./backup.ts');
+let backup: Module;
+beforeAll(async () => {
+  backup = await import('./backup.ts');
+  await import('@/features/install-app/index.ts');
+  await import('./restore.ts');
+});
+beforeEach(() => replaceAll({}));
+
+const NOW = Date.parse('2026-12-24T12:00:00Z');
+const plan = examplePlanner('2026-12-24');
+const fileOf = (parts: Record<string, unknown> = {}) =>
+  JSON.stringify({ ...backup.makeBackup([]), planner: plan, ...parts });
+
+it('takes every stored value or leaves it out on purpose', () => {
+  expect(storedKeys().sort()).toEqual(
+    [...backup.BACKED_UP, ...backup.LEFT_OUT].sort(),
+  );
+});
+
+it('reads back what it wrote', () => {
+  const read = backup.readBackup(fileOf());
+  expect(read.planner).toEqual(JSON.parse(JSON.stringify(plan)));
+  expect(read.settings).toEqual(backup.makeBackup([]).settings);
+  expect(read).toMatchObject({ example: true, timer: null, history: [] });
+});
+
+describe('refuses', () => {
+  const error = (text: string) => {
+    try {
+      backup.readBackup(text);
+    } catch (reason) {
+      return (reason as Error).message;
+    }
+    return '';
+  };
+  it('what is not a whole backup', () => {
+    expect(error(fileOf().slice(0, -20))).toContain('cut short');
+    expect(error('{"tasks":[]}')).toContain('not a backup of Life OS');
+    expect(error(fileOf({ planner: { tasks: [] } }))).toContain('cannot be');
+    expect(error(fileOf({ planner: { ...plan, tasks: [{}] } }))).toContain(
+      'Task 1',
+    );
+    expect(error(fileOf({ history: undefined }))).toContain('history');
+    expect(error(fileOf({ created: 'today' }))).toContain('when it was made');
+  });
+  it('a newer format', () => {
+    expect(error(fileOf({ format: 2, version: '9.1.0' }))).toContain('9.1.0');
+  });
+});
+
+it('puts defaults in place of wrong settings', () => {
+  const { settings } = backup.readBackup(
+    fileOf({ settings: { accent: 'none', profile: { name: 'Alex' } } }),
+  );
+  expect(settings.accent).toBe('brick');
+  expect(settings.profile).toMatchObject({ name: 'Alex', units: 'kg' });
+});
+
+it('stops the timers at the moment of the copy', () => {
+  const entry = {
+    id: 'running',
+    project: null,
+    note: '',
+    date: '2026-12-24',
+    start: NOW - 30 * 60_000,
+    end: null,
+  };
+  const read = backup.readBackup(
+    fileOf({
+      created: new Date(NOW).toISOString(),
+      planner: { ...plan, time: [entry] },
+      timer: { id: 'session', length: 25, left: 0, endsAt: NOW + 5 * 60_000 },
+    }),
+  );
+  expect(backup.isRunning(read)).toBe(true);
+  const stopped = backup.withTimersStopped(read);
+  expect(backup.isRunning(stopped)).toBe(false);
+  expect(stopped.planner.time[0]?.end).toBe(NOW);
+  expect(stopped.planner.focus.at(-1)).toMatchObject({
+    id: 'session',
+    minutes: 20,
+  });
+  expect(backup.withTimersStopped(stopped)).toEqual(stopped);
+});

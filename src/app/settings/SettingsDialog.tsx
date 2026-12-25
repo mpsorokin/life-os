@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type SubmitEvent } from 'react';
+import { unsavedStore } from '@/shared/lib/index.ts';
 import { Dialog, Icon, showToast } from '@/shared/ui/index.ts';
 import AboutSection from './AboutSection.tsx';
 import AppearanceSection from './AppearanceSection.tsx';
@@ -23,7 +24,6 @@ const FORMS = {
   focus: FocusSection,
 };
 const PAGES = {
-  data: DataSection,
   shortcuts: ShortcutsSection,
   about: AboutSection,
 };
@@ -63,10 +63,14 @@ export default function SettingsDialog({ start, onClose }: Props) {
     if (!changed || error) return;
     saveDraft(draft, before);
     onClose();
-    showToast('Settings saved');
+    showToast(
+      unsavedStore.get().length > 0
+        ? 'The settings apply only until this tab is closed'
+        : 'Settings saved',
+    );
   };
 
-  const Page = isForm(shown) ? null : PAGES[shown];
+  const Page = isForm(shown) || shown === 'data' ? null : PAGES[shown];
   const Form = isForm(shown) ? FORMS[shown] : null;
   return (
     <Dialog title="Settings" onClose={onClose}>
@@ -110,6 +114,9 @@ export default function SettingsDialog({ start, onClose }: Props) {
           </div>
           {Form && <Form draft={draft} patch={patch} />}
           {Page && <Page />}
+          {shown === 'data' && (
+            <DataSection onOpen={setChosen} onClose={onClose} />
+          )}
         </section>
         {(changed || isForm(shown)) && (
           <footer data-changed={changed || undefined}>

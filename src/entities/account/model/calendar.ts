@@ -2,6 +2,7 @@
 // there were settings.
 import {
   isBoolean,
+  isTime,
   oneOf,
   readFields,
   storedValue,
@@ -51,8 +52,6 @@ export const TASK_MINUTES = [15, 30, 45, 60, 90, 120];
 export const STEPS = [5, 10, 15, 30];
 
 const NOON = 12 * 60;
-const isTime = (value: unknown) =>
-  typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
 const isHour = (from: number, to: number) => (value: unknown) =>
   typeof value === 'number' && value % 60 === 0 && value >= from && value <= to;
 

@@ -216,6 +216,35 @@
   text-underline-offset: 4px;
 }
 
+/* Changes that were not stored. On a phone it would cover too much to follow. */
+@media (min-width: 641px) {
+  .unsaved {
+    position: sticky;
+    top: 10px;
+    z-index: 4;
+  }
+}
+
+.unsaved {
+  gap: 10px 18px;
+  margin: 0 0 14px;
+  padding: 14px 18px;
+  border: 1.5px solid var(--accent-ink);
+  border-radius: calc(18px * var(--round));
+  background: var(--card);
+  color: var(--ink);
+}
+
+.unsaved p {
+  flex: 1 1 320px;
+  margin: 0;
+}
+
+.unsaved .btn {
+  color: #fff;
+  text-decoration: none;
+}
+
 .accents {
   display: flex;
   flex: none;

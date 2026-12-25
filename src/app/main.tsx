@@ -17,6 +17,7 @@ import {
   loadNextPageInFull,
   updateStore,
 } from '@/app/appUpdates.ts';
+import { finishRestore } from '@/app/backup/restore.ts';
 import { watchKeyboard } from '@/app/keyboard.ts';
 import { router } from '@/app/router.tsx';
 import { startTheme } from '@/app/theme.ts';
@@ -55,8 +56,10 @@ registerSW({
 const root = document.getElementById('root');
 if (!root) throw new Error('No #root element');
 
-createRoot(root).render(
-  <StrictMode>
-    <RouterProvider router={router} />
-  </StrictMode>,
+void finishRestore().then(() =>
+  createRoot(root).render(
+    <StrictMode>
+      <RouterProvider router={router} />
+    </StrictMode>,
+  ),
 );

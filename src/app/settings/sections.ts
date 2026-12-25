@@ -5,7 +5,7 @@ export const SETTINGS = {
   appearance: { icon: 'palette', label: 'Appearance' },
   calendar: { icon: 'calendar-days', label: 'Calendar' },
   focus: { icon: 'timer', label: 'Focus' },
-  data: { icon: 'database', label: 'Data' },
+  data: { icon: 'database', label: 'Data and backup' },
   shortcuts: { icon: 'keyboard', label: 'Keyboard shortcuts' },
   about: { icon: 'info', label: 'About Life OS' },
 } satisfies Record<string, { icon: IconName; label: string }>;

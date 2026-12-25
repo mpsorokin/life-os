@@ -1,6 +1,10 @@
 // Focus timer. It stores the moment it ends, not a counter, so it keeps going
 // on other pages, after a reload and with the app closed.
-import { changePlanner, saveFocus } from '@/entities/planner/index.ts';
+import {
+  changePlanner,
+  saveFocus,
+  type FocusSession,
+} from '@/entities/planner/index.ts';
 import { storedValue, toDay, uid } from '@/shared/lib/index.ts';
 import { showToast } from '@/shared/ui/index.ts';
 import { focusSettings, type FocusSettings } from './settings.ts';
@@ -41,6 +45,16 @@ export const timerStore = storedValue<FocusTimer>('focus', (raw) =>
 export const leftOf = (timer: FocusTimer, now: number) =>
   Math.max(0, timer.endsAt === null ? timer.left : timer.endsAt - now);
 
+// What to record if the timer is stopped at this moment: the whole minutes that
+// passed, or null for a break and for less than a minute.
+export function sessionOf(timer: FocusTimer, now: number): FocusSession | null {
+  const { id, length, endsAt, rest } = timer;
+  const minutes = Math.floor((length * MINUTE - leftOf(timer, now)) / MINUTE);
+  if (!id || rest || minutes < 1) return null;
+  // The app may be opened long after the end: count the day it ended.
+  return { id, date: toDay(Math.min(now, endsAt ?? now)), minutes };
+}
+
 export function startTimer(): void {
   const timer = timerStore.get();
   timerStore.set({
@@ -71,7 +85,7 @@ export function saveFocusSettings(settings: FocusSettings): void {
 // or for a break if the session ran to its end.
 export function finishTimer(): void {
   const timer = timerStore.get();
-  const { id, length, endsAt } = timer;
+  const { length, endsAt } = timer;
   const now = Date.now();
   const left = leftOf(timer, now);
   const { rest, sound } = focusSettings.get();
@@ -81,7 +95,6 @@ export function finishTimer(): void {
     if (left === 0) showToast('The break is over');
     return;
   }
-  const minutes = Math.floor((length * MINUTE - left) / MINUTE);
   // The app may be opened long after the end, when the break is over too.
   const restEnd = (endsAt ?? now) + rest * MINUTE;
   timerStore.set(
@@ -95,11 +108,10 @@ export function finishTimer(): void {
         }
       : idleTimer(nextLength(length)),
   );
-  if (!id || minutes < 1) return;
-  // The app may be opened long after the end: count the day it ended.
-  const date = toDay(Math.min(now, endsAt ?? now));
+  const session = sessionOf(timer, now);
+  if (!session) return;
   changePlanner(
-    (planner) => saveFocus(planner, { id, date, minutes }),
-    `Focus: ${minutes} min recorded`,
+    (planner) => saveFocus(planner, session),
+    `Focus: ${session.minutes} min recorded`,
   );
 }

@@ -10,7 +10,7 @@ import { Dialog, Icon, type IconName } from '@/shared/ui/index.ts';
 const LINKS: [section: SectionId | null, icon: IconName, label: string][] = [
   ['profile', 'user', 'My profile'],
   [null, 'sliders', 'Settings'],
-  ['data', 'database', 'Data'],
+  ['data', 'database', 'Data and backup'],
 ];
 
 // The avatar opens a menu, the menu opens the settings. There is no sign-in yet.
