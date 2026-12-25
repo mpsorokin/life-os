@@ -169,6 +169,23 @@ test('the catalogue shows the last results and keeps its place', async ({
   ).toHaveText('Gym');
 
   const list = region(page, 'Catalogue');
+  await expect(region(page, 'Exercise')).toHaveCount(0);
+  const pictures = list.locator('a img');
+  await expect(pictures).toHaveCount(13);
+  await expect
+    .poll(() =>
+      pictures.evaluateAll(
+        (images) =>
+          new Set(
+            images.flatMap((image) =>
+              image instanceof HTMLImageElement && image.naturalWidth > 0
+                ? [image.src]
+                : [],
+            ),
+          ).size,
+      ),
+    )
+    .toBe(13);
   const search = page.getByLabel('Find an exercise');
   await page.getByLabel('Muscle group').selectOption({ label: 'Back' });
   await search.fill('pull');
@@ -177,10 +194,11 @@ test('the catalogue shows the last results and keeps its place', async ({
   await list.getByRole('link', { name: /^Pull-ups/ }).click();
   const card = region(page, 'Exercise');
   await expect(card).toBeFocused();
-  const last = card.getByRole('list', { name: 'Last results' });
-  await expect(last.getByRole('listitem')).toHaveText([
-    '10 / 820 December 2026. Second',
-    '610 December 2026. First',
+  await expect(list).toHaveCount(0);
+  const last = card.getByRole('table', { name: 'Results by workout' });
+  await expect(last.locator('tbody tr')).toHaveText([
+    /20 Dec 2026Second10 reps8 reps.*10 repsNew record/,
+    /10 Dec 2026First6 reps.*6 repsStarting point/,
   ]);
   expect(await noSideScroll(page)).toBe(true);
 
@@ -192,6 +210,10 @@ test('the catalogue shows the last results and keeps its place', async ({
   await page.goBack();
   await expect(search).toHaveValue('pull');
   await expect(list.getByRole('link')).toHaveCount(1);
+  await list.getByRole('link').click();
+  await card.getByRole('link', { name: 'All exercises' }).click();
+  await expect(search).toHaveValue('pull');
+  await expect(page.getByLabel('Muscle group')).toHaveValue('back');
 
   await page.goto('/gym/exercises?exercise=gone');
   await expect(region(page, 'Exercise not found')).toBeFocused();
@@ -220,10 +242,10 @@ test('a new name keeps the past, the archive hides an exercise', async ({
   await button(page, 'Save').click();
   await expect(card.getByRole('heading', { level: 2 })).toHaveText('Chins');
   await expect(card).toContainText('Pull-ups');
-  await expect(card).toContainText('20 December 2026');
+  await expect(card).toContainText('20 Dec 2026');
 
   await card
-    .getByRole('list', { name: 'Last results' })
+    .getByRole('table', { name: 'Results by workout' })
     .getByRole('link', { name: /Back/ })
     .click();
   await expect(region(page, 'Workout')).toContainText('Pull-ups');
@@ -238,7 +260,7 @@ test('a new name keeps the past, the archive hides an exercise', async ({
   await page.goto('/gym/exercises?exercise=pull-ups');
   await button(page, 'Archive').click();
   await expect(card).toContainText('Archived');
-  await expect(card).toContainText('20 December 2026');
+  await expect(card).toContainText('20 Dec 2026');
   await button(page, 'Undo').click();
   await expect(button(page, 'Archive')).toBeVisible();
   await button(page, 'Archive').click();

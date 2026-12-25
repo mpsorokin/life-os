@@ -26,8 +26,7 @@ interface Step {
 
 type Open = { exercise: ExerciseDefinition } | { name: string };
 
-// The catalogue on the left, the chosen exercise on the right. On a phone one of them
-// at a time. Both the choice and the filters are in the address.
+// The catalogue and each exercise have their own address, including the filters.
 export default function ExercisesPage() {
   const planner = usePlanner(useToday());
   const [params, setParams] = useSearchParams();
@@ -74,30 +73,28 @@ export default function ExercisesPage() {
           New exercise
         </button>
       </PageHead>
-      <div className="exercises-main" data-open={asked !== null || undefined}>
+      {asked === null ? (
         <ExerciseList
           planner={planner}
           params={params}
-          openId={asked}
           linkTo={linkTo}
           onChange={filter}
           onCreate={(name) => setEditing({ name })}
         />
-        {exercise ? (
-          <ExerciseCard
-            key={exercise.id}
-            planner={planner}
-            exercise={exercise}
-            listPath={list}
-            metric={readMetric(params)}
-            onMetric={(metric) => filter({ metric })}
-            onEdit={() => setEditing({ exercise })}
-            onRemoved={() => navigate(list, { replace: true, flushSync: true })}
-          />
-        ) : (
-          <NoExercise asked={asked} listPath={list} />
-        )}
-      </div>
+      ) : exercise ? (
+        <ExerciseCard
+          key={exercise.id}
+          planner={planner}
+          exercise={exercise}
+          listPath={list}
+          metric={readMetric(params)}
+          onMetric={(metric) => filter({ metric })}
+          onEdit={() => setEditing({ exercise })}
+          onRemoved={() => navigate(list, { replace: true, flushSync: true })}
+        />
+      ) : (
+        <NoExercise asked={asked} listPath={list} />
+      )}
       {editing && (
         <ExerciseEditor
           planner={planner}

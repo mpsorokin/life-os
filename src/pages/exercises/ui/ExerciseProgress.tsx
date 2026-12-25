@@ -3,165 +3,154 @@ import type { WeightUnit } from '@/entities/account/index.ts';
 import {
   bestIn,
   GYM_METRICS,
-  performedSets,
-  resultsOf,
-  setsByExercise,
-  workoutTitle,
   type GymMetric,
   type GymResult,
-  type Planner,
 } from '@/entities/planner/index.ts';
 import { gymValueLabel, resultNote } from '@/features/pick-exercise/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
 import {
   addDays,
-  dayAndMonthShort,
+  counted,
   fullDate,
+  fullDateShort,
   useToday,
 } from '@/shared/lib/index.ts';
-import { Columns, Segment } from '@/shared/ui/index.ts';
+import { LineChart, Segment } from '@/shared/ui/index.ts';
+import type { History } from '../model/history.ts';
 
-const SHOWN = 30; // columns that fit a phone
-const WEEKS = 28; // days in each of the two windows
-
-const ABOUT: Record<GymMetric, string> = {
-  reps: 'The most reps in a set, whatever the weight was.',
-  load: 'The heaviest set, as it was entered.',
-  volume: 'Reps × weight of one workout, only the sets with a weight.',
+const ABOUT = {
+  reps: 'Most reps in a single set',
+  load: 'Heaviest set per workout',
+  volume: 'Total reps × load across weighted sets',
 };
 
 interface Props {
-  planner: Planner;
-  id: string;
-  metric: GymMetric | undefined;
+  history: History;
   units: WeightUnit;
   onMetric: (metric: GymMetric) => void;
 }
 
-// How the results of an exercise change. Every number leads to its workout.
-export default function ExerciseProgress(props: Props) {
-  const { planner, id, units } = props;
+export default function ExerciseProgress({ history, units, onMetric }: Props) {
   const today = useToday();
-  const sets = setsByExercise(performedSets(planner)).get(id) ?? [];
-  const isWeighed = sets.some(({ loadKg, isUnclear }) => !isUnclear && loadKg);
-  const metric = props.metric ?? (isWeighed ? 'load' : 'reps');
-  const results = resultsOf(sets, metric);
-  const last = results.slice(-SHOWN);
-  const names = new Map(planner.workouts.map((w) => [w.id, workoutTitle(w)]));
-
+  const { results, metric, sessions, showTotals } = history;
   const label = (value: number) => gymValueLabel(metric, value, units);
-  const windows = [0, WEEKS].map((ago) => ({
-    from: addDays(today, 1 - WEEKS - ago),
-    to: addDays(today, -ago),
-  }));
-  const [now, before] = windows.map((range) => bestIn(results, range));
-  const markOf = ({ mark, best }: GymResult) =>
-    mark === 'first'
-      ? 'Starting point'
-      : mark === 'record' && best !== null
-        ? `New record, ${label(best)} before`
-        : mark === 'repeat'
-          ? 'As much as the best'
-          : '';
-  const rows = [
-    { name: 'Best so far', result: bestIn(results) },
-    ...windows.map(({ from, to }, i) => ({
-      name: `${i === 0 ? 'Last 4 weeks' : '4 weeks before'}, ${dayAndMonthShort(from)} – ${dayAndMonthShort(to)}`,
-      result: i === 0 ? now : before,
-    })),
-  ];
+  const latest = results.at(-1);
+  const best = bestIn(results);
+  const now = bestIn(results, { from: addDays(today, -27), to: today });
+  const before = bestIn(results, {
+    from: addDays(today, -55),
+    to: addDays(today, -28),
+  });
   const difference = now && before ? now.value - before.value : null;
+  const lastSession = sessions.at(-1);
+  const points = showTotals
+    ? sessions.map(({ workoutId, day, reps }) => ({
+        id: workoutId,
+        name: fullDateShort(day),
+        line: reps,
+        dot: reps,
+        text: (
+          <>
+            <b>{label(reps)}</b> · {fullDateShort(day)}
+          </>
+        ),
+      }))
+    : results.map((result) => ({
+        id: result.workoutId,
+        name: fullDateShort(result.day),
+        line: result.value,
+        dot: result.value,
+        text: (
+          <>
+            <b>{label(result.value)}</b> · {fullDateShort(result.day)} ·{' '}
+            {resultNote(metric, result, units)}
+          </>
+        ),
+      }));
+  const values = points.map(({ line }) => line);
+  const margin = Math.max(
+    1,
+    Math.ceil((Math.max(...values) - Math.min(...values)) / 6),
+  );
+  const caption = showTotals
+    ? 'Total reps per workout · weights unconfirmed'
+    : ABOUT[metric];
+  const summary = (name: string, result: GymResult) => (
+    <Link
+      to={pathTo.workout(result.workoutId)}
+      title={resultNote(metric, result, units)}
+    >
+      <span>{name}</span>
+      <b>{label(result.value)}</b>
+      <span>{fullDateShort(result.day)}</span>
+    </Link>
+  );
 
   return (
-    <section className="exercise-progress" aria-label="Progress">
+    <section className="card exercise-progress" aria-label="Progress">
       <div className="card-top">
         <h3>Progress</h3>
         <Segment
           label="Compare by"
           options={GYM_METRICS}
           value={metric}
-          onChange={props.onMetric}
+          onChange={onMetric}
         />
       </div>
-      <p className="muted">{ABOUT[metric]}</p>
-      {results.length === 0 ? (
-        <p>
-          {sets.every(({ isUnclear }) => isUnclear)
-            ? 'Nothing to compare: it is not clear what the weights mean.'
-            : 'No weights that can be compared. Look at the reps.'}
-        </p>
-      ) : (
+      {points.length ? (
         <>
-          <ul className="exercise-rows exercise-best" aria-label="Best results">
-            {rows.map(({ name, result }) => (
-              <li key={name}>
-                {result ? (
-                  <Link to={pathTo.workout(result.workoutId)}>
-                    <span>{name}</span>
-                    <b>{label(result.value)}</b>
-                    <span>
-                      {resultNote(metric, result, units)}.{' '}
-                      {fullDate(result.day)}
-                    </span>
-                  </Link>
-                ) : (
-                  <p>
-                    <span>{name}</span>
-                    <b>No results</b>
-                  </p>
-                )}
-              </li>
-            ))}
-          </ul>
-          <p className="muted">
-            {difference === null
-              ? 'No comparison: one of the two periods has no results.'
-              : difference === 0
-                ? 'The same as in the 4 weeks before.'
-                : `${label(Math.abs(difference))} ${difference > 0 ? 'more' : 'less'} than in the 4 weeks before.`}
-          </p>
-          {last.length > 1 && (
-            <>
-              <Columns
-                label={`The last ${last.length} workouts with it, from ${label(Math.min(...last.map(({ value }) => value)))} to ${label(Math.max(...last.map(({ value }) => value)))}`}
-                columns={last.map((result) => ({
-                  id: result.workoutId,
-                  name: dayAndMonthShort(result.day),
-                  title: [fullDate(result.day), markOf(result)]
-                    .filter(Boolean)
-                    .join('. '),
-                  value: result.value,
-                  text: label(result.value),
-                }))}
-                scale={label}
+          <div className="exercise-best">
+            {showTotals && lastSession && (
+              <Link to={pathTo.workout(lastSession.workoutId)}>
+                <span>Latest</span>
+                <b>{label(lastSession.reps)}</b>
+                <span>
+                  {counted(lastSession.sets.length, 'set')} ·{' '}
+                  {fullDateShort(lastSession.day)}
+                </span>
+              </Link>
+            )}
+            {latest && summary('Latest', latest)}
+            {best && summary('Best so far', best)}
+          </div>
+          <LineChart
+            key={metric}
+            label={caption}
+            scale={label}
+            margin={margin}
+            points={points}
+          >
+            <p>{caption}</p>
+          </LineChart>
+          {now && before && difference !== null && (
+            <p className="exercise-comparison">
+              Last 4 weeks{' '}
+              <Link
+                to={pathTo.workout(now.workoutId)}
+                title={fullDate(now.day)}
               >
-                <p>The last {last.length} workouts with it</p>
-              </Columns>
-              <details className="as-table">
-                <summary>Show as a list</summary>
-                <ul className="exercise-rows" aria-label="Results by workout">
-                  {[...last].reverse().map((result) => (
-                    <li key={result.workoutId}>
-                      <Link to={pathTo.workout(result.workoutId)}>
-                        <b>{label(result.value)}</b>
-                        <span>
-                          {[
-                            fullDate(result.day),
-                            names.get(result.workoutId),
-                            resultNote(metric, result, units),
-                            markOf(result),
-                          ]
-                            .filter(Boolean)
-                            .join('. ')}
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            </>
+                {label(now.value)}
+              </Link>{' '}
+              (
+              {difference === 0
+                ? 'same as'
+                : `${label(Math.abs(difference))} ${difference > 0 ? 'more' : 'less'} than`}{' '}
+              in the 4 weeks before,{' '}
+              <Link
+                to={pathTo.workout(before.workoutId)}
+                title={fullDate(before.day)}
+              >
+                {label(before.value)}
+              </Link>
+              )
+            </p>
           )}
         </>
+      ) : (
+        <p className="muted">
+          No weights that can be compared. Check the sets below or switch to
+          reps.
+        </p>
       )}
     </section>
   );

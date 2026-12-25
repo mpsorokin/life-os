@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { Link } from 'react-router';
 import {
   MUSCLE_IDS,
@@ -7,40 +7,46 @@ import {
   type FoundExercise,
   type Planner,
 } from '@/entities/planner/index.ts';
-import { aboutExercise } from '@/features/pick-exercise/index.ts';
-import { useFocusNext } from '@/shared/lib/index.ts';
+import { counted, useFocusNext } from '@/shared/lib/index.ts';
 import { Icon } from '@/shared/ui/index.ts';
 import { listOf, readFilters } from '../model/filters.ts';
+import ExerciseImage from './ExerciseImage.tsx';
 
 interface Props {
   planner: Planner;
   params: URLSearchParams;
-  openId: string | null;
   linkTo: (id: string) => string;
   onChange: (patch: Record<string, string>) => void; // '' takes it away
   onCreate: (name: string) => void;
 }
 
 export default function ExerciseList(props: Props) {
-  const { planner, params, openId, linkTo, onChange, onCreate } = props;
+  const { planner, params, linkTo, onChange, onCreate } = props;
   const root = useRef<HTMLElement>(null);
   const focusNext = useFocusNext(root);
-  const [withArchived, setWithArchived] = useState(false);
+  const withArchived = params.get('archived') === '1';
   const filters = readFilters(params);
   const name = tidyName(filters.name);
   const { active, archived, isKnown } = listOf(planner, filters);
   const isFiltered = Boolean(name || filters.muscle);
 
   const rows = (list: FoundExercise[], label: string) => (
-    <ul className="exercise-rows" aria-label={label}>
-      {list.map((found) => (
-        <li key={found.exercise.id}>
-          <Link
-            to={linkTo(found.exercise.id)}
-            aria-current={found.exercise.id === openId || undefined}
-          >
-            <b>{found.exercise.name}</b>
-            <span>{aboutExercise(found)}</span>
+    <ul className="exercise-grid" aria-label={label}>
+      {list.map(({ exercise }) => (
+        <li key={exercise.id}>
+          <Link className="card exercise-tile" to={linkTo(exercise.id)}>
+            <ExerciseImage exercise={exercise} />
+            <span className="exercise-caption">
+              <span>
+                <b>{exercise.name}</b>
+                <small>
+                  {exercise.muscle
+                    ? MUSCLES[exercise.muscle]
+                    : exercise.equipment || 'Custom'}
+                </small>
+              </span>
+              <Icon name="chevron-right" />
+            </span>
           </Link>
         </li>
       ))}
@@ -48,19 +54,18 @@ export default function ExerciseList(props: Props) {
   );
 
   return (
-    <section ref={root} className="card exercise-list" aria-label="Catalogue">
-      <div className="card-top">
-        <h2>Catalogue</h2>
-        <span aria-live="polite">{active.length}</span>
-      </div>
+    <section ref={root} className="exercise-list" aria-label="Catalogue">
       <div className="exercise-filters form">
-        <input
-          type="search"
-          aria-label="Find an exercise"
-          placeholder="Find by name"
-          value={filters.name}
-          onChange={(event) => onChange({ name: event.target.value })}
-        />
+        <label>
+          <Icon name="search" />
+          <input
+            type="search"
+            aria-label="Find an exercise"
+            placeholder="Find an exercise"
+            value={filters.name}
+            onChange={(event) => onChange({ name: event.target.value })}
+          />
+        </label>
         <select
           aria-label="Muscle group"
           value={filters.muscle}
@@ -73,6 +78,19 @@ export default function ExerciseList(props: Props) {
             </option>
           ))}
         </select>
+        <span aria-live="polite">{counted(active.length, 'exercise')}</span>
+        {isFiltered && (
+          <button
+            type="button"
+            className="add"
+            onClick={() => {
+              focusNext('input');
+              onChange({ name: '', muscle: '' });
+            }}
+          >
+            Clear the filters
+          </button>
+        )}
       </div>
       {active.length > 0 && rows(active, 'Exercises')}
       {active.length === 0 && (
@@ -93,25 +111,13 @@ export default function ExerciseList(props: Props) {
           type="button"
           className="add"
           aria-expanded={withArchived}
-          onClick={() => setWithArchived(!withArchived)}
+          onClick={() => onChange({ archived: withArchived ? '' : '1' })}
         >
           <Icon name={withArchived ? 'chevron-up' : 'chevron-down'} />
           {withArchived ? 'Hide archived' : `Show archived: ${archived.length}`}
         </button>
       )}
       {withArchived && archived.length > 0 && rows(archived, 'Archived')}
-      {isFiltered && (
-        <button
-          type="button"
-          className="add"
-          onClick={() => {
-            focusNext('input');
-            onChange({ name: '', muscle: '' });
-          }}
-        >
-          Clear the filters
-        </button>
-      )}
     </section>
   );
 }

@@ -98,27 +98,34 @@ test('an exercise shows its progress and leads to the workout', async ({
 }) => {
   await seed(page, HISTORY, '/gym/exercises?exercise=bench-press');
   const progress = region(page, 'Progress');
-  const best = progress.getByRole('list', { name: 'Best results' });
+  const best = progress.getByRole('link', { name: /Best so far/ });
   // By weight, as it has one. The unfinished 60 kg count nowhere.
-  await expect(best.getByRole('listitem')).toHaveText([
-    'Best so far45 kgSet 1, 8 reps. 10 December 2026',
-    'Last 4 weeks, 27 Nov – 24 Dec45 kgSet 1, 8 reps. 10 December 2026',
-    '4 weeks before, 30 Oct – 26 Nov40 kgSet 1, 8 reps. 20 November 2026',
-  ]);
+  await expect(best).toHaveText('Best so far45 kg10 Dec 2026');
+  await expect(best).toHaveAttribute('title', 'Set 1, 8 reps');
+  await expect(
+    progress.getByRole('img', {
+      name: 'Heaviest set per workout, from 40 kg to 45 kg',
+    }),
+  ).toBeVisible();
   await expect(progress).toContainText('5 kg more than in the 4 weeks before');
-  await progress.getByText('Show as a list').click();
-  const all = progress.getByRole('list', { name: 'Results by workout' });
-  await expect(all.getByRole('listitem')).toHaveText([
-    /^45 kg22 December 2026.*As much as the best$/,
-    /^45 kg10 December 2026.*New record, 40 kg before$/,
-    /^40 kg20 November 2026.*Starting point$/,
+  const all = page.getByRole('table', { name: 'Results by workout' });
+  await expect(all.locator('tbody tr')).toHaveText([
+    /^22 Dec 2026Third.*45 kgMatched best$/,
+    /^10 Dec 2026Second.*45 kgNew record$/,
+    /^20 Nov 2026First.*40 kgStarting point$/,
   ]);
+  await expect(all.getByText('New record')).toHaveAttribute(
+    'title',
+    'Previous best: 40 kg',
+  );
   expect(await noSideScroll(page)).toBe(true);
 
   // The choice is in the address, so Back returns to it.
   await progress.getByRole('button', { name: 'Volume' }).click();
-  await expect(best).toContainText('630 kgIn 2 sets');
-  await best.getByRole('link').first().click();
+  await expect(best).toContainText('630 kg');
+  await expect(best).toHaveAttribute('title', 'In 2 sets');
+  await expect(all.locator('tbody tr').first()).toContainText('630 kg');
+  await best.click();
   await expect(page).toHaveURL('/gym?workout=own-Second');
   await expect(region(page, 'Workout')).toContainText('8 × 45 kg');
   await page.goBack();
@@ -137,9 +144,38 @@ test('without weights there are the reps, and nothing to compare', async ({
   );
   const progress = region(page, 'Progress');
   await expect(progress).toContainText('8 reps');
-  await expect(progress).toContainText('No comparison');
+  await expect(
+    progress.getByRole('img', { name: /from 8 reps to 8 reps/ }),
+  ).toBeVisible();
   await progress.getByRole('button', { name: 'Load' }).click();
   await expect(progress).toContainText('No weights that can be compared');
+});
+
+test('unconfirmed sessions still show reps and the full history', async ({
+  page,
+}) => {
+  const workouts = Array.from({ length: 12 }, (_, i) => {
+    const workout = press(String(i), '2026-12-20', 45);
+    return {
+      ...workout,
+      items: workout.items.map((item) => ({ ...item, loadUnclear: true })),
+    };
+  });
+  await seed(page, workouts, '/gym/exercises?exercise=bench-press');
+  const table = page.getByRole('table', { name: 'Results by workout' });
+  await expect(
+    region(page, 'Progress').getByRole('img', {
+      name: /Total reps per workout.*14 reps/,
+    }),
+  ).toBeVisible();
+  await expect(table.locator('tbody tr')).toHaveCount(10);
+  await expect(table.locator('tbody tr').first()).toContainText('14 reps');
+  await expect(table).not.toContainText('New record');
+  await button(page, 'Show more (2 left)').click();
+  await expect(table.locator('tbody tr')).toHaveCount(12);
+  await button(page, 'Volume').click();
+  await expect(table).not.toContainText('630 kg');
+  await expect(table.locator('tbody tr')).toHaveCount(12);
 });
 
 test('one rep is estimated and stored nowhere', async ({ page }) => {

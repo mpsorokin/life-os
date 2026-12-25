@@ -4,25 +4,22 @@ import {
   archiveExercise,
   canRemove,
   changeWithUndo,
-  exerciseLog,
   loadDoubt,
   MUSCLES,
   removeExercise,
   settleLoads,
   unclearLoads,
-  workoutTitle,
   type ExerciseDefinition,
   type GymMetric,
   type Planner,
 } from '@/entities/planner/index.ts';
-import { setsLabel } from '@/features/pick-exercise/index.ts';
-import { pathTo } from '@/shared/config/index.ts';
-import { counted, fullDate, useStoredValue } from '@/shared/lib/index.ts';
+import { counted, useStoredValue } from '@/shared/lib/index.ts';
 import { Icon } from '@/shared/ui/index.ts';
+import { exerciseHistory } from '../model/history.ts';
+import ExerciseHistory from './ExerciseHistory.tsx';
+import ExerciseImage from './ExerciseImage.tsx';
 import ExerciseProgress from './ExerciseProgress.tsx';
 import MaxEstimator from './MaxEstimator.tsx';
-
-const SHOWN = 5;
 
 // What is asked about imported weights, and what the button says to it
 const DOUBTS = {
@@ -37,9 +34,8 @@ const DOUBTS = {
   unknown: ['the file does not say', 'It is the weight lifted'],
 } as const;
 
-// Only where the list is not beside the card
 const BackToList = ({ path }: { path: string }) => (
-  <Link className="add exercise-back" to={path}>
+  <Link className="add" to={path}>
     <Icon name="chevron-left" />
     All exercises
   </Link>
@@ -59,7 +55,7 @@ export default function ExerciseCard(props: Props) {
   const { planner, exercise } = props;
   const { id, name, aliases, archived } = exercise;
   const { units } = useStoredValue(profileStore);
-  const log = exerciseLog(planner, id);
+  const history = exerciseHistory(planner, id, props.metric);
   const unclear = unclearLoads(planner, id);
   const [doubt, answer] = DOUBTS[loadDoubt(planner, id) ?? 'unknown'];
   const about = [
@@ -78,50 +74,62 @@ export default function ExerciseCard(props: Props) {
     <section
       id={id}
       tabIndex={-1}
-      className="card exercise-card"
+      className="exercise-card"
       aria-label="Exercise"
     >
       <BackToList path={props.listPath} />
-      <h2>{name}</h2>
-      {about.length > 0 && <p className="muted">{about.join(', ')}</p>}
-      {aliases.length > 0 && (
-        <p className="muted">Also found as {aliases.join(', ')}</p>
-      )}
-      <h3>Last results</h3>
-      {log.length === 0 ? (
-        <p className="muted">No finished workout has it yet.</p>
-      ) : (
-        <ul className="exercise-rows" aria-label="Last results">
-          {log.slice(0, SHOWN).map(({ workout, item }) => (
-            <li key={`${workout.id}/${item.id}`}>
-              <Link to={pathTo.workout(workout.id)}>
-                <b>{setsLabel(item, units, ' / ')}</b>
-                <span>
-                  {fullDate(workout.date)}. {workoutTitle(workout)}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-      {log.length > SHOWN && (
-        <Link className="add" to={pathTo.workoutsWith(id)}>
-          In the journal:{' '}
-          {counted(
-            new Set(log.map(({ workout }) => workout.id)).size,
-            'workout',
-          )}
-        </Link>
-      )}
-      {log.length > 0 && (
-        <ExerciseProgress
-          planner={planner}
-          id={id}
-          metric={props.metric}
-          units={units}
-          onMetric={props.onMetric}
-        />
-      )}
+      <div className="exercise-overview">
+        <div className="card exercise-profile">
+          <ExerciseImage exercise={exercise} />
+          <div>
+            <h2>{name}</h2>
+            {about.length > 0 && <p className="muted">{about.join(' · ')}</p>}
+            {aliases.length > 0 && (
+              <p className="muted">Also found as {aliases.join(', ')}</p>
+            )}
+          </div>
+          <div className="form-actions">
+            <button type="button" className="btn soft" onClick={props.onEdit}>
+              Edit
+            </button>
+            <button
+              type="button"
+              className="btn soft"
+              onClick={() =>
+                changeWithUndo(
+                  (p) => archiveExercise(p, id, !archived),
+                  archived ? `${name} is back` : `${name} archived`,
+                )
+              }
+            >
+              {archived ? 'Bring back' : 'Archive'}
+            </button>
+            {canRemove(planner, id) && (
+              <button
+                type="button"
+                className="btn soft"
+                onClick={() => void remove()}
+              >
+                Delete
+              </button>
+            )}
+          </div>
+
+          <MaxEstimator units={units} />
+        </div>
+        {history.sessions.length > 0 ? (
+          <ExerciseProgress
+            history={history}
+            units={units}
+            onMetric={props.onMetric}
+          />
+        ) : (
+          <div className="card exercise-empty">
+            <h3>Progress</h3>
+            <p className="muted">No finished workout has it yet.</p>
+          </div>
+        )}
+      </div>
       {unclear > 0 && (
         <div className="exercise-doubt">
           <p>
@@ -143,46 +151,16 @@ export default function ExerciseCard(props: Props) {
           </button>
         </div>
       )}
-      <MaxEstimator units={units} />
-      <div className="form-actions">
-        <button type="button" className="btn soft" onClick={props.onEdit}>
-          Edit
-        </button>
-        <button
-          type="button"
-          className="btn soft"
-          onClick={() =>
-            changeWithUndo(
-              (p) => archiveExercise(p, id, !archived),
-              archived ? `${name} is back` : `${name} archived`,
-            )
-          }
-        >
-          {archived ? 'Bring back' : 'Archive'}
-        </button>
-        {canRemove(planner, id) && (
-          <button
-            type="button"
-            className="btn soft"
-            onClick={() => void remove()}
-          >
-            Delete
-          </button>
-        )}
-      </div>
+
+      {history.sessions.length > 0 && (
+        <ExerciseHistory history={history} units={units} id={id} />
+      )}
     </section>
   );
 }
 
-// In place of the card: nothing is chosen, or it is not there
-export function NoExercise(props: { asked: string | null; listPath: string }) {
-  return props.asked === null ? (
-    <section className="card exercise-card" aria-label="Nothing chosen">
-      <p className="muted">
-        Choose an exercise to see its last results, its names and its group.
-      </p>
-    </section>
-  ) : (
+export function NoExercise(props: { asked: string; listPath: string }) {
+  return (
     <section
       id={props.asked}
       tabIndex={-1}
