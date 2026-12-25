@@ -1,6 +1,5 @@
 import {
   archiveTemplate,
-  changeWithUndo,
   copyTemplate,
   DIRECTIONS,
   findDayTemplate,
@@ -13,8 +12,9 @@ import {
   type Template,
   type WeekTemplate,
 } from '@/entities/planner/index.ts';
-import { counted, uid, WEEKDAY_LABELS } from '@/shared/lib/index.ts';
-import { color, Icon } from '@/shared/ui/index.ts';
+import { counted, WEEKDAY_LABELS } from '@/shared/lib/index.ts';
+import { color } from '@/shared/ui/index.ts';
+import { TemplateActions } from '@/widgets/template-actions/index.ts';
 
 interface Props {
   planner: Planner;
@@ -93,16 +93,6 @@ const summaryOf = (planner: Planner, template: Template) =>
 export default function TemplateCard(props: Props) {
   const { planner, template, onUse, onEdit } = props;
   const { id, name, archived } = template;
-  const act = (label: string, onClick: () => void) => (
-    <button
-      type="button"
-      className="btn soft"
-      aria-label={`${label}: ${name}`}
-      onClick={onClick}
-    >
-      {label}
-    </button>
-  );
   return (
     <li className="card template">
       <div>
@@ -115,23 +105,11 @@ export default function TemplateCard(props: Props) {
         <WeekItems planner={planner} template={template} />
       )}
       <div className="template-actions">
-        {archived ? (
-          <>
-            {act('Bring back', () =>
-              changeWithUndo(
-                (p) => archiveTemplate(p, id, false),
-                `“${name}” is back in the library`,
-              ),
-            )}
-            {act('Delete', () =>
-              changeWithUndo(
-                (p) => removeTemplate(p, id),
-                `Template “${name}” deleted`,
-              ),
-            )}
-          </>
-        ) : (
-          <>
+        <TemplateActions
+          id={id}
+          name={name}
+          archived={archived}
+          main={
             <button
               type="button"
               className="btn"
@@ -140,37 +118,12 @@ export default function TemplateCard(props: Props) {
             >
               Use
             </button>
-            {act('Edit', onEdit)}
-            <button
-              type="button"
-              className="icon-button"
-              title="Duplicate"
-              aria-label={`Duplicate: ${name}`}
-              onClick={() =>
-                changeWithUndo(
-                  (p) => copyTemplate(p, id, uid),
-                  `“${name}” duplicated`,
-                )
-              }
-            >
-              <Icon name="copy" />
-            </button>
-            <button
-              type="button"
-              className="icon-button"
-              title="Archive"
-              aria-label={`Archive: ${name}`}
-              onClick={() =>
-                changeWithUndo(
-                  (p) => archiveTemplate(p, id, true),
-                  `“${name}” moved to the archive`,
-                )
-              }
-            >
-              <Icon name="archive" />
-            </button>
-          </>
-        )}
+          }
+          onEdit={onEdit}
+          archive={archiveTemplate}
+          copy={copyTemplate}
+          remove={removeTemplate}
+        />
       </div>
     </li>
   );

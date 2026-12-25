@@ -30,6 +30,10 @@ A colour stands for an area and is the same everywhere: in tasks, on the day lin
 - Card: radius 24, padding 22–24, soft shadow. Header: radius 28. Menu and buttons: pill.
 - Sticky tape: only on the countdown note.
 
+## Widths
+
+A layout changes at 640px (a phone), 800px (what needs two wide columns), 1000px (one column, the menu goes to the bottom) and 1240px. A new style takes one of these. The header alone has 1160 and 1300, where its seven sections stop fitting, and 430 and 350 are for the narrowest phones.
+
 ## Header
 
 Seven sections, the quick entry field that takes the rest of the width, search and the avatar: a picture, initials or a neutral figure. The theme switch and the settings are behind the avatar. Search opens at the top of the screen, so the field does not move while the list below it changes.

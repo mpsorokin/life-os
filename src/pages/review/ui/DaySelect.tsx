@@ -14,6 +14,7 @@ export default function DaySelect(
   const days = weekOf(next).filter((day) => day >= today || day === task.date);
   return (
     <select
+      className="field"
       aria-label={`Day: ${task.title}`}
       value={task.date ?? ''}
       onChange={({ target: { value } }) =>

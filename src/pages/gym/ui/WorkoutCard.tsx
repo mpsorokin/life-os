@@ -117,7 +117,7 @@ export default function WorkoutCard(props: Props) {
       </div>
       {!done && (
         <input
-          className="workout-name"
+          className="field workout-name"
           aria-label="Name of the workout"
           placeholder="Workout"
           value={workout.name}

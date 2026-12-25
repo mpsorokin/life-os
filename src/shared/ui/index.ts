@@ -6,6 +6,7 @@ export { DragGhost } from './DragGhost.tsx';
 export { FormActions } from './FormActions.tsx';
 export { Icon } from './Icon.tsx';
 export { SKILL_ICONS, type IconName } from './iconPaths.tsx';
+export { lazyDialog } from './lazyDialog.tsx';
 export { NumberInput } from './NumberInput.tsx';
 export { PageHead } from './PageHead.tsx';
 export { PeriodSwitch } from './PeriodSwitch.tsx';

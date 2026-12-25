@@ -44,7 +44,7 @@ export function WeightForm(props: Props) {
     <form className="weight-form" onSubmit={submit}>
       <NumberInput
         id={props.id}
-        className="weight-field"
+        className="field weight-field"
         label={`Weight, ${units}`}
         placeholder={`Weight, ${units}`}
         inputMode="decimal"

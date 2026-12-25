@@ -363,7 +363,7 @@ dialog:has(.settings) {
 }
 
 /* Either the list of sections or one of them */
-@media (max-width: 720px) {
+@media (max-width: 640px) {
   .dialog-body .settings {
     grid-template-columns: minmax(0, 1fr);
   }

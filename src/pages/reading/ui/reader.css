@@ -133,7 +133,7 @@
 .reader[data-focus='true'] .reader-toolbar {
   max-width: 750px;
 }
-@media (max-width: 740px) {
+@media (max-width: 640px) {
   .reader-toolbar {
     padding: 4px;
     justify-content: space-between;

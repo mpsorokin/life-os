@@ -26,6 +26,7 @@ export default function InboxTools(props: Props) {
       <label>
         Sort by
         <select
+          className="field"
           value={order}
           onChange={({ target: { value } }) =>
             onOrder(ORDERS.find(([id]) => id === value)?.[0] ?? 'due')

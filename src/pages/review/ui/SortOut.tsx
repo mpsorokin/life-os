@@ -131,6 +131,7 @@ export default function SortOut(props: StepProps) {
                 }}
               >
                 <select
+                  className="field"
                   aria-label="What to do with the chosen tasks"
                   value={target}
                   onChange={({ target: { value } }) =>

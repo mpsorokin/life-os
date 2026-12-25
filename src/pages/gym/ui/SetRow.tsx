@@ -61,7 +61,7 @@ export default function SetRow(props: Props) {
         </span>
       )}
       <NumberInput
-        className="set-reps"
+        className="field set-reps"
         label={`${name}, reps`}
         inputMode="numeric"
         hint="Reps are a whole number from 1 to 999."
@@ -79,7 +79,7 @@ export default function SetRow(props: Props) {
         }}
       />
       <NumberInput
-        className="set-load"
+        className="field set-load"
         label={`${name}, weight, ${units}`}
         inputMode="decimal"
         hint={`A weight is a number like 42.5, up to ${formatLoad(1000, units)} ${units}.`}

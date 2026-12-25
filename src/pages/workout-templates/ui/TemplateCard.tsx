@@ -1,7 +1,6 @@
 import { profileStore, type WeightUnit } from '@/entities/account/index.ts';
 import {
   archiveWorkoutTemplate,
-  changeWithUndo,
   copyWorkoutTemplate,
   exerciseName,
   findExercise,
@@ -13,8 +12,8 @@ import {
   type WorkoutTemplateItem,
 } from '@/entities/planner/index.ts';
 import { setLabel } from '@/features/pick-exercise/index.ts';
-import { counted, fullDate, uid, useStoredValue } from '@/shared/lib/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
+import { counted, fullDate, useStoredValue } from '@/shared/lib/index.ts';
+import { TemplateActions } from '@/widgets/template-actions/index.ts';
 
 const SHOWN = 4;
 
@@ -68,38 +67,12 @@ export default function TemplateCard(props: Props) {
         )}
       </ul>
       <div className="form-actions">
-        {archived ? (
-          <>
-            <button
-              type="button"
-              className="btn soft"
-              aria-label={`Bring back: ${name}`}
-              onClick={() =>
-                changeWithUndo(
-                  (p) => archiveWorkoutTemplate(p, id, false),
-                  `“${name}” is back`,
-                )
-              }
-            >
-              Bring back
-            </button>
-            <button
-              type="button"
-              className="btn soft"
-              aria-label={`Delete: ${name}`}
-              onClick={() =>
-                changeWithUndo(
-                  (p) => removeWorkoutTemplate(p, id),
-                  `Template “${name}” deleted`,
-                )
-              }
-            >
-              Delete
-            </button>
-          </>
-        ) : (
-          <>
-            {props.onStart && (
+        <TemplateActions
+          id={id}
+          name={name}
+          archived={archived}
+          main={
+            props.onStart && (
               <button
                 type="button"
                 className="btn"
@@ -108,45 +81,13 @@ export default function TemplateCard(props: Props) {
               >
                 Start
               </button>
-            )}
-            <button
-              type="button"
-              className="btn soft"
-              aria-label={`Edit: ${name}`}
-              onClick={props.onEdit}
-            >
-              Edit
-            </button>
-            <button
-              type="button"
-              className="icon-button"
-              title="Duplicate"
-              aria-label={`Duplicate: ${name}`}
-              onClick={() =>
-                changeWithUndo(
-                  (p) => copyWorkoutTemplate(p, id, uid),
-                  `“${name}” duplicated`,
-                )
-              }
-            >
-              <Icon name="copy" />
-            </button>
-            <button
-              type="button"
-              className="icon-button"
-              title="Archive"
-              aria-label={`Archive: ${name}`}
-              onClick={() =>
-                changeWithUndo(
-                  (p) => archiveWorkoutTemplate(p, id, true),
-                  `“${name}” moved to the archive`,
-                )
-              }
-            >
-              <Icon name="archive" />
-            </button>
-          </>
-        )}
+            )
+          }
+          onEdit={props.onEdit}
+          archive={archiveWorkoutTemplate}
+          copy={copyWorkoutTemplate}
+          remove={removeWorkoutTemplate}
+        />
       </div>
     </li>
   );

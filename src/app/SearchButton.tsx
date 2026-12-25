@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import SearchDialog from '@/app/SearchDialog.tsx';
-import { Icon } from '@/shared/ui/index.ts';
+import { Icon, lazyDialog } from '@/shared/ui/index.ts';
+
+const SearchDialog = lazyDialog(() => import('@/app/SearchDialog.tsx'));
 
 // Ctrl+Shift+F or ⌘⇧F does the same, unless another dialog is open.
 export default function SearchButton() {

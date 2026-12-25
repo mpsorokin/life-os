@@ -170,14 +170,6 @@
 
 .step-new input {
   flex: 1;
-  min-width: 0;
-  height: 48px;
-  padding: 0 14px;
-  border: 1.5px solid var(--field);
-  border-radius: calc(14px * var(--round));
-  background: var(--card);
-  color: var(--ink);
-  font: inherit;
 }
 
 /* Skill dialog */

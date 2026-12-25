@@ -294,7 +294,7 @@ dialog:has(.reader-settings) {
 .reader-actions .form-check {
   margin-right: auto;
 }
-@media (max-width: 860px) {
+@media (max-width: 800px) {
   .reader-settings {
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     gap: 12px;
@@ -309,7 +309,7 @@ dialog:has(.reader-settings) {
     zoom: 0.46;
   }
 }
-@media (max-width: 740px) {
+@media (max-width: 640px) {
   .dialog-body:has(.reader-settings) {
     gap: 8px;
     padding: 8px 14px 12px;

@@ -102,6 +102,7 @@ export default function SkillPanel(props: Props) {
       </ul>
       <form className="step-new" onSubmit={addStep}>
         <input
+          className="field"
           aria-label="New step"
           placeholder="Add a step"
           value={text}

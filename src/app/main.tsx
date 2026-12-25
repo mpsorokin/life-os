@@ -24,10 +24,15 @@ import {
   keepDataWhenInstalled,
   listenForInstallOffer,
 } from '@/features/install-app/index.ts';
-import { reloadOnce } from '@/shared/lib/index.ts';
+import {
+  isLoadingAhead,
+  reloadOnce,
+  startLoadingAhead,
+} from '@/shared/lib/index.ts';
 
 // The old version's file is gone: reopen the requested page in the new version.
 window.addEventListener('vite:preloadError', (event) => {
+  if (isLoadingAhead()) return;
   const next = router.state.navigation.location;
   if (reloadOnce(next && router.createHref(next))) event.preventDefault();
 });
@@ -54,6 +59,13 @@ registerSW({
 
 const root = document.getElementById('root');
 if (!root) throw new Error('No #root element');
+
+// The page of the address is loaded, so the rest does not get in its way.
+const stopWaiting = router.subscribe(({ initialized }) => {
+  if (!initialized) return;
+  stopWaiting();
+  startLoadingAhead();
+});
 
 void openPlan()
   .then(finishRestore)

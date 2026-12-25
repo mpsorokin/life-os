@@ -31,6 +31,7 @@ export default function Tools(props: Props) {
       data-noprint=""
     >
       <select
+        className="field"
         aria-label="Period"
         value={query.period}
         onChange={({ target: { value } }) =>
@@ -86,6 +87,7 @@ export default function Tools(props: Props) {
         onNext={() => move(1)}
       />
       <select
+        className="field"
         aria-label="Project"
         value={query.project ?? ''}
         onChange={(event) => onChange({ project: event.target.value || null })}
@@ -98,6 +100,7 @@ export default function Tools(props: Props) {
         ))}
       </select>
       <select
+        className="field"
         aria-label="Direction"
         value={query.dir ?? ''}
         onChange={(event) => onChange({ dir: event.target.value || null })}

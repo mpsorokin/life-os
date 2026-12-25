@@ -1,11 +1,5 @@
 import { useRef, useState } from 'react';
-import {
-  Link,
-  useLocation,
-  useNavigate,
-  useSearchParams,
-  type Location,
-} from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import {
   changePlanner,
   changeWithUndo,
@@ -26,6 +20,7 @@ import {
   planDay,
   shortDate,
   uid,
+  useFilters,
   useFocusNext,
   useReveal,
   useToday,
@@ -44,17 +39,13 @@ import WorkoutCard from './WorkoutCard.tsx';
 import WorkoutEditor from './WorkoutEditor.tsx';
 import './gym.css';
 
-interface Step {
-  step: string;
-}
-
 // The open workout and the filters of the journal are in the address, so Back
 // returns to the same list. A draft opens automatically unless the overview was requested.
 export default function GymPage() {
   const today = useToday();
   const planner = usePlanner(today);
-  const [params, setParams] = useSearchParams();
-  const { key, hash, state } = useLocation() as Location<Step | null>;
+  const { params, kept, step, change: filter } = useFilters('workout');
+  const { hash } = useLocation();
   const navigate = useNavigate();
   const root = useRef<HTMLDivElement>(null);
   const focusNext = useFocusNext(root);
@@ -69,29 +60,10 @@ export default function GymPage() {
     asked === null ? current : planner.workouts.find((w) => w.id === asked);
   const others = drafts.filter((w) => w !== open);
 
-  // A change of the filters is a step of its own for the router. It remembers the
-  // one before it, so the focus stays in the filter.
-  const step = state?.step ?? key;
   useReveal(asked ?? (hash === `#${JOURNAL}` ? JOURNAL : null), step);
 
-  const filters = new URLSearchParams(params);
-  filters.delete('workout');
-  const kept = filters.toString();
   const linkTo = (id: string) => pathTo.workout(id) + (kept && `&${kept}`);
   const journal = `${PATHS.gym}${kept && `?${kept}`}#${JOURNAL}`;
-
-  const filter = (patch: Record<string, string>) => {
-    const next = new URLSearchParams(params);
-    for (const [name, value] of Object.entries(patch))
-      if (value) next.set(name, value);
-      else next.delete(name);
-    void setParams(next, {
-      replace: true,
-      preventScrollReset: true,
-      flushSync: true, // the field shows what the address says
-      state: { step } satisfies Step,
-    });
-  };
 
   const begin = (start: (planner: Planner) => Planner) => {
     changePlanner(start);
@@ -182,7 +154,7 @@ export default function GymPage() {
               ) : (
                 <Link
                   className="add"
-                  to={`${PATHS.gym}?${new URLSearchParams({ ...Object.fromEntries(filters), overview: '1' })}`}
+                  to={`${PATHS.gym}?${new URLSearchParams({ ...Object.fromEntries(new URLSearchParams(kept)), overview: '1' })}`}
                 >
                   <Icon name="chart" />
                   View dashboard

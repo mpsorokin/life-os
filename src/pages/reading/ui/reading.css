@@ -248,7 +248,7 @@
 .library-list .library-kind {
   padding: 0;
 }
-@media (max-width: 1050px) {
+@media (max-width: 1000px) {
   .library-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -259,7 +259,7 @@
     grid-column: 1/-1;
   }
 }
-@media (max-width: 740px) {
+@media (max-width: 640px) {
   .library {
     gap: calc(16px * var(--space));
   }

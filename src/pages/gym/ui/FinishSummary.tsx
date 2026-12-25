@@ -54,6 +54,7 @@ export default function FinishSummary(props: Props) {
         <label className="workout-minutes workout-closes">
           Task to close
           <select
+            className="field"
             value={chosen?.id ?? ''}
             onChange={(event) => props.onTask(event.target.value)}
           >

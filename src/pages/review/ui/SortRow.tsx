@@ -88,6 +88,7 @@ export default function SortRow(props: Props) {
       </button>
       <div className="review-choice">
         <select
+          className="field"
           aria-label={`What to do: ${title}`}
           value={value}
           onChange={(event) => choose(event.target.value, next)}

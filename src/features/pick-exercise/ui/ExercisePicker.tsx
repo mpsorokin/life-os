@@ -85,6 +85,7 @@ export function ExercisePicker({ planner, label, onPick }: Props) {
   return (
     <div className="exercise-picker" onBlur={() => setOpen(false)}>
       <input
+        className="field"
         type="text"
         role="combobox"
         aria-label={label ?? 'New exercise'}

@@ -124,12 +124,6 @@
   height: 44px;
   max-width: 100%;
   padding: 0 12px;
-  border: 1.5px solid var(--field);
-  border-radius: calc(14px * var(--round));
-  background: var(--card);
-  color: var(--ink);
-  font: inherit;
-  font-size: calc(16px * var(--text));
 }
 
 .review-choice select {

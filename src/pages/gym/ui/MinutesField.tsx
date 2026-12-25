@@ -8,6 +8,7 @@ export default function MinutesField({ minutes, onChange }: Props) {
     <label className="workout-minutes">
       How long it took, min
       <input
+        className="field"
         inputMode="numeric"
         placeholder="Not measured"
         value={minutes ?? ''}

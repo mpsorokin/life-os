@@ -88,7 +88,7 @@ dialog:has(> .dialog-body > .gym-import) {
   grid-column: 1 / -1;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 640px) {
   .gym-exercises li {
     grid-template-columns: minmax(0, 1fr);
   }

@@ -60,6 +60,7 @@ export function FocusCard({
       )}
       {!timer.id && choices.length > 0 && (
         <select
+          className="field"
           aria-label="Task to focus on"
           value={task?.id ?? ''}
           onChange={(event) => chooseFocusTask(event.target.value || null)}

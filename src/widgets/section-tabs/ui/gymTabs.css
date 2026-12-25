@@ -1,5 +1,5 @@
 /* Three names on a narrow phone: with large text they scroll. */
-@media (max-width: 400px) {
+@media (max-width: 430px) {
   .head-actions:has(.gym-tabs) {
     min-width: 0;
     max-width: 100%;

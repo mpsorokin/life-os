@@ -125,7 +125,7 @@
   margin: 0 -10px 0 auto;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 800px) {
   .weight {
     grid-template-columns: minmax(0, 1fr);
   }
