@@ -225,13 +225,18 @@ export function repeatTask(
         }
       : null;
   const day = repeat && firstDay(repeat, repeat.start);
-  const { done, doing, column, main, step, goal } = task;
+  const { done, doing, column, main, step, goal, origin } = task;
   const first: Task =
     repeat && day
-      ? { ...occurrence(repeat, day), done, doing, column, main, step, goal }
+      ? {
+          ...occurrence(repeat, day),
+          ...{ done, doing, column, main, step, goal },
+          ...(origin && { origin }),
+        }
       : { ...task, id };
   // An occurrence is stored only if it holds something the rule does not know.
-  const stored = !day || done || doing || column || main || step || goal;
+  const stored =
+    !day || done || doing || column || main || step || goal || origin;
   return {
     ...ended,
     tasks: stored

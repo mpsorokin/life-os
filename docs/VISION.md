@@ -17,6 +17,7 @@ The main difference from the planners it was modelled on: the parts are connecte
 | The day line with dragging | Shows what is next, where there is free time and what overlaps |
 | Events, blocks and reminders | A meeting takes its time without posing as a task |
 | Free time and how full a day is | Shows where a task fits, and when a day holds too much |
+| Templates of days and weeks, Start my day | A usual day is planned in a minute from whenever it starts, and what does not fit is seen at once |
 | Planner: days, hours, month, year and the inbox | Planning in one section, tasks can be dragged |
 | A profile and settings: palettes, formats, hours, focus | The planner fits the day and the eyes of its user |
 | Cards of Today to choose and arrange | The first screen shows what matters to its user, not everything at once |

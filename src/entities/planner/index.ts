@@ -68,6 +68,9 @@ export {
 } from './model/data/planStore.ts';
 export { summaryOf } from './model/data/summary.ts';
 export { tasksTable, workoutsTable } from './model/data/tables.ts';
+export * from './model/templates/dayDraft.ts';
+export * from './model/templates/templates.ts';
+export * from './model/templates/weekDraft.ts';
 export * from './model/work/time.ts';
 export type * from './model/types.ts';
 export { useEditor, type Draft } from './model/data/useEditor.ts';

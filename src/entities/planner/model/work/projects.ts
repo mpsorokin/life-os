@@ -30,6 +30,17 @@ export const removeProject = (planner: Planner, id: string): Planner => ({
       ? { ...repeat, task: { ...repeat.task, project: undefined } }
       : repeat,
   ),
+  templates: planner.templates.map((template) =>
+    template.kind === 'day' &&
+    template.items.some(({ project }) => project === id)
+      ? {
+          ...template,
+          items: template.items.map((item) =>
+            item.project === id ? { ...item, project: undefined } : item,
+          ),
+        }
+      : template,
+  ),
   time: planner.time.map((entry) =>
     entry.project === id ? { ...entry, project: null } : entry,
   ),

@@ -8,6 +8,7 @@ export const PATHS = {
   year: '/planner/year',
   inbox: '/planner/inbox',
   review: '/planner/review',
+  templates: '/planner/templates',
   work: '/work',
   projects: '/work/projects',
   time: '/work/time',

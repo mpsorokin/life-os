@@ -1,3 +1,8 @@
+.planner-links {
+  display: flex;
+  gap: 8px;
+}
+
 .planner-link {
   position: relative;
   display: flex;
@@ -30,11 +35,20 @@
   font-weight: 650;
 }
 
-/* On a phone only the icon stays, the number sits on its corner. */
+/* On a phone only the icon stays, the number sits on its corner. All of it takes one
+   line. */
 @media (max-width: 640px) {
+  .planner-scales a {
+    padding: 0 5px;
+  }
+
+  .planner-links {
+    gap: 2px;
+  }
+
   .planner-link {
     justify-content: center;
-    width: 52px;
+    width: 44px;
     padding: 0;
     font-size: calc(17px * var(--text));
   }

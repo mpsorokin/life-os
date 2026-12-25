@@ -126,6 +126,7 @@ test('tap targets are at least 44px on a phone', async ({ page, isMobile }) => {
     '/planner/month',
     '/planner/year',
     '/planner/inbox',
+    '/planner/templates',
     '/work',
     '/work/projects',
     '/work/time',

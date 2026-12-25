@@ -52,6 +52,18 @@ it('adds projects, time and invoices to data of version 0.4', () => {
   expect(next?.goals).toEqual(planner.goals);
 });
 
+it('gives the first templates to data of version 0.18', () => {
+  const next = readPlanner({
+    ...planner,
+    templates: undefined,
+    dayStarts: undefined,
+  });
+  expect(next?.templates).toEqual(planner.templates);
+  expect(next?.dayStarts).toEqual({});
+  // Who has deleted them all does not get them again.
+  expect(readPlanner({ ...planner, templates: [] })?.templates).toEqual([]);
+});
+
 it('adds repeats to data of version 0.5', () => {
   const next = readPlanner({ ...planner, repeats: undefined });
   expect(next?.repeats).toEqual([]);

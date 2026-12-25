@@ -16,10 +16,11 @@ import { inboxTasks, tasksOfWeek, tasksOn } from '../planner.ts';
 import type { CalendarEvent, Planner, Task } from '../types.ts';
 import { minutesOf, taskStart, type Span } from './schedule.ts';
 
-const MINUTE = 60_000;
+export const MINUTE = 60_000;
 
 // In milliseconds since the epoch, unlike the spans of a day
 export type Slot = Span;
+export type Taken = Slot & { title: string };
 
 export interface FreeRules {
   buffer: number; // minutes to keep before and after everything planned
@@ -33,29 +34,31 @@ const slotsOf = (day: string, spans: Span[]): Slot[] =>
     end: momentAt(day, end),
   }));
 
-const eventSlot = ({ date, time, end }: CalendarEvent): Slot[] =>
+const eventSlot = ({ title, date, time, end }: CalendarEvent): Taken[] =>
   end
     ? [
         {
+          title,
           start: momentAt(date, toMinutes(time)),
           end: momentAt(end.date, toMinutes(end.time)),
         },
       ]
     : [];
 
-function taskSlot({ date, time, night, minutes }: Task): Slot[] {
+export function taskSlot(task: Task): Taken[] {
+  const { title, date, time, night, minutes } = task;
   if (!date || !time) return [];
   const start = momentAt(date, taskStart({ time, night }));
-  return [{ start, end: start + minutesOf({ minutes }) * MINUTE }];
+  return [{ title, start, end: start + minutesOf({ minutes }) * MINUTE }];
 }
 
 // What takes time on a day. A task of the day before may run into it, and one of
 // the next morning may stand before the end of it.
-const takenAround = (
+export const takenAround = (
   planner: Planner,
   day: string,
   counts: (task: Task) => boolean,
-): Slot[] => [
+): Taken[] => [
   ...[-1, 0, 1]
     .flatMap((ahead) => tasksOn(planner, addDays(day, ahead)))
     .filter(counts)
@@ -64,7 +67,7 @@ const takenAround = (
 ];
 
 // The next moment on the grid of the clock
-function onGrid(moment: number, step: number): number {
+export function onGrid(moment: number, step: number): number {
   const whole = Math.ceil(moment / MINUTE) * MINUTE;
   return whole + ((step - (minuteOf(whole) % step)) % step) * MINUTE;
 }

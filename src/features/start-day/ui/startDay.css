@@ -1,0 +1,275 @@
+/* The list and the hours stand side by side on a wide screen. */
+dialog:has(.start-day) {
+  width: min(980px, calc(100vw - 24px));
+}
+
+.start-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  align-items: end;
+  gap: 12px;
+}
+
+.start-fields .btn {
+  min-height: 48px;
+  padding: 0 14px;
+}
+
+.start-optional {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+}
+
+.start-optional legend {
+  float: left;
+  width: 100%;
+  margin: 0;
+}
+
+.start-draft {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+  align-items: start;
+  gap: 24px;
+}
+
+.start-draft summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--soft);
+  font-size: calc(14.5px * var(--text));
+  cursor: pointer;
+}
+
+.start-draft .hours {
+  max-height: 480px;
+  border: 1px solid var(--line);
+  border-radius: calc(18px * var(--round));
+  box-shadow: none;
+}
+
+.start-draft .hours :is(.hours-corner, .hours-head) {
+  min-height: 8px;
+  padding: 0;
+  border-bottom: 0;
+}
+
+/* It is in the plan already and does not move. */
+.hours-task[data-standing] {
+  border-color: var(--field);
+  background: var(--empty);
+  box-shadow: none;
+}
+
+.draft-list li {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 12px;
+  min-height: 52px;
+  padding: calc(7px * var(--space)) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.draft-list li:last-child {
+  border: 0;
+}
+
+.draft-time {
+  font-size: calc(15px * var(--text));
+  font-variant-numeric: tabular-nums;
+}
+
+.draft-list div > b,
+.unplaced li > b {
+  display: block;
+  overflow-wrap: anywhere;
+  font-weight: 540;
+  line-height: 1.25;
+}
+
+.draft-list div > b::before {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--c-ink);
+  content: '';
+}
+
+.draft-list small,
+.unplaced small,
+.save-parts small {
+  display: block;
+  margin-top: 2px;
+  color: var(--soft);
+  font-size: calc(14px * var(--text));
+}
+
+.draft-list [data-standing] :is(b, .draft-time) {
+  color: var(--soft);
+  font-weight: 450;
+}
+
+.draft-fields {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+  padding: 8px 0 6px;
+}
+
+.draft-buttons {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.draft-buttons button {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 99px;
+  background: var(--tint);
+  color: var(--ink);
+  font-size: calc(14.5px * var(--text));
+  font-weight: 500;
+}
+
+.draft-buttons button:hover {
+  background: var(--field);
+}
+
+.draft-buttons [aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--card);
+}
+
+.draft-quiet {
+  margin-top: 8px;
+  color: var(--soft);
+  font-size: calc(14.5px * var(--text));
+}
+
+.draft-quiet li {
+  padding: 3px 0;
+}
+
+.unplaced {
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--accent-ink);
+  border-radius: calc(18px * var(--round));
+}
+
+.unplaced h3 {
+  margin: 0;
+  color: var(--accent-ink);
+  font-size: calc(15px * var(--text));
+  font-weight: 620;
+}
+
+.unplaced li {
+  display: grid;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.unplaced li:last-child {
+  padding-bottom: 0;
+  border: 0;
+}
+
+/* In sight however long the draft is */
+.start-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 7;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-inline: -24px;
+  padding: 12px 24px;
+  border-top: 1px solid var(--line);
+  background: var(--card);
+}
+
+.start-bar p {
+  font-size: calc(15px * var(--text));
+}
+
+.start-bar [data-short] {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.save-parts li {
+  border-bottom: 1px solid var(--line);
+}
+
+.save-parts li:last-child {
+  border: 0;
+}
+
+.save-parts .form-check {
+  padding: 7px 0;
+}
+
+.save-parts li .form-check + .form-check {
+  padding-left: 33px;
+  color: var(--soft);
+  font-size: calc(15px * var(--text));
+}
+
+@media (max-width: 800px) {
+  .start-draft {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+}
+
+@media (max-width: 640px) {
+  .start-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* The name of a template needs the whole width. */
+  .start-fields label:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .start-bar {
+    margin-inline: -16px;
+    padding-inline: 16px;
+  }
+
+  .draft-list li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .draft-time {
+    grid-column: 1;
+    color: var(--soft);
+    font-size: calc(14.5px * var(--text));
+  }
+
+  .draft-list li > div:not(.draft-fields) {
+    grid-column: 1;
+  }
+
+  .draft-list .icon-button {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+
+  /* No box that scrolls inside the one that scrolls */
+  .start-draft .hours {
+    max-height: none;
+  }
+}

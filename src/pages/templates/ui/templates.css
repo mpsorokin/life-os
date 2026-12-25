@@ -1,0 +1,187 @@
+.templates-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 22px;
+  margin: calc(14px * var(--space)) 4px 6px;
+}
+
+.templates {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: calc(16px * var(--space));
+}
+
+.template {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.template h3,
+.template-example h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: calc(18px * var(--text));
+  font-weight: 620;
+  letter-spacing: -0.01em;
+}
+
+.template-items {
+  display: grid;
+  gap: 7px;
+}
+
+.template-items li {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+
+.template-items small,
+.item-title small {
+  display: block;
+  color: var(--soft);
+  font-size: calc(14px * var(--text));
+}
+
+.template-items b {
+  display: inline-block;
+  min-width: 40px;
+  color: var(--soft);
+  font-weight: 500;
+}
+
+.template-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.templates-archive {
+  margin-top: calc(20px * var(--space));
+}
+
+.templates-archive summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-left: 4px;
+  color: var(--soft);
+  cursor: pointer;
+}
+
+/* The editor of a day */
+dialog:has(.template-form) {
+  width: min(640px, calc(100vw - 24px));
+}
+
+.item-list > li {
+  padding: 4px 0 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.item-top {
+  display: flex;
+  align-items: center;
+}
+
+.item-title {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  text-align: left;
+}
+
+.item-title b {
+  display: block;
+  overflow-wrap: anywhere;
+  font-weight: 540;
+  line-height: 1.25;
+}
+
+.item-title:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.item-top .icon-button:disabled {
+  opacity: 0.3;
+}
+
+.item-wrong {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 2px 0 6px;
+  color: var(--accent-ink);
+  font-size: calc(14.5px * var(--text));
+  font-weight: 550;
+}
+
+.item-wrong .icon {
+  flex: none;
+  translate: 0 2px;
+}
+
+.item-fields {
+  display: grid;
+  gap: 13px;
+  padding: 6px 0 14px;
+}
+
+.item-fields > .segment button {
+  flex: 1;
+  padding: 0 6px;
+}
+
+.item-fields summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--soft);
+  font-size: calc(14.5px * var(--text));
+  cursor: pointer;
+}
+
+.template-example {
+  padding: 14px 16px;
+  border-radius: calc(18px * var(--round));
+  background: var(--tint);
+}
+
+.dialog-body .template-example input[type='date'] {
+  width: auto;
+}
+
+.week-days {
+  display: grid;
+  gap: 8px;
+}
+
+.week-days label {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+}
+
+.week-results li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+@media (max-width: 640px) {
+  /* Four choices in one row are too narrow for their words. */
+  .item-fields > .segment {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-radius: calc(26px * var(--round));
+  }
+}

@@ -130,6 +130,28 @@ it('takes a file from before the reviews, but not a damaged one', () => {
   expect(() => read([{ id: '2026-12-21' }])).toThrow('Weekly review 1');
 });
 
+it('takes a file from before the templates, but not a damaged one', () => {
+  const read = (parts: Record<string, unknown>) =>
+    backup.readBackup(fileOf({ planner: { ...plan, ...parts } })).planner;
+  expect(
+    read({ templates: undefined, dayStarts: undefined }).templates,
+  ).toEqual(plan.templates);
+  expect(() => read({ templates: {} })).toThrow('“templates”');
+  expect(() => read({ dayStarts: { today: {} } })).toThrow('“dayStarts”');
+  const week = {
+    ...{ id: 'w', kind: 'week', name: 'Week', results: [] },
+    days: [null, null, null, null, null, null, null],
+  };
+  expect(read({ templates: [week] }).templates).toEqual([week]);
+  expect(() => read({ templates: [{ ...week, days: [] }] })).toThrow(
+    'Template 1 (Week) has a wrong “days”',
+  );
+  const [day] = plan.templates;
+  expect(() => read({ templates: [{ ...day, items: [{ id: 'x' }] }] })).toThrow(
+    'has a wrong “items”',
+  );
+});
+
 it('puts defaults in place of wrong settings', () => {
   const { settings } = backup.readBackup(
     fileOf({ settings: { accent: 'none', profile: { name: 'Alex' } } }),

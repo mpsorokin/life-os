@@ -29,6 +29,7 @@ export interface Task {
   someday?: boolean; // put off, only without a date and a week
   due?: Deadline;
   created?: string; // the day it was written down, older tasks do not know it
+  origin?: Origin;
 }
 
 export interface RepeatRule {
@@ -64,6 +65,71 @@ export interface CalendarEvent {
   end: { date: string; time: string } | null; // null: a reminder
   dir: Direction;
   project?: string;
+  origin?: Origin;
+}
+
+/* Templates of days and weeks */
+
+// What of a template a task or an event was made from. A template used again finds
+// its entries by this and leaves alone what was changed by hand since.
+export interface Origin {
+  template: string;
+  item: string; // of a day, or a result of a week
+  day: string; // the day of the plan, or the Monday of the week
+  at: number | null; // where it was put, in minutes from midnight. null: no hour
+  minutes: number;
+  byHand?: boolean; // the place or the length was chosen by the user, not by the rule
+}
+
+// When an item of a template takes place
+export type TemplateWhen =
+  | { kind: 'clock'; time: string } // HH:MM
+  | { kind: 'start'; after: number } // minutes from the start of the day
+  | { kind: 'previous'; after: number } // minutes from the end of the item before
+  | { kind: 'free' }; // wherever there is room
+
+export interface TemplateItem {
+  id: string;
+  kind: 'task' | EventKind;
+  title: string;
+  minutes: number; // 0 for a reminder
+  dir: Direction;
+  project?: string;
+  when: TemplateWhen;
+  optional?: boolean; // left out if there is no room
+  main?: boolean; // the main task of the day, if there is none yet
+  from?: string; // HH:MM, not before it
+  to?: string; // over by then
+  pause?: number; // minutes to keep after what stands before it
+  split?: boolean; // may be done in parts
+  repeat?: string; // a repeating task brings it: the item itself makes nothing
+}
+
+export interface DayTemplate {
+  id: string;
+  kind: 'day';
+  name: string;
+  items: TemplateItem[];
+  archived?: boolean;
+}
+
+export interface WeekTemplate {
+  id: string;
+  kind: 'week';
+  name: string;
+  days: (string | null)[]; // seven templates of days from Monday on, null: none
+  results: { id: string; title: string }[]; // tasks for the week without a day
+  archived?: boolean;
+}
+
+export type Template = DayTemplate | WeekTemplate;
+
+// How a day was started, to start it again the same way
+export interface DayStart {
+  template: string;
+  start: number; // minutes from midnight
+  until: number;
+  off: string[]; // items that were left out
 }
 
 export interface Habit {
@@ -360,4 +426,6 @@ export interface Planner {
   time: TimeEntry[];
   invoices: Invoice[];
   reviews: Review[];
+  templates: Template[];
+  dayStarts: Record<string, DayStart>;
 }

@@ -12,38 +12,49 @@ const SCALES = [
   { to: PATHS.year, label: 'Year' },
 ];
 
-// The scales of the plan, the inbox and the review of a week. The selected day goes along with the link.
+// The scales of the plan, the inbox, the review of a week and the templates. The
+// selected day goes along with the link.
 export function PlannerTabs({ planner }: { planner: Planner }) {
   const { search } = useLocation();
   const waiting = inboxTasks(planner).length;
   return (
     <>
-      <nav className="segment" aria-label="Planner view">
+      <nav className="segment planner-scales" aria-label="Planner view">
         {SCALES.map(({ to, label }) => (
           <NavLink key={to} end to={{ pathname: to, search }}>
             {label}
           </NavLink>
         ))}
       </nav>
-      <NavLink
-        className="planner-link"
-        to={{ pathname: PATHS.inbox, search }}
-        aria-label={
-          waiting > 0 ? `Inbox, ${counted(waiting, 'open task')}` : 'Inbox'
-        }
-      >
-        <Icon name="inbox" />
-        <span>Inbox</span>
-        {waiting > 0 && <b>{waiting}</b>}
-      </NavLink>
-      <NavLink
-        className="planner-link"
-        to={{ pathname: PATHS.review, search }}
-        aria-label="Weekly review"
-      >
-        <Icon name="clipboard-check" />
-        <span>Review</span>
-      </NavLink>
+      <div className="planner-links">
+        <NavLink
+          className="planner-link"
+          to={{ pathname: PATHS.inbox, search }}
+          aria-label={
+            waiting > 0 ? `Inbox, ${counted(waiting, 'open task')}` : 'Inbox'
+          }
+        >
+          <Icon name="inbox" />
+          <span>Inbox</span>
+          {waiting > 0 && <b>{waiting}</b>}
+        </NavLink>
+        <NavLink
+          className="planner-link"
+          to={{ pathname: PATHS.review, search }}
+          aria-label="Weekly review"
+        >
+          <Icon name="clipboard-check" />
+          <span>Review</span>
+        </NavLink>
+        <NavLink
+          className="planner-link"
+          to={{ pathname: PATHS.templates, search }}
+          aria-label="Templates"
+        >
+          <Icon name="file-text" />
+          <span>Templates</span>
+        </NavLink>
+      </div>
     </>
   );
 }

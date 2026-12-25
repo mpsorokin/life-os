@@ -45,6 +45,41 @@
   color: #ffffffd9;
 }
 
+.hero-date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+}
+
+/* 44px to tap, the pill drawn in it is smaller and takes no extra room */
+.hero-date button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  isolation: isolate;
+  min-height: 44px;
+  margin-block: -7px;
+  padding: 0 13px;
+  border-radius: 99px;
+  font-size: calc(14.5px * var(--text));
+  font-weight: 550;
+}
+
+.hero-date button::before {
+  position: absolute;
+  inset: 7px 0;
+  z-index: -1;
+  border-radius: 99px;
+  background: #ffffff24;
+  content: '';
+}
+
+.hero-date button:hover::before {
+  background: #ffffff3b;
+}
+
 .hero-text h1 {
   margin: 2px 0 8px;
   font-size: calc(33px * var(--text));

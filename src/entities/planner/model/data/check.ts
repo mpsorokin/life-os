@@ -16,6 +16,8 @@ import { CURRENCY_IDS } from '../work/projects.ts';
 import type {
   BoardColumn,
   CalendarEvent,
+  DayStart,
+  DayTemplate,
   Countdown,
   Exercise,
   FocusSession,
@@ -27,6 +29,7 @@ import type {
   Invoice,
   InvoiceLine,
   Milestone,
+  Origin,
   Planner,
   Project,
   Repeat,
@@ -40,9 +43,12 @@ import type {
   Skill,
   Step,
   Task,
+  TemplateItem,
+  TemplateWhen,
   TimeEntry,
   Tree,
   WeekResult,
+  WeekTemplate,
   Workout,
 } from '../types.ts';
 
@@ -184,6 +190,14 @@ const LINE: Fields<InvoiceLine> = {
   price: number,
 };
 
+const ORIGIN: Fields<Origin> = {
+  template: id,
+  item: id,
+  day,
+  at: orNull(count),
+  minutes: amount,
+  byHand: maybe(isBoolean),
+};
 const TASK: Fields<Task> = {
   id,
   title: isText,
@@ -204,6 +218,7 @@ const TASK: Fields<Task> = {
   someday: maybe(isBoolean),
   due: maybe(shape<Task['due'] & {}>({ date: day, time })),
   created: maybe(day),
+  origin: maybe(shape(ORIGIN)),
 };
 const REPEAT: Fields<Repeat> = {
   id,
@@ -231,6 +246,58 @@ const EVENT: Fields<CalendarEvent> = {
   end: orNull(shape<CalendarEvent['end'] & {}>({ date: day, time: isTime })),
   dir: direction,
   project: maybe(id),
+  origin: maybe(shape(ORIGIN)),
+};
+
+type When<K extends TemplateWhen['kind']> = Extract<TemplateWhen, { kind: K }>;
+const WHEN: { [K in TemplateWhen['kind']]: Fields<When<K>> } = {
+  clock: { kind: isText, time: isTime },
+  start: { kind: isText, after: count },
+  previous: { kind: isText, after: count },
+  free: { kind: isText },
+};
+const when: Check = (value) =>
+  isRecord(value) &&
+  typeof value.kind === 'string' &&
+  Object.hasOwn(WHEN, value.kind) &&
+  wrongField(value, WHEN[value.kind as TemplateWhen['kind']]) === undefined;
+const ITEM: Fields<TemplateItem> = {
+  id,
+  kind: oneOf('task', 'event', 'block', 'reminder'),
+  title: isText,
+  minutes: count,
+  dir: direction,
+  project: maybe(id),
+  when,
+  optional: maybe(isBoolean),
+  main: maybe(isBoolean),
+  from: maybe(isTime),
+  to: maybe(isTime),
+  pause: maybe(count),
+  split: maybe(isBoolean),
+  repeat: maybe(id),
+};
+const DAY_TEMPLATE: Fields<DayTemplate> = {
+  id,
+  kind: oneOf('day'),
+  name: isText,
+  items: entries(ITEM),
+  archived: maybe(isBoolean),
+};
+const WEEK_TEMPLATE: Fields<WeekTemplate> = {
+  id,
+  kind: oneOf('week'),
+  name: isText,
+  days: (value) =>
+    listOf(orNull(id))(value) && (value as unknown[]).length === 7,
+  results: entries<WeekTemplate['results'][number]>({ id, title: isText }),
+  archived: maybe(isBoolean),
+};
+const DAY_START: Fields<DayStart> = {
+  template: id,
+  start: count,
+  until: count,
+  off: listOf(id),
 };
 const HABIT: Fields<Habit> = {
   id,
@@ -394,6 +461,10 @@ const topThree: Check = (value) =>
   (value as string[]).length <= MAX_PRIORITIES &&
   new Set(value as string[]).size === (value as string[]).length;
 
+// A template of a day and one of a week have different fields.
+const fieldsOf = (fields: Record<string, Check>, item: { kind?: unknown }) =>
+  fields === DAY_TEMPLATE && item.kind === 'week' ? WEEK_TEMPLATE : fields;
+
 const LISTS = {
   tasks: ['Task', TASK],
   events: ['Event', EVENT],
@@ -408,6 +479,7 @@ const LISTS = {
   invoices: ['Invoice', INVOICE],
   countdowns: ['Countdown', COUNTDOWN],
   reviews: ['Weekly review', REVIEW],
+  templates: ['Template', DAY_TEMPLATE],
 } satisfies Partial<Record<keyof Planner, [string, Record<string, Check>]>>;
 
 const REST: Fields<Omit<Planner, keyof typeof LISTS>> = {
@@ -415,6 +487,7 @@ const REST: Fields<Omit<Planner, keyof typeof LISTS>> = {
   workoutGoal: count,
   priorities: mapOf(monday, topThree),
   notes: mapOf(day, isText),
+  dayStarts: mapOf(day, shape(DAY_START)),
   marks: mapOf(day, mapOf(id, amount)),
   weights: mapOf(day, amount),
 };
@@ -441,7 +514,7 @@ export function plannerError(planner: Planner): string | null {
     const seen = new Set<unknown>();
     for (const [index, item] of list.entries()) {
       if (!isRecord(item)) return `${label(what, item, index)} is damaged`;
-      const field = wrongField(item, fields);
+      const field = wrongField(item, fieldsOf(fields, item));
       if (field) return `${label(what, item, index)} has a wrong “${field}”`;
       const own = item.id;
       if (seen.has(own)) return `${label(what, item, index)} is there twice`;
@@ -469,6 +542,8 @@ export function lostLinks(planner: Planner): number {
     tree: ids(planner.trees),
   };
   const invoices = ids(planner.invoices);
+  const templates = ids(planner.templates);
+  const repeats = ids(planner.repeats);
   const milestones = ids(
     planner.goals.flatMap((goal) => goal.milestones ?? []),
   );
@@ -489,6 +564,14 @@ export function lostLinks(planner: Planner): number {
     ]),
     ...planner.repeats.map(({ task }) => isLost(task.project, projects)),
     ...planner.events.map(({ project }) => isLost(project, projects)),
+    ...planner.templates.flatMap((template) =>
+      template.kind === 'week'
+        ? template.days.map((id) => isLost(id, templates))
+        : template.items.flatMap(({ project, repeat }) => [
+            isLost(project, projects),
+            isLost(repeat, repeats),
+          ]),
+    ),
     ...planner.time.flatMap(({ project, invoice }) => [
       isLost(project, projects),
       isLost(invoice, invoices),

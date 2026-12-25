@@ -39,6 +39,10 @@ export const router = createBrowserRouter(
               path: 'review',
               lazy: page(() => import('@/pages/review/index.ts')),
             },
+            {
+              path: 'templates',
+              lazy: page(() => import('@/pages/templates/index.ts')),
+            },
           ],
         },
         {

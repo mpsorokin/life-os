@@ -3,6 +3,7 @@ import { isRecord } from '@/shared/lib/index.ts';
 import { EXAMPLE_TREES } from './exampleTrees.ts';
 import { examplePlanner } from './example.ts';
 import { withCurrentTexts } from './legacyTexts.ts';
+import { STARTER_TEMPLATES } from '../templates/starters.ts';
 import { CURRENCY_IDS, DEFAULT_CURRENCY } from '../work/projects.ts';
 import type {
   Countdown,
@@ -59,8 +60,9 @@ const LATER_LISTS = [
   'time',
   'invoices',
   'reviews',
+  'templates',
 ] as const;
-const LATER_RECORDS = ['priorities', 'notes'] as const;
+const LATER_RECORDS = ['priorities', 'notes', 'dayStarts'] as const;
 type Later = (typeof LATER_LISTS)[number] | (typeof LATER_RECORDS)[number];
 type OldPlanner = Omit<Planner, Later> & Partial<Pick<Planner, Later>>;
 
@@ -101,7 +103,7 @@ export function damagedPart(raw: unknown, optional?: string[]): string | null {
 // Older data lacks goals and focus sessions (added in 0.4),
 // projects, tracked time and invoices (added in 0.5), repeats (added in 0.6),
 // countdowns, priorities and notes (added in 0.13), reviews (added in 0.16),
-// events (added in 0.18).
+// events (added in 0.18), templates and starts of days (added in 0.19).
 const withNewParts = ({
   interview,
   ...planner
@@ -118,6 +120,8 @@ const withNewParts = ({
   time: planner.time ?? [],
   invoices: planner.invoices ?? [],
   reviews: planner.reviews ?? [],
+  templates: planner.templates ?? STARTER_TEMPLATES,
+  dayStarts: planner.dayStarts ?? {},
 });
 
 const isCurrency = (currency: Currency) => CURRENCY_IDS.includes(currency);

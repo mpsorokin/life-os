@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
 import { newCard, todayStore, type CardKey } from '@/entities/account/index.ts';
 import {
@@ -9,6 +9,7 @@ import {
 } from '@/entities/planner/index.ts';
 import { FocusStrip } from '@/features/focus-timer/index.ts';
 import { InstallCard } from '@/features/install-app/index.ts';
+import { StartDay } from '@/features/start-day/index.ts';
 import {
   minuteOf,
   useDayParam,
@@ -52,6 +53,8 @@ export default function TodayPage() {
     edited.current = editing;
   }, [editing]);
 
+  const [starting, setStarting] = useState(false);
+
   const setEditing = (on: boolean) => {
     const next = new URLSearchParams(params);
     if (on) next.set(EDITING, '');
@@ -90,6 +93,7 @@ export default function TodayPage() {
           hour={Math.floor(minuteOf(now) / 60)}
           onOpen={openDay}
           onToggleTask={(id) => changePlanner((p) => toggleTask(p, id))}
+          onStart={() => setStarting(true)}
         />
         <DaySummary planner={planner} day={day} today={today} />
       </div>
@@ -118,6 +122,9 @@ export default function TodayPage() {
       </button>
       <InstallCard />
       <CountdownEditor />
+      {starting && (
+        <StartDay day={day} today={today} onClose={() => setStarting(false)} />
+      )}
     </>
   );
 }

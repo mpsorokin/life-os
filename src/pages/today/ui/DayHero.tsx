@@ -25,6 +25,7 @@ interface Props {
   hour: number;
   onOpen: (day: string) => void;
   onToggleTask: (id: string) => void;
+  onStart: () => void; // plan the day by a template
 }
 
 // The plan before the day, what is left during it and the outcome after it
@@ -50,6 +51,7 @@ export default function DayHero({
   hour,
   onOpen,
   onToggleTask,
+  onStart,
 }: Props) {
   const { name, location, message } = useStoredValue(profileStore);
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -84,10 +86,18 @@ export default function DayHero({
       <div className="hero-top">
         <div className="hero-number">{fromDay(day).getDate()}</div>
         <div className="hero-text">
-          <p>
-            {weekdayName(day)}, {monthName(day)}
-            {location && ` · ${location}`}
-          </p>
+          <div className="hero-date">
+            <p>
+              {weekdayName(day)}, {monthName(day)}
+              {location && ` · ${location}`}
+            </p>
+            {day >= today && (
+              <button type="button" onClick={onStart}>
+                <Icon name="play" />
+                {day === today ? 'Start my day' : 'Plan this day'}
+              </button>
+            )}
+          </div>
           <h1>{titleFor(day, today, hour, name)}</h1>
           <p className="hand">
             {(day === today && message) || noteFor(planner, day, today)}

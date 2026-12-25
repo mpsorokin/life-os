@@ -3,6 +3,7 @@
 import { addDays, mondayOf, weekdayOf } from '@/shared/lib/index.ts';
 import { EXAMPLE_TREES } from './exampleTrees.ts';
 import { goalYear } from '../growth/goals.ts';
+import { STARTER_TEMPLATES } from '../templates/starters.ts';
 import { momentOf } from '../work/time.ts';
 import type {
   CalendarEvent,
@@ -374,6 +375,8 @@ export function examplePlanner(today: string): Planner {
     time: exampleTime(today),
     invoices: [exampleInvoice(today)],
     reviews: [],
+    templates: STARTER_TEMPLATES,
+    dayStarts: {},
   };
 
   for (let ago = DAYS; ago >= 0; ago--) {
@@ -484,6 +487,21 @@ export const cleanStart = (planner: Planner, today: string): Planner => ({
     ),
   invoices: planner.invoices.filter((invoice) => !isExampleId(invoice.id)),
   reviews: [], // they have counted the made-up tasks
+  templates: planner.templates.map((template) =>
+    template.kind === 'week'
+      ? template
+      : {
+          ...template,
+          items: template.items
+            .filter(({ repeat }) => !repeat || !isExampleId(repeat))
+            .map((item) =>
+              item.project && isExampleId(item.project)
+                ? { ...item, project: undefined }
+                : item,
+            ),
+        },
+  ),
+  dayStarts: planner.dayStarts,
   trees: planner.trees.map((tree) => ({
     ...tree,
     skills: tree.skills.map((skill) => ({

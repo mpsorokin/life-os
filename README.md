@@ -57,6 +57,22 @@ A task is planned for a day (with or without a time), for a whole week, or waits
 
 **A day may end after midnight.** With 3:00 in the settings, at 0:30 Today still shows the plan of the evening, and its line goes on with the date of the next day. A task at 01:00 belongs to the evening before. Events and deadlines keep their real dates.
 
+## Templates and Start my day
+
+**Planner, Templates** keeps the days and weeks you start from. There are six to begin with: Regular workday, Interview preparation, Gym day, Productive weekend, Light day and Vacation. Each can be edited, duplicated, archived and deleted.
+
+- **A day** is a list of tasks, events, blocks and reminders. Each takes place at an hour, some time after the day starts, after the item before it, or whenever there is room. An item may be left for when there is time, done in parts, kept inside certain hours or get a pause before it. Contradictions are named at once, next to an example on a day you choose.
+- **A week** names a template for each of its days and lists results without a day. Nothing goes to the weekend unless you put it there.
+- **Save a planned day** makes a template of it. What was done, the time spent and invoices stay out. A task of a series can follow the series, and then no second one is made.
+
+**Start my day**, next to the date on Today, plans the day from the moment it really starts. Later days have **Plan this day**. Until you save, it is only a draft:
+
+- What is in the plan already stays: events, tasks done, the running timer, blocks. The rest goes around them. What had to move says from where and why.
+- What does not fit is listed first: to the week, to the day without an hour, shorter, or left out.
+- Every item can be moved in the list or by dragging, and the line at the bottom counts what is new and changed.
+
+A second start shows only what differs. What you have changed by hand or done stays as it is. Undo takes back this one start, and a change of a template touches nothing that is planned already.
+
 ## Weekly review
 
 **Planner, Review** looks back at a week and plans the next one. On Sunday evening, or when the planner is first opened after that, a line under the menu offers it: Start, Later (until the next day) or Skip this week.

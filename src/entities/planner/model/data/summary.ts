@@ -41,6 +41,7 @@ export function summaryOf(planner: Planner): Summary {
           .length,
       ],
       ['Weekly reviews', planner.reviews.length],
+      ['Templates', planner.templates.length],
       ['Notes', Object.keys(planner.notes).length],
     ],
     from: days[0] ?? null,

@@ -89,6 +89,16 @@ describe('a change put into a plan', () => {
     ['another order', { ...PLANNER, tasks: [...rest, b, a] }],
     ['days', { ...PLANNER, marks: {}, notes: { '2026-12-24': 'x' } }],
     ['a goal of the week', { ...PLANNER, workoutGoal: 6 }],
+    ['templates', { ...PLANNER, templates: PLANNER.templates.slice(1) }],
+    [
+      'the start of a day',
+      {
+        ...PLANNER,
+        dayStarts: {
+          '2026-12-24': { template: 't', start: 690, until: 1380, off: [] },
+        },
+      },
+    ],
     ['the end of the example', cleanStart(PLANNER, '2026-12-24')],
   ];
   it.each(versions)('leads to the new one and back: %s', (_, after) => {
