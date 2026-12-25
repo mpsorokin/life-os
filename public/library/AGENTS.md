@@ -2,6 +2,8 @@
 
 Apply these steps when asked to add a story, article, newspaper, tutorial or other reading material.
 
+Do not create, add, or reference SVG illustrations in Reading Library materials.
+
 1. Inspect [the directory and metadata guide](README.md), [the catalog](manifest.json), nearby examples, Git status and branch. Respect existing work. Check whether publishing to the current branch is authorized. A push to main publishes the site.
 2. Select the appropriate language and category directory. Create a new UTF-8 Markdown file with a unique descriptive kebab-case filename. Never overwrite an existing document unless explicitly asked.
 3. Include all required YAML fields. Use a stable unique ID and real dates. Adapt this example.

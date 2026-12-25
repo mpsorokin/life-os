@@ -15,10 +15,6 @@ updatedAt: "2026-12-25"
 
 ---
 
-![Illustration stylisée de Shanghai et du fleuve Huangpu](shanghai.svg)
-
-*Le paysage urbain de Shanghai, illustration originale.*
-
 ## À la une — Une première journée dans la ville
 
 Lorsqu’on arrive à Shanghai pour la première fois, on remarque immédiatement la taille impressionnante de la ville. Les immeubles modernes, les grandes avenues et les stations de métro donnent l’impression que tout avance très vite. Pourtant, derrière cette image de métropole moderne, il existe aussi des quartiers tranquilles où les habitants prennent le temps de discuter, de boire du thé et de faire leurs courses.

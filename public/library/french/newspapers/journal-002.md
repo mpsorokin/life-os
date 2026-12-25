@@ -12,8 +12,6 @@ updatedAt: 2026-12-25
 
 **N° 002 — Vendredi 25 décembre 2026 | Roumanie & Thaïlande | B1–B2**
 
-![Illustration éditoriale : Bucarest en hiver et la Thaïlande sous les tropiques](journal-002.svg)
-
 *Deux pays, deux climats, une même envie de célébrer la fin de l’année.*
 
 ## 🇷🇴 Bucarest : les transports changent pendant les fêtes
