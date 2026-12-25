@@ -1,0 +1,185 @@
+.reader-sheet {
+  --inset: var(--pad);
+  --binding: 52px;
+  --left: var(--inset);
+  --right: var(--inset);
+  --layout-columns: var(--columns);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  overflow-wrap: anywhere;
+  max-width: calc(var(--measure) + var(--left) + var(--right));
+  margin: auto;
+  padding: var(--inset) var(--right) var(--inset) var(--left);
+  border-radius: calc(20px * var(--round));
+  color: var(--text-ink);
+  background: var(--card);
+}
+.reader-sheet[data-shadow='true'] {
+  box-shadow: var(--shadow);
+}
+.reader-sheet[data-border='true'] {
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+}
+.reader-sheet:not([data-paper='Auto']) {
+  color-scheme: light;
+  --card: white;
+  --ink: #30261f;
+  --soft: #655748;
+  --line: #39251435;
+  --accent-ink: #8d3b20;
+}
+.reader-sheet[data-paper='Ivory'] {
+  --card: #fffdf1;
+}
+.reader-sheet[data-paper='Paper'] {
+  --card: #fff6e2;
+}
+.reader-sheet[data-paper='Sepia'] {
+  --card: #f0dfc0;
+  --ink: #462e1c;
+}
+.reader-sheet[data-paper='Vintage'] {
+  --card: #f5e9cf;
+  background-image:
+    radial-gradient(ellipse at center, transparent 53%, #955d1812),
+    repeating-linear-gradient(110deg, transparent 0 3px, #83561f05 3px 4px);
+}
+.reader-sheet:is([data-paper='Night'], [data-paper='AMOLED']) {
+  color-scheme: dark;
+  --card: #232221;
+  --ink: #f2ece1;
+  --soft: #c6bdb0;
+  --line: #534e48;
+  --accent-ink: #ffb69d;
+}
+.reader-sheet[data-paper='AMOLED'] {
+  --card: black;
+}
+
+.reader-sheet:is(
+  [data-paper='Lined'],
+  [data-paper='Séyès'],
+  [data-paper='Grid'],
+  [data-paper='Dotted']
+) {
+  --card: #fffdf7;
+  --rule: #6597cc55;
+  --horizontal: linear-gradient(to top, var(--rule) 1px, transparent 1px);
+  --vertical: linear-gradient(to right, var(--rule) 1px, transparent 1px);
+  border-radius: calc(8px * var(--round));
+}
+/* One fixed pattern across the sheet, independent of text and padding. */
+.reader-sheet[data-ruling='true'] header {
+  border-bottom: 0;
+}
+.reader-sheet[data-paper='Lined'][data-ruling='true'] {
+  background-image: var(--horizontal);
+  background-size: 100% 32px;
+}
+.reader-sheet[data-paper='Grid'][data-ruling='true'] {
+  background-image: var(--horizontal), var(--vertical);
+  background-size: 18px 18px;
+}
+.reader-sheet[data-paper='Séyès'][data-ruling='true'] {
+  --rule: #6557b066;
+  background-image:
+    var(--horizontal), var(--vertical),
+    repeating-linear-gradient(to top, #8083d72e 0 1px, transparent 1px 8px);
+  background-size: 32px 32px;
+}
+.reader-sheet[data-paper='Dotted'][data-ruling='true'] {
+  background-image: radial-gradient(circle, #687fa478 1px, transparent 1.25px);
+  background-size: 16px 16px;
+}
+.reader-sheet:is([data-margin='Left'], [data-holes='Left']) {
+  --left: max(var(--inset), var(--binding));
+}
+.reader-sheet:is([data-margin='Right'], [data-holes='Right']) {
+  --right: max(var(--inset), var(--binding));
+}
+.reader-sheet::before,
+.reader-sheet::after {
+  position: absolute;
+  pointer-events: none;
+  top: 0;
+  bottom: 0;
+}
+.reader-sheet:not([data-margin='Off'])::before {
+  content: '';
+  width: 1.5px;
+  background: #d65b648c;
+}
+.reader-sheet[data-margin='Left']::before {
+  left: calc(var(--binding) * 0.72);
+}
+.reader-sheet[data-margin='Right']::before {
+  right: calc(var(--binding) * 0.72);
+}
+.reader-sheet:not([data-holes='Off'])::after {
+  content: '';
+  width: calc(var(--binding) * 0.65);
+  background: radial-gradient(
+      circle closest-side,
+      #bbb8ae 24%,
+      #dcdad3 34%,
+      #958675 37%,
+      #ffffffc4 41%,
+      transparent 46%
+    )
+    center top / 100% calc(var(--binding) * 2.2);
+}
+.reader-sheet[data-holes='Left']::after {
+  left: 0;
+}
+.reader-sheet[data-holes='Right']::after {
+  right: 0;
+}
+
+.reader-prose > p {
+  text-align: var(--alignment);
+  text-indent: var(--indent);
+  hyphens: auto;
+}
+.reader-prose > :first-child {
+  margin-top: 0;
+}
+.reader-prose > :last-child {
+  margin-bottom: 0;
+}
+.reader-sheet:not([data-ruling='true']) .reader-prose {
+  columns: 12em var(--layout-columns);
+  column-gap: var(--gutter);
+  column-rule: 1px solid var(--line);
+}
+.reader-sheet[data-drop='true']
+  > :nth-child(1 of .reader-prose)
+  > p:first-child::first-letter {
+  float: left;
+  font-size: 3.25em;
+  line-height: 0.95;
+  margin: 0.06em 0.1em 0 0;
+}
+.reader-sheet[data-separators='true'] header {
+  border-block: 4px double currentColor;
+  text-align: center;
+  padding-block: 0.7em;
+}
+.reader-sheet[data-separators='true'] h2 {
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 0.3em;
+}
+.reader-sheet[data-separators='true'] > p:has(> em:only-child) {
+  text-align: center;
+}
+.reader-sheet mark {
+  color: inherit;
+  background: light-dark(#f3dc94, #795408);
+}
+.reader-sheet pre {
+  white-space: pre;
+}
+.reader-sheet .reading-meta {
+  letter-spacing: normal;
+}

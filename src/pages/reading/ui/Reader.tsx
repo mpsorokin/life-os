@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import type { Root, Element } from 'hast';
 import {
   changeDocument,
   readingStore,
@@ -12,17 +13,69 @@ import { PATHS } from '@/shared/config/index.ts';
 import { useStoredValue } from '@/shared/lib/index.ts';
 import { Dialog, Icon } from '@/shared/ui/index.ts';
 import { contentUrl } from '../model/load.ts';
+import { sheetProps, webFont } from '../model/appearance.ts';
 import { usePosition } from '../model/usePosition.ts';
 import { Details, Favorite } from './Details.tsx';
 import { percent } from '../model/labels.ts';
-import ReaderSettings from './ReaderSettings.tsx';
+import ReaderSettings, { type Excerpt } from './ReaderSettings.tsx';
 import './reader.css';
+import './paper.css';
 
-const fonts = {
-  Serif: 'Georgia, serif',
-  Onest: "'Onest Variable', sans-serif",
-  Mono: 'ui-monospace, monospace',
-};
+// Balance columns within a section, so the reader never has to scroll
+// back up an entire document to find the start of the next column.
+function proseGroups() {
+  return (tree: Root) => {
+    const blocks: Root['children'] = [];
+    let group: Element | undefined;
+    for (const node of tree.children) {
+      if (node.type === 'text' && !node.value.trim()) continue;
+      const byline =
+        node.type === 'element' &&
+        node.tagName === 'p' &&
+        node.children.length === 1 &&
+        node.children[0]?.type === 'element' &&
+        node.children[0].tagName === 'em';
+      if (
+        node.type !== 'element' ||
+        byline ||
+        !['p', 'ol', 'ul', 'blockquote'].includes(node.tagName)
+      ) {
+        group = undefined;
+        blocks.push(node);
+        continue;
+      }
+      if (!group) {
+        group = {
+          type: 'element',
+          tagName: 'div',
+          properties: { className: ['reader-prose'] },
+          children: [],
+        };
+        blocks.push(group);
+      }
+      group.children.push(node);
+    }
+    tree.children = blocks;
+  };
+}
+
+function excerpt(article: HTMLElement | null): Excerpt {
+  const paragraphs = Array.from(
+    article?.querySelectorAll('.reader-prose > p') ?? [],
+  )
+    .map((p) => p.textContent.trim())
+    .filter((text) => text.length > 40);
+  return {
+    heading: article?.querySelector('h2')?.textContent,
+    paragraphs: paragraphs
+      .slice(0, 2)
+      .map(
+        (text) =>
+          text.match(/^.{1,140}?[.!?。！？](?=\s|$)/u)?.[0] ??
+          (text.length > 140 ? text.slice(0, 137) + '…' : text),
+      ),
+  };
+}
 
 function MarkdownBody({ doc, body }: { doc: DocumentInfo; body: string }) {
   const url = new URL(contentUrl(doc.path), window.location.origin);
@@ -34,6 +87,7 @@ function MarkdownBody({ doc, body }: { doc: DocumentInfo; body: string }) {
     <Markdown
       skipHtml
       remarkPlugins={[remarkGfm]}
+      rehypePlugins={[proseGroups]}
       components={{
         img: ({ src, alt, title }) => {
           if (!src || typeof src !== 'string' || !URL.canParse(src, url))
@@ -72,7 +126,9 @@ export default function Reader({
   const { id } = doc;
   const state = useStoredValue(readingStore);
   const info = stateOf(state, id);
-  const prefs = state.preferences;
+  const prefs = state.overrides[id] ?? state.preferences;
+  const fontUrl = webFont(prefs.font);
+  const [sample, setSample] = useState<Excerpt>({ paragraphs: [] });
   const { article, position, goTo } = usePosition(id);
   const [panel, setPanel] = useState<
     'settings' | 'contents' | 'bookmarks' | null
@@ -141,7 +197,10 @@ export default function Reader({
               className="icon-button"
               aria-label="Reader settings"
               title="Reader settings"
-              onClick={() => setPanel('settings')}
+              onClick={() => {
+                setSample(excerpt(article.current));
+                setPanel('settings');
+              }}
             >
               <Icon name="type" />
             </button>
@@ -155,18 +214,10 @@ export default function Reader({
           {focus ? 'Exit focus' : 'Focus'}
         </button>
       </div>
-      <article
-        ref={article}
-        className="reader-sheet"
-        data-paper={prefs.theme}
-        lang={doc.language}
-        style={{
-          maxWidth: prefs.width + 64,
-          fontSize: prefs.size,
-          lineHeight: prefs.spacing,
-          fontFamily: fonts[prefs.font],
-        }}
-      >
+      {fontUrl && (
+        <link rel="stylesheet" href={fontUrl} referrerPolicy="no-referrer" />
+      )}
+      <article ref={article} {...sheetProps(prefs)} lang={doc.language}>
         <header>
           <Details doc={doc} />
           <h1>{doc.title}</h1>
@@ -199,7 +250,15 @@ export default function Reader({
           Back to library
         </Link>
       </footer>
-      {panel === 'settings' && <ReaderSettings prefs={prefs} close={close} />}
+      {panel === 'settings' && (
+        <ReaderSettings
+          doc={doc}
+          sample={sample}
+          prefs={prefs}
+          state={state}
+          close={close}
+        />
+      )}
       {panel === 'contents' && (
         <Dialog title="Table of contents" onClose={close}>
           <div className="reader-outline">

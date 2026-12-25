@@ -1,4 +1,5 @@
 export * from './model/state.ts';
+export * from './model/appearance.ts';
 export {
   readManifest,
   splitDocument,

@@ -29,29 +29,6 @@
 .reader-focus {
   margin-left: 8px;
 }
-.reader-sheet {
-  background: var(--card);
-  border-radius: calc(24px * var(--round));
-  box-shadow: var(--shadow);
-  margin: auto;
-  padding: clamp(18px, 4vw, 40px) 32px;
-  overflow-wrap: anywhere;
-  color: var(--ink);
-}
-.reader-sheet[data-paper='Night'] {
-  --card: #232221;
-  --ink: #f2ece1;
-  --soft: #c6bdb0;
-  --line: #534e48;
-  --accent-ink: #ffb69d;
-}
-.reader-sheet[data-paper='Paper'] {
-  --card: #fff6e2;
-  --ink: #352819;
-  --soft: #685541;
-  --line: #dfceb1;
-  --accent-ink: #954326;
-}
 .reader-sheet header {
   border-bottom: 1px solid var(--line);
   margin-bottom: 1.35em;
@@ -63,19 +40,19 @@
   margin: 1.6em 0 0.6em;
 }
 .reader-sheet h1 {
-  font-size: 1.95em;
+  font-size: calc(1.95em * var(--heading));
   font-weight: 550;
   margin: 0.26em 0 0;
 }
 .reader-sheet h2 {
-  font-size: 1.4em;
+  font-size: calc(1.4em * var(--heading));
 }
 .reader-sheet p,
 .reader-sheet ul,
 .reader-sheet ol,
 .reader-sheet pre,
 .reader-table {
-  margin: 1em 0;
+  margin: var(--paragraph) 0;
 }
 .reader-sheet ul {
   list-style: disc;
@@ -132,14 +109,10 @@
   margin: 24px 0;
   gap: 12px 24px;
 }
-.reader-settings,
 .reader-outline {
   display: grid;
   gap: 10px;
   margin-top: 12px;
-}
-.reader-settings input {
-  accent-color: var(--accent);
 }
 .reader-outline button:not(.icon-button) {
   text-align: left;
@@ -182,11 +155,13 @@
     padding: 0 9px;
     font-size: 14px;
   }
-  .reader-sheet {
-    padding: 18px;
+  article.reader-sheet {
+    --inset: min(var(--pad), 6vw);
+    --binding: 32px;
+    --layout-columns: 1;
   }
-  .reader-sheet h1 {
-    font-size: 1.55em;
+  article.reader-sheet h1 {
+    font-size: calc(1.55em * var(--heading));
   }
 }
 @media (max-width: 430px) {

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { expect, it } from 'vitest';
+import { initialPreferences, readPreferences } from './appearance.ts';
 import {
   changeDocument,
   openDocument,
@@ -9,6 +10,43 @@ import {
   readingStore,
   stateOf,
 } from './state.ts';
+
+it('keeps valid settings when another field is unknown or out of range', () => {
+  expect(
+    readPreferences({
+      font: 'Onest',
+      theme: 'Night',
+      size: 24,
+      padding: -1,
+      ink: 'unknown',
+      columns: 9,
+      ruling: 'yes',
+    }),
+  ).toEqual({
+    ...initialPreferences,
+    font: 'Onest',
+    theme: 'Night',
+    size: 24,
+  });
+});
+
+it('retains personal presets and document overrides with the reading profile', () => {
+  const prefs = readPreferences({
+    font: 'Dancing Script',
+    theme: 'Lined',
+    margin: 'Left',
+    ink: 'Navy',
+  });
+  const state = {
+    ...readReading(null),
+    overrides: { story: prefs },
+    styles: [{ name: 'My style', prefs }],
+  };
+  expect(readingFromRows('owner', readingRows('owner', state))).toEqual(state);
+  expect(() =>
+    readReading({ ...state, overrides: { '../story': prefs } }),
+  ).toThrow();
+});
 
 it('prepares only user data for stable per-document upserts', () => {
   changeDocument('newspaper', { favorite: true });

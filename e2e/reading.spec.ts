@@ -43,11 +43,16 @@ test('browse metadata before loading a single document', async ({ page }) => {
 });
 
 test('read, navigate, save progress, restore and reset', async ({ page }) => {
+  await page.route('https://fonts.googleapis.com/**', (route) =>
+    route.fulfill({ contentType: 'text/css', body: '' }),
+  );
   await page.goto('/reading/transaction-isolation');
   await expect(page.getByRole('table')).toBeVisible();
   await expect(page.locator('pre code').first()).toContainText('CREATE TABLE');
   await button(page, 'Reader settings').click();
+  await button(page, 'Paper').click();
   await button(page, 'Night').click();
+  await button(page, 'Fonts').click();
   await button(page, 'Onest').click();
   await button(page, 'Done').click();
   await button(page, 'Table of contents').click();
@@ -85,6 +90,78 @@ test('read, navigate, save progress, restore and reset', async ({ page }) => {
     page.getByRole('article').filter({ hasText: 'Transaction Isolation' }),
   ).toContainText('Unread');
   expect(await noSideScroll(page)).toBe(true);
+});
+
+test('preview, save and scope a notebook to one document', async ({ page }) => {
+  const fonts: string[] = [];
+  await page.route('https://fonts.googleapis.com/**', (route) => {
+    fonts.push(route.request().url());
+    return route.fulfill({ contentType: 'text/css', body: '' });
+  });
+  await page.goto('/reading/noel-en-france-et-en-roumanie');
+  const article = page.locator('article.reader-sheet');
+  await expect(article).toBeVisible();
+  expect(fonts).toHaveLength(0);
+  await button(page, 'Reader settings').click();
+  await page.getByLabel('Only this document').check();
+  await button(page, 'Classic Notebook').click();
+  const preview = region(page, 'Live preview').locator('.reader-sheet');
+  await expect(preview).toHaveAttribute('data-paper', 'Lined');
+  await expect(article).toHaveCSS('background-size', '100% 32px');
+  await expect(preview).toHaveCSS('font-family', /Dancing Script/);
+  await expect(preview).toContainText('Roumanie');
+  await expect(preview).toHaveAttribute('data-holes', 'Right');
+  await button(page, 'Paper').click();
+  const holes = page.getByRole('group', { name: 'Binder holes' });
+  await holes.getByRole('button', { name: 'Left' }).click();
+  await expect(preview).toHaveAttribute('data-holes', 'Left');
+  await expect(preview).toHaveAttribute('data-margin', 'Right');
+  await holes.getByRole('button', { name: 'Off' }).click();
+  await expect(article).toHaveAttribute('data-holes', 'Off');
+  await expect(preview).toHaveAttribute('data-holes', 'Off');
+  await button(page, 'Layout').click();
+  await page
+    .getByRole('group', { name: 'Red margin' })
+    .getByRole('button', { name: 'Left' })
+    .click();
+  await button(page, 'Text').click();
+  await page.getByRole('slider', { name: 'Font size' }).press('ArrowRight');
+  await expect(preview).toHaveCSS('font-size', '26px');
+  await page.getByRole('slider', { name: 'Line height' }).press('ArrowRight');
+  await expect(article).toHaveCSS('background-size', '100% 32px');
+  await button(page, 'Paper').click();
+  await button(page, 'Grid').click();
+  await expect(article).toHaveCSS('background-size', /^18px 18px/);
+  await button(page, 'Text').click();
+  await page.getByRole('slider', { name: 'Line height' }).press('End');
+  await expect(article).toHaveCSS('background-size', /^18px 18px/);
+  await expect(page.locator('.reader-caption')).toContainText('Custom');
+  await button(page, 'Styles').click();
+  await button(page, 'Save current style').click();
+  await page.getByLabel('Style name').fill('Study');
+  await button(page, 'Save').click();
+  await button(page, 'Done').click();
+  await page.reload();
+  await expect(article).toHaveAttribute('data-margin', 'Left');
+  await expect(article).toHaveAttribute('data-holes', 'Off');
+  await expect(article).toHaveCSS('font-size', '26px');
+  await expect(page.getByRole('table').first()).toBeVisible();
+  expect(await noSideScroll(page)).toBe(true);
+  await page.goto('/reading/transaction-isolation');
+  await expect(article).toHaveAttribute('data-paper', 'Auto');
+  await button(page, 'Reader settings').click();
+  await button(page, 'Study').click();
+  await expect(preview).toHaveAttribute('data-margin', 'Left');
+  await button(page, 'Rename Study').click();
+  await page.getByLabel('Style name').fill('My notes');
+  await button(page, 'Rename').click();
+  await button(page, 'Delete My notes').click();
+  await button(page, 'Delete').click();
+  await expect(button(page, 'My notes')).toHaveCount(0);
+  await button(page, 'Reset').click();
+  await expect(preview).toHaveAttribute('data-paper', 'Auto');
+  await button(page, 'Done').click();
+  expect(fonts.some((url) => url.includes('Dancing+Script'))).toBe(true);
 });
 
 test('the cache survives a reload when library requests fail', async ({

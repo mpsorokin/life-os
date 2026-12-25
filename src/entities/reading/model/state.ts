@@ -1,15 +1,14 @@
 import { isRecord, storedValue } from '@/shared/lib/index.ts';
 import { validId } from './content.ts';
+import {
+  initialPreferences,
+  readPreferences,
+  type Preferences,
+  type Preset,
+} from './appearance.ts';
 
 export const statuses = ['Unread', 'Reading', 'Completed'] as const;
 export type Status = (typeof statuses)[number];
-export type Preferences = {
-  font: 'Serif' | 'Onest' | 'Mono';
-  size: number;
-  spacing: number;
-  width: number;
-  theme: 'Auto' | 'Paper' | 'Night';
-};
 export type DocumentState = {
   status: Status;
   position: number;
@@ -22,14 +21,9 @@ export type ReadingState = {
   documents: Record<string, DocumentState>;
   lastId: string | null;
   preferences: Preferences;
+  overrides: Record<string, Preferences>;
+  styles: Preset[];
   updatedAt: number;
-};
-export const initialPreferences: Preferences = {
-  font: 'Serif',
-  size: 20,
-  spacing: 1.75,
-  width: 720,
-  theme: 'Auto',
 };
 const unread: DocumentState = {
   status: 'Unread',
@@ -65,9 +59,10 @@ export function readReading(raw: unknown): ReadingState {
       documents: {},
       lastId: null,
       preferences: initialPreferences,
+      overrides: {},
+      styles: [],
       updatedAt: 0,
     };
-  const prefs = isRecord(raw) ? raw.preferences : null;
   if (
     !isRecord(raw) ||
     !isRecord(raw.documents) ||
@@ -76,17 +71,36 @@ export function readReading(raw: unknown): ReadingState {
     !Object.entries(raw.documents).every(
       ([id, value]) => validId(id) && validDocument(value),
     ) ||
-    !isRecord(prefs) ||
-    typeof prefs.font !== 'string' ||
-    !['Serif', 'Onest', 'Mono'].includes(prefs.font) ||
-    typeof prefs.theme !== 'string' ||
-    !['Auto', 'Paper', 'Night'].includes(prefs.theme) ||
-    !between(prefs.size, 16, 32) ||
-    !between(prefs.spacing, 1.3, 2.2) ||
-    !between(prefs.width, 520, 960)
+    !isRecord(raw.overrides ?? {}) ||
+    !Array.isArray(raw.styles ?? [])
   )
     throw new Error('The reading data is damaged.');
-  return raw as ReadingState;
+  const overrides: Record<string, Preferences> = {};
+  if (isRecord(raw.overrides)) {
+    for (const [id, prefs] of Object.entries(raw.overrides)) {
+      if (!validId(id)) throw new Error('Invalid reading document.');
+      overrides[id] = readPreferences(prefs);
+    }
+  }
+  const styles: Preset[] = Array.isArray(raw.styles)
+    ? raw.styles.map((item: unknown) => {
+        if (
+          !isRecord(item) ||
+          typeof item.name !== 'string' ||
+          !item.name.trim()
+        )
+          throw new Error('Invalid reading style.');
+        return { name: item.name, prefs: readPreferences(item.prefs) };
+      })
+    : [];
+  return {
+    documents: raw.documents as ReadingState['documents'],
+    lastId: raw.lastId,
+    updatedAt: raw.updatedAt as number,
+    preferences: readPreferences(raw.preferences),
+    overrides,
+    styles,
+  };
 }
 
 export const readingStore = storedValue('reading', readReading);
@@ -111,10 +125,12 @@ export function openDocument(id: string) {
     status: status === 'Unread' ? 'Reading' : status,
   });
 }
-export function setPreferences(preferences: Preferences) {
+export function updateAppearance(
+  patch: Partial<Pick<ReadingState, 'preferences' | 'styles' | 'overrides'>>,
+) {
   readingStore.set({
     ...readingStore.get(),
-    preferences,
+    ...patch,
     updatedAt: Date.now(),
   });
 }
@@ -124,7 +140,11 @@ export function readingRows(userId: string, state: ReadingState) {
     reading_preferences: {
       user_id: userId,
       last_document_id: state.lastId,
-      preferences: state.preferences,
+      preferences: {
+        ...state.preferences,
+        styles: state.styles,
+        overrides: state.overrides,
+      },
       updated_at: new Date(state.updatedAt).toISOString(),
     },
     reading_documents: Object.entries(state.documents).map(([id, d]) => ({
@@ -151,9 +171,12 @@ export function readingFromRows(
     rows.reading_documents.some((row) => row.user_id !== userId)
   )
     throw new Error('Reading data belongs to another account.');
+  const { styles, overrides, ...preferences } = profile.preferences;
   return readReading({
     lastId: profile.last_document_id,
-    preferences: profile.preferences,
+    preferences,
+    styles,
+    overrides,
     updatedAt: Date.parse(profile.updated_at),
     documents: Object.fromEntries(
       rows.reading_documents.map((row) => [
