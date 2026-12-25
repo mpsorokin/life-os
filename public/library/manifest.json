@@ -151,6 +151,28 @@
     "minutes": 2
   },
   {
+    "id": "malta-in-january",
+    "title": "Malta in January: An Island Worth Discovering Beyond Summer",
+    "description": "A practical winter travel feature about Malta, with traveller impressions, a flexible five-day itinerary and advanced English vocabulary.",
+    "language": "en",
+    "category": "general",
+    "level": "B2–C1",
+    "tags": [
+      "malta",
+      "travel",
+      "january",
+      "winter",
+      "itinerary",
+      "reviews",
+      "vocabulary"
+    ],
+    "createdAt": "2026-12-25",
+    "updatedAt": "2026-12-25",
+    "path": "general/malta-in-january.md",
+    "words": 2550,
+    "minutes": 13
+  },
+  {
     "id": "quiet-sunday",
     "title": "A quiet Sunday",
     "description": "An experiment in planning a day with a flexible starting time.",
