@@ -93,6 +93,26 @@
     "minutes": 3
   },
   {
+    "id": "noel-en-france-et-en-roumanie",
+    "title": "Noël en France et en Roumanie : deux pays, mille traditions",
+    "description": "A Christmas cultural feature comparing French and Romanian traditions, food, family life and festive spending, with a French–English glossary.",
+    "language": "fr",
+    "category": "newspapers",
+    "level": "B1–B2",
+    "tags": [
+      "christmas",
+      "france",
+      "romania",
+      "culture",
+      "traditions"
+    ],
+    "createdAt": "2026-12-25",
+    "updatedAt": "2026-12-25",
+    "path": "french/newspapers/noel-en-france-et-en-roumanie.md",
+    "words": 1531,
+    "minutes": 8
+  },
+  {
     "id": "shanghai-tradition-et-modernite",
     "title": "Shanghai, entre tradition et modernité",
     "description": "Le Petit Journal, edition 001: a fictional educational feature about Shanghai, travel, technology and everyday life, with French–English vocabulary and grammar.",
