@@ -74,6 +74,7 @@ test('all sections open and fit the screen', async ({ page }) => {
     ['Work', 'Board'],
     ['Goals', 'Goals for 2027'],
     ['Lifestyle', 'Habits'],
+    ['Reading', 'Reading Library'],
   ] as const) {
     const link = nav(page).getByRole('link', { name, exact: true });
     await link.click();

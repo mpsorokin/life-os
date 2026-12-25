@@ -1,0 +1,208 @@
+.reader {
+  min-width: 0;
+}
+.reader-toolbar,
+.reader-progress,
+.reader-outline > div {
+  display: flex;
+  align-items: center;
+}
+.reader-toolbar {
+  position: sticky;
+  top: env(safe-area-inset-top);
+  z-index: 3;
+  max-width: 1024px;
+  margin: 0 auto 15px;
+  padding: 5px 12px;
+  border-radius: calc(24px * var(--round));
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.reader-progress {
+  min-width: 0;
+  flex: 1;
+  gap: 12px;
+  margin: 0 24px;
+  font-variant-numeric: tabular-nums;
+  font-size: calc(14px * var(--text));
+}
+.reader-focus {
+  margin-left: 8px;
+}
+.reader-sheet {
+  background: var(--card);
+  border-radius: calc(24px * var(--round));
+  box-shadow: var(--shadow);
+  margin: auto;
+  padding: clamp(18px, 4vw, 40px) 32px;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.reader-sheet[data-paper='Night'] {
+  --card: #232221;
+  --ink: #f2ece1;
+  --soft: #c6bdb0;
+  --line: #534e48;
+  --accent-ink: #ffb69d;
+}
+.reader-sheet[data-paper='Paper'] {
+  --card: #fff6e2;
+  --ink: #352819;
+  --soft: #685541;
+  --line: #dfceb1;
+  --accent-ink: #954326;
+}
+.reader-sheet header {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 1.35em;
+  padding-bottom: 1.25em;
+}
+.reader-sheet :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.18;
+  scroll-margin-top: 88px;
+  margin: 1.6em 0 0.6em;
+}
+.reader-sheet h1 {
+  font-size: 1.95em;
+  font-weight: 550;
+  margin: 0.26em 0 0;
+}
+.reader-sheet h2 {
+  font-size: 1.4em;
+}
+.reader-sheet p,
+.reader-sheet ul,
+.reader-sheet ol,
+.reader-sheet pre,
+.reader-table {
+  margin: 1em 0;
+}
+.reader-sheet ul {
+  list-style: disc;
+}
+.reader-sheet :is(ul, ol) {
+  padding-left: 1.5em;
+}
+.reader-sheet blockquote {
+  margin: 1.5em 0;
+  padding-left: 1em;
+  border-left: 3px solid var(--accent-ink);
+  color: var(--soft);
+}
+.reader-sheet a {
+  color: var(--accent-ink);
+  text-underline-offset: 3px;
+}
+.reader-sheet img {
+  max-width: 100%;
+  height: auto;
+}
+.reader-sheet pre,
+.reader-sheet code,
+.reader-sheet th {
+  background: color-mix(in srgb, var(--ink) 6%, var(--card));
+}
+.reader-sheet code {
+  font-size: 0.88em;
+}
+.reader-sheet pre code {
+  background: none;
+}
+.reader-sheet pre {
+  padding: 1em;
+  border-radius: calc(12px * var(--round));
+  line-height: 1.45;
+}
+.reader-sheet pre,
+.reader-table {
+  overflow: auto;
+}
+.reader-sheet table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.9em;
+}
+.reader-sheet :is(td, th) {
+  border: 1px solid var(--line);
+  padding: 0.4em 0.65em;
+  overflow-wrap: normal;
+}
+.reader footer {
+  justify-content: center;
+  margin: 24px 0;
+  gap: 12px 24px;
+}
+.reader-settings,
+.reader-outline {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+.reader-settings input {
+  accent-color: var(--accent);
+}
+.reader-outline button:not(.icon-button) {
+  text-align: left;
+  overflow-wrap: anywhere;
+  min-height: 44px;
+  flex: 1;
+}
+.reader-outline button:hover {
+  color: var(--accent-ink);
+}
+.reader-outline > * {
+  border-bottom: 1px solid var(--line);
+}
+.app:has(.reader[data-focus='true']) > .bar,
+.app:has(.reader[data-focus='true']) main > :not(.reader, .unsaved) {
+  display: none;
+}
+.reader[data-focus='true'] .reader-toolbar {
+  max-width: 750px;
+}
+@media (max-width: 740px) {
+  .reader-toolbar {
+    padding: 4px;
+    justify-content: space-between;
+  }
+  .reader-toolbar .reading-link {
+    justify-content: center;
+    min-width: 44px;
+  }
+  .reader-toolbar .reading-link span {
+    display: none;
+  }
+  .reader-progress {
+    margin: 0 4px;
+    gap: 4px;
+    justify-content: center;
+  }
+  .reader-focus {
+    margin: 0;
+    padding: 0 9px;
+    font-size: 14px;
+  }
+  .reader-sheet {
+    padding: 18px;
+  }
+  .reader-sheet h1 {
+    font-size: 1.55em;
+  }
+}
+@media (max-width: 430px) {
+  .reader:not([data-focus='true']) .reader-progress progress {
+    display: none;
+  }
+  .reader-progress {
+    font-size: 13px;
+  }
+}
+@media (max-width: 350px) {
+  .reader-toolbar {
+    flex-wrap: wrap;
+  }
+  .reader-progress {
+    order: 1;
+    flex-basis: 100%;
+  }
+}

@@ -27,6 +27,7 @@ import {
   timerStore,
   type FocusTimer,
 } from '@/features/focus-timer/index.ts';
+import { readingStore, type ReadingState } from '@/entities/reading/index.ts';
 import { appVersion } from '@/shared/config/index.ts';
 import {
   clockOf,
@@ -52,6 +53,7 @@ export interface Backup {
   example: boolean; // made-up data
   planner: Planner;
   settings: Draft;
+  reading?: ReadingState;
   timer: FocusTimer | null; // a focus session that was running or paused
   history: PlanChange[];
 }
@@ -71,6 +73,7 @@ export const LEFT_OUT = [
 export const BACKED_UP = [
   PLANNER_KEY,
   timerStore.key,
+  readingStore.key,
   ...Object.values(SETTINGS_STORES).map(({ key }) => key),
 ];
 
@@ -93,6 +96,7 @@ export function makeBackup(
     example: planner.example,
     planner,
     settings: mine ? readDraft() : writtenDraft(),
+    reading: mine ? readingStore.get() : readingStore.written(),
     timer: timer.id ? timer : null,
     history,
   };
@@ -158,6 +162,8 @@ export function readBackup(text: string): Backup {
     example: planner.example,
     planner,
     settings: draftFrom(({ parse }, key) => parse(settings[key])),
+    reading:
+      raw.reading === undefined ? undefined : readingStore.parse(raw.reading),
     timer: timer.id ? timer : null,
     history,
   };
@@ -195,6 +201,9 @@ export function valuesOf(backup: Backup): Snapshot {
       ]),
     ),
     [PLANNER_KEY]: JSON.stringify(backup.planner),
+    ...(backup.reading && {
+      [readingStore.key]: JSON.stringify(backup.reading),
+    }),
     ...(backup.timer && { [timerStore.key]: JSON.stringify(backup.timer) }),
   };
 }

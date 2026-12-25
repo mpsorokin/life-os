@@ -3,6 +3,7 @@
 const STORES = [
   'history', // changes of the plan
   'copies', // the planner before and after a restore
+  'library', // public catalog and previously opened Markdown
 ] as const;
 type StoreName = (typeof STORES)[number];
 
@@ -15,6 +16,9 @@ const UPGRADES: ((db: IDBDatabase, upgrade: IDBTransaction) => void)[] = [
   },
   (_, upgrade) => {
     upgrade.objectStore('history').createIndex('at', 'at');
+  },
+  (db) => {
+    db.createObjectStore('library');
   },
 ];
 

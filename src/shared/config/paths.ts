@@ -16,11 +16,13 @@ export const PATHS = {
   habits: '/lifestyle/habits',
   gym: '/lifestyle/gym',
   weight: '/lifestyle/weight',
+  reading: '/reading',
 } as const;
 
 // Addresses of one thing. A day that is today has no parameter, so the page moves
 // to the new day by itself.
 export const pathTo = {
+  document: (id: string) => `${PATHS.reading}/${id}`,
   day: (day: string, today: string) =>
     day === today ? PATHS.today : `${PATHS.today}?day=${day}`,
   note: (day: string, today: string) =>

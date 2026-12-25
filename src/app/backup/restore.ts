@@ -120,6 +120,7 @@ export async function deleteEverything(): Promise<boolean> {
   return inDatabase('readwrite', (use) => {
     use('history').clear();
     use('copies').clear();
+    use('library').clear();
     return undefined;
   }).then(
     () => true,

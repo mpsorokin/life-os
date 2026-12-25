@@ -1,0 +1,109 @@
+[
+  {
+    "id": "time-words",
+    "title": "今天、明天和昨天",
+    "description": "Practice placing time expressions in simple Mandarin sentences.",
+    "language": "zh",
+    "category": "grammar",
+    "level": "HSK 1",
+    "tags": [
+      "time",
+      "word order",
+      "exercises"
+    ],
+    "createdAt": "2026-12-25",
+    "updatedAt": "2026-12-25",
+    "path": "chinese/grammar/time-words.md",
+    "words": 153,
+    "minutes": 1
+  },
+  {
+    "id": "ho-chi-minh",
+    "title": "在胡志明市的生活",
+    "description": "A morning walk, a cup of coffee and a new friend in Ho Chi Minh City.",
+    "language": "zh",
+    "category": "stories",
+    "level": "HSK 2",
+    "tags": [
+      "Vietnam",
+      "coffee",
+      "travel"
+    ],
+    "createdAt": "2026-12-25",
+    "updatedAt": "2026-12-25",
+    "path": "chinese/stories/ho-chi-minh.md",
+    "words": 368,
+    "minutes": 2
+  },
+  {
+    "id": "transaction-isolation",
+    "title": "PostgreSQL Transaction Isolation",
+    "description": "Follow two sessions as they read and update the same account balance.",
+    "language": "en",
+    "category": "engineering",
+    "level": "Advanced",
+    "tags": [
+      "PostgreSQL",
+      "transactions",
+      "SQL"
+    ],
+    "createdAt": "2026-12-25",
+    "updatedAt": "2026-12-25",
+    "path": "engineering/transaction-isolation.md",
+    "words": 350,
+    "minutes": 2
+  },
+  {
+    "id": "le-quai",
+    "title": "Le journal du quai",
+    "description": "A neighborhood newspaper about a station café and the last train home.",
+    "language": "fr",
+    "category": "newspapers",
+    "level": "B1–B2",
+    "tags": [
+      "city",
+      "transport",
+      "vocabulary"
+    ],
+    "createdAt": "2026-12-25",
+    "updatedAt": "2026-12-25",
+    "path": "french/newspapers/le-quai.md",
+    "words": 418,
+    "minutes": 3
+  },
+  {
+    "id": "phuket",
+    "title": "Deux semaines à Phuket",
+    "description": "A traveler follows a handwritten invitation across the island.",
+    "language": "fr",
+    "category": "stories",
+    "level": "B1",
+    "tags": [
+      "travel",
+      "Thailand",
+      "island"
+    ],
+    "createdAt": "2026-12-25",
+    "updatedAt": "2026-12-25",
+    "path": "french/stories/phuket.md",
+    "words": 313,
+    "minutes": 2
+  },
+  {
+    "id": "quiet-sunday",
+    "title": "A quiet Sunday",
+    "description": "An experiment in planning a day with a flexible starting time.",
+    "language": "en",
+    "category": "general",
+    "level": "Easy",
+    "tags": [
+      "planning",
+      "weekend"
+    ],
+    "createdAt": "2026-12-25",
+    "updatedAt": "2026-12-25",
+    "path": "general/quiet-sunday.md",
+    "words": 151,
+    "minutes": 1
+  }
+]

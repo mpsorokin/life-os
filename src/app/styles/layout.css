@@ -288,6 +288,13 @@
   font-size: calc(40px * var(--text) * var(--hand));
 }
 
+@media (min-width: 1001px) and (max-width: 1230px) {
+  .main-nav a {
+    padding-inline: 8px;
+    gap: 5px;
+  }
+}
+
 @media (max-width: 1000px) {
   .bar {
     gap: 8px;
@@ -331,7 +338,7 @@
     min-height: 54px;
     padding: 0 2px;
     color: var(--nav-ink);
-    font-size: calc(12px * var(--text));
+    font-size: min(calc(12px * var(--text)), 3.1vw);
     letter-spacing: -0.01em;
   }
 

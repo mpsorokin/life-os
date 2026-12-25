@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { examplePlanner } from '@/entities/planner/index.ts';
+import { changeDocument, readingStore } from '@/entities/reading/index.ts';
 import { replaceAll, storedKeys } from '@/shared/lib/index.ts';
 
 // theme.ts asks for the scheme of the system when it is loaded.
@@ -74,6 +75,26 @@ describe('refuses', () => {
   it('a newer format', () => {
     expect(error(fileOf({ format: 3, version: '9.1.0' }))).toContain('9.1.0');
   });
+});
+
+it('restores reading state and preserves it when importing an older backup', () => {
+  changeDocument('news', {
+    favorite: true,
+    bookmarks: [{ label: 'Section', position: 0.5 }],
+  });
+  const snapshot = readingStore.get();
+  const saved = backup.readBackup(fileOf());
+  changeDocument('news', { favorite: false });
+  const legacy = backup.readBackup(fileOf({ reading: undefined }));
+  expect(
+    JSON.parse(backup.valuesOf(legacy)[readingStore.key] ?? 'null'),
+  ).toEqual(readingStore.get());
+  expect(
+    JSON.parse(backup.valuesOf(saved)[readingStore.key] ?? 'null'),
+  ).toEqual(snapshot);
+  expect(() =>
+    backup.readBackup(fileOf({ reading: { documents: [] } })),
+  ).toThrow('reading data');
 });
 
 it('takes a file from before the countdowns', () => {

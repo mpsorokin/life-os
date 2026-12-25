@@ -9,7 +9,7 @@ import {
   type Page,
 } from './fixtures.ts';
 
-// The five sections, the day between scales and search
+// The six sections, the day between scales and search
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(NOW);
 });
@@ -58,14 +58,20 @@ test('the inbox and its counter', async ({ page }) => {
   expect(await noSideScroll(page)).toBe(true);
 });
 
-test('five sections fit 360px and leave the end of the page free', async ({
+test('six sections fit 360px and leave the end of the page free', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 740 });
-  for (const path of ['/', '/planner', '/goals', '/lifestyle/weight']) {
+  for (const path of [
+    '/',
+    '/planner',
+    '/goals',
+    '/lifestyle/weight',
+    '/reading',
+  ]) {
     await page.goto(path);
     await expect(page.locator('h1')).toBeVisible();
-    await expect(sections(page).getByRole('link')).toHaveCount(5);
+    await expect(sections(page).getByRole('link')).toHaveCount(6);
     for (const link of await sections(page).getByRole('link').all()) {
       const box = await link.boundingBox();
       expect(box?.x).toBeGreaterThanOrEqual(0);

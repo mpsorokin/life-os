@@ -1,0 +1,80 @@
+import { useLayoutEffect, useRef, useState } from 'react';
+import {
+  changeDocument,
+  openDocument,
+  readingStore,
+  stateOf,
+} from '@/entities/reading/index.ts';
+
+// Measure the article only, leaving room for the sticky toolbar and mobile nav.
+function geometry(article: HTMLElement) {
+  const top = article.getBoundingClientRect().top + window.scrollY;
+  const inset = article.previousElementSibling?.clientHeight ?? 0;
+  const bottom = window.innerWidth <= 1000 ? 88 : 0;
+  const start = top - inset;
+  const length = Math.max(
+    0,
+    article.offsetHeight - window.innerHeight + inset + bottom,
+  );
+  return { start, length };
+}
+export function usePosition(id: string) {
+  const article = useRef<HTMLElement>(null);
+  const [position, setPosition] = useState(
+    () => stateOf(readingStore.get(), id).position,
+  );
+  function goTo(fraction: number) {
+    const element = article.current;
+    if (!element) return;
+    setPosition(fraction);
+    const { start, length } = geometry(element);
+    window.scrollTo(0, fraction === 0 ? 0 : start + fraction * length);
+  }
+
+  useLayoutEffect(() => {
+    const element = article.current;
+    if (!element) return;
+    openDocument(id);
+    let latest = stateOf(readingStore.get(), id).position;
+    let pending = false;
+    let timer: number | undefined;
+    function save() {
+      window.clearTimeout(timer);
+      if (!pending) return;
+      pending = false;
+      const doc = stateOf(readingStore.get(), id);
+      if (doc.status === 'Reading' && doc.position !== latest)
+        changeDocument(id, { position: latest });
+    }
+    function measure() {
+      if (!element) return;
+      const { start, length } = geometry(element);
+      if (!length) return;
+      const value = Math.min(1, Math.max(0, (window.scrollY - start) / length));
+      latest = Math.round(value * 10000) / 10000;
+      setPosition(latest);
+      pending = true;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(save, 250);
+    }
+    function restore() {
+      if (!element) return;
+      const { start, length } = geometry(element);
+      if (latest > 0 && length > 0) window.scrollTo(0, start + latest * length);
+    }
+    restore();
+    const observer = new ResizeObserver(restore);
+    observer.observe(element);
+    window.addEventListener('scroll', measure);
+    window.addEventListener('pagehide', save);
+    document.addEventListener('visibilitychange', save);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', measure);
+      window.removeEventListener('pagehide', save);
+      document.removeEventListener('visibilitychange', save);
+      save();
+    };
+  }, [id]);
+  return { article, position, goTo };
+}

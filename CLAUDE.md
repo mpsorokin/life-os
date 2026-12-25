@@ -4,6 +4,10 @@ A personal planner: the plan for the day, habits, weight, a skill tree, intervie
 
 Before working, read `docs/VISION.md` (what is taken and what is left out), `docs/PLAN.md` (stages and when they are done) and `docs/DESIGN.md` (the look). Do one stage at a time and stop after it.
 
+## Reading Library
+
+For new reading material, use [the standalone formatting guide and templates](docs/reading-content-guide.md) and follow [public/library/AGENTS.md](public/library/AGENTS.md).
+
 ## Stack
 
 - Vite, React with React Compiler, TypeScript (strict), React Router

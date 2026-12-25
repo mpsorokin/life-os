@@ -55,6 +55,11 @@ export const router = createBrowserRouter(
           ],
         },
         {
+          path: 'reading/:id?',
+          ...inSection('reading'),
+          lazy: page(() => import('@/pages/reading/index.ts')),
+        },
+        {
           path: 'lifestyle',
           ...inSection('lifestyle'),
           children: [

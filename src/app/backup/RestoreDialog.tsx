@@ -7,6 +7,7 @@ import {
   summaryOf,
   type Planner,
 } from '@/entities/planner/index.ts';
+import { readingStore } from '@/entities/reading/index.ts';
 import { timerStore, type FocusTimer } from '@/features/focus-timer/index.ts';
 import {
   clockOf,
@@ -89,6 +90,8 @@ export default function RestoreDialog(props: Props) {
     .filter((part) => !isSame(settings[part], backup.settings[part]))
     .map((part) => PART_NAMES[part]);
   const lost = lostLinks(backup.planner);
+  if (backup.reading && !isSame(backup.reading, readingStore.get()))
+    changed.push('reading progress, bookmarks, favorites and reader settings');
 
   const replace = async () => {
     setBusy(true);
