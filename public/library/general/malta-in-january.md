@@ -102,33 +102,33 @@ Perhaps the best way to think about Malta is as a destination that rewards curio
 
 ## Advanced Vocabulary and Collocations
 
-| Expression | Meaning | Example in context |
-| --- | --- | --- |
-| a change of scenery | a different environment | I needed a change of scenery after weeks at home. |
-| off-season | a period with fewer tourists | Hotels can be quieter in the off-season. |
-| to live up to expectations | to be as good as hoped | The city lived up to my expectations. |
-| to deteriorate | to become worse | The weather deteriorated after lunch. |
-| to get your bearings | to understand where you are | We walked around to get our bearings. |
-| to wander aimlessly | to walk without a destination | We wandered aimlessly through Mdina. |
-| to underestimate | to judge something as less significant | Do not underestimate the wind. |
-| panoramic views | broad views of the surroundings | The gardens offer panoramic views. |
-| a leisurely pace | a relaxed speed | Gozo is best enjoyed at a leisurely pace. |
-| to be disrupted | to be interrupted | Ferry services were disrupted by storms. |
-| to tick something off a list | to complete a planned item | I refused to tick off sights just for the sake of it. |
-| a worthwhile detour | an extra journey worth making | Rabat is a worthwhile detour. |
-| to be prone to | to have a tendency towards | Coastal areas are prone to strong winds. |
-| a contingency plan | an alternative if something goes wrong | Keep a contingency plan for rainy days. |
-| to strike a balance | to find a reasonable compromise | Strike a balance between walking and resting. |
-| to make the most of | to use an opportunity well | Make the most of a sunny afternoon. |
-| a mixed bag | a combination of good and bad things | January weather can be a mixed bag. |
-| to take something with a pinch of salt | to be sceptical of a claim | Take unusually enthusiastic reviews with a pinch of salt. |
-| to be well worth it | to justify the effort or cost | The early ferry was well worth it. |
-| to leave room for | to allow flexibility | Leave room for unexpected discoveries. |
-| an appealing prospect | an attractive possibility | A quiet city break is an appealing prospect. |
-| to be caught off guard | to be surprised and unprepared | We were caught off guard by the rain. |
-| to factor in | to consider when planning | Factor in bus connections. |
-| a hidden gem | a little-known attractive place | A tiny bakery became our hidden gem. |
-| to prioritise | to give something greater importance | Prioritise heating when booking a flat. |
+| Expression                             | Meaning                                | Example in context                                        |
+| -------------------------------------- | -------------------------------------- | --------------------------------------------------------- |
+| a change of scenery                    | a different environment                | I needed a change of scenery after weeks at home.         |
+| off-season                             | a period with fewer tourists           | Hotels can be quieter in the off-season.                  |
+| to live up to expectations             | to be as good as hoped                 | The city lived up to my expectations.                     |
+| to deteriorate                         | to become worse                        | The weather deteriorated after lunch.                     |
+| to get your bearings                   | to understand where you are            | We walked around to get our bearings.                     |
+| to wander aimlessly                    | to walk without a destination          | We wandered aimlessly through Mdina.                      |
+| to underestimate                       | to judge something as less significant | Do not underestimate the wind.                            |
+| panoramic views                        | broad views of the surroundings        | The gardens offer panoramic views.                        |
+| a leisurely pace                       | a relaxed speed                        | Gozo is best enjoyed at a leisurely pace.                 |
+| to be disrupted                        | to be interrupted                      | Ferry services were disrupted by storms.                  |
+| to tick something off a list           | to complete a planned item             | I refused to tick off sights just for the sake of it.     |
+| a worthwhile detour                    | an extra journey worth making          | Rabat is a worthwhile detour.                             |
+| to be prone to                         | to have a tendency towards             | Coastal areas are prone to strong winds.                  |
+| a contingency plan                     | an alternative if something goes wrong | Keep a contingency plan for rainy days.                   |
+| to strike a balance                    | to find a reasonable compromise        | Strike a balance between walking and resting.             |
+| to make the most of                    | to use an opportunity well             | Make the most of a sunny afternoon.                       |
+| a mixed bag                            | a combination of good and bad things   | January weather can be a mixed bag.                       |
+| to take something with a pinch of salt | to be sceptical of a claim             | Take unusually enthusiastic reviews with a pinch of salt. |
+| to be well worth it                    | to justify the effort or cost          | The early ferry was well worth it.                        |
+| to leave room for                      | to allow flexibility                   | Leave room for unexpected discoveries.                    |
+| an appealing prospect                  | an attractive possibility              | A quiet city break is an appealing prospect.              |
+| to be caught off guard                 | to be surprised and unprepared         | We were caught off guard by the rain.                     |
+| to factor in                           | to consider when planning              | Factor in bus connections.                                |
+| a hidden gem                           | a little-known attractive place        | A tiny bakery became our hidden gem.                      |
+| to prioritise                          | to give something greater importance   | Prioritise heating when booking a flat.                   |
 
 ## Reading Comprehension and Speaking Practice
 
