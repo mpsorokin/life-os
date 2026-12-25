@@ -1,10 +1,10 @@
 ---
 id: journal-002
-title: "Le Petit Journal : de Bucarest à Bangkok"
-description: "Real news from Romania and Thailand, adapted to B1–B2 French, with a French–English glossary and grammar in context."
+title: 'Le Petit Journal : de Bucarest à Bangkok'
+description: 'Real news from Romania and Thailand, adapted to B1–B2 French, with a French–English glossary and grammar in context.'
 language: fr
 category: newspapers
-level: "B1–B2"
+level: 'B1–B2'
 tags: [romania, thailand, christmas, tourism, transport, grammar]
 createdAt: 2026-12-25
 updatedAt: 2026-12-25
@@ -12,7 +12,7 @@ updatedAt: 2026-12-25
 
 **N° 002 — Vendredi 25 décembre 2026 | Roumanie & Thaïlande | B1–B2**
 
-*Deux pays, deux climats, une même envie de célébrer la fin de l’année.*
+_Deux pays, deux climats, une même envie de célébrer la fin de l’année._
 
 ## 🇷🇴 Bucarest : les transports changent pendant les fêtes
 
@@ -62,44 +62,44 @@ Préparer ses déplacements, respecter les lieux visités et découvrir les trad
 
 ## Vocabulaire — French → English
 
-| Français | English | Niveau |
-|---|---|---|
-| rester en vigueur | to remain in effect | B2 |
-| un jour ouvrable | a working day | B2 |
-| un déplacement | a journey / trip | B1 |
-| un proche | a loved one | B1 |
-| tandis que | whereas / while | B1 |
-| les dépenses de fonctionnement | operating expenses | B2 |
-| au-delà de | beyond | B2 |
-| un artisan | a craftsperson | B1 |
-| une création | a creation | B1 |
-| les attentes | expectations | B1 |
-| une spécialité régionale | a regional speciality | B1 |
-| une ambiance festive | a festive atmosphere | B1 |
-| prévoir son trajet | to plan one's journey | B1 |
-| accueillir | to welcome / host | B1 |
-| la fréquentation | attendance / visitor numbers | B2 |
-| les retombées économiques | economic impact | B2 |
-| dépasser | to exceed | B1 |
-| se rendre à | to go to | B1 |
-| prolonger son séjour | to extend one's stay | B1 |
-| soulever une question | to raise a question | B2 |
-| perturber | to disrupt | B2 |
-| les déchets | waste | B1 |
-| un embouteillage | a traffic jam | B1 |
-| un défi | a challenge | B1 |
-| les recettes | revenue / receipts | B2 |
-| à elles seules | on their own | B2 |
-| le patrimoine | heritage | B2 |
-| prendre conscience de | to become aware of | B2 |
-| consacrer du temps à | to devote time to | B1 |
-| enrichissant | rewarding / enriching | B2 |
-| se rapprocher | to grow closer | B1 |
-| un jumelage | a sister-city partnership | B2 |
-| un accord conclu | a concluded agreement | B2 |
-| autant de | as many / so many | B2 |
-| se résumer à | to amount to / be limited to | B2 |
-| rester attentif à | to remain mindful of | B2 |
+| Français                       | English                      | Niveau |
+| ------------------------------ | ---------------------------- | ------ |
+| rester en vigueur              | to remain in effect          | B2     |
+| un jour ouvrable               | a working day                | B2     |
+| un déplacement                 | a journey / trip             | B1     |
+| un proche                      | a loved one                  | B1     |
+| tandis que                     | whereas / while              | B1     |
+| les dépenses de fonctionnement | operating expenses           | B2     |
+| au-delà de                     | beyond                       | B2     |
+| un artisan                     | a craftsperson               | B1     |
+| une création                   | a creation                   | B1     |
+| les attentes                   | expectations                 | B1     |
+| une spécialité régionale       | a regional speciality        | B1     |
+| une ambiance festive           | a festive atmosphere         | B1     |
+| prévoir son trajet             | to plan one's journey        | B1     |
+| accueillir                     | to welcome / host            | B1     |
+| la fréquentation               | attendance / visitor numbers | B2     |
+| les retombées économiques      | economic impact              | B2     |
+| dépasser                       | to exceed                    | B1     |
+| se rendre à                    | to go to                     | B1     |
+| prolonger son séjour           | to extend one's stay         | B1     |
+| soulever une question          | to raise a question          | B2     |
+| perturber                      | to disrupt                   | B2     |
+| les déchets                    | waste                        | B1     |
+| un embouteillage               | a traffic jam                | B1     |
+| un défi                        | a challenge                  | B1     |
+| les recettes                   | revenue / receipts           | B2     |
+| à elles seules                 | on their own                 | B2     |
+| le patrimoine                  | heritage                     | B2     |
+| prendre conscience de          | to become aware of           | B2     |
+| consacrer du temps à           | to devote time to            | B1     |
+| enrichissant                   | rewarding / enriching        | B2     |
+| se rapprocher                  | to grow closer               | B1     |
+| un jumelage                    | a sister-city partnership    | B2     |
+| un accord conclu               | a concluded agreement        | B2     |
+| autant de                      | as many / so many            | B2     |
+| se résumer à                   | to amount to / be limited to | B2     |
+| rester attentif à              | to remain mindful of         | B2     |
 
 ## Grammaire
 
@@ -132,7 +132,7 @@ Les faits sont adaptés des publications suivantes. Les paragraphes explicatifs 
 
 ## Grammaire en contexte — B1–B2
 
-*All quoted examples below come directly from this edition. CEFR levels are approximate. The explanations and translations are in English.*
+_All quoted examples below come directly from this edition. CEFR levels are approximate. The explanations and translations are in English._
 
 ### 1. Présent de l’indicatif — A1–B1
 
@@ -140,11 +140,11 @@ Les faits sont adaptés des publications suivantes. Les paragraphes explicatifs 
 
 **Formation:** regular -er verbs: -e, -es, -e, -ons, -ez, -ent. Other verb groups have different endings.
 
-| Exemple du journal | English | Analyse |
-|---|---|---|
-| En Thaïlande, les fêtes de fin d’année prennent une autre forme. | In Thailand, the end-of-year celebrations take a different form. | prennent: prendre, third-person plural; general description. |
+| Exemple du journal                                                                             | English                                                                    | Analyse                                                        |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| En Thaïlande, les fêtes de fin d’année prennent une autre forme.                               | In Thailand, the end-of-year celebrations take a different form.           | prennent: prendre, third-person plural; general description.   |
 | Cette situation rappelle que les transports publics doivent répondre à des besoins différents. | This situation reminds us that public transport must meet different needs. | rappelle / doivent: current commentary and general obligation. |
-| Cependant, une forte fréquentation soulève aussi des questions. | However, high attendance also raises questions. | soulève: present used for analysis. |
+| Cependant, une forte fréquentation soulève aussi des questions.                                | However, high attendance also raises questions.                            | soulève: present used for analysis.                            |
 
 ### 2. Passé composé — A2–B1
 
@@ -152,9 +152,9 @@ Les faits sont adaptés des publications suivantes. Les paragraphes explicatifs 
 
 **Formation:** avoir or être in the present + past participle. Most verbs take avoir; reflexive verbs and certain other verbs take être.
 
-| Exemple du journal | English | Analyse |
-|---|---|---|
-| Du 18 au 20 décembre, Phuket a accueilli le festival de musique électronique Electric Daisy Carnival. | From 18 to 20 December, Phuket hosted the Electric Daisy Carnival electronic music festival. | a accueilli = avoir + accueilli; completed event. |
+| Exemple du journal                                                                                                                                           | English                                                                                                                                   | Analyse                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Du 18 au 20 décembre, Phuket a accueilli le festival de musique électronique Electric Daisy Carnival.                                                        | From 18 to 20 December, Phuket hosted the Electric Daisy Carnival electronic music festival.                                              | a accueilli = avoir + accueilli; completed event.       |
 | Le 24 décembre, l’office national du tourisme thaïlandais a annoncé des célébrations du Nouvel An dans le parc historique d’Ayutthaya, du 27 au 31 décembre. | On 24 December, the Thai national tourism authority announced New Year celebrations in Ayutthaya Historical Park, from 27 to 31 December. | a annoncé: completed announcement about a future event. |
 
 ### 3. Futur simple — B1
@@ -163,11 +163,11 @@ Les faits sont adaptés des publications suivantes. Les paragraphes explicatifs 
 
 **Formation:** future stem + -ai, -as, -a, -ons, -ez, -ont. Irregular stems include ser- (être), aur- (avoir), devr- (devoir). For regular -re verbs, drop the final e of the infinitive.
 
-| Exemple du journal | English | Analyse |
-|---|---|---|
-| À partir du 25 décembre, les habitants de Bucarest devront faire attention aux horaires des transports publics. | From 25 December, Bucharest residents will have to pay attention to public transport timetables. | devront = devr- + -ont. |
-| Le marché de Noël de Bucarest se terminera le 27 décembre. | Bucharest’s Christmas market will end on 27 December. | se terminera = se terminer + -a. |
-| Sur les lignes urbaines, les bus, les tramways et les trolleybus suivront généralement les horaires du dimanche. | On urban routes, buses, trams and trolleybuses will generally follow Sunday timetables. | suivront = suivr- + -ont. |
+| Exemple du journal                                                                                               | English                                                                                          | Analyse                          |
+| ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | -------------------------------- |
+| À partir du 25 décembre, les habitants de Bucarest devront faire attention aux horaires des transports publics.  | From 25 December, Bucharest residents will have to pay attention to public transport timetables. | devront = devr- + -ont.          |
+| Le marché de Noël de Bucarest se terminera le 27 décembre.                                                       | Bucharest’s Christmas market will end on 27 December.                                            | se terminera = se terminer + -a. |
+| Sur les lignes urbaines, les bus, les tramways et les trolleybus suivront généralement les horaires du dimanche. | On urban routes, buses, trams and trolleybuses will generally follow Sunday timetables.          | suivront = suivr- + -ont.        |
 
 ### 4. Conditionnel présent — B1–B2
 
@@ -175,10 +175,10 @@ Les faits sont adaptés des publications suivantes. Les paragraphes explicatifs 
 
 **Formation:** future stem + imparfait endings (-ais, -ais, -ait, -ions, -iez, -aient).
 
-| Exemple du journal | English | Analyse |
-|---|---|---|
-| Les deux capitales pourraient également se rapprocher. | The two capitals could also develop closer ties. | pourraient = pourr- + -aient; possibility, not certainty. |
-| Au lieu de passer toutes ses vacances au bord de la mer, un visiteur pourrait consacrer quelques journées à la découverte de villes historiques. | Instead of spending their entire holiday by the sea, a visitor could devote a few days to exploring historic cities. | pourrait = pourr- + -ait; suggestion. |
+| Exemple du journal                                                                                                                               | English                                                                                                              | Analyse                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Les deux capitales pourraient également se rapprocher.                                                                                           | The two capitals could also develop closer ties.                                                                     | pourraient = pourr- + -aient; possibility, not certainty. |
+| Au lieu de passer toutes ses vacances au bord de la mer, un visiteur pourrait consacrer quelques journées à la découverte de villes historiques. | Instead of spending their entire holiday by the sea, a visitor could devote a few days to exploring historic cities. | pourrait = pourr- + -ait; suggestion.                     |
 
 ### 5. Conditionnel passé — B2
 
@@ -186,8 +186,8 @@ Les faits sont adaptés des publications suivantes. Les paragraphes explicatifs 
 
 **Formation:** avoir or être in the conditionnel présent + past participle.
 
-| Exemple du journal | English | Analyse |
-|---|---|---|
+| Exemple du journal                                                 | English                                                   | Analyse                                                                          |
+| ------------------------------------------------------------------ | --------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | Les retombées économiques auraient dépassé 5,6 milliards de bahts. | The economic impact reportedly exceeded 5.6 billion baht. | auraient + dépassé; reported claim, not independently established by the writer. |
 
 **Compare — additional teaching examples, not quotations:**

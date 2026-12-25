@@ -1,16 +1,16 @@
 ---
-id: "shanghai-tradition-et-modernite"
-title: "Shanghai, entre tradition et modernité"
-description: "Le Petit Journal, edition 001: a fictional educational feature about Shanghai, travel, technology and everyday life, with French–English vocabulary and grammar."
-language: "fr"
-category: "newspapers"
-level: "B1–B2"
-tags: ["shanghai","china","travel","technology","culture"]
-createdAt: "2026-12-25"
-updatedAt: "2026-12-25"
+id: 'shanghai-tradition-et-modernite'
+title: 'Shanghai, entre tradition et modernité'
+description: 'Le Petit Journal, edition 001: a fictional educational feature about Shanghai, travel, technology and everyday life, with French–English vocabulary and grammar.'
+language: 'fr'
+category: 'newspapers'
+level: 'B1–B2'
+tags: ['shanghai', 'china', 'travel', 'technology', 'culture']
+createdAt: '2026-12-25'
+updatedAt: '2026-12-25'
 ---
 
-*Voyages · Société · Technologie*  
+_Voyages · Société · Technologie_  
 **Vendredi 25 décembre 2026 — Nº 001 — Édition pédagogique B1–B2**
 
 ---
@@ -73,43 +73,43 @@ De retour chez lui, il souhaite conserver certaines habitudes : marcher réguli�
 
 ## Lexique — French → English
 
-| Français | English |
-|---|---|
-| remarquer | to notice |
-| une avenue | an avenue |
-| pourtant | yet / however |
-| faire ses courses | to do one's shopping |
-| au lieu de | instead of |
-| un commerçant | a shopkeeper |
-| avoir du mal à | to struggle to |
-| parvenir à | to manage to |
-| ses proches | one's loved ones |
-| un moyen de paiement | a payment method |
-| un déplacement | a journey / trip |
-| un carnet numérique | a digital notebook |
-| notamment | notably / in particular |
+| Français                 | English                    |
+| ------------------------ | -------------------------- |
+| remarquer                | to notice                  |
+| une avenue               | an avenue                  |
+| pourtant                 | yet / however              |
+| faire ses courses        | to do one's shopping       |
+| au lieu de               | instead of                 |
+| un commerçant            | a shopkeeper               |
+| avoir du mal à           | to struggle to             |
+| parvenir à               | to manage to               |
+| ses proches              | one's loved ones           |
+| un moyen de paiement     | a payment method           |
+| un déplacement           | a journey / trip           |
+| un carnet numérique      | a digital notebook         |
+| notamment                | notably / in particular    |
 | éprouver des difficultés | to experience difficulties |
-| se rendre compte que | to realise that |
-| forcément | necessarily |
-| plutôt que de | rather than |
-| se décourager | to become discouraged |
-| un passant | a passer-by |
-| acquis | acquired |
-| au fil des jours | as the days go by |
-| gagner en confiance | to gain confidence |
-| paisible | peaceful |
-| tandis que | whereas / while |
-| manquer de temps | to be short of time |
-| consacrer du temps à | to devote time to |
-| davantage | more |
-| il s’agit de | it is a matter of |
-| abordable | affordable |
-| alors que | whereas |
-| effectuer un achat | to make a purchase |
-| la durée de vie | lifespan |
-| désormais | from now on |
-| atteindre | to achieve / reach |
-| sur soi-même | about oneself |
+| se rendre compte que     | to realise that            |
+| forcément                | necessarily                |
+| plutôt que de            | rather than                |
+| se décourager            | to become discouraged      |
+| un passant               | a passer-by                |
+| acquis                   | acquired                   |
+| au fil des jours         | as the days go by          |
+| gagner en confiance      | to gain confidence         |
+| paisible                 | peaceful                   |
+| tandis que               | whereas / while            |
+| manquer de temps         | to be short of time        |
+| consacrer du temps à     | to devote time to          |
+| davantage                | more                       |
+| il s’agit de             | it is a matter of          |
+| abordable                | affordable                 |
+| alors que                | whereas                    |
+| effectuer un achat       | to make a purchase         |
+| la durée de vie          | lifespan                   |
+| désormais                | from now on                |
+| atteindre                | to achieve / reach         |
+| sur soi-même             | about oneself              |
 
 ## Compréhension écrite
 
@@ -121,11 +121,11 @@ De retour chez lui, il souhaite conserver certaines habitudes : marcher réguli�
 
 ## Grammaire en contexte
 
-| Construction | Example from the article | English |
-|---|---|---|
-| Même si + indicatif | Même si certains appareils semblent particulièrement intéressants… | Even though some devices seem particularly interesting… |
-| Au lieu de + infinitif | Au lieu de visiter uniquement les monuments célèbres… | Instead of visiting only famous monuments… |
-| Imparfait | Il connaissait déjà plusieurs centaines de caractères. | He already knew several hundred characters. |
-| Non seulement… mais également | Non seulement de communiquer… mais également de payer… | Not only to communicate… but also to pay… |
+| Construction                  | Example from the article                                           | English                                                 |
+| ----------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------- |
+| Même si + indicatif           | Même si certains appareils semblent particulièrement intéressants… | Even though some devices seem particularly interesting… |
+| Au lieu de + infinitif        | Au lieu de visiter uniquement les monuments célèbres…              | Instead of visiting only famous monuments…              |
+| Imparfait                     | Il connaissait déjà plusieurs centaines de caractères.             | He already knew several hundred characters.             |
+| Non seulement… mais également | Non seulement de communiquer… mais également de payer…             | Not only to communicate… but also to pay…               |
 
-*Note éditoriale : récit pédagogique fictif, et non reportage d’actualité.*
+_Note éditoriale : récit pédagogique fictif, et non reportage d’actualité._
