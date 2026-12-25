@@ -51,6 +51,12 @@ it('добавляет проекты, время и счета к данным 
   expect(next?.goals).toEqual(planner.goals);
 });
 
+it('добавляет повторы к данным версии 0.5', () => {
+  const next = readPlanner({ ...planner, repeats: undefined });
+  expect(next?.repeats).toEqual([]);
+  expect(next?.tasks).toEqual(planner.tasks);
+});
+
 it('не принимает чужое', () => {
   for (const raw of [null, 1, [], {}, { tasks: [], habits: [] }])
     expect(readPlanner(raw)).toBeNull();

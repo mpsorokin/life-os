@@ -2,7 +2,7 @@
 import { addDays, weekOf } from '@/shared/lib/index.ts';
 import { findSkill, setStep } from './skills.ts';
 import type { Exercise, Planner, Workout } from './types.ts';
-import { setMark, upsert } from './planner.ts';
+import { saveTask, setMark, tasksOn, upsert } from './planner.ts';
 
 // The result that closes a skill step (GYM_GOALS in the prototype)
 const GOALS = [
@@ -95,14 +95,9 @@ export function finishWorkout(planner: Planner, workout: Workout): Planner {
       )
         next = setStep(next, goal.skill, goal.step, true);
 
-  return {
-    ...next,
-    tasks: next.tasks.map((task) =>
-      task.dir === 'gym' && !task.step && task.date === workout.date
-        ? { ...task, done: true }
-        : task,
-    ),
-  };
+  return tasksOn(next, workout.date)
+    .filter((task) => task.dir === 'gym' && !task.step)
+    .reduce((p, task) => saveTask(p, { ...task, done: true }), next);
 }
 
 export function setWeight(

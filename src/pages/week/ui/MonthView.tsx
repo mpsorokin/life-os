@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { DIRECTIONS, tasksOn } from '@/entities/planner/index.ts';
+import { deadlinesOn, DIRECTIONS, tasksOn } from '@/entities/planner/index.ts';
 import { editTask } from '@/features/edit-task/index.ts';
 import {
   dayAndMonth,
@@ -8,7 +8,7 @@ import {
   plural,
   WEEKDAY_LABELS,
 } from '@/shared/lib/index.ts';
-import { color } from '@/shared/ui/index.ts';
+import { color, Icon } from '@/shared/ui/index.ts';
 import { placeOnDay, useTaskDrag } from '../model/useTaskDrag.ts';
 import type { ViewProps } from '../model/viewProps.ts';
 import TaskGhost from './TaskGhost.tsx';
@@ -27,7 +27,8 @@ export default function MonthView({ planner, day, today }: ViewProps) {
         {monthWeeks(day)
           .flat()
           .map((date) => {
-            const tasks = tasksOn(planner, date);
+            const planned = tasksOn(planner, date);
+            const tasks = [...planned, ...deadlinesOn(planner, date)];
             const hidden = tasks.length - SHOWN;
             return (
               <div
@@ -61,7 +62,13 @@ export default function MonthView({ planner, day, today }: ViewProps) {
                     }
                     onClick={() => editTask(task)}
                   >
-                    {task.time && <small>{task.time}</small>}
+                    {planned.includes(task) ? (
+                      task.time && <small>{task.time}</small>
+                    ) : (
+                      <i role="img" aria-label="Срок:">
+                        <Icon name="flag" />
+                      </i>
+                    )}
                     {task.title}
                   </button>
                 ))}

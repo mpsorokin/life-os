@@ -26,6 +26,8 @@ test('доска: карточка переносится мышью в нужн
 }) => {
   test.skip(isMobile, 'только компьютер');
   await page.clock.setFixedTime(NOW);
+  // Both cards have to be on the screen at once.
+  await page.setViewportSize({ width: 1440, height: 1400 });
   await page.goto('/work');
   const card = page.locator('[data-card=k2]');
   await card.scrollIntoViewIfNeeded();
@@ -55,7 +57,8 @@ test('доска: стрелки двигают карточку, фокус и�
   await expect(
     page.getByRole('heading', { level: 1, name: 'Сайт кофейни' }),
   ).toBeVisible();
-  await expect(page.locator('[data-card]')).toHaveCount(2);
+  // Two tasks and the nearest call of a weekly one
+  await expect(page.locator('[data-card]')).toHaveCount(3);
 
   const card = page.locator('[data-card=k2]').getByRole('button').first();
   await card.focus();
@@ -97,7 +100,7 @@ test('новый проект, дело в нём и учёт времени', a
   await page.reload();
   await page.clock.fastForward('30:00');
   await expect(timer.getByRole('timer')).toHaveText(/^1:00:0\d$/);
-  await button(page, 'Остановить').click();
+  await timer.getByRole('button', { name: 'Остановить' }).click();
   await expect(timer).toHaveCount(0);
 
   await page.goto('/work/time');

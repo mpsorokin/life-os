@@ -44,9 +44,10 @@ const listOf = <T>(list: T[] | undefined): T[] =>
   Array.isArray(list) ? list : [];
 
 // Older data lacks goals and focus sessions (added in 0.4),
-// projects, tracked time and invoices (added in 0.5).
+// projects, tracked time and invoices (added in 0.5), repeats (added in 0.6).
 const withNewParts = (planner: Planner): Planner => ({
   ...planner,
+  repeats: listOf(planner.repeats),
   goals: listOf(planner.goals),
   focus: listOf(planner.focus),
   projects: listOf(planner.projects),

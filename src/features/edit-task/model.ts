@@ -7,7 +7,7 @@ import {
   type Place,
   type Task,
 } from '@/entities/planner/index.ts';
-import { memoryValue, shortDate } from '@/shared/lib/index.ts';
+import { memoryValue, shortDate, weekLabel } from '@/shared/lib/index.ts';
 
 // A task without an id is not saved yet.
 export type TaskDraft = Omit<Task, 'id'> & { id?: string };
@@ -28,7 +28,8 @@ export const newTask = (date: string | null, extra: Partial<TaskDraft> = {}) =>
 
 // «Пт, 25 декабря, 19:00–20:15»
 export function whenLabel(place: Place): string {
-  if (!place.date) return 'без даты';
+  if (!place.date)
+    return place.week ? `на неделе ${weekLabel(place.week)}` : 'без даты';
   const span = spanOf({
     ...place,
     id: '',
@@ -46,6 +47,7 @@ export function moveTask(task: Task, place: Place): void {
   const minutes = place.minutes ?? minutesOf(task);
   if (
     task.date === place.date &&
+    task.week === place.week &&
     task.time === place.time &&
     minutesOf(task) === minutes
   )

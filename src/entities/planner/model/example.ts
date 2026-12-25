@@ -1,6 +1,6 @@
 // Made-up data from the prototype (demo() in reference/prototype/lib.js).
 // Dates are relative to today, so the example is always fresh.
-import { addDays, weekdayOf } from '@/shared/lib/index.ts';
+import { addDays, mondayOf, weekdayOf } from '@/shared/lib/index.ts';
 import { EXAMPLE_TREES } from './exampleTrees.ts';
 import { goalYear } from './goals.ts';
 import { momentOf } from './time.ts';
@@ -11,6 +11,7 @@ import type {
   Invoice,
   Planner,
   Project,
+  Repeat,
   Task,
   TimeEntry,
 } from './types.ts';
@@ -114,9 +115,34 @@ function exampleTasks(today: string): Task[] {
       project: 'p1',
       doing: true,
     }),
-    task('k2', null, null, 'Форма заказа столика', 'front', { project: 'p1' }),
+    task('k2', null, null, 'Форма заказа столика', 'front', {
+      project: 'p1',
+      due: { date: addDays(today, 3), time: '18:00' },
+    }),
+    task('k3', null, null, 'Подготовить вопросы к собеседованию', 'life', {
+      week: mondayOf(today),
+    }),
   ];
 }
+
+const exampleRepeat = (today: string): Repeat => {
+  const start = addDays(today, 1);
+  return {
+    id: 'r1',
+    rule: { unit: 'week', every: 1, days: [weekdayOf(start)] },
+    start,
+    until: null,
+    skip: [],
+    weekly: false,
+    task: {
+      title: 'Созвон с заказчиком',
+      time: '15:00',
+      minutes: 30,
+      dir: 'front',
+      project: 'p1',
+    },
+  };
+};
 
 const EXAMPLE_PROJECTS: Project[] = [
   {
@@ -246,6 +272,7 @@ export function examplePlanner(today: string): Planner {
     workoutGoal: 3,
     interview: addDays(today, 21),
     tasks: exampleTasks(today),
+    repeats: [exampleRepeat(today)],
     habits,
     marks: {},
     weights: {},
@@ -295,7 +322,8 @@ export function examplePlanner(today: string): Planner {
 }
 
 // Example entries have short ids, the user's own entries have long ones.
-const isExampleId = (id: string) => /^([a-o]|[dfgkptv]\d+)$/.test(id);
+const isExampleId = (id: string) =>
+  /^([a-o]|[dfgkprtv]\d+)(@[\d-]+)?$/.test(id);
 
 const EXAMPLE_STEPS = new Set(
   EXAMPLE_TREES.flatMap((t) =>
@@ -315,6 +343,13 @@ export const cleanStart = (planner: Planner, today: string): Planner => ({
       task.project && isExampleId(task.project)
         ? { ...task, project: undefined }
         : task,
+    ),
+  repeats: planner.repeats
+    .filter((repeat) => !isExampleId(repeat.id))
+    .map((repeat) =>
+      repeat.task.project && isExampleId(repeat.task.project)
+        ? { ...repeat, task: { ...repeat.task, project: undefined } }
+        : repeat,
     ),
   habits: planner.habits.map((habit) => ({ ...habit, since: today })),
   marks: {},

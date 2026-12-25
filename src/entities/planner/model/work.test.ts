@@ -10,8 +10,10 @@ import {
   unbilledAmount,
   unbilledOf,
 } from './invoices.ts';
-import { cardsOf, moveCard, removeProject, stageOf } from './projects.ts';
+import { boardOf, moveCard, saveProject, stageOf } from './board.ts';
+import { removeProject } from './projects.ts';
 import {
+  daySpan,
   entryMinutes,
   moneyTotal,
   momentOf,
@@ -21,21 +23,28 @@ import {
   startEntry,
   stopEntry,
 } from './time.ts';
-import type { Planner } from './types.ts';
+import type { Planner, Project, Stage } from './types.ts';
 
 const TODAY = '2026-12-24';
 const planner = examplePlanner(TODAY);
-const ids = (p: Planner, stage: 'todo' | 'doing' | 'done') =>
-  cardsOf(p, stage).map((task) => task.id);
+const cards = (p: Planner, lane: string | null | undefined, column: string) =>
+  boardOf(p, TODAY, lane)
+    .find((c) => c.id === column)
+    ?.cards.map((task) => task.id);
+const ids = (p: Planner, stage: Stage) => cards(p, undefined, stage);
+const move = (
+  p: Planner,
+  id: string,
+  column: string,
+  before: string | null,
+  lane?: string | null,
+) => moveCard(p, id, { lane, column, before }, TODAY);
 
 describe('board', () => {
   it('moves a card between columns and to a place in the list', () => {
-    const next = moveCard(planner, 'k2', 'doing', 'k1');
+    const next = move(planner, 'k2', 'doing', 'k1');
     expect(ids(next, 'doing')).toEqual(['k2', 'k1']);
-    expect(ids(moveCard(next, 'k2', 'doing', null), 'doing')).toEqual([
-      'k1',
-      'k2',
-    ]);
+    expect(ids(move(next, 'k2', 'doing', null), 'doing')).toEqual(['k1', 'k2']);
     expect(next.tasks).toHaveLength(planner.tasks.length);
   });
 
@@ -45,9 +54,9 @@ describe('board', () => {
         .flatMap((tree) => tree.skills.flatMap((skill) => skill.steps))
         .find((s) => s.id === 'ts-1')?.done;
     expect(step(planner)).toBe(false);
-    const closed = moveCard(planner, 'c', 'done', null);
+    const closed = move(planner, 'c', 'done', null);
     expect(step(closed)).toBe(true);
-    const opened = moveCard(closed, 'c', 'doing', null);
+    const opened = move(closed, 'c', 'doing', null);
     expect(step(opened)).toBe(false);
     expect(opened.tasks.filter((t) => t.id === 'c').map(stageOf)).toEqual([
       'doing',
@@ -55,9 +64,73 @@ describe('board', () => {
   });
 
   it('dropping a card on itself changes no order', () => {
-    expect(ids(moveCard(planner, 'k2', 'todo', 'k2'), 'todo')).toEqual(
+    expect(ids(move(planner, 'k2', 'todo', 'k2'), 'todo')).toEqual(
       ids(planner, 'todo'),
     );
+  });
+
+  it('shows the nearest occurrence of a repeating task', () => {
+    const [call] = cards(planner, 'p1', 'todo')?.slice(-1) ?? [];
+    expect(call).toBe('r1@2026-12-25');
+    const done = move(planner, 'r1@2026-12-25', 'done', null, 'p1');
+    expect(cards(done, 'p1', 'done')).toEqual(['r1@2026-12-25']);
+    expect(cards(done, 'p1', 'todo')).toEqual(['k2', 'r1@2027-01-01']);
+  });
+
+  it('puts a card below an occurrence that is not stored', () => {
+    const next = move(planner, 'k2', 'todo', null, 'p1');
+    expect(cards(next, 'p1', 'todo')).toEqual(['r1@2026-12-25', 'k2']);
+  });
+});
+
+describe('own columns', () => {
+  const [p1] = planner.projects;
+  if (!p1) throw new Error('no project');
+  const withColumns = (p: Planner, columns: Project['columns']) =>
+    saveProject(p, { ...p1, columns });
+  const own = withColumns(planner, [
+    { id: 'todo', name: 'Очередь', stage: 'todo' },
+    { id: 'doing', name: 'Делаю', stage: 'doing' },
+    { id: 'review', name: 'На проверке', stage: 'doing' },
+    { id: 'done', name: 'Сдано', stage: 'done' },
+  ]);
+
+  it('a card keeps its column and has a stage on the common board', () => {
+    const next = move(own, 'k2', 'review', null, 'p1');
+    expect(cards(next, 'p1', 'review')).toEqual(['k2']);
+    expect(ids(next, 'doing')).toEqual(['k1', 'k2']);
+    // Another stage on the common board moves it out of its column.
+    const back = move(next, 'k2', 'todo', null);
+    expect(cards(back, 'p1', 'review')).toEqual([]);
+    expect(cards(back, 'p1', 'todo')).toContain('k2');
+  });
+
+  it('cards of a removed column stay on the board', () => {
+    const next = withColumns(
+      move(own, 'k2', 'review', null, 'p1'),
+      own.projects[0]?.columns?.filter((c) => c.id !== 'review'),
+    );
+    expect(cards(next, 'p1', 'doing')).toEqual(['k1', 'k2']);
+  });
+
+  it('a column that changes its stage takes its cards along', () => {
+    const next = withColumns(
+      own,
+      own.projects[0]?.columns?.map((c) =>
+        c.id === 'todo' ? { ...c, stage: 'doing' } : c,
+      ),
+    );
+    expect(cards(next, 'p1', 'todo')).toContain('k2');
+    expect(ids(next, 'doing')).toContain('k2');
+  });
+
+  it('a card dropped into another lane changes its project', () => {
+    const next = move(own, 'n', 'review', null, 'p1');
+    expect(next.tasks.find((t) => t.id === 'n')?.project).toBe('p1');
+    expect(cards(next, 'p1', 'review')).toEqual(['n']);
+    const out = move(next, 'n', 'todo', null, null);
+    expect(out.tasks.find((t) => t.id === 'n')?.project).toBeUndefined();
+    expect(cards(out, null, 'todo')).toContain('n');
   });
 });
 
@@ -79,6 +152,19 @@ describe('time', () => {
   it('an end before the start is the next day', () => {
     const night = spanFrom(TODAY, '23:30', '00:15');
     expect(entryMinutes({ ...entry, ...night, date: TODAY })).toBe(45);
+  });
+
+  it('splits a night entry between two days', () => {
+    const night = { ...entry, ...spanFrom(TODAY, '23:30', '00:15') };
+    const all = { ...night, date: TODAY };
+    expect(daySpan(all, TODAY, 0)).toEqual({ start: 1410, end: 1440 });
+    expect(daySpan(all, '2026-12-25', 0)).toEqual({ start: 0, end: 15 });
+    expect(daySpan(all, '2026-12-23', 0)).toBeNull();
+    expect(daySpan(all, '2026-12-26', 0)).toBeNull();
+    // A running entry lasts until now.
+    expect(
+      daySpan({ ...all, end: null }, TODAY, all.start + 10 * 60_000),
+    ).toEqual({ start: 1410, end: 1420 });
   });
 
   it('reports time and money by project', () => {

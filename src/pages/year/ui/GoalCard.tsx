@@ -9,8 +9,8 @@ import {
   type GoalStep,
   type Planner,
 } from '@/entities/planner/index.ts';
-import { newTask } from '@/features/edit-task/index.ts';
-import { monthName, shortDate, toDay, uid } from '@/shared/lib/index.ts';
+import { newTask, whenLabel } from '@/features/edit-task/index.ts';
+import { monthName, toDay, uid } from '@/shared/lib/index.ts';
 import { CheckButton, color, Icon } from '@/shared/ui/index.ts';
 
 interface Props {
@@ -85,8 +85,7 @@ export default function GoalCard({ goal, planner, today, onEdit }: Props) {
                 <span>{step.text}</span>
                 {planned && (
                   <small>
-                    В плане:{' '}
-                    {planned.date ? shortDate(planned.date) : 'без даты'}
+                    В плане: {whenLabel({ ...planned, time: null })}
                   </small>
                 )}
               </div>

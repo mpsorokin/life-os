@@ -1,3 +1,4 @@
+/* The week by the hour: planned tasks and tracked time */
 .hours {
   max-height: max(460px, calc(100dvh - 270px));
   padding: 0;
@@ -83,6 +84,12 @@
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.hours-chip i {
+  display: inline-block;
+  margin-right: 5px;
+  vertical-align: -2px;
 }
 
 .hours-chip:hover {

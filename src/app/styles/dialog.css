@@ -87,6 +87,12 @@ dialog::backdrop {
   accent-color: var(--accent-ink);
 }
 
+/* A choice between a few ways takes the whole width */
+.dialog-body fieldset .segment button {
+  flex: 1;
+  padding: 0 6px;
+}
+
 .form-actions {
   display: flex;
   flex-wrap: wrap;

@@ -9,7 +9,9 @@ import {
 import { Link } from 'react-router';
 import {
   byTime,
+  deadlinesOn,
   DIRECTIONS,
+  inboxTasks,
   laneOut,
   lengthLabel,
   minutesOf,
@@ -21,6 +23,8 @@ import {
   snapStart,
   spanLabel,
   spanOf,
+  tasksOfWeek,
+  tasksOn,
   toTime,
   type Place,
   type Task,
@@ -30,6 +34,7 @@ import {
   addDays,
   dayAndMonth,
   fromDay,
+  mondayOf,
   weekdayShort,
   weekOf,
   type DragPoint,
@@ -38,7 +43,6 @@ import { color, Icon } from '@/shared/ui/index.ts';
 import { useTaskDrag } from '../model/useTaskDrag.ts';
 import type { ViewProps } from '../model/viewProps.ts';
 import TaskGhost from './TaskGhost.tsx';
-import './hours.css';
 
 const HOUR = 60;
 const FIRST = 7;
@@ -52,9 +56,10 @@ export default function HoursView({ planner, day, today, now }: ViewProps) {
   const { dragged, drag } = useTaskDrag();
   const days = weekOf(day);
 
-  const inWeek = (task: Task) => task.date !== null && days.includes(task.date);
-  const spans = planner.tasks
-    .filter(inWeek)
+  const monday = mondayOf(day);
+
+  const spans = days
+    .flatMap((date) => tasksOn(planner, date))
     .flatMap((task) => spanOf(task) ?? []);
   const from =
     Math.min(FIRST, ...spans.map((s) => Math.floor(s.start / HOUR))) * HOUR;
@@ -64,15 +69,14 @@ export default function HoursView({ planner, day, today, now }: ViewProps) {
 
   // While a task is dragged, the grid shows the week as if it were dropped.
   const place = dragged?.place;
-  const shown = (
-    dragged && place ? placeTask(planner, dragged.task.id, place) : planner
-  ).tasks;
+  const shown =
+    dragged && place ? placeTask(planner, dragged.task.id, place) : planner;
   const isDragged = (task: Task) => task.id === dragged?.task.id;
   const onGrid = Boolean(place?.date && place.time);
 
   const blocks = days.flatMap((date, column) => {
-    const timed = shown.flatMap((task) => {
-      const span = task.date === date ? spanOf(task) : null;
+    const timed = tasksOn(shown, date).flatMap((task) => {
+      const span = spanOf(task);
       return span ? [{ task, column, ...span }] : [];
     });
     // The others keep their width while a task passes over them.
@@ -86,9 +90,9 @@ export default function HoursView({ planner, day, today, now }: ViewProps) {
   // A stable order keeps the focus and lets the blocks glide.
   blocks.sort((a, b) => a.task.id.localeCompare(b.task.id));
 
-  const clash = overlapsOf(
-    shown.filter((task) => place?.date && task.date === place.date),
-  ).find(({ first, second }) => isDragged(first) || isDragged(second));
+  const clash = overlapsOf(place?.date ? tasksOn(shown, place.date) : []).find(
+    ({ first, second }) => isDragged(first) || isDragged(second),
+  );
 
   // Open at the present or at the start of the working day.
   useEffect(() => {
@@ -127,6 +131,7 @@ export default function HoursView({ planner, day, today, now }: ViewProps) {
       const spot = spotAt(point);
       if (!zone || !spot) return null;
       if (zone === 'inbox') return { date: null, time: null };
+      if (zone === 'week') return { date: null, week: monday, time: null };
       if (zone === 'day') return { date: spot.date, time: null };
       const start = snapStart(spot.minute - offset, minutes, from, to);
       return { date: spot.date, time: toTime(start), minutes };
@@ -185,7 +190,7 @@ export default function HoursView({ planner, day, today, now }: ViewProps) {
     });
   };
 
-  const chips = (tasks: Task[]) =>
+  const chips = (tasks: Task[], deadline = false) =>
     tasks.sort(byTime).map((task) => (
       <button
         type="button"
@@ -198,7 +203,12 @@ export default function HoursView({ planner, day, today, now }: ViewProps) {
         onPointerDown={(event) => grab(event, task)}
         onClick={() => editTask(task)}
       >
-        {task.title}
+        {deadline && (
+          <i role="img" aria-label="Срок:">
+            <Icon name="flag" />
+          </i>
+        )}
+        {deadline && task.due?.time} {task.title}
       </button>
     ));
 
@@ -234,7 +244,8 @@ export default function HoursView({ planner, day, today, now }: ViewProps) {
                 {weekdayShort(date)}
                 <b>{fromDay(date).getDate()}</b>
               </Link>
-              {chips(planner.tasks.filter((t) => t.date === date && !t.time))}
+              {chips(tasksOn(planner, date).filter((task) => !task.time))}
+              {chips(deadlinesOn(planner, date), true)}
             </div>
           ))}
           <div className="hours-scale" aria-hidden="true">
@@ -301,15 +312,27 @@ export default function HoursView({ planner, day, today, now }: ViewProps) {
       </div>
       <section
         className="hours-inbox"
+        aria-label="За неделю"
+        data-zone="week"
+        data-over={place && !place.date && place.week ? '' : undefined}
+      >
+        <h2>
+          <Icon name="calendar-days" />
+          За неделю
+        </h2>
+        {chips(tasksOfWeek(planner, monday))}
+      </section>
+      <section
+        className="hours-inbox"
         aria-label="Без даты"
         data-zone="inbox"
-        data-over={(place && place.date === null) || undefined}
+        data-over={(place && !place.date && !place.week) || undefined}
       >
         <h2>
           <Icon name="inbox" />
           Без даты
         </h2>
-        {chips(planner.tasks.filter((t) => t.date === null && !t.done))}
+        {chips(inboxTasks(planner).filter((task) => !task.done))}
       </section>
       <p className="muted week-tip">
         Тяните дела между днями и часами, нижний край меняет длительность. С

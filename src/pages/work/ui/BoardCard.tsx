@@ -1,20 +1,26 @@
 import type { KeyboardEvent, PointerEvent } from 'react';
 import {
   DIRECTIONS,
+  dueLabel,
   findProject,
+  isOverdueTask,
+  repeatOf,
   type Planner,
   type Task,
 } from '@/entities/planner/index.ts';
 import { editTask } from '@/features/edit-task/index.ts';
-import { startTracking } from '@/features/track-time/index.ts';
-import { shortDate } from '@/shared/lib/index.ts';
+import { TimerButton } from '@/features/track-time/index.ts';
+import { mondayOf, shortDate, toDay, weekLabel } from '@/shared/lib/index.ts';
 import { color, Icon } from '@/shared/ui/index.ts';
 import { cardColor } from '../model/cardColor.ts';
+
+// An en space: it stays at the end of the line if what follows wraps.
+const GAP = '\u2002';
 
 interface Props {
   planner: Planner;
   task: Task;
-  today: string;
+  now: Date;
   column: string;
   moving: boolean;
   landing: boolean; // the dragged card lands above this one
@@ -23,8 +29,17 @@ interface Props {
 }
 
 export default function BoardCard(props: Props) {
-  const { planner, task, today } = props;
-  const late = !task.done && task.date !== null && task.date < today;
+  const { planner, task, now } = props;
+  const today = toDay(now);
+  const { date, week } = task;
+  const late =
+    !task.done &&
+    (date ? date < today : week !== undefined && week < mondayOf(today));
+  const when = date
+    ? date === today
+      ? 'сегодня'
+      : shortDate(date)
+    : week && (week === mondayOf(today) ? 'на этой неделе' : weekLabel(week));
   return (
     <li
       className="board-card tinted"
@@ -49,30 +64,31 @@ export default function BoardCard(props: Props) {
           <i className="dot" />
           {findProject(planner, task.project)?.name ??
             DIRECTIONS[task.dir].name}
-          {task.date && (
-            <em data-late={late || undefined}>
-              {task.date === today ? 'сегодня' : shortDate(task.date)}
-            </em>
+          {when && (
+            <>
+              {GAP}
+              <em data-late={late || undefined}>{when}</em>
+            </>
+          )}
+          {repeatOf(planner, task.id) && (
+            <>
+              {GAP}
+              <i role="img" aria-label="повторяется">
+                <Icon name="repeat" />
+              </i>
+            </>
+          )}
+          {task.due && (
+            <>
+              {GAP}
+              <em data-late={isOverdueTask(task, now) || undefined}>
+                {dueLabel(task.due)}
+              </em>
+            </>
           )}
         </span>
       </button>
-      {!task.done && (
-        <button
-          type="button"
-          className="icon-button"
-          title="Засечь время"
-          aria-label={`Засечь время: ${task.title}`}
-          onClick={() =>
-            startTracking({
-              project: task.project ?? null,
-              note: task.title,
-              task: task.id,
-            })
-          }
-        >
-          <Icon name="play" />
-        </button>
-      )}
+      <TimerButton planner={planner} task={task} />
     </li>
   );
 }

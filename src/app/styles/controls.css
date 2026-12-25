@@ -111,13 +111,34 @@ input[type='date'] {
   text-underline-offset: 3px;
 }
 
+.task-title .dot {
+  margin-right: 7px;
+}
+
 .task-title span {
-  display: flex;
-  align-items: center;
-  gap: 7px;
+  display: block;
   margin-top: 2px;
   color: var(--soft);
   font-size: 14.5px;
+}
+
+/* A deadline and a repeat mark, on rows and on board cards */
+:is(.task-title, .board-title) :is(em, i[role='img']) {
+  display: inline-block;
+  font-style: normal;
+}
+
+:is(.task-title, .board-title) i[role='img'] {
+  vertical-align: -2px;
+}
+
+:is(.task-title, .board-title) em[data-late] {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.task .icon-button {
+  margin-right: -10px;
 }
 
 .task[data-done] b {

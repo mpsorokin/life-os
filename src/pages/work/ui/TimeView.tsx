@@ -28,13 +28,19 @@ import {
 } from '@/shared/lib/index.ts';
 import { color, Icon, PrintButton, WeekSwitch } from '@/shared/ui/index.ts';
 import EntryEditor, { type EntryDraft } from './EntryEditor.tsx';
+import SlotsView from './SlotsView.tsx';
 import WorkTabs from './WorkTabs.tsx';
 import './time.css';
 
+const VIEWS = { week: 'Неделя', month: 'Месяц', slots: 'По часам' };
+type View = keyof typeof VIEWS;
+const VIEW_IDS = Object.keys(VIEWS) as View[];
+
 export default function TimeView() {
-  const { today, day, openDay } = useDayParam();
+  const { now, today, day, openDay } = useDayParam();
   const planner = usePlanner(today);
-  const [monthly, setMonthly] = useState(false);
+  const [view, setView] = useState<View>('week');
+  const monthly = view === 'month';
   const [note, setNote] = useState('');
   const [project, setProject] = useState('');
   const [edited, setEdited] = useState<EntryDraft | null>(null);
@@ -66,6 +72,28 @@ export default function TimeView() {
       task: entry.task,
     });
 
+  const edit = (entry: TimeEntry) =>
+    setEdited({
+      ...entry,
+      from: clockOf(entry.start),
+      to: clockOf(entry.end ?? entry.start),
+    });
+  const add = (date: string, start: string, end: string) =>
+    setEdited({
+      project: project || null,
+      note: '',
+      date,
+      from: start,
+      to: end,
+    });
+
+  const running = runningEntry(planner);
+  // An entry of the last Sunday may go on after midnight.
+  const slots = [
+    ...entriesBetween(planner, addDays(from, -1), to),
+    ...(running ? [running] : []),
+  ];
+
   return (
     <>
       <div className="page-head">
@@ -78,21 +106,17 @@ export default function TimeView() {
         </div>
         <div className="head-actions">
           <WorkTabs />
-          <div className="segment" role="group" aria-label="Период">
-            <button
-              type="button"
-              aria-pressed={!monthly}
-              onClick={() => setMonthly(false)}
-            >
-              Неделя
-            </button>
-            <button
-              type="button"
-              aria-pressed={monthly}
-              onClick={() => setMonthly(true)}
-            >
-              Месяц
-            </button>
+          <div className="segment" role="group" aria-label="Вид времени">
+            {VIEW_IDS.map((id) => (
+              <button
+                type="button"
+                key={id}
+                aria-pressed={view === id}
+                onClick={() => setView(id)}
+              >
+                {VIEWS[id]}
+              </button>
+            ))}
           </div>
           <WeekSwitch
             label="Сейчас"
@@ -108,7 +132,7 @@ export default function TimeView() {
           <PrintButton name={`Время, ${period}`} />
         </div>
       </div>
-      {!runningEntry(planner) && (
+      {!running && (
         <form className="card time-start" data-noprint onSubmit={start}>
           <input
             aria-label="Чем занимаетесь"
@@ -135,84 +159,91 @@ export default function TimeView() {
           </button>
         </form>
       )}
-      <div className="time">
-        <section className="card time-list" aria-label="Записи">
-          <div className="card-top">
-            <h2>Записи</h2>
-            <button
-              type="button"
-              className="add"
-              onClick={() =>
-                setEdited({
-                  project: project || null,
-                  note: '',
-                  date: day,
-                  from: '10:00',
-                  to: '11:00',
-                })
-              }
-            >
-              <Icon name="plus" />
-              Вручную
-            </button>
+      <div className="time" data-view={view}>
+        {view === 'slots' ? (
+          <div>
+            <SlotsView
+              entries={slots}
+              day={day}
+              today={today}
+              now={now}
+              nameOf={nameOf}
+              colorOf={colorOf}
+              onOpen={edit}
+              onAdd={add}
+            />
+            <p className="muted time-tip">
+              Нажмите на запись, чтобы поправить её, или на пустое место, чтобы
+              добавить новую.
+            </p>
           </div>
-          {entries.length === 0 && (
-            <p className="muted">За это время записей нет.</p>
-          )}
-          {[...groupBy(entries, (entry) => entry.date)].map(([date, list]) => (
-            <div key={date} className="time-day">
-              <h3>
-                {shortDate(date)}
-                <span>{lengthLabel(sumMinutes(list))}</span>
-              </h3>
-              <ul>
-                {list.map((entry) => {
-                  const title = entry.note || nameOf(entry.project);
-                  return (
-                    <li
-                      key={entry.id}
-                      className="tinted"
-                      style={color(colorOf(entry.project))}
-                    >
-                      <button
-                        type="button"
-                        className="time-entry"
-                        onClick={() =>
-                          setEdited({
-                            ...entry,
-                            from: clockOf(entry.start),
-                            to: clockOf(entry.end ?? entry.start),
-                          })
-                        }
-                      >
-                        <b>{title}</b>
-                        <span>
-                          <i className="dot" />
-                          {nameOf(entry.project)}
-                          {entry.invoice && ', в счёте'}
-                        </span>
-                      </button>
-                      <span className="time-span">
-                        <b>{lengthLabel(entryMinutes(entry))}</b>
-                        {clockOf(entry.start)}–
-                        {clockOf(entry.end ?? entry.start)}
-                      </span>
-                      <button
-                        type="button"
-                        className="icon-button"
-                        title="Продолжить"
-                        aria-label={`Продолжить: ${title}`}
-                        onClick={() => again(entry)}
-                      >
-                        <Icon name="play" />
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
+        ) : (
+          <section className="card time-list" aria-label="Записи">
+            <div className="card-top">
+              <h2>Записи</h2>
+              <button
+                type="button"
+                className="add"
+                onClick={() => add(day, '10:00', '11:00')}
+              >
+                <Icon name="plus" />
+                Вручную
+              </button>
             </div>
-          ))}
-        </section>
+            {entries.length === 0 && (
+              <p className="muted">За это время записей нет.</p>
+            )}
+            {[...groupBy(entries, (entry) => entry.date)].map(
+              ([date, list]) => (
+                <div key={date} className="time-day">
+                  <h3>
+                    {shortDate(date)}
+                    <span>{lengthLabel(sumMinutes(list))}</span>
+                  </h3>
+                  <ul>
+                    {list.map((entry) => {
+                      const title = entry.note || nameOf(entry.project);
+                      return (
+                        <li
+                          key={entry.id}
+                          className="tinted"
+                          style={color(colorOf(entry.project))}
+                        >
+                          <button
+                            type="button"
+                            className="time-entry"
+                            onClick={() => edit(entry)}
+                          >
+                            <b>{title}</b>
+                            <span>
+                              <i className="dot" />
+                              {nameOf(entry.project)}
+                              {entry.invoice && ', в счёте'}
+                            </span>
+                          </button>
+                          <span className="time-span">
+                            <b>{lengthLabel(entryMinutes(entry))}</b>
+                            {clockOf(entry.start)}–
+                            {clockOf(entry.end ?? entry.start)}
+                          </span>
+                          <button
+                            type="button"
+                            className="icon-button"
+                            title="Продолжить"
+                            aria-label={`Продолжить: ${title}`}
+                            onClick={() => again(entry)}
+                          >
+                            <Icon name="play" />
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ),
+            )}
+          </section>
+        )}
         {report.length > 0 && (
           <section className="card time-report" aria-label="По проектам">
             <h2>По проектам</h2>

@@ -1,6 +1,12 @@
 // Tasks, habits and day totals. All functions are pure: planner in, new planner out.
-import { weekdayOf } from '@/shared/lib/index.ts';
+import { mondayOf, toDay, weekdayOf } from '@/shared/lib/index.ts';
 import { setGoalStep } from './goals.ts';
+import {
+  findTask,
+  occurrencesDue,
+  occurrencesOn,
+  skipOccurrence,
+} from './repeats.ts';
 import { setStep } from './skills.ts';
 import type { Direction, Habit, Planner, Task } from './types.ts';
 
@@ -38,10 +44,67 @@ export const byTime = (a: Task, b: Task) =>
   a.title.localeCompare(b.title, 'ru');
 
 // Open tasks above done ones, each group sorted by time
+const openFirst = (a: Task, b: Task) =>
+  Number(a.done) - Number(b.done) || byTime(a, b);
+
 export const tasksOn = (planner: Planner, day: string) =>
+  [
+    ...planner.tasks.filter((task) => task.date === day),
+    ...occurrencesOn(planner, day),
+  ].sort(openFirst);
+
+// Tasks to do at any time during the week of the given day
+export function tasksOfWeek(planner: Planner, day: string): Task[] {
+  const monday = mondayOf(day);
+  return [
+    ...planner.tasks.filter((task) => !task.date && task.week === monday),
+    ...occurrencesOn(planner, monday, true),
+  ].sort(openFirst);
+}
+
+// Left over from past weeks
+export const lateWeekTasks = (planner: Planner, today: string) =>
+  planner.tasks.filter(
+    (task) =>
+      !task.done && !task.date && task.week && task.week < mondayOf(today),
+  );
+
+// Neither a day nor a week
+export const inboxTasks = (planner: Planner) =>
+  planner.tasks.filter((task) => !task.date && !task.week);
+
+const byDeadline = (a: Task, b: Task) =>
+  (a.due?.date ?? '').localeCompare(b.due?.date ?? '') ||
+  (a.due?.time ?? '99').localeCompare(b.due?.time ?? '99');
+
+// Open tasks with a deadline on this day that are planned for another time
+export const deadlinesOn = (planner: Planner, day: string) =>
+  [
+    ...planner.tasks.filter((task) => task.due?.date === day),
+    ...occurrencesDue(planner, day),
+  ]
+    .filter((task) => !task.done && task.date !== day)
+    .sort(byDeadline);
+
+// Open tasks with a deadline before this day
+export const missedDeadlines = (planner: Planner, day: string) =>
   planner.tasks
-    .filter((task) => task.date === day)
-    .sort((a, b) => Number(a.done) - Number(b.done) || byTime(a, b));
+    .filter(
+      (task) =>
+        !task.done && task.date !== day && task.due && task.due.date < day,
+    )
+    .sort(byDeadline);
+
+// The deadline has passed.
+export function isOverdueTask({ done, due }: Task, now: Date): boolean {
+  if (done || !due) return false;
+  const today = toDay(now);
+  const clock = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  return (
+    due.date < today ||
+    (due.date === today && due.time !== null && due.time < clock)
+  );
+}
 
 // One main task per day: a new one takes the mark from the old one.
 export const saveTask = (planner: Planner, task: Task): Planner => ({
@@ -53,14 +116,15 @@ export const saveTask = (planner: Planner, task: Task): Planner => ({
   ),
 });
 
-export const removeTask = (planner: Planner, id: string): Planner => ({
-  ...planner,
-  tasks: planner.tasks.filter((task) => task.id !== id),
-});
+export const removeTask = (planner: Planner, id: string): Planner =>
+  skipOccurrence(
+    { ...planner, tasks: planner.tasks.filter((task) => task.id !== id) },
+    id,
+  );
 
 // Closing a task closes its skill or goal step
 export function toggleTask(planner: Planner, id: string): Planner {
-  const task = planner.tasks.find((t) => t.id === id);
+  const task = findTask(planner, id);
   if (!task) return planner;
   const done = !task.done;
   let next = saveTask(planner, { ...task, done });

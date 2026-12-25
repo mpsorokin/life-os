@@ -92,3 +92,16 @@
     font-size: 13.5px;
   }
 }
+
+.timer-button[data-running] {
+  background: var(--accent);
+  color: #fff;
+}
+
+.timer-button[data-running]:hover {
+  background: var(--deep);
+}
+
+.timer-button[data-running] .icon {
+  fill: currentcolor;
+}

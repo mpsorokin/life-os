@@ -2,16 +2,14 @@ import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import {
   changePlanner,
   DIRECTIONS,
+  dueLabel,
   parseQuick,
+  repeatTask,
+  ruleLabel,
   saveTask,
 } from '@/entities/planner/index.ts';
-import {
-  dayAndMonth,
-  shortDate,
-  toDay,
-  uid,
-  useNow,
-} from '@/shared/lib/index.ts';
+import { whenLabel } from '@/features/edit-task/index.ts';
+import { toDay, uid, useNow } from '@/shared/lib/index.ts';
 import { color, Icon } from '@/shared/ui/index.ts';
 
 // Quick task entry from any page. Ctrl+K or ⌘K focuses it.
@@ -19,7 +17,15 @@ export default function QuickAdd() {
   const [text, setText] = useState('');
   const input = useRef<HTMLInputElement>(null);
   const today = toDay(useNow());
-  const parsed = parseQuick(text, today);
+  const { rule, ...parsed } = parseQuick(text, today);
+  const details = [
+    whenLabel({ ...parsed, time: null }),
+    parsed.time,
+    parsed.due && dueLabel(parsed.due),
+    rule && ruleLabel(rule),
+  ]
+    .filter(Boolean)
+    .join(', ');
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -34,10 +40,14 @@ export default function QuickAdd() {
   const submit = (event: SubmitEvent) => {
     event.preventDefault();
     if (!parsed.title) return;
-    const when = parsed.date ? dayAndMonth(parsed.date) : 'без даты';
+    const task = { ...parsed, id: uid(), done: false };
+    const id = uid();
     changePlanner(
-      (planner) => saveTask(planner, { ...parsed, id: uid(), done: false }),
-      `Добавлено: ${parsed.title}, ${when}`,
+      (planner) =>
+        rule
+          ? repeatTask(planner, task, rule, null, id)
+          : saveTask(planner, task),
+      `Добавлено: ${parsed.title}, ${details}`,
     );
     setText('');
   };
@@ -61,13 +71,7 @@ export default function QuickAdd() {
           <b>{parsed.title}</b>
           <span>
             <i className="dot" />
-            {[
-              DIRECTIONS[parsed.dir].name,
-              parsed.date ? shortDate(parsed.date) : 'без даты',
-              parsed.time,
-            ]
-              .filter(Boolean)
-              .join(', ')}
+            {DIRECTIONS[parsed.dir].name}, {details}
           </span>
           <button type="submit" className="btn dark">
             Добавить

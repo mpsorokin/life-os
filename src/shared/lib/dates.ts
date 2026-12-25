@@ -27,8 +27,10 @@ export const daysBetween = (from: string, to: string) =>
 // 1 = Monday, 7 = Sunday
 export const weekdayOf = (day: string) => ((fromDay(day).getDay() + 6) % 7) + 1;
 
+export const mondayOf = (day: string) => addDays(day, 1 - weekdayOf(day));
+
 export const weekOf = (day: string) =>
-  Array.from({ length: 7 }, (_, i) => addDays(day, 1 - weekdayOf(day) + i));
+  Array.from({ length: 7 }, (_, i) => addDays(mondayOf(day), i));
 
 const WEEKDAYS = [
   ['Пн', 'Понедельник'],
@@ -71,6 +73,13 @@ export function monthStart(day: string, offset = 0): string {
   return toDay(new Date(d.getFullYear(), d.getMonth() + offset, 1));
 }
 
+// The given date in the month of `day`, or its last day if the month is shorter
+export function dateInMonth(day: string, date: number): string {
+  const d = fromDay(day);
+  const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  return toDay(new Date(d.getFullYear(), d.getMonth(), Math.min(date, last)));
+}
+
 // All weeks that touch the month, Monday to Sunday
 export function monthWeeks(day: string): string[][] {
   const weeks: string[][] = [];
@@ -89,3 +98,12 @@ export const dayAndMonth = (day: string) => {
 // «Чт, 24 декабря»
 export const shortDate = (day: string) =>
   `${weekdayShort(day)}, ${dayAndMonth(day)}`;
+
+// «21–27 декабря», «28 декабря – 3 января»
+export function weekLabel(day: string): string {
+  const from = mondayOf(day);
+  const to = addDays(from, 6);
+  return from.slice(0, 7) === to.slice(0, 7)
+    ? `${fromDay(from).getDate()}–${dayAndMonth(to)}`
+    : `${dayAndMonth(from)} – ${dayAndMonth(to)}`;
+}

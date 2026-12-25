@@ -35,6 +35,18 @@
   background: none;
 }
 
+.week-day.week-whole {
+  min-height: 0;
+  margin-bottom: 14px;
+  background: var(--card);
+}
+
+.week-whole ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 0 28px;
+}
+
 .week-day[data-over] {
   border: 2px solid var(--accent-ink);
   box-shadow: 0 12px 34px color-mix(in oklab, var(--accent) 28%, transparent);
@@ -99,6 +111,16 @@
 
 .week-tip {
   margin: 14px 4px;
+}
+
+@media (min-width: 1001px) {
+  .week-day.week-whole {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 28px;
+    padding-block: 6px;
+  }
 }
 
 @media screen and (max-width: 1000px) {

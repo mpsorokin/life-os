@@ -14,6 +14,14 @@ Data is stored only on the device, in this browser. Clearing the browser data de
 - **Привычки** (Habits), **Зал** (Gym and weight), **Дерево** (Skill trees).
 - **Год** (Year): every day by share done, and goals split into steps.
 
+## Tasks
+
+A task is planned for a day (with or without a time), for a whole week, or has no date at all. Any task may also have a deadline: a date and a time to finish by. A deadline is shown on its day, and on Today until the task is done.
+
+- **Repeats:** every few days, weeks (on chosen weekdays), months or years, with an optional last day. An occurrence can be done, moved, changed or removed alone, or together with all later ones.
+- **Quick entry** (Ctrl+K): `зал вт 19:00`, `отчёт до пт 18:00`, `убраться на неделе`, `планёрка каждый пн 10:00`, `почта по будням`, `полить цветы каждую неделю`.
+- **Time:** the play button on a task starts its timer. The task dialog lists when it was worked on.
+
 ## Dragging tasks
 
 - **Mouse:** drag a task to another hour or day. Drag its edge to change the length. Esc cancels.
@@ -24,9 +32,9 @@ Overlapping tasks are highlighted while you drag, and every move can be undone f
 
 ## Work
 
-- **Board:** three columns, «Сделать», «В работе» and «Готово». Drag cards or move them with the arrows. It shows the same tasks as the plan and can be narrowed to one project.
+- **Board:** three columns, «Сделать», «В работе» and «Готово». Drag cards or move them with the arrows. It shows the same tasks as the plan, all together, in lanes by project, or for one project. Each project may have its own columns: names, order and number. Dropping a card into another lane changes its project. Of a repeating task only the nearest occurrence is shown.
 - **Projects:** a client, a colour and an hourly rate, all optional but the name.
-- **Time:** start a timer from a card, a project or the Time tab. One timer runs at a time and stays visible on every page. Entries can also be added by hand. The week and the month are summed up by project.
+- **Time:** start a timer from a card, a project or the Time tab. One timer runs at a time and stays visible on every page. Entries can also be added by hand. The week and the month are summed up by project, «По часам» shows the tracked slots on a grid of days and hours.
 - **Invoices:** made from the tracked time of a project that is not billed yet, or from scratch. Time goes into an invoice only once; deleting the invoice frees it. There is no tax calculation.
 
 ## Printing and PDF

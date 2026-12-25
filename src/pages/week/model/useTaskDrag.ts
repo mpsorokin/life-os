@@ -33,18 +33,24 @@ export function useTaskDrag() {
   return { dragged, drag };
 }
 
-// Days and the inbox are marked with data-drop: a date, or '' for the inbox.
-export function dropDate({ x, y }: DragPoint): string | null | undefined {
+// Places are marked with data-drop: a day, a week («week:» and its Monday)
+// or '' for the inbox.
+export const WEEK = 'week:';
+
+function dropAt({ x, y }: DragPoint): string | undefined {
   const target = document
     .elementFromPoint(x, y)
     ?.closest<HTMLElement>('[data-drop]');
-  return target ? target.dataset.drop || null : undefined;
+  return target?.dataset.drop;
 }
 
 // Dropping on a day keeps the time of the task.
 export const placeOnDay =
   (task: Task): PlaceAt =>
   (point) => {
-    const date = dropDate(point);
-    return date === undefined ? null : { date, time: task.time };
+    const drop = dropAt(point);
+    if (drop === undefined) return null;
+    if (drop.startsWith(WEEK))
+      return { date: null, week: drop.slice(WEEK.length), time: null };
+    return { date: drop || null, time: task.time };
   };

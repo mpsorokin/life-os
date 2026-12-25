@@ -5,6 +5,7 @@ import { registerSW } from 'virtual:pwa-register';
 import '@fontsource-variable/onest/index.css';
 import '@fontsource/caveat/600.css';
 import '@/app/styles/base.css';
+import '@/app/styles/hours.css';
 import '@/app/styles/layout.css';
 import '@/app/styles/controls.css';
 import '@/app/styles/dialog.css';

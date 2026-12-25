@@ -10,8 +10,8 @@ import {
   type Step,
   type Tree,
 } from '@/entities/planner/index.ts';
-import { newTask } from '@/features/edit-task/index.ts';
-import { shortDate, uid } from '@/shared/lib/index.ts';
+import { newTask, whenLabel } from '@/features/edit-task/index.ts';
+import { uid } from '@/shared/lib/index.ts';
 import { CheckButton, Icon } from '@/shared/ui/index.ts';
 
 interface Props {
@@ -41,10 +41,7 @@ export default function SkillPanel(props: Props) {
     const task = planner.tasks.find(
       (t) => t.step?.skill === skill.id && t.step.step === step.id && !t.done,
     );
-    if (task)
-      return (
-        <span>В плане: {task.date ? shortDate(task.date) : 'без даты'}</span>
-      );
+    if (task) return <span>В плане: {whenLabel({ ...task, time: null })}</span>;
     return (
       <button
         type="button"

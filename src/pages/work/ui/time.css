@@ -141,6 +141,36 @@
   font-size: 14.5px;
 }
 
+.time[data-view='slots'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.time-tip {
+  margin: 12px 4px 0;
+}
+
+.slots-head span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 7px;
+  color: var(--soft);
+  font-size: 15px;
+}
+
+.slots-head small {
+  min-height: 20px;
+  padding: 0 7px;
+  color: var(--soft);
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hours-task:disabled {
+  border-style: dashed;
+}
+
 @media (max-width: 1000px) {
   .time {
     grid-template-columns: minmax(0, 1fr);

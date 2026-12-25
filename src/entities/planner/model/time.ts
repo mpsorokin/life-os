@@ -1,5 +1,5 @@
 // Tracked time. One entry runs at a time: it has no end yet.
-import { fromDay, groupBy, toDay } from '@/shared/lib/index.ts';
+import { addDays, fromDay, groupBy, toDay } from '@/shared/lib/index.ts';
 import { findProject } from './projects.ts';
 import { upsert } from './planner.ts';
 import type { Currency, Planner, TimeEntry } from './types.ts';
@@ -43,6 +43,24 @@ export const startEntry = (
     start: now,
     end: null,
   });
+
+// All time spent on a task, newest first
+export const entriesOf = (planner: Planner, task: string) =>
+  planner.time
+    .filter((entry) => entry.task === task)
+    .sort((a, b) => b.start - a.start);
+
+// The part of an entry that falls on a day, in minutes from midnight.
+// `now` is the end of an entry that still runs.
+export function daySpan(entry: TimeEntry, day: string, now: number) {
+  const midnight = fromDay(day).getTime();
+  const end = Math.max(entry.end ?? now, entry.start);
+  if (entry.start >= fromDay(addDays(day, 1)).getTime()) return null;
+  if (end <= midnight && entry.start < midnight) return null;
+  const minute = (moment: number) =>
+    Math.min(Math.max(Math.round((moment - midnight) / 60_000), 0), 24 * 60);
+  return { start: minute(entry.start), end: minute(end) };
+}
 
 // Finished entries of a period, newest first
 export const entriesBetween = (planner: Planner, from: string, to: string) =>

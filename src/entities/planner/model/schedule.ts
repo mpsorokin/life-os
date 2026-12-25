@@ -1,7 +1,9 @@
 // Tasks on the clock: length, moving, overlaps and side-by-side lanes.
 // Time inside a day is counted in minutes from midnight.
+import { dayAndMonth } from '@/shared/lib/index.ts';
 import { saveTask } from './planner.ts';
-import type { Planner, Task } from './types.ts';
+import { findTask } from './repeats.ts';
+import type { Deadline, Planner, Task } from './types.ts';
 
 export const SNAP = 15;
 export const DEFAULT_MINUTES = 60;
@@ -12,9 +14,11 @@ export interface Span {
   end: number;
 }
 
-// Where a task goes: no date means the inbox, no time means the whole day.
+// Where a task goes: no time means the whole day, no date means the week
+// if there is one, or else the inbox.
 export interface Place {
   date: string | null;
+  week?: string;
   time: string | null;
   minutes?: number;
 }
@@ -64,14 +68,19 @@ export const lengthLabel = (minutes: number) =>
 export const spanLabel = ({ start, end }: Span) =>
   `${toTime(start)}–${toTime(end)}`;
 
+// «до 28 декабря, 18:00»
+export const dueLabel = ({ date, time }: Deadline) =>
+  `до ${[dayAndMonth(date), time].filter(Boolean).join(', ')}`;
+
 export function placeTask(planner: Planner, id: string, place: Place): Planner {
-  const task = planner.tasks.find((t) => t.id === id);
+  const task = findTask(planner, id);
   if (!task) return planner;
   const { date, minutes = task.minutes } = place;
   // A task without a date loses its time and the main mark.
   return saveTask(planner, {
     ...task,
     date,
+    week: date ? undefined : place.week,
     time: date ? place.time : null,
     ...(minutes === undefined ? {} : { minutes }),
     ...(date ? {} : { main: false }),

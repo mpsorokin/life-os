@@ -41,7 +41,10 @@ const pull = (at: number, from: number, to: number) => {
 };
 
 function scrollNearEdges({ x, y }: DragPoint): boolean {
-  const box = document.querySelector('[data-drag-scroll]');
+  // A page may have several scrolling boxes: take the one under the pointer.
+  const box =
+    document.elementFromPoint(x, y)?.closest('[data-drag-scroll]') ??
+    document.querySelector('[data-drag-scroll]');
   const rect = box?.getBoundingClientRect();
   const inside =
     rect && x > rect.left && x < rect.right && y > rect.top && y < rect.bottom;

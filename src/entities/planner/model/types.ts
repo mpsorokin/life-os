@@ -2,6 +2,12 @@ import type { IconName } from '@/shared/ui/index.ts';
 
 export type Direction = 'alg' | 'front' | 'gym' | 'life';
 
+// The latest moment to finish by. It is not the day the task is planned for.
+export interface Deadline {
+  date: string;
+  time: string | null; // HH:MM, null: by the end of the day
+}
+
 export interface Task {
   id: string;
   title: string;
@@ -15,6 +21,29 @@ export interface Task {
   goal?: { goal: string; step: string }; // the goal step this task closes
   project?: string;
   doing?: boolean; // in progress on the board
+  column?: string; // the board column of its project
+  week?: string; // Monday of the week to do it in, only without a date
+  due?: Deadline;
+}
+
+export interface RepeatRule {
+  unit: 'day' | 'week' | 'month' | 'year';
+  every: number; // 2 = every other day, week…
+  days?: number[]; // weeks only, 1 = Monday
+  monthDay?: number; // months and years: 31 means the last day of a short month
+}
+
+// A repeating task. Its occurrences are worked out from the rule and are stored
+// among the tasks only once something in them has changed.
+export interface Repeat {
+  id: string;
+  rule: RepeatRule;
+  start: string;
+  until: string | null; // the last day, inclusive
+  skip: string[]; // days without an occurrence
+  weekly: boolean; // each one is for a whole week, not for a day
+  due?: { after: number; time: string | null }; // days from the occurrence
+  task: Pick<Task, 'title' | 'time' | 'minutes' | 'dir' | 'project'>;
 }
 
 export interface Habit {
@@ -86,6 +115,15 @@ export interface FocusSession {
 
 export type Currency = 'RUB' | 'EUR' | 'USD';
 
+export type Stage = 'todo' | 'doing' | 'done';
+
+// `stage` tells what the column means on the board of all projects.
+export interface BoardColumn {
+  id: string;
+  name: string;
+  stage: Stage;
+}
+
 export interface Project {
   id: string;
   name: string;
@@ -94,6 +132,7 @@ export interface Project {
   rate: number | null; // per hour, in cents
   currency: Currency;
   archived: boolean;
+  columns?: BoardColumn[]; // own board columns, the «done» one is last
 }
 
 export interface TimeEntry {
@@ -133,6 +172,7 @@ export interface Planner {
   workoutGoal: number; // workouts per week
   interview: string | null;
   tasks: Task[];
+  repeats: Repeat[];
   habits: Habit[];
   marks: Record<string, Record<string, number>>; // day → habit → amount
   weights: Record<string, number>;

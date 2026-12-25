@@ -1,7 +1,10 @@
 .board {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--columns), minmax(230px, 1fr));
   gap: 14px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--field) transparent;
 }
 
 .board-column {
@@ -90,23 +93,14 @@
 }
 
 .board-title span {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 7px;
+  display: block;
   margin-top: 4px;
   color: var(--soft);
   font-size: 14px;
 }
 
-.board-title em {
-  margin-left: 5px;
-  font-style: normal;
-}
-
-.board-title em[data-late] {
-  color: var(--ink);
-  font-weight: 600;
+.board-title .dot {
+  margin-right: 7px;
 }
 
 .board-card[data-done] b {
@@ -115,13 +109,60 @@
   text-decoration: line-through;
 }
 
+/* One lane per project */
+.board-lane + .board-lane {
+  margin-top: 26px;
+}
+
+.board-lane .board-column {
+  min-height: 150px;
+}
+
+.board-lane-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 44px;
+  margin: 0 6px 6px;
+}
+
+.board-lane-head h2 {
+  overflow-wrap: anywhere;
+}
+
+.board-lane-head .add {
+  margin-left: auto;
+}
+
+/* Own columns of a project */
+.columns-list {
+  display: grid;
+  gap: 10px;
+}
+
+.columns-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 6px 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.columns-list label:has(select) {
+  grid-row: 2;
+}
+
+.columns-list li > label:first-child {
+  grid-column: 1 / -1;
+}
+
 /* On a phone the columns stand side by side and scroll */
 @media (max-width: 800px) {
   .board {
-    grid-template-columns: repeat(3, min(82vw, 330px));
+    grid-template-columns: repeat(var(--columns), min(82vw, 330px));
     margin-inline: -12px;
     padding: 0 12px 8px;
-    overflow-x: auto;
     scrollbar-width: none;
   }
 }

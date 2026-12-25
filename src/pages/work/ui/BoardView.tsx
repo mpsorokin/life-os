@@ -1,84 +1,85 @@
-import { useState, type KeyboardEvent } from 'react';
+import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import {
-  cardsOf,
-  changePlanner,
+  boardOf,
+  columnsOf,
   findProject,
-  moveCard,
-  STAGES,
-  stageOf,
   usePlanner,
-  type Stage,
-  type Task,
+  type Lane,
+  type Planner,
+  type Project,
 } from '@/entities/planner/index.ts';
-import { newTask } from '@/features/edit-task/index.ts';
 import { toDay, useNow } from '@/shared/lib/index.ts';
-import { DragGhost, Icon } from '@/shared/ui/index.ts';
-import { useCardDrag } from '../model/useCardDrag.ts';
+import { color, DragGhost, Icon } from '@/shared/ui/index.ts';
 import { cardColor } from '../model/cardColor.ts';
-import BoardCard from './BoardCard.tsx';
+import { useCardDrag, type DraggedCard } from '../model/useCardDrag.ts';
+import BoardLane from './BoardLane.tsx';
+import ColumnsEditor from './ColumnsEditor.tsx';
 import WorkTabs from './WorkTabs.tsx';
 import './board.css';
 
-const NAMES: Record<Stage, string> = {
-  todo: 'Сделать',
-  doing: 'В работе',
-  done: 'Готово',
-};
-const SHOWN_DONE = 8;
+const ALL = 'all';
+const LANES = 'lanes';
 
-// The card is drawn anew in another column, so the focus has to follow it.
-const focusCard = (id: string) =>
-  requestAnimationFrame(() =>
-    document
-      .querySelector<HTMLElement>(`[data-card="${CSS.escape(id)}"] button`)
-      ?.focus(),
+// A lane for each project. Archived projects and tasks without a project get
+// one only while they have something open.
+function lanesOf(planner: Planner, today: string): (Project | null)[] {
+  const isOpen = (lane: Lane) =>
+    boardOf(planner, today, lane).some(
+      ({ stage, cards }) => stage !== 'done' && cards.length > 0,
+    );
+  return [
+    ...planner.projects.filter((p) => !p.archived || isOpen(p.id)),
+    ...(isOpen(null) ? [null] : []),
+  ];
+}
+
+const hintFor = (planner: Planner, { spot }: DraggedCard) => {
+  if (!spot) return 'сюда нельзя';
+  const column = columnsOf(planner, spot.lane).find(
+    ({ id }) => id === spot.column,
   );
+  return [
+    spot.lane === undefined
+      ? null
+      : (findProject(planner, spot.lane)?.name ?? 'Без проекта'),
+    column?.name,
+  ]
+    .filter(Boolean)
+    .join(': ');
+};
 
 export default function BoardView() {
-  const today = toDay(useNow());
+  const now = useNow();
+  const today = toDay(now);
   const planner = usePlanner(today);
   const [params, setParams] = useSearchParams();
   const project = findProject(planner, params.get('project'));
-  const [allDone, setAllDone] = useState(false);
-  const { dragged, grab } = useCardDrag();
+  const byLanes = !project && params.has(LANES);
+  const [edited, setEdited] = useState<Project | null>(null);
+  const { dragged, grab } = useCardDrag(today);
 
-  const columns = STAGES.map((stage) => ({
-    stage,
-    cards: cardsOf(planner, stage, project?.id),
-  }));
-
-  const moveByKey = (event: KeyboardEvent, task: Task) => {
-    const stage = stageOf(task);
-    const column = STAGES.indexOf(stage);
-    const cards = columns[column]?.cards ?? [];
-    const at = cards.findIndex((card) => card.id === task.id);
-    const side = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
-    if (side) {
-      const next = STAGES[column + side];
-      if (!next) return;
-      changePlanner((p) =>
-        moveCard(
-          p,
-          task.id,
-          next,
-          columns[column + side]?.cards[0]?.id ?? null,
-        ),
-      );
-    } else if (stage !== 'done' && event.key === 'ArrowUp' && at > 0) {
-      const before = cards[at - 1]?.id ?? null;
-      changePlanner((p) => moveCard(p, task.id, stage, before));
-    } else if (
-      stage !== 'done' &&
-      event.key === 'ArrowDown' &&
-      at < cards.length - 1
-    ) {
-      const before = cards[at + 2]?.id ?? null;
-      changePlanner((p) => moveCard(p, task.id, stage, before));
-    } else return;
-    event.preventDefault();
-    focusCard(task.id);
-  };
+  const show = (value: string) =>
+    void setParams(
+      value === ALL
+        ? {}
+        : value === LANES
+          ? { [LANES]: '' }
+          : { project: value },
+      { replace: true },
+    );
+  const editColumns = (of: Project, label = 'Колонки') => (
+    <button
+      type="button"
+      className="add"
+      aria-label={`Настроить колонки: ${of.name}`}
+      onClick={() => setEdited(of)}
+    >
+      <Icon name="pencil" />
+      {label}
+    </button>
+  );
+  const shared = { planner, now, dragged, onGrab: grab };
 
   return (
     <>
@@ -90,19 +91,17 @@ export default function BoardView() {
           </p>
         </div>
         <div className="head-actions">
+          {project && editColumns(project)}
           <WorkTabs />
           {planner.projects.length > 0 && (
             <select
               className="work-select"
               aria-label="Проект"
-              value={project?.id ?? ''}
-              onChange={({ target: { value } }) =>
-                void setParams(value ? { project: value } : {}, {
-                  replace: true,
-                })
-              }
+              value={project?.id ?? (byLanes ? LANES : ALL)}
+              onChange={(event) => show(event.target.value)}
             >
-              <option value="">Все дела</option>
+              <option value={ALL}>Все дела вместе</option>
+              <option value={LANES}>Дорожки по проектам</option>
               {planner.projects.map(({ id, name }) => (
                 <option key={id} value={id}>
                   {name}
@@ -112,81 +111,37 @@ export default function BoardView() {
           )}
         </div>
       </div>
-      <div className="board" data-drag-scroll>
-        {columns.map(({ stage, cards }) => {
-          const spot = dragged?.spot?.stage === stage ? dragged.spot : null;
-          const shown =
-            stage === 'done' && !allDone ? cards.slice(0, SHOWN_DONE) : cards;
+      {byLanes ? (
+        lanesOf(planner, today).map((lane) => {
+          const name = lane?.name ?? 'Без проекта';
           return (
-            <section
-              key={stage}
-              className="board-column"
-              aria-label={NAMES[stage]}
-              data-stage={stage}
-              data-over={spot ? '' : undefined}
-            >
-              <div className="card-top">
-                <h2>{NAMES[stage]}</h2>
-                <span>{cards.length}</span>
+            <div key={lane?.id ?? ''} className="board-lane">
+              <div
+                className="board-lane-head tinted"
+                style={color(lane?.color ?? 'var(--ring)')}
+              >
+                <i className="dot" />
+                <h2>{name}</h2>
+                {lane && editColumns(lane)}
               </div>
-              <ul>
-                {shown.map((task) => (
-                  <BoardCard
-                    key={task.id}
-                    planner={planner}
-                    task={task}
-                    today={today}
-                    column={NAMES[stage]}
-                    moving={dragged?.task.id === task.id}
-                    landing={spot?.before === task.id}
-                    onGrab={(event) => grab(event, task)}
-                    onKeyDown={(event) => moveByKey(event, task)}
-                  />
-                ))}
-                {spot && !spot.before && stage !== 'done' && (
-                  <li className="board-line" aria-hidden="true" />
-                )}
-              </ul>
-              {stage === 'done'
-                ? cards.length > SHOWN_DONE && (
-                    <button
-                      type="button"
-                      className="add"
-                      onClick={() => setAllDone(!allDone)}
-                    >
-                      {allDone
-                        ? 'Свернуть'
-                        : `Показать ещё ${cards.length - SHOWN_DONE}`}
-                    </button>
-                  )
-                : !dragged && (
-                    <button
-                      type="button"
-                      className="add"
-                      aria-label={`Добавить в «${NAMES[stage]}»`}
-                      onClick={() =>
-                        newTask(null, {
-                          project: project?.id,
-                          doing: stage === 'doing',
-                        })
-                      }
-                    >
-                      <Icon name="plus" />
-                      Добавить
-                    </button>
-                  )}
-            </section>
+              <BoardLane {...shared} lane={lane?.id ?? null} name={name} />
+            </div>
           );
-        })}
-      </div>
+        })
+      ) : (
+        <BoardLane key={project?.id} {...shared} lane={project?.id} />
+      )}
       {dragged && (
         <DragGhost
           x={dragged.x}
           y={dragged.y}
           tint={cardColor(planner, dragged.task)}
           title={dragged.task.title}
-          hint={dragged.spot ? NAMES[dragged.spot.stage] : 'сюда нельзя'}
+          hint={hintFor(planner, dragged)}
         />
+      )}
+      {edited && (
+        <ColumnsEditor project={edited} onClose={() => setEdited(null)} />
       )}
     </>
   );

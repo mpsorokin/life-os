@@ -93,6 +93,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+.plan-task i {
+  display: inline-block;
+  margin-right: 5px;
+  vertical-align: -2px;
+}
+
 .plan-task[data-done] {
   background: var(--c-wash);
   color: var(--soft);

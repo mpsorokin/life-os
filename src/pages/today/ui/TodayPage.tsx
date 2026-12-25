@@ -1,14 +1,20 @@
 import {
   changePlanner,
+  deadlinesOn,
+  lateWeekTasks,
+  missedDeadlines,
+  tasksOfWeek,
   tasksOn,
   toggleTask,
   usePlanner,
+  type Task,
 } from '@/entities/planner/index.ts';
 import { newTask, TaskItem } from '@/features/edit-task/index.ts';
 import { FocusCard } from '@/features/focus-timer/index.ts';
 import { InstallCard } from '@/features/install-app/index.ts';
+import { TimerButton } from '@/features/track-time/index.ts';
 import { appVersion } from '@/shared/config/index.ts';
-import { useDayParam } from '@/shared/lib/index.ts';
+import { mondayOf, useDayParam } from '@/shared/lib/index.ts';
 import { Icon } from '@/shared/ui/index.ts';
 import DayHero from './DayHero.tsx';
 import DayRibbon from './DayRibbon.tsx';
@@ -22,6 +28,30 @@ export default function TodayPage() {
   const { now, today, day, openDay } = useDayParam();
   const planner = usePlanner(today);
   const tasks = tasksOn(planner, day);
+  const isToday = day === today;
+  const deadlines = [
+    ...(isToday ? missedDeadlines(planner, day) : []),
+    ...deadlinesOn(planner, day),
+  ];
+  // A task with a deadline today is not listed twice.
+  const ofWeek = [
+    ...(isToday ? lateWeekTasks(planner, today) : []),
+    ...tasksOfWeek(planner, day),
+  ].filter((task) => !deadlines.some((other) => other.id === task.id));
+
+  const list = (items: Task[]) => (
+    <ul className="today-tasks">
+      {items.map((task) => (
+        <TaskItem
+          key={task.id}
+          planner={planner}
+          task={task}
+          now={now}
+          action={<TimerButton planner={planner} task={task} />}
+        />
+      ))}
+    </ul>
+  );
 
   return (
     <>
@@ -36,7 +66,7 @@ export default function TodayPage() {
         />
         <DaySummary planner={planner} day={day} today={today} />
       </div>
-      <DayRibbon tasks={tasks} day={day} now={now} isToday={day === today} />
+      <DayRibbon tasks={tasks} day={day} now={now} isToday={isToday} />
       <div className="today-cards">
         <section className="card">
           <div className="card-top">
@@ -45,15 +75,35 @@ export default function TodayPage() {
               {tasks.filter((t) => t.done).length} из {tasks.length}
             </span>
           </div>
-          <ul className="today-tasks">
-            {tasks.map((task) => (
-              <TaskItem key={task.id} planner={planner} task={task} />
-            ))}
-          </ul>
+          {list(tasks)}
           <button type="button" className="add" onClick={() => newTask(day)}>
             <Icon name="plus" />
             Добавить дело
           </button>
+          {deadlines.length > 0 && (
+            <section className="today-group" aria-label="Сроки">
+              <h3>
+                <Icon name="flag" />
+                Сроки
+              </h3>
+              {list(deadlines)}
+            </section>
+          )}
+          <section className="today-group" aria-label="За неделю">
+            <h3>
+              <Icon name="calendar-days" />
+              За неделю
+            </h3>
+            {list(ofWeek)}
+            <button
+              type="button"
+              className="add"
+              onClick={() => newTask(null, { week: mondayOf(day) })}
+            >
+              <Icon name="plus" />
+              Добавить на неделю
+            </button>
+          </section>
         </section>
         <HabitList planner={planner} day={day} today={today} />
         <div className="today-side">
@@ -61,9 +111,7 @@ export default function TodayPage() {
           <Unlocks
             planner={planner}
             tasks={tasks}
-            title={
-              day === today ? 'Сегодня может открыться' : 'Может открыться'
-            }
+            title={isToday ? 'Сегодня может открыться' : 'Может открыться'}
           />
           <Interview
             interview={planner.interview}

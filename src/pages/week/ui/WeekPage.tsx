@@ -1,11 +1,12 @@
 import { Navigate, NavLink, useLocation, useParams } from 'react-router';
-import { usePlanner } from '@/entities/planner/index.ts';
+import { tasksOfWeek, tasksOn, usePlanner } from '@/entities/planner/index.ts';
 import {
   addDays,
   dayAndMonth,
   fromDay,
   monthName,
   monthStart,
+  monthWeeks,
   plural,
   useDayParam,
   weekOf,
@@ -32,11 +33,15 @@ export default function WeekPage() {
   if (view && !VIEWS.some(({ path }) => path === `/${view}`))
     return <Navigate to="/week" replace />;
 
-  const shown = planner.tasks.filter(({ date }) =>
-    month
-      ? date?.slice(0, 7) === day.slice(0, 7)
-      : date !== null && days.includes(date),
-  );
+  const shown = month
+    ? monthWeeks(day)
+        .flat()
+        .filter((d) => d.slice(0, 7) === day.slice(0, 7))
+        .flatMap((d) => tasksOn(planner, d))
+    : [
+        ...days.flatMap((d) => tasksOn(planner, d)),
+        ...tasksOfWeek(planner, day),
+      ];
   const done = shown.filter((task) => task.done).length;
   const props = { planner, day, today, now };
   const title = month
