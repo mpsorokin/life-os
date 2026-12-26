@@ -110,6 +110,10 @@ Adding is one dialog at the top of the screen with three steps: find, make a new
 
 In the targets the numbers from the body are folded above the form, with the result in words and a pale button that fills in the fields.
 
+## Reading aloud
+
+The headphones in the bar of the reader open the player and start it, and close it again. The player is a white card that stays in sight at the bottom, above the menu on a phone: the slider across the whole width, then start again on the left, back, play and forward in the middle, the speed on the right. Play is the only filled button. The position is shown by the slider alone, without a count in words. A missing voice is said in words above the slider.
+
 ## Import of the gym history
 
 A dialog over the settings, like a restore, but wider. The numbers come first: to add, already here, left out. Files with errors stand above them in an outline of the accent colour, and nothing can be added until each is left out. What has to be decided is a row with the day on the left and a switch on the right, and what stands there at first never replaces anything. Each exercise has two lists under its name, one below the other on a phone. The main button says how much it adds. Imported weights that are not clear say so in words next to the sets, never by colour alone.

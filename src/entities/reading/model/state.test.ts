@@ -39,10 +39,12 @@ it('retains personal presets and document overrides with the reading profile', (
   });
   const state = {
     ...readReading(null),
+    speed: 1.25 as const,
     overrides: { story: prefs },
     styles: [{ name: 'My style', prefs }],
   };
   expect(readingFromRows('owner', readingRows('owner', state))).toEqual(state);
+  expect(readReading({ ...state, speed: 9 }).speed).toBe(1);
   expect(() =>
     readReading({ ...state, overrides: { '../story': prefs } }),
   ).toThrow();
@@ -54,9 +56,11 @@ it('prepares only user data for stable per-document upserts', () => {
   openDocument('newspaper');
   changeDocument('newspaper', {
     position: 0.3,
+    read: 0.5,
     bookmarks: [{ label: 'Section', position: 0.25 }],
   });
   const state = readReading(JSON.parse(JSON.stringify(readingStore.get())));
+  expect(stateOf(state, 'newspaper').read).toBe(0.5);
   const rows = readingRows('owner', state);
   expect(readingFromRows('owner', rows)).toEqual(state);
   expect(() => readingFromRows('other', rows)).toThrow('another account');
@@ -73,4 +77,11 @@ it('prepares only user data for stable per-document upserts', () => {
   expect(() =>
     readReading({ ...state, documents: { newspaper: { position: -1 } } }),
   ).toThrow();
+});
+
+it('takes the place in the document for the progress of older data', () => {
+  changeDocument('old', { position: 0.4 });
+  const old = { ...stateOf(readingStore.get(), 'old'), read: undefined };
+  const state = readReading({ ...readingStore.get(), documents: { old } });
+  expect(stateOf(state, 'old').read).toBe(0.4);
 });

@@ -29,6 +29,10 @@
 .reader-focus {
   margin-left: 8px;
 }
+.reader-listen[aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--accent-ink);
+}
 .reader-sheet header {
   border-bottom: 1px solid var(--line);
   margin-bottom: 1.35em;
@@ -170,6 +174,15 @@
   }
   .reader-progress {
     font-size: 13px;
+  }
+  /* The percentage takes a row of its own when there is no room beside */
+  .reader:not([data-focus='true']) .reader-toolbar {
+    flex-wrap: wrap;
+  }
+  .reader:not([data-focus='true']) .reader-progress {
+    order: 1;
+    flex: 1 0 34px;
+    margin: 0;
   }
 }
 @media (max-width: 350px) {

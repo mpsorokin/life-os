@@ -7,6 +7,7 @@ import {
   changeDocument,
   readingStore,
   stateOf,
+  updateAppearance,
   type DocumentInfo,
 } from '@/entities/reading/index.ts';
 import { PATHS } from '@/shared/config/index.ts';
@@ -14,9 +15,12 @@ import { useStoredValue } from '@/shared/lib/index.ts';
 import { Dialog, Icon } from '@/shared/ui/index.ts';
 import { contentUrl } from '../model/load.ts';
 import { sheetProps, webFont } from '../model/appearance.ts';
+import { spokenParts } from '../model/speech.ts';
 import { usePosition } from '../model/usePosition.ts';
+import { canSpeak, useSpeech } from '../model/useSpeech.ts';
 import { Details, Favorite } from './Details.tsx';
 import { percent } from '../model/labels.ts';
+import { Player } from './Player.tsx';
 import ReaderSettings, { type Excerpt } from './ReaderSettings.tsx';
 import './reader.css';
 import './paper.css';
@@ -129,7 +133,10 @@ export default function Reader({
   const prefs = state.overrides[id] ?? state.preferences;
   const fontUrl = webFont(prefs.font);
   const [sample, setSample] = useState<Excerpt>({ paragraphs: [] });
-  const { article, position, goTo } = usePosition(id);
+  const { article, position, shareOf, goTo } = usePosition(id);
+  const read = shareOf(position);
+  const speech = useSpeech(doc.language, state.speed);
+  const listening = speech.parts !== null;
   const [panel, setPanel] = useState<
     'settings' | 'contents' | 'bookmarks' | null
   >(null);
@@ -168,9 +175,24 @@ export default function Reader({
           <span>Library</span>
         </Link>
         <div className="reader-progress">
-          <progress aria-label="Reading progress" max={1} value={position} />
-          {percent(position)}
+          <progress aria-label="Reading progress" max={1} value={read} />
+          {percent(read)}
         </div>
+        {canSpeak && (
+          <button
+            className="icon-button reader-listen"
+            aria-label="Listen"
+            title="Listen"
+            aria-pressed={listening}
+            onClick={() => {
+              if (listening) speech.close();
+              else if (article.current)
+                speech.open(spokenParts(article.current, doc.language));
+            }}
+          >
+            <Icon name="headphones" />
+          </button>
+        )}
         {!focus && (
           <>
             <button
@@ -231,6 +253,7 @@ export default function Reader({
             changeDocument(id, {
               status: complete ? 'Reading' : 'Completed',
               position: complete ? 0 : 1,
+              read: complete ? 0 : 1,
             });
             goTo(complete ? 0 : 1);
           }}
@@ -240,7 +263,7 @@ export default function Reader({
         <button
           className="reading-link"
           onClick={() => {
-            changeDocument(id, { status: 'Unread', position: 0 });
+            changeDocument(id, { status: 'Unread', position: 0, read: 0 });
             void navigate(back, { replace: true });
           }}
         >
@@ -250,6 +273,13 @@ export default function Reader({
           Back to library
         </Link>
       </footer>
+      {listening && (
+        <Player
+          speech={speech}
+          speed={state.speed}
+          onSpeed={(speed) => updateAppearance({ speed })}
+        />
+      )}
       {panel === 'settings' && (
         <ReaderSettings
           doc={doc}
@@ -288,7 +318,7 @@ export default function Reader({
             disabled={info.bookmarks.some((b) => b.position === position)}
             onClick={addBookmark}
           >
-            Bookmark this position · {percent(position)}
+            Bookmark this position · {percent(read)}
           </button>
           <div className="reader-outline">
             {!info.bookmarks.length && (
@@ -302,7 +332,7 @@ export default function Reader({
                     goTo(mark.position);
                   }}
                 >
-                  {percent(mark.position)} · {mark.label}
+                  {percent(shareOf(mark.position))} · {mark.label}
                 </button>
                 <button
                   className="icon-button"

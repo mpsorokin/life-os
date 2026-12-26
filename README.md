@@ -14,7 +14,7 @@ Data is stored only on the device, in this browser. Clearing the browser data de
 - **Goals**: goals with their progress and next step, roadmaps (skills that open one after another), milestones and completed goals.
 - **Lifestyle** tracks habits, body weight and food, see below.
 - **Gym** has three pages: Journal with the workout log, the current session and the weekly training goal, Exercises with the catalogue, and Templates with the programs to train by.
-- **Reading** opens the library and reader.
+- **Reading** opens the library and reader. The headphones read a text aloud up to its vocabulary, with a voice of the device or the browser. Some of those voices need a connection.
 
 ## Today
 

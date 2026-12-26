@@ -1,4 +1,9 @@
-import { isRecord, storedValue } from '@/shared/lib/index.ts';
+import {
+  isRecord,
+  oneOf,
+  readFields,
+  storedValue,
+} from '@/shared/lib/index.ts';
 import { validId } from './content.ts';
 import {
   initialPreferences,
@@ -11,13 +16,18 @@ export const statuses = ['Unread', 'Reading', 'Completed'] as const;
 export type Status = (typeof statuses)[number];
 export type DocumentState = {
   status: Status;
-  position: number;
+  position: number; // the place in the whole document
+  read: number; // how much of the text before the vocabulary
   favorite: boolean;
   bookmarks: { position: number; label: string }[];
   openedAt: number;
   updatedAt: number;
 };
+// How fast a text is read aloud
+export const speeds = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] as const;
+export type Speed = (typeof speeds)[number];
 export type ReadingState = {
+  speed: Speed;
   documents: Record<string, DocumentState>;
   lastId: string | null;
   preferences: Preferences;
@@ -28,6 +38,7 @@ export type ReadingState = {
 const unread: DocumentState = {
   status: 'Unread',
   position: 0,
+  read: 0,
   favorite: false,
   bookmarks: [],
   openedAt: 0,
@@ -42,6 +53,7 @@ function validDocument(value: unknown) {
     isRecord(value) &&
     statuses.some((s) => s === value.status) &&
     position(value.position) &&
+    position(value.read ?? 0) &&
     typeof value.favorite === 'boolean' &&
     time(value.openedAt) &&
     time(value.updatedAt) &&
@@ -56,6 +68,7 @@ function validDocument(value: unknown) {
 export function readReading(raw: unknown): ReadingState {
   if (raw === null)
     return {
+      speed: 1,
       documents: {},
       lastId: null,
       preferences: initialPreferences,
@@ -75,6 +88,12 @@ export function readReading(raw: unknown): ReadingState {
     !Array.isArray(raw.styles ?? [])
   )
     throw new Error('The reading data is damaged.');
+  // Before `read` the progress counted the vocabulary too.
+  const documents = Object.fromEntries(
+    Object.entries(raw.documents as ReadingState['documents']).map(
+      ([id, doc]) => [id, { ...doc, read: doc.read ?? doc.position }],
+    ),
+  );
   const overrides: Record<string, Preferences> = {};
   if (isRecord(raw.overrides)) {
     for (const [id, prefs] of Object.entries(raw.overrides)) {
@@ -94,7 +113,8 @@ export function readReading(raw: unknown): ReadingState {
       })
     : [];
   return {
-    documents: raw.documents as ReadingState['documents'],
+    ...readFields(raw, { speed: 1 }, { speed: oneOf(...speeds) }),
+    documents,
     lastId: raw.lastId,
     updatedAt: raw.updatedAt as number,
     preferences: readPreferences(raw.preferences),
@@ -126,7 +146,9 @@ export function openDocument(id: string) {
   });
 }
 export function updateAppearance(
-  patch: Partial<Pick<ReadingState, 'preferences' | 'styles' | 'overrides'>>,
+  patch: Partial<
+    Pick<ReadingState, 'preferences' | 'styles' | 'overrides' | 'speed'>
+  >,
 ) {
   readingStore.set({
     ...readingStore.get(),
@@ -144,6 +166,7 @@ export function readingRows(userId: string, state: ReadingState) {
         ...state.preferences,
         styles: state.styles,
         overrides: state.overrides,
+        speed: state.speed,
       },
       updated_at: new Date(state.updatedAt).toISOString(),
     },
@@ -152,6 +175,7 @@ export function readingRows(userId: string, state: ReadingState) {
       document_id: id,
       status: d.status,
       position: d.position,
+      read: d.read,
       favorite: d.favorite,
       bookmarks: d.bookmarks,
       opened_at: d.openedAt ? new Date(d.openedAt).toISOString() : null,
@@ -171,12 +195,13 @@ export function readingFromRows(
     rows.reading_documents.some((row) => row.user_id !== userId)
   )
     throw new Error('Reading data belongs to another account.');
-  const { styles, overrides, ...preferences } = profile.preferences;
+  const { styles, overrides, speed, ...preferences } = profile.preferences;
   return readReading({
     lastId: profile.last_document_id,
     preferences,
     styles,
     overrides,
+    speed,
     updatedAt: Date.parse(profile.updated_at),
     documents: Object.fromEntries(
       rows.reading_documents.map((row) => [
@@ -184,6 +209,7 @@ export function readingFromRows(
         {
           status: row.status,
           position: row.position,
+          read: row.read,
           favorite: row.favorite,
           bookmarks: row.bookmarks,
           openedAt: row.opened_at === null ? 0 : Date.parse(row.opened_at),

@@ -162,8 +162,8 @@ export default function Library({ docs }: { docs: DocumentInfo[] }) {
                     <b lang={doc.language}>{doc.title}</b>
                     <Details doc={doc} />
                     <span>
-                      <progress max={1} value={record(doc).position} />
-                      {percent(record(doc).position)}
+                      <progress max={1} value={record(doc).read} />
+                      {percent(record(doc).read)}
                     </span>
                   </Link>
                 ))}
@@ -291,7 +291,7 @@ export default function Library({ docs }: { docs: DocumentInfo[] }) {
                         >
                           {info.status}
                           {info.status === 'Reading'
-                            ? ' · ' + percent(info.position)
+                            ? ' · ' + percent(info.read)
                             : ''}
                         </span>
                       </Link>

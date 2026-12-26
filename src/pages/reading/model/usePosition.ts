@@ -5,6 +5,7 @@ import {
   readingStore,
   stateOf,
 } from '@/entities/reading/index.ts';
+import { notesOf, shareRead } from './studyNotes.ts';
 
 // Measure the article only, leaving room for the sticky toolbar and mobile nav.
 function geometry(article: HTMLElement) {
@@ -16,13 +17,18 @@ function geometry(article: HTMLElement) {
     0,
     article.offsetHeight - window.innerHeight + inset + bottom,
   );
-  return { start, length };
+  const notes = notesOf(article);
+  const after = notes
+    ? article.getBoundingClientRect().bottom - notes.getBoundingClientRect().top
+    : 0;
+  return { start, length, scale: length / Math.max(1, length - after) };
 }
 export function usePosition(id: string) {
   const article = useRef<HTMLElement>(null);
   const [position, setPosition] = useState(
     () => stateOf(readingStore.get(), id).position,
   );
+  const [scale, setScale] = useState(1);
   function goTo(fraction: number) {
     const element = article.current;
     if (!element) return;
@@ -36,6 +42,7 @@ export function usePosition(id: string) {
     if (!element) return;
     openDocument(id);
     let latest = stateOf(readingStore.get(), id).position;
+    let ratio = 1;
     let pending = false;
     let timer: number | undefined;
     function save() {
@@ -43,13 +50,19 @@ export function usePosition(id: string) {
       if (!pending) return;
       pending = false;
       const doc = stateOf(readingStore.get(), id);
-      if (doc.status === 'Reading' && doc.position !== latest)
-        changeDocument(id, { position: latest });
+      const read = shareRead(latest, ratio);
+      if (
+        doc.status === 'Reading' &&
+        (doc.position !== latest || doc.read !== read)
+      )
+        changeDocument(id, { position: latest, read });
     }
     function measure() {
       if (!element) return;
-      const { start, length } = geometry(element);
+      const { start, length, scale: current } = geometry(element);
       if (!length) return;
+      ratio = current;
+      setScale(ratio);
       const value = Math.min(1, Math.max(0, (window.scrollY - start) / length));
       latest = Math.round(value * 10000) / 10000;
       setPosition(latest);
@@ -59,7 +72,11 @@ export function usePosition(id: string) {
     }
     function restore() {
       if (!element) return;
-      const { start, length } = geometry(element);
+      const { start, length, scale: current } = geometry(element);
+      if (length > 0) {
+        ratio = current;
+        setScale(ratio);
+      }
       if (latest > 0 && length > 0) window.scrollTo(0, start + latest * length);
     }
     restore();
@@ -76,5 +93,10 @@ export function usePosition(id: string) {
       save();
     };
   }, [id]);
-  return { article, position, goTo };
+  return {
+    article,
+    position, // the place in the whole document, to come back to
+    shareOf: (place: number) => shareRead(place, scale),
+    goTo,
+  };
 }

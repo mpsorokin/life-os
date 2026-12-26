@@ -95,6 +95,29 @@ export const ICONS = {
       <path d="M3 3v5h5" />
     </>
   ),
+  'rotate-cw': (
+    <>
+      <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+      <path d="M21 3v5h-5" />
+    </>
+  ),
+  'skip-back': (
+    <>
+      <path d="M19 20 9 12l10-8z" />
+      <path d="M5 19V5" />
+    </>
+  ),
+  'skip-forward': (
+    <>
+      <path d="m5 4 10 8-10 8z" />
+      <path d="M19 5v14" />
+    </>
+  ),
+  headphones: (
+    <>
+      <path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" />
+    </>
+  ),
   repeat: (
     <>
       <path d="m17 2 4 4-4 4" />
