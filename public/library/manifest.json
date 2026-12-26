@@ -18,6 +18,27 @@
     "minutes": 1
   },
   {
+    "id": "shijie-xiaobao-001",
+    "title": "世界小报：火车、泰国和手机",
+    "description": "Three adapted short features about high-speed rail in China, everyday life in Bangkok and mobile technology, with pinyin, English translations and exercises.",
+    "language": "zh",
+    "category": "newspapers",
+    "level": "HSK 1–2",
+    "tags": [
+      "newspaper",
+      "china",
+      "thailand",
+      "technology",
+      "daily-life",
+      "vocabulary"
+    ],
+    "createdAt": "2026-12-26",
+    "updatedAt": "2026-12-26",
+    "path": "chinese/newspapers/shijie-xiaobao-001.md",
+    "words": 1940,
+    "minutes": 9
+  },
+  {
     "id": "ho-chi-minh",
     "title": "在胡志明市的生活",
     "description": "A morning walk, a cup of coffee and a new friend in Ho Chi Minh City.",
@@ -54,6 +75,28 @@
     "updatedAt": "2026-12-25",
     "path": "french/newspapers/journal-002.md",
     "words": 2281,
+    "minutes": 12
+  },
+  {
+    "id": "journal-003",
+    "title": "Le Petit Journal : L’Europe en hiver",
+    "description": "A winter edition about European travel, French bread culture, the 2026 cultural capitals and everyday life, with a French–English glossary and exercises.",
+    "language": "fr",
+    "category": "newspapers",
+    "level": "B1–B2",
+    "tags": [
+      "winter",
+      "europe",
+      "culture",
+      "travel",
+      "everyday-life",
+      "vocabulary",
+      "grammar"
+    ],
+    "createdAt": "2026-12-26",
+    "updatedAt": "2026-12-26",
+    "path": "french/newspapers/journal-003.md",
+    "words": 2228,
     "minutes": 12
   },
   {
@@ -177,6 +220,28 @@
     "path": "general/malta-in-january.md",
     "words": 2550,
     "minutes": 13
+  },
+  {
+    "id": "sunday-observer-001",
+    "title": "The Sunday Observer: Beyond the Age of Acceleration",
+    "description": "A weekend newspaper on the economics of time, auditable AI, local commerce, public spaces, travel and lifelong learning, with advanced vocabulary and exercises.",
+    "language": "en",
+    "category": "general",
+    "level": "C1–C2",
+    "tags": [
+      "newspaper",
+      "economy",
+      "technology",
+      "society",
+      "travel",
+      "psychology",
+      "vocabulary"
+    ],
+    "createdAt": "2026-12-26",
+    "updatedAt": "2026-12-26",
+    "path": "general/sunday-observer-001.md",
+    "words": 3837,
+    "minutes": 20
   },
   {
     "id": "the-art-of-managing-your-own-life",
