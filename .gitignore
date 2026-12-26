@@ -23,3 +23,6 @@ supabase/.branches/
 
 # Personal files for an import, local only
 /data/
+
+# Descriptions of the user flows, local only
+/flows/
