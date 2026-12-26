@@ -5,7 +5,16 @@ description: 'An evidence-informed reflection on AI agents, software engineering
 language: en
 category: general
 level: 'B2–C1'
-tags: [artificial-intelligence, ai-agents, technology, future-of-work, software-engineering, productivity, vocabulary]
+tags:
+  [
+    artificial-intelligence,
+    ai-agents,
+    technology,
+    future-of-work,
+    software-engineering,
+    productivity,
+    vocabulary,
+  ]
 createdAt: 2026-12-26
 updatedAt: 2026-12-26
 ---
@@ -58,7 +67,7 @@ This creates an appealing possibility: a very small team delivering a product th
 
 However, fewer hours spent writing code do not eliminate the other difficulties of business. A product still needs a genuine audience, trustworthy data, useful features, customer support, legal compliance, and a sustainable business model. If creating software becomes cheap, differentiation may become harder. Customers will not reward an application merely because it was easy to build.
 
-The advantage therefore shifts from the ability to produce features towards the ability to identify worthwhile problems. Distribution, judgement, and credibility may become more scarce than code. The people who succeed are likely to understand their users, recognise weak assumptions early, and make deliberate decisions about what *not* to create.
+The advantage therefore shifts from the ability to produce features towards the ability to identify worthwhile problems. Distribution, judgement, and credibility may become more scarce than code. The people who succeed are likely to understand their users, recognise weak assumptions early, and make deliberate decisions about what _not_ to create.
 
 ## Personal AI and the Value of Context
 
@@ -120,38 +129,38 @@ Perhaps the enduring lesson of 2026 is that intelligence is becoming easier to a
 
 ## Advanced Vocabulary: B2 to C1–C2
 
-| Expression | Meaning | Example in context |
-| --- | --- | --- |
-| **profound** | very significant or far-reaching | The shift may have profound consequences. |
-| **delegate** | entrust a task or responsibility to someone | Engineers delegate bounded tasks to agents. |
-| **oversight** | supervision that ensures accountability | Autonomous systems still require oversight. |
-| **ambiguous** | open to more than one interpretation | An ambiguous requirement creates hidden risk. |
-| **accumulate** | gradually build up over time | Small errors can accumulate across steps. |
-| **compelling** | convincing or powerfully attractive | A compelling demonstration is not proof of reliability. |
-| **deployment** | putting a system into practical use | Dependable deployment remains challenging. |
-| **trade-off** | a compromise between competing benefits | Every design involves a trade-off. |
-| **consequently** | as a result | The workflow changed; consequently, expectations changed. |
-| **orchestrate** | coordinate several processes or participants | A senior engineer can orchestrate several agents. |
-| **scarce** | insufficient in supply; difficult to obtain | Good judgement may become more scarce than code. |
-| **differentiation** | the quality of being distinguishable from competitors | Product differentiation matters when software is cheap. |
-| **liability** | a source of risk or potential disadvantage | Personal data can become a liability. |
-| **undermine** | gradually weaken or damage | Over-optimisation can undermine autonomy. |
-| **friction** | difficulty that slows progress | Automation can reduce administrative friction. |
-| **plausible** | reasonable or believable, but not certain | A plausible prediction is not a proven fact. |
-| **complacency** | excessive satisfaction that prevents improvement | Avoid both panic and complacency. |
-| **restrain** | limit or hold back | High costs may restrain adoption. |
-| **compound** | increase through repeated accumulation | Mistakes can compound across iterations. |
-| **indispensable** | absolutely necessary | Human judgement remains indispensable. |
+| Expression          | Meaning                                               | Example in context                                        |
+| ------------------- | ----------------------------------------------------- | --------------------------------------------------------- |
+| **profound**        | very significant or far-reaching                      | The shift may have profound consequences.                 |
+| **delegate**        | entrust a task or responsibility to someone           | Engineers delegate bounded tasks to agents.               |
+| **oversight**       | supervision that ensures accountability               | Autonomous systems still require oversight.               |
+| **ambiguous**       | open to more than one interpretation                  | An ambiguous requirement creates hidden risk.             |
+| **accumulate**      | gradually build up over time                          | Small errors can accumulate across steps.                 |
+| **compelling**      | convincing or powerfully attractive                   | A compelling demonstration is not proof of reliability.   |
+| **deployment**      | putting a system into practical use                   | Dependable deployment remains challenging.                |
+| **trade-off**       | a compromise between competing benefits               | Every design involves a trade-off.                        |
+| **consequently**    | as a result                                           | The workflow changed; consequently, expectations changed. |
+| **orchestrate**     | coordinate several processes or participants          | A senior engineer can orchestrate several agents.         |
+| **scarce**          | insufficient in supply; difficult to obtain           | Good judgement may become more scarce than code.          |
+| **differentiation** | the quality of being distinguishable from competitors | Product differentiation matters when software is cheap.   |
+| **liability**       | a source of risk or potential disadvantage            | Personal data can become a liability.                     |
+| **undermine**       | gradually weaken or damage                            | Over-optimisation can undermine autonomy.                 |
+| **friction**        | difficulty that slows progress                        | Automation can reduce administrative friction.            |
+| **plausible**       | reasonable or believable, but not certain             | A plausible prediction is not a proven fact.              |
+| **complacency**     | excessive satisfaction that prevents improvement      | Avoid both panic and complacency.                         |
+| **restrain**        | limit or hold back                                    | High costs may restrain adoption.                         |
+| **compound**        | increase through repeated accumulation                | Mistakes can compound across iterations.                  |
+| **indispensable**   | absolutely necessary                                  | Human judgement remains indispensable.                    |
 
 ## Grammar and Style in Context
 
-| Structure | Example from the article | Why it works |
-| --- | --- | --- |
-| **Present perfect continuous** | “Artificial intelligence has been moving from a tool that produces answers towards a system that can carry out sequences of actions.” | Describes a change that began earlier and is still developing. |
-| **Concession** | “Nevertheless, productivity should be measured by reliable outcomes, not by the number of generated lines.” | Acknowledges an opposing point before advancing a qualification. |
-| **Conditional possibility** | “A solo developer can experiment with interfaces, draft documentation, generate test cases, and prepare educational content without waiting for several specialists.” | The modal **can** expresses capability, not certainty about every individual. |
-| **Hedging** | “By 2030, the organisation of knowledge work could look substantially different.” | **Could** marks a forecast as uncertain rather than inevitable. |
-| **Contrast** | “A chatbot can suggest how to organise a project. An agent can potentially inspect the project, write a plan, modify files, run tests, and report what happened.” | Parallel sentences make a conceptual distinction clear. |
+| Structure                      | Example from the article                                                                                                                                              | Why it works                                                                  |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| **Present perfect continuous** | “Artificial intelligence has been moving from a tool that produces answers towards a system that can carry out sequences of actions.”                                 | Describes a change that began earlier and is still developing.                |
+| **Concession**                 | “Nevertheless, productivity should be measured by reliable outcomes, not by the number of generated lines.”                                                           | Acknowledges an opposing point before advancing a qualification.              |
+| **Conditional possibility**    | “A solo developer can experiment with interfaces, draft documentation, generate test cases, and prepare educational content without waiting for several specialists.” | The modal **can** expresses capability, not certainty about every individual. |
+| **Hedging**                    | “By 2030, the organisation of knowledge work could look substantially different.”                                                                                     | **Could** marks a forecast as uncertain rather than inevitable.               |
+| **Contrast**                   | “A chatbot can suggest how to organise a project. An agent can potentially inspect the project, write a plan, modify files, run tests, and report what happened.”     | Parallel sentences make a conceptual distinction clear.                       |
 
 ## Reading Comprehension
 
