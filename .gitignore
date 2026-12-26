@@ -24,5 +24,5 @@ supabase/.branches/
 # Personal files for an import, local only
 /data/
 
-# Descriptions of the user flows, local only
+# Local flow descriptions (/flows/current/) and UX audit (/flows/update/)
 /flows/

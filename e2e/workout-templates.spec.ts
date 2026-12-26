@@ -85,6 +85,11 @@ async function seed(page: Page, parts: object, path: string) {
 }
 const dialog = (page: Page) => page.getByRole('dialog');
 const names = (page: Page) => dialog(page).locator('.program-top b');
+// Ready programs use the same cards, with Add instead of Edit or Delete.
+const programs = (page: Page) =>
+  page.locator('.program').filter({
+    has: page.getByRole('button', { name: /^(Edit|Delete|Bring back): / }),
+  });
 
 test('a finished workout becomes a template and is done by it again', async ({
   page,
@@ -109,7 +114,7 @@ test('a finished workout becomes a template and is done by it again', async ({
 
   await page.getByRole('link', { name: 'From template' }).click();
   await expect(heading(page, 'Templates')).toBeVisible();
-  const card = page.locator('.program');
+  const card = programs(page);
   await expect(card).toContainText('Upper body. 2 exercises, 5 sets');
   await expect(card).toContainText('8 × 40 kg / 8 × 45 kg / 6 × 50 kg');
   await button(page, 'Start: Upper body').click();
@@ -204,35 +209,35 @@ test('a template is made by hand and put in order from the keyboard', async ({
   await expect(button(page, 'Add')).toBeDisabled();
   await dialog(page).getByLabel('Name').fill('Pull');
   const field = page.getByRole('combobox', { name: 'New exercise' });
-  for (const name of ['dips', 'pull-ups', 'Face pull']) {
+  for (const name of ['dips', 'pull-ups', 'Wrist curls']) {
     await field.fill(name);
     await page.keyboard.press('Enter');
   }
-  const first = dialog(page).getByLabel('Face pull, set 1, target reps');
+  const first = dialog(page).getByLabel('Wrist curls, set 1, target reps');
   await expect(first).toBeFocused();
-  await expect(names(page)).toHaveText(['Dips', 'Pull-ups', 'Face pull']);
+  await expect(names(page)).toHaveText(['Dips', 'Pull-ups', 'Wrist curls']);
   // The same one again leads to its row.
-  await field.fill('face PULL');
+  await field.fill('wrist CURLS');
   await page.keyboard.press('Enter');
   await expect(first).toBeFocused();
   await expect(names(page)).toHaveCount(3);
 
   // The focus goes along, and at the edge it takes the other button.
-  await button(page, 'Move up: Face pull').focus();
+  await button(page, 'Move up: Wrist curls').focus();
   await page.keyboard.press('Enter');
-  await expect(button(page, 'Move up: Face pull')).toBeFocused();
+  await expect(button(page, 'Move up: Wrist curls')).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(names(page)).toHaveText(['Face pull', 'Dips', 'Pull-ups']);
-  await expect(button(page, 'Move down: Face pull')).toBeFocused();
+  await expect(names(page)).toHaveText(['Wrist curls', 'Dips', 'Pull-ups']);
+  await expect(button(page, 'Move down: Wrist curls')).toBeFocused();
   await expect(dialog(page).locator('[aria-live]')).toHaveText(
-    'Face pull: 1 of 3',
+    'Wrist curls: 1 of 3',
   );
 
   // A superset moves as a whole.
   await button(page, 'Dips: superset').click();
   await button(page, 'With Pull-ups').click();
   await button(page, 'Move up: Dips').click();
-  await expect(names(page)).toHaveText(['Dips', 'Pull-ups', 'Face pull']);
+  await expect(names(page)).toHaveText(['Dips', 'Pull-ups', 'Wrist curls']);
 
   // What cannot be read is not stored in silence.
   await first.fill('ten');
@@ -240,12 +245,12 @@ test('a template is made by hand and put in order from the keyboard', async ({
   await expect(first).toBeFocused();
   await expect(dialog(page)).toBeVisible();
   await first.fill('12');
-  await button(page, 'Face pull: add a set').click();
-  await button(page, 'Remove: Face pull, set 2').click();
-  await button(page, 'Remove: Face pull, set 2').click();
-  await button(page, 'Duplicate: Face pull').click();
+  await button(page, 'Wrist curls: add a set').click();
+  await button(page, 'Remove: Wrist curls, set 2').click();
+  await button(page, 'Remove: Wrist curls, set 2').click();
+  await button(page, 'Duplicate: Wrist curls').click();
   await expect(names(page)).toHaveCount(4);
-  await button(page, 'Remove: Face pull').last().click();
+  await button(page, 'Remove: Wrist curls').last().click();
   await button(page, 'Add').click();
   await expect(dialog(page)).toHaveCount(0);
   await expect
@@ -256,12 +261,12 @@ test('a template is made by hand and put in order from the keyboard', async ({
         items: [
           { exercise: 'Dips' },
           { exercise: 'Pull-ups' },
-          { exercise: 'Face pull', sets: [{ reps: 12 }, { reps: null }] },
+          { exercise: 'Wrist curls', sets: [{ reps: 12 }, { reps: null }] },
         ],
       },
     ]);
-  await page.goto('/gym/exercises?name=face');
-  await expect(page.getByRole('link', { name: /^Face pull/ })).toBeVisible();
+  await page.goto('/gym/exercises?name=wrist');
+  await expect(page.getByRole('link', { name: /^Wrist curls/ })).toBeVisible();
 });
 
 test('an archived exercise is shown and can be replaced', async ({ page }) => {
@@ -277,7 +282,7 @@ test('an archived exercise is shown and can be replaced', async ({ page }) => {
     },
     '/gym/templates',
   );
-  await expect(page.locator('.program')).toContainText('archived exercise');
+  await expect(programs(page)).toContainText('archived exercise');
   await button(page, 'Edit: Push').click();
   await button(page, 'Replace: Dips').click();
   const field = page.getByRole('combobox', { name: 'Instead of Dips' });
@@ -289,7 +294,7 @@ test('an archived exercise is shown and can be replaced', async ({ page }) => {
     dialog(page).getByLabel('Push-ups, set 1, target reps'),
   ).toHaveValue('8');
   await button(page, 'Save').click();
-  await expect(page.locator('.program')).not.toContainText('archived');
+  await expect(programs(page)).not.toContainText('archived');
 });
 
 test('two tabs keep the templates of both', async ({ page, context }) => {
@@ -306,7 +311,7 @@ test('two tabs keep the templates of both', async ({ page, context }) => {
   await button(other, 'Duplicate: One').click();
   await button(page, 'Save').click();
   for (const tab of [page, other])
-    await expect(tab.locator('.program h3')).toHaveText([
+    await expect(programs(tab).locator('h3')).toHaveText([
       'One (copy)',
       'One more',
     ]);
@@ -327,7 +332,7 @@ test('a template comes back from a backup', async ({ page }) => {
   await button(page, 'Archive: Legs').click();
   await page.getByText('Archive, 1 template').click();
   await button(page, 'Delete: Legs').click();
-  await expect(page.locator('.program')).toHaveCount(0);
+  await expect(programs(page)).toHaveCount(0);
 
   await openSettings(page, 'Data and backup');
   await page.getByLabel('Backup file').setInputFiles({
@@ -339,7 +344,7 @@ test('a template comes back from a backup', async ({ page }) => {
     dialog(page).getByRole('row', { name: /^Workout templates/ }),
   ).toBeVisible();
   await button(page, 'Replace the planner').click();
-  await expect(page.locator('.program h3')).toHaveText('Legs');
+  await expect(programs(page).locator('h3')).toHaveText('Legs');
   const after = await stored(page);
   expect(after.workoutTemplates).toEqual(before.workoutTemplates);
   expect(after.templates).toEqual(before.templates);

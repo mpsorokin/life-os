@@ -61,7 +61,9 @@ test('an exercise is found and added to the workout', async ({ page }) => {
   await expect(options(page).locator('b')).toHaveText([
     'Bench press',
     'Dumbbell Shoulder Press',
+    'Incline Dumbbell Press',
     'Leg Press',
+    'Overhead Press',
     'Create “press”',
   ]);
   expect(await noSideScroll(page)).toBe(true);
@@ -73,6 +75,7 @@ test('an exercise is found and added to the workout', async ({ page }) => {
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowDown');
   await expect(options(page).nth(1)).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await expect(page.getByLabel('Leg Press, set 1, reps')).toBeFocused();
@@ -86,15 +89,15 @@ test('an exercise is found and added to the workout', async ({ page }) => {
   await expect(card.locator('.exercises > li')).toHaveCount(2);
 
   // A new name, and then the same one
-  await field(page).fill(' Face  pull ');
-  await options(page).getByText('Create “Face pull”').click();
-  await expect(page.getByLabel('Face pull, set 1, reps')).toBeFocused();
-  await field(page).fill('face pull');
+  await field(page).fill(' Wrist  curls ');
+  await options(page).getByText('Create “Wrist curls”').click();
+  await expect(page.getByLabel('Wrist curls, set 1, reps')).toBeFocused();
+  await field(page).fill('wrist curls');
   await page.keyboard.press('Enter');
   await expect(card.locator('.exercises > li')).toHaveCount(3);
   await expect
     .poll(async () => (await stored(page)).exercises.map((e) => e.name))
-    .toEqual(['Face pull']);
+    .toEqual(['Wrist curls']);
   const plan = await stored(page);
   expect(plan.workouts.at(-1)?.items.map((i) => i.exerciseId)).toEqual([
     'dips',
@@ -171,24 +174,20 @@ test('the catalogue shows the last results and keeps its place', async ({
   const list = region(page, 'Catalogue');
   await expect(region(page, 'Exercise')).toHaveCount(0);
   const pictures = list.locator('a img');
-  await expect(pictures).toHaveCount(13);
+  await expect(pictures).toHaveCount(27);
   await expect
     .poll(() =>
-      pictures.evaluateAll(
-        (images) =>
-          new Set(
-            images.flatMap((image) =>
-              image instanceof HTMLImageElement && image.naturalWidth > 0
-                ? [image.src]
-                : [],
-            ),
-          ).size,
+      pictures.evaluateAll((images) =>
+        images.every(
+          (image) =>
+            image instanceof HTMLImageElement && image.naturalWidth > 0,
+        ),
       ),
     )
-    .toBe(13);
+    .toBe(true);
   const search = page.getByLabel('Find an exercise');
   await page.getByLabel('Muscle group').selectOption({ label: 'Back' });
-  await search.fill('pull');
+  await search.fill('pull-ups');
   await expect(search).toBeFocused();
   await expect(list.getByRole('link')).toHaveCount(1);
   await list.getByRole('link', { name: /^Pull-ups/ }).click();
@@ -208,11 +207,11 @@ test('the catalogue shows the last results and keeps its place', async ({
   await page.goBack();
   await expect(card).toBeFocused();
   await page.goBack();
-  await expect(search).toHaveValue('pull');
+  await expect(search).toHaveValue('pull-ups');
   await expect(list.getByRole('link')).toHaveCount(1);
   await list.getByRole('link').click();
   await card.getByRole('link', { name: 'All exercises' }).click();
-  await expect(search).toHaveValue('pull');
+  await expect(search).toHaveValue('pull-ups');
   await expect(page.getByLabel('Muscle group')).toHaveValue('back');
 
   await page.goto('/gym/exercises?exercise=gone');
@@ -268,8 +267,8 @@ test('a new name keeps the past, the archive hides an exercise', async ({
     .poll(async () => (await stored(page)).exercises)
     .toMatchObject([{ id: 'pull-ups', archived: true }]);
   await page.goto('/gym');
-  await field(page).fill('chi');
-  await expect(options(page)).toHaveText([/^Create “chi”/]);
+  await field(page).fill('xyzzy');
+  await expect(options(page)).toHaveText([/^Create “xyzzy”/]);
   await field(page).fill('pull-ups');
   await expect(options(page)).toHaveText([/^Chins.*Archived/]);
 

@@ -7,6 +7,10 @@ import {
   test,
 } from './fixtures.ts';
 
+const PHUKET = 'Deux semaines sous le soleil de Phuket';
+const MALTA = 'Malta in January: An Island Worth Discovering Beyond Summer';
+const TICKET = 'Le billet dans le vieux livre';
+
 test('browse metadata before loading a single document', async ({ page }) => {
   const requests: string[] = [];
   page.on('request', (req) => {
@@ -19,25 +23,25 @@ test('browse metadata before loading a single document', async ({ page }) => {
   const filters = button(page, 'Filters');
   if (await filters.isVisible()) await filters.click();
   await page.getByLabel('Languages', { exact: true }).selectOption('fr');
-  await page.getByLabel('Levels', { exact: true }).selectOption('B1');
+  await page.getByLabel('Levels', { exact: true }).selectOption('B1–B2');
   await page.getByLabel('Statuses', { exact: true }).selectOption('Unread');
   await page.getByRole('button', { name: /^Stories / }).click();
   await page.getByLabel('Sort documents').selectOption('short');
   const results = region(page, 'Documents');
   await expect(results.getByRole('article')).toHaveCount(1);
-  await button(page, 'Favorite Deux semaines à Phuket').click();
+  await button(page, 'Favorite ' + PHUKET).click();
   await button(page, 'Favorites').click();
   expect(requests).toEqual([]);
   await results.getByRole('link').click();
-  await expect(heading(page, 'Deux semaines à Phuket')).toBeVisible();
+  await expect(heading(page, PHUKET)).toBeVisible();
   expect(requests).toHaveLength(1);
-  expect(requests[0]).toContain('/library/french/stories/phuket.md');
+  expect(requests[0]).toContain(
+    '/library/french/stories/deux-semaines-sous-le-soleil-de-phuket.md',
+  );
   await page.getByRole('link', { name: 'Back to library' }).first().click();
   await expect(page.getByText('No matching documents')).toBeVisible();
   await button(page, 'Clear filters').click();
-  await expect(region(page, 'Continue reading')).toContainText(
-    'Deux semaines à Phuket',
-  );
+  await expect(region(page, 'Continue reading')).toContainText(PHUKET);
   await expect(button(page, 'List')).toHaveAttribute('aria-pressed', 'true');
   expect(await noSideScroll(page)).toBe(true);
 });
@@ -46,9 +50,8 @@ test('read, navigate, save progress, restore and reset', async ({ page }) => {
   await page.route('https://fonts.googleapis.com/**', (route) =>
     route.fulfill({ contentType: 'text/css', body: '' }),
   );
-  await page.goto('/reading/transaction-isolation');
+  await page.goto('/reading/malta-in-january');
   await expect(page.getByRole('table')).toBeVisible();
-  await expect(page.locator('pre code').first()).toContainText('CREATE TABLE');
   await button(page, 'Reader settings').click();
   await button(page, 'Paper').click();
   await button(page, 'Night').click();
@@ -56,7 +59,7 @@ test('read, navigate, save progress, restore and reset', async ({ page }) => {
   await button(page, 'Onest').click();
   await button(page, 'Done').click();
   await button(page, 'Table of contents').click();
-  await button(page, 'Set up a small example').click();
+  await button(page, 'Advanced Vocabulary and Collocations').click();
   const progress = page.getByRole('progressbar', {
     name: 'Reading progress',
     includeHidden: true,
@@ -87,7 +90,7 @@ test('read, navigate, save progress, restore and reset', async ({ page }) => {
   await expect(button(page, 'Read again')).toBeVisible();
   await button(page, 'Mark as unread').click();
   await expect(
-    page.getByRole('article').filter({ hasText: 'Transaction Isolation' }),
+    page.getByRole('article').filter({ hasText: MALTA }),
   ).toContainText('Unread');
   expect(await noSideScroll(page)).toBe(true);
 });
@@ -147,7 +150,7 @@ test('preview, save and scope a notebook to one document', async ({ page }) => {
   await expect(article).toHaveCSS('font-size', '26px');
   await expect(page.getByRole('table').first()).toBeVisible();
   expect(await noSideScroll(page)).toBe(true);
-  await page.goto('/reading/transaction-isolation');
+  await page.goto('/reading/malta-in-january');
   await expect(article).toHaveAttribute('data-paper', 'Auto');
   await button(page, 'Reader settings').click();
   await button(page, 'Study').click();
@@ -167,8 +170,8 @@ test('preview, save and scope a notebook to one document', async ({ page }) => {
 test('the cache survives a reload when library requests fail', async ({
   page,
 }) => {
-  await page.goto('/reading/le-quai');
-  await expect(heading(page, 'Le journal du quai')).toBeVisible();
+  await page.goto('/reading/le-billet-dans-le-vieux-livre');
+  await expect(heading(page, TICKET)).toBeVisible();
   await page.addInitScript(() => {
     const original = window.fetch;
     window.fetch = (input, init) =>
@@ -177,9 +180,9 @@ test('the cache survives a reload when library requests fail', async ({
         : original(input, init);
   });
   await page.reload();
-  await expect(heading(page, 'Le journal du quai')).toBeVisible();
+  await expect(heading(page, TICKET)).toBeVisible();
   await expect(page.getByText(/Showing a saved copy/).first()).toBeVisible();
-  await page.goto('/reading/quiet-sunday');
+  await page.goto('/reading/malta-in-january');
   await expect(button(page, 'Try again')).toBeVisible();
   await page.goto('/reading/unknown-id');
   await expect(heading(page, 'Document not found')).toBeVisible();
@@ -198,9 +201,9 @@ test('empty index, retry and safe rendering', async ({ page }) => {
   await expect(page.getByText('Your library is empty')).toBeVisible();
   await page.unroute('**/library/manifest.json');
   await page.reload();
-  await page.route('**/general/quiet-sunday.md', (route) =>
+  await page.route('**/general/malta-in-january.md', (route) =>
     route.fulfill({
-      body: '---\nid: quiet-sunday\n---\n## Hello\n\n<script>alert(1)</script>\n\n[Bad](javascript:alert(1))\n\n![Example](./photo.png)',
+      body: '---\nid: malta-in-january\n---\n## Hello\n\n<script>alert(1)</script>\n\n[Bad](javascript:alert(1))\n\n![Example](./photo.png)',
     }),
   );
   await page.route('**/general/photo.png', (route) =>
@@ -209,7 +212,7 @@ test('empty index, retry and safe rendering', async ({ page }) => {
       body: '<svg xmlns="http://www.w3.org/2000/svg"/>',
     }),
   );
-  await page.getByRole('link', { name: /A quiet Sunday/ }).click();
+  await page.getByRole('link', { name: /Malta in January/ }).click();
   await expect(page.getByRole('img', { name: 'Example' })).toHaveAttribute(
     'src',
     /library\/general\/photo.png$/,

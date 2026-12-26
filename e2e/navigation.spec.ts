@@ -97,7 +97,11 @@ test('Gym has its own section and keeps old workout links', async ({
 }) => {
   await page.goto('/lifestyle/habits');
   const lifestyle = page.getByRole('navigation', { name: 'Lifestyle view' });
-  await expect(lifestyle.getByRole('link')).toHaveText(['Habits', 'Weight']);
+  await expect(lifestyle.getByRole('link')).toHaveText([
+    'Habits',
+    'Weight',
+    'Nutrition',
+  ]);
   const gym = sections(page).getByRole('link', { name: 'Gym', exact: true });
   await gym.click();
   await expect(page).toHaveURL('/gym');
