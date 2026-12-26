@@ -23,6 +23,8 @@ const LISTS = [
   'templates',
   'workoutTemplates',
   'imports',
+  'ingredients',
+  'foodLogs',
 ] as const;
 // One value for a day or, for the top three, for a week
 const BY_DAY = ['weights', 'notes', 'priorities', 'dayStarts'] as const;

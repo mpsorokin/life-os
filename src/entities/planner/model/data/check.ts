@@ -25,15 +25,18 @@ import type {
   Countdown,
   ExerciseDefinition,
   FocusSession,
+  FoodLog,
   Goal,
   GoalProgress,
   GoalRecord,
   GoalStep,
   GymImport,
   Habit,
+  Ingredient,
   Invoice,
   InvoiceLine,
   Milestone,
+  Nutrients,
   Origin,
   Planner,
   Project,
@@ -395,6 +398,27 @@ const EXERCISE: Fields<ExerciseDefinition> = {
   measure: oneOf('reps'),
   archived: maybe(isBoolean),
 };
+const per100 = shape<Nutrients>({
+  kcal: amount,
+  protein: amount,
+  fat: amount,
+  carbs: amount,
+});
+const INGREDIENT: Fields<Ingredient> = {
+  id,
+  name: isText,
+  per100,
+  archived: maybe(isBoolean),
+};
+const FOOD_LOG: Fields<FoodLog> = {
+  id,
+  kind: oneOf('ingredient'),
+  day,
+  grams: (value) => amount(value) && value !== 0,
+  ingredientId: maybe(id),
+  name: isText,
+  per100,
+};
 const TREE: Fields<Tree> = {
   id,
   name: isText,
@@ -570,6 +594,8 @@ const LISTS = {
   templates: ['Template', DAY_TEMPLATE],
   workoutTemplates: ['Workout template', WORKOUT_TEMPLATE],
   imports: ['Gym import', IMPORT],
+  ingredients: ['Product', INGREDIENT],
+  foodLogs: ['Food entry', FOOD_LOG],
 } satisfies Partial<Record<keyof Planner, [string, Record<string, Check>]>>;
 
 const REST: Fields<Omit<Planner, keyof typeof LISTS>> = {
@@ -635,6 +661,7 @@ export function lostLinks(planner: Planner): number {
   const templates = ids(planner.templates);
   const repeats = ids(planner.repeats);
   const programs = ids(planner.workoutTemplates);
+  const ingredients = ids(planner.ingredients);
   const milestones = ids(
     planner.goals.flatMap((goal) => goal.milestones ?? []),
   );
@@ -662,6 +689,9 @@ export function lostLinks(planner: Planner): number {
       ({ taskId }) => taskId !== undefined && !findTask(planner, taskId),
     ),
     ...planner.events.map(({ project }) => isLost(project, projects)),
+    ...planner.foodLogs.map(({ ingredientId }) =>
+      isLost(ingredientId, ingredients),
+    ),
     ...planner.templates.flatMap((template) =>
       template.kind === 'week'
         ? template.days.map((id) => isLost(id, templates))

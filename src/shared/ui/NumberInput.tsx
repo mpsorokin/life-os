@@ -9,6 +9,7 @@ interface Props {
   placeholder: string;
   hint: string; // what may be written here
   isAhead?: boolean;
+  isFirst?: boolean; // the focus starts here
   parse: (text: string) => number | null;
   format: (value: number) => string;
   onFocus?: () => void;
@@ -31,6 +32,8 @@ export function NumberInput(props: Props) {
         className={props.className}
         inputMode={props.inputMode}
         autoComplete="off"
+        autoFocus={props.isFirst}
+        data-autofocus={props.isFirst ? '' : undefined}
         aria-label={props.label}
         aria-invalid={isShown || undefined}
         aria-describedby={isShown ? hintId : undefined}

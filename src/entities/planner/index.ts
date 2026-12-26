@@ -20,6 +20,7 @@ export * from './model/growth/countdowns.ts';
 export * from './model/tasks/events.ts';
 export * from './model/growth/exercises.ts';
 export * from './model/growth/focus.ts';
+export * from './model/growth/food.ts';
 export * from './model/tasks/freeTime.ts';
 export * from './model/growth/goalParts.ts';
 export * from './model/growth/goals.ts';

@@ -12,7 +12,7 @@ Data is stored only on the device, in this browser. Clearing the browser data de
 - **Planner**: the week by days, the week by hours, the month and the year, where every day is coloured by the share done. The selected day stays when the scale changes. Above the days stand the three results of the week. The inbox holds tasks without a day or a week.
 - **Work**: a kanban board, projects, time tracking and invoices.
 - **Goals**: goals with their progress and next step, roadmaps (skills that open one after another), milestones and completed goals.
-- **Lifestyle** tracks habits and body weight, see below.
+- **Lifestyle** tracks habits, body weight and food, see below.
 - **Gym** has three pages: Journal with the workout log, the current session and the weekly training goal, Exercises with the catalogue, and Templates with the programs to train by.
 - **Reading** opens the library and reader.
 
@@ -131,6 +131,16 @@ One value a day, in kilograms or pounds. It is written down on **Lifestyle, Weig
 - **An earlier day** is chosen by its date or with Edit in the list. The day stays in the address, so a reload does not turn yesterday into today. A day ahead is not taken. A change and a removal can be undone.
 - **The chart** shows 30 days, 6 weeks, 90 days or a year: the average as a line, measurements as dots. The list under it has the same numbers, and Show all adds those before the period.
 - **A goal** by the weight is shown with its share. It goes by the last measurement, not by the average. Without one, Set a target weight opens the form of a new goal.
+
+## Nutrition
+
+**Lifestyle, Nutrition** is a journal of food by days: calories, protein, fat and carbs.
+
+- **Products** are your own, the list starts empty. A product has a name and what its label says for 100 g, calories too: they are not worked out from the rest. A zero is a value, an empty field is not.
+- **Add food** finds a product, the recent ones first, or makes a new one, then asks for the mass in grams and shows what it comes to. The same food can be added twice a day.
+- **An entry keeps the label it was written down with.** A changed or archived product leaves earlier days as they were. Edit in the journal changes the mass of that entry alone. A removal can be undone.
+- **The day** stays in the address, like that of the weight. A day ahead is not taken. "No entries" means that nothing was written down, not that nothing was eaten.
+- Sums are rounded only on the screen. There are no recipes, targets or millilitres yet.
 
 ## Goals
 

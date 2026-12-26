@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { examplePlanner } from '@/entities/planner/index.ts';
+import { examplePlanner, summaryOf } from '@/entities/planner/index.ts';
 import { changeDocument, readingStore } from '@/entities/reading/index.ts';
 import { replaceAll, storedKeys } from '@/shared/lib/index.ts';
 
@@ -229,6 +229,37 @@ it('takes a file from before the imports, but not a damaged one', () => {
   expect(() => read([{ ...batch, weights: { soon: {} } }])).toThrow(
     'Gym import 1 has a wrong “weights”',
   );
+});
+
+it('takes a file from before the journal of food, but not a damaged one', () => {
+  const read = (parts: Record<string, unknown>) =>
+    backup.readBackup(fileOf({ planner: { ...plan, ...parts } })).planner;
+  expect(read({ ingredients: undefined, foodLogs: undefined })).toMatchObject({
+    ingredients: [],
+    foodLogs: [],
+  });
+  const per100 = { kcal: 200, protein: 10, fat: 8, carbs: 22 };
+  const product = { id: 'own-p', name: 'Bar', per100, archived: true };
+  const log = {
+    ...{ id: 'own-f', kind: 'ingredient', day: '2026-12-24', grams: 0.5 },
+    ...{ ingredientId: 'own-p', name: 'Bar', per100 },
+  };
+  const both = { ingredients: [product], foodLogs: [log] };
+  expect(read(both)).toMatchObject(both);
+  const counts = new Map(summaryOf(read(both)).counts);
+  expect(counts.get('Products')).toBe(1);
+  expect(counts.get('Food entries')).toBe(1);
+
+  expect(() => read({ ingredients: {} })).toThrow('“ingredients”');
+  expect(() => read({ foodLogs: {} })).toThrow('“foodLogs”');
+  for (const part of [{ fat: -1 }, { fat: null }, { fat: undefined }])
+    expect(() =>
+      read({ ingredients: [{ ...product, per100: { ...per100, ...part } }] }),
+    ).toThrow('Product 1 (Bar) has a wrong “per100”');
+  for (const part of [{ grams: 0 }, { grams: '5' }, { day: '2026-02-30' }])
+    expect(() => read({ foodLogs: [{ ...log, ...part }] })).toThrow(
+      'Food entry 1 (Bar) has a wrong',
+    );
 });
 
 it('takes a file from before the reviews, but not a damaged one', () => {

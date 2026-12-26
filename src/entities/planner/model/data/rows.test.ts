@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { archiveExercise, saveExercise } from '../growth/catalogue.ts';
+import { logFood, saveIngredient } from '../growth/food.ts';
 import { removeTask, saveTask } from '../planner.ts';
 import type { Planner } from '../types.ts';
 import { cleanStart, examplePlanner } from './example.ts';
@@ -81,6 +82,12 @@ it('tells when only the order has changed', () => {
   ).toEqual({});
 });
 
+const OATS = {
+  id: 'own-oats',
+  name: 'Oats',
+  per100: { kcal: 370, protein: 13, fat: 7, carbs: 60 },
+};
+
 describe('a change put into a plan', () => {
   const [a, b, ...rest] = PLANNER.tasks;
   if (!a || !b) throw new Error('The example has too few tasks');
@@ -115,6 +122,14 @@ describe('a change put into a plan', () => {
           '2026-12-24': { template: 't', start: 690, until: 1380, off: [] },
         },
       },
+    ],
+    [
+      'products and the journal of food',
+      logFood(
+        saveIngredient(PLANNER, OATS),
+        { id: 'own-f', day: '2026-12-24', grams: 60 },
+        OATS,
+      ),
     ],
     ['the end of the example', cleanStart(PLANNER, '2026-12-24')],
   ];

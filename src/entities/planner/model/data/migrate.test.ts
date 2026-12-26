@@ -72,6 +72,17 @@ it('adds repeats to data of version 0.5', () => {
   expect(next?.tasks).toEqual(planner.tasks);
 });
 
+it('adds the journal of food to data of version 1.6, but not in place of a damaged one', () => {
+  const next = readPlanner({
+    ...planner,
+    ingredients: undefined,
+    foodLogs: undefined,
+  });
+  expect(next).toMatchObject({ ingredients: [], foodLogs: [] });
+  expect(next?.tasks).toEqual(planner.tasks);
+  expect(readPlanner({ ...planner, foodLogs: {} })).toBeNull();
+});
+
 describe('the interview date of version 0.12', () => {
   const old = {
     ...planner,

@@ -532,6 +532,36 @@ export interface Review {
   finished?: { at: number; next: string; outcome: ReviewOutcome };
 }
 
+/* Food */
+
+// What the label says. Calories are taken from it and not worked out from the rest.
+export interface Nutrients {
+  kcal: number;
+  protein: number; // grams, like the next two
+  fat: number;
+  carbs: number;
+}
+
+// A product of the user's own catalogue
+export interface Ingredient {
+  id: string;
+  name: string;
+  per100: Nutrients; // in 100 g
+  archived?: boolean; // not offered any more
+}
+
+// Something written down as eaten on a day. The name and the label are those of that
+// moment: a later change of the product does not touch them.
+export interface FoodLog {
+  id: string;
+  kind: 'ingredient';
+  day: string;
+  grams: number;
+  ingredientId?: string;
+  name: string;
+  per100: Nutrients;
+}
+
 export interface Planner {
   example: boolean; // made-up data, see example.ts
   workoutGoal: number; // workouts per week
@@ -557,4 +587,6 @@ export interface Planner {
   workoutTemplates: WorkoutTemplate[];
   dayStarts: Record<string, DayStart>;
   imports: GymImport[];
+  ingredients: Ingredient[]; // products
+  foodLogs: FoodLog[]; // the last one written down goes last
 }

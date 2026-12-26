@@ -128,6 +128,8 @@ const OPTIONAL = [
   'workoutTemplates',
   'dayStarts',
   'imports',
+  'ingredients',
+  'foodLogs',
 ];
 // What the format before it did not have
 const ADDED_IN_4 = ['exercises'];

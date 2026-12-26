@@ -382,6 +382,8 @@ export function examplePlanner(today: string): Planner {
     workoutTemplates: [],
     dayStarts: {},
     imports: [],
+    ingredients: [],
+    foodLogs: [],
   };
 
   for (let ago = DAYS; ago >= 0; ago--) {
@@ -515,6 +517,8 @@ export const cleanStart = (planner: Planner, today: string): Planner => ({
   workoutTemplates: planner.workoutTemplates,
   dayStarts: planner.dayStarts,
   imports: planner.imports,
+  ingredients: planner.ingredients,
+  foodLogs: planner.foodLogs,
   trees: planner.trees.map((tree) => ({
     ...tree,
     skills: tree.skills.map((skill) => ({

@@ -90,6 +90,12 @@ A template of a workout is a white card like that of a day: the name, how much i
 
 On the left the day to write down with its field, the last measurement in one line, the average in large thin digits and the goal; on the right the chart and the list under one switch of the period. On a phone the left column comes first. The heading of the form is Today or the date that is being corrected, and Back to today stands under it. Every number says which days it is of. A change is written in words, never in green or red. Edit is a pencil at the end of a row, and on a phone the row stays whole without scrolling. The weight card of Today has the same field, but only on the page of today.
 
+## Nutrition
+
+The journal with Add food is on the left, the total and the products on the right. On a phone the total comes first as one short line, then the journal, and the products last. The calories are the large thin number, the rest stands beside it in small text, without rings or colours for good and bad. A day without entries says No entries and never shows a zero.
+
+Adding is one dialog at the top of the screen with three steps: find, make a new product if needed, say how much. Back to products returns to the list with what was typed. The day it is for stands under the title in every step.
+
 ## Import of the gym history
 
 A dialog over the settings, like a restore, but wider. The numbers come first: to add, already here, left out. Files with errors stand above them in an outline of the accent colour, and nothing can be added until each is left out. What has to be decided is a row with the day on the left and a switch on the right, and what stands there at first never replaces anything. Each exercise has two lists under its name, one below the other on a phone. The main button says how much it adds. Imported weights that are not clear say so in words next to the sets, never by colour alone.

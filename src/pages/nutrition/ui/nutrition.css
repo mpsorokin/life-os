@@ -1,0 +1,192 @@
+/* The journal on the left, its total and the products on the right */
+.nutrition {
+  display: grid;
+  grid-template-areas: 'journal total' 'journal products';
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: calc(18px * var(--space));
+  align-items: start;
+}
+
+.food-journal {
+  grid-area: journal;
+}
+
+.food-summary {
+  grid-area: total;
+}
+
+.food-products {
+  grid-area: products;
+}
+
+.food-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 8px;
+}
+
+:is(.food-journal, .food-products) li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+:is(.food-journal, .food-products) li:last-child {
+  border: 0;
+}
+
+:is(.food-journal, .food-products) li p {
+  flex: 1;
+  min-width: 0;
+  padding: calc(10px * var(--space)) 0;
+}
+
+:is(.food-journal, .food-products) li b {
+  display: block;
+  overflow-wrap: anywhere;
+  font-weight: 540;
+  line-height: 1.25;
+}
+
+:is(.food-journal, .food-products) li span {
+  display: block;
+  margin-top: 2px;
+  color: var(--soft);
+  font-size: calc(14.5px * var(--text));
+}
+
+.food-journal li strong {
+  flex: none;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+:is(.food-journal, .food-products) .icon-button {
+  margin-right: -10px;
+}
+
+.food-products summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--soft);
+  cursor: pointer;
+}
+
+/* The total */
+.food-kcal {
+  margin: 8px 0 14px;
+  color: var(--soft);
+}
+
+.food-kcal b {
+  color: var(--ink);
+  font-size: 66px;
+  font-weight: 220;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.food-summary dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+}
+
+.food-summary dt {
+  color: var(--soft);
+  font-size: calc(14.5px * var(--text));
+}
+
+.food-summary dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.food-none {
+  margin-top: 8px;
+  color: var(--soft);
+}
+
+/* The dialog stays at the top: its steps and the list differ in height. */
+dialog:has(.food-steps) {
+  width: min(520px, calc(100vw - 24px));
+  margin-top: 12px;
+}
+
+.food-pick {
+  margin-top: 10px;
+}
+
+.food-pick h3 {
+  margin: 16px 0 4px;
+  color: var(--soft);
+  font-size: calc(14px * var(--text));
+  font-weight: 600;
+}
+
+.food-pick > .add {
+  margin-top: 6px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.food-name {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.food-preview {
+  min-height: 1.4em;
+  font-weight: 540;
+}
+
+.food-form .field-hint {
+  color: var(--accent-ink);
+}
+
+@media (max-width: 1000px) {
+  .nutrition {
+    grid-template-areas: 'total' 'journal' 'products';
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A short total: the calories and the rest in a line */
+@media (max-width: 640px) {
+  .food-summary h2,
+  .food-summary .muted {
+    display: none;
+  }
+
+  .food-summary:has(dl) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 20px;
+  }
+
+  .food-kcal {
+    margin: 0;
+  }
+
+  .food-kcal b {
+    font-size: 42px;
+  }
+
+  .food-summary dl {
+    gap: 8px 16px;
+  }
+
+  .food-none {
+    margin: 0;
+  }
+}

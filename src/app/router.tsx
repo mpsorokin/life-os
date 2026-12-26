@@ -105,6 +105,10 @@ export const router = createBrowserRouter(
               path: 'weight',
               lazy: page(() => import('@/pages/weight/index.ts')),
             },
+            {
+              path: 'nutrition',
+              lazy: page(() => import('@/pages/nutrition/index.ts')),
+            },
             { path: '*', element: <Navigate to="/lifestyle/habits" replace /> },
           ],
         },

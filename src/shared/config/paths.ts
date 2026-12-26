@@ -23,6 +23,7 @@ export const PATHS = {
   exercises: '/gym/exercises',
   workoutTemplates: '/gym/templates',
   weight: '/lifestyle/weight',
+  nutrition: '/lifestyle/nutrition',
   reading: '/reading',
   insights: '/insights',
 } as const;

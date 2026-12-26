@@ -65,6 +65,8 @@ const LATER_LISTS = [
   'workoutTemplates',
   'exercises',
   'imports',
+  'ingredients',
+  'foodLogs',
 ] as const;
 const LATER_RECORDS = ['priorities', 'notes', 'dayStarts'] as const;
 type Later = (typeof LATER_LISTS)[number] | (typeof LATER_RECORDS)[number];
@@ -109,7 +111,7 @@ export function damagedPart(raw: unknown, optional?: string[]): string | null {
 // countdowns, priorities and notes (added in 0.13), reviews (added in 0.16),
 // events (added in 0.18), templates and starts of days (added in 0.19), the
 // catalogue of exercises (added in 0.26), imports (added in 0.27), templates of
-// workouts (added in 1.1).
+// workouts (added in 1.1), products and the journal of food (added in 1.7).
 const withNewParts = ({
   interview,
   ...planner
@@ -131,6 +133,8 @@ const withNewParts = ({
   dayStarts: planner.dayStarts ?? {},
   exercises: planner.exercises ?? [],
   imports: planner.imports ?? [],
+  ingredients: planner.ingredients ?? [],
+  foodLogs: planner.foodLogs ?? [],
 });
 
 const isCurrency = (currency: Currency) => CURRENCY_IDS.includes(currency);
