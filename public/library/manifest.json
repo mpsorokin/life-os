@@ -115,6 +115,26 @@
     "minutes": 2
   },
   {
+    "id": "shanghai-une-ville-qui-ne-dort-jamais",
+    "title": "Shanghai, une ville qui ne dort jamais",
+    "description": "A B1–B2 journey through Shanghai’s neighbourhoods, food, transport and everyday rhythms, with a French–English glossary and reading questions.",
+    "language": "fr",
+    "category": "stories",
+    "level": "B1–B2",
+    "tags": [
+      "shanghai",
+      "china",
+      "travel",
+      "culture",
+      "everyday-life"
+    ],
+    "createdAt": "2026-12-26",
+    "updatedAt": "2026-12-26",
+    "path": "french/stories/shanghai-une-ville-qui-ne-dort-jamais.md",
+    "words": 1737,
+    "minutes": 9
+  },
+  {
     "id": "ai-2026-the-year-work-changed",
     "title": "AI in 2026: The Year Work Changed, and What Comes Next",
     "description": "An evidence-informed reflection on AI agents, software engineering, scientific discovery and the future of work, with advanced English vocabulary and reading questions.",
