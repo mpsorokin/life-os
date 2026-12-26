@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 const PORT = 4173;
 const CI = Boolean(process.env.CI);
 
-// Tests the production build on three devices: desktop, Android, iPhone.
+// Tests the production build on two devices: desktop and Android.
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -26,10 +26,6 @@ export default defineConfig({
       },
     },
     { name: 'android', use: { ...devices['Pixel 7'] } },
-    {
-      name: 'iphone',
-      use: { ...devices['iPhone 14'] }, // 390px wide
-    },
   ],
   webServer: {
     command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,

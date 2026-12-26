@@ -223,10 +223,10 @@ npm run dev
 | Command         | What it does                               |
 | --------------- | ------------------------------------------ |
 | `npm run check` | lint, FSD layers, formatting, types, tests |
-| `npm run e2e`   | browser tests: desktop, Android, iPhone    |
+| `npm run e2e`   | browser tests: desktop, Android            |
 | `npm run build` | build into `dist/`                         |
 
-`npm run e2e` needs the browsers once: `npx playwright install chromium webkit`.
+`npm run e2e` needs the browser once: `npx playwright install chromium`.
 
 Images for the install dialog and shortcuts live in `public/screenshots` and `public/shortcuts`. If the screens change noticeably, run `npm run build && npm run pwa-images`.
 
