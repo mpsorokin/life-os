@@ -140,6 +140,28 @@
     "minutes": 6
   },
   {
+    "id": "le-billet-dans-le-vieux-livre",
+    "title": "Le billet dans le vieux livre",
+    "description": "A winter short story set in Annecy about an old train ticket, an unexpected encounter and making room for the unplanned, with French–English vocabulary and exercises.",
+    "language": "fr",
+    "category": "stories",
+    "level": "B1–B2",
+    "tags": [
+      "annecy",
+      "france",
+      "winter",
+      "travel",
+      "friendship",
+      "vocabulary",
+      "grammar"
+    ],
+    "createdAt": "2026-12-26",
+    "updatedAt": "2026-12-26",
+    "path": "french/stories/le-billet-dans-le-vieux-livre.md",
+    "words": 1441,
+    "minutes": 8
+  },
+  {
     "id": "phuket",
     "title": "Deux semaines à Phuket",
     "description": "A traveler follows a handwritten invitation across the island.",
