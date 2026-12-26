@@ -99,6 +99,30 @@ test('a hidden timer goes on in a strip', async ({ page }) => {
   await expect(page.getByText('Focus: 2 min recorded')).toBeVisible();
 });
 
+test('focus goes on on other pages and after a reload', async ({ page }) => {
+  await page.clock.install({ time: NOW });
+  await page.goto('/');
+  await expect(page.getByText('25 min today')).toBeVisible();
+  await button(page, 'Start focus').click();
+  await page.clock.fastForward('05:00');
+  await expect(page.getByRole('timer')).toHaveText('20:00');
+
+  await button(page, 'Pause').click();
+  await page.clock.fastForward('10:00');
+  await page.reload();
+  await expect(page.getByRole('timer')).toHaveText('20:00');
+
+  await button(page, 'Start focus').click();
+  await page.getByRole('link', { name: 'Lifestyle' }).click();
+  await page.clock.fastForward('20:01');
+  await expect(page.getByRole('status')).toContainText(
+    'Focus: 25 min recorded',
+  );
+  await page.getByRole('link', { name: 'Today' }).click();
+  await expect(page.getByText('50 min today')).toBeVisible();
+  await expect(page.getByRole('timer')).toHaveText('25:00');
+});
+
 test('the gym follows the chosen week, relative time does not', async ({
   page,
 }) => {

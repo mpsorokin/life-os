@@ -341,12 +341,9 @@ test('a note is stored in time and outlives its card', async ({ page }) => {
   await expect(note).toHaveCount(0);
   await addCard(page, 'Quick notes');
   await expect(note).toHaveValue('Call the bank tomorrow at 11');
-});
 
-test('a note that does not fit says so', async ({ page }) => {
-  await addCard(page, 'Quick notes');
   await fillUp(page);
-  await page.getByRole('textbox', { name: /^Note for/ }).fill('Lost?');
+  await note.fill('Lost?');
   await expect(region(page, 'Quick notes')).toContainText('only in this tab');
 });
 

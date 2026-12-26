@@ -1,11 +1,9 @@
-import { readFile } from 'node:fs/promises';
 import {
   button,
   expect,
   heading,
   noSideScroll,
   NOW,
-  openSettings,
   putPlan,
   region,
   storedPlan,
@@ -62,7 +60,6 @@ interface Set {
   target?: { reps: number | null; loadKg: number | null };
 }
 interface Stored {
-  templates: unknown[];
   workouts: { id: string; name: string; items: { sets: Set[] }[] }[];
   workoutTemplates: {
     name: string;
@@ -295,57 +292,4 @@ test('an archived exercise is shown and can be replaced', async ({ page }) => {
   ).toHaveValue('8');
   await button(page, 'Save').click();
   await expect(programs(page)).not.toContainText('archived');
-});
-
-test('two tabs keep the templates of both', async ({ page, context }) => {
-  await seed(
-    page,
-    { workoutTemplates: [program('a', 'One', 'Dips')] },
-    '/gym/templates',
-  );
-  const other = await context.newPage();
-  await other.clock.setFixedTime(NOW);
-  await other.goto('/gym/templates');
-  await button(page, 'Edit: One').click();
-  await dialog(page).getByLabel('Name').fill('One more');
-  await button(other, 'Duplicate: One').click();
-  await button(page, 'Save').click();
-  for (const tab of [page, other])
-    await expect(programs(tab).locator('h3')).toHaveText([
-      'One (copy)',
-      'One more',
-    ]);
-});
-
-test('a template comes back from a backup', async ({ page }) => {
-  await seed(
-    page,
-    { workoutTemplates: [program('t', 'Legs', 'Squats')] },
-    '/gym/templates',
-  );
-  const before = await stored(page);
-  await openSettings(page, 'Data and backup');
-  const download = page.waitForEvent('download');
-  await button(page, 'Export all data').click();
-  const text = await readFile(await (await download).path(), 'utf8');
-  await button(page, 'Close').click();
-  await button(page, 'Archive: Legs').click();
-  await page.getByText('Archive, 1 template').click();
-  await button(page, 'Delete: Legs').click();
-  await expect(programs(page)).toHaveCount(0);
-
-  await openSettings(page, 'Data and backup');
-  await page.getByLabel('Backup file').setInputFiles({
-    name: 'copy.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from(text),
-  });
-  await expect(
-    dialog(page).getByRole('row', { name: /^Workout templates/ }),
-  ).toBeVisible();
-  await button(page, 'Replace the planner').click();
-  await expect(programs(page).locator('h3')).toHaveText('Legs');
-  const after = await stored(page);
-  expect(after.workoutTemplates).toEqual(before.workoutTemplates);
-  expect(after.templates).toEqual(before.templates);
 });

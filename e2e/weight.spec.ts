@@ -97,6 +97,13 @@ test('an old entry is found, corrected, deleted and brought back', async ({
 
 test('what is written for yesterday stays there', async ({ page }) => {
   await seed(page, {}, '/lifestyle/weight');
+  await field(page).fill('8');
+  await field(page).blur();
+  await expect(page.getByRole('alert')).toHaveText(
+    'A weight from 20 to 400 kg.',
+  );
+  await expect(button(page, 'Record')).toBeDisabled();
+
   const date = page.getByLabel('Day of weighing');
   await date.fill('2026-12-23');
   await expect(date).toBeFocused();
@@ -122,16 +129,6 @@ test('what is written for yesterday stays there', async ({ page }) => {
   await page.goto('/lifestyle/weight?day=2026-12-30');
   await expect(date).toHaveValue('2026-12-24');
   expect(await weightsOf(page)).toEqual({ '2026-12-23': 80.4 });
-});
-
-test('a wrong weight says what is taken', async ({ page }) => {
-  await seed(page, {}, '/lifestyle/weight');
-  await field(page).fill('8');
-  await field(page).blur();
-  await expect(page.getByRole('alert')).toHaveText(
-    'A weight from 20 to 400 kg.',
-  );
-  await expect(button(page, 'Record')).toBeDisabled();
 });
 
 test('the periods, and the entries before them', async ({ page }) => {

@@ -161,6 +161,11 @@ test('own columns of a project and lanes', async ({ page }) => {
   await page.keyboard.press('ArrowRight');
   await expect(card).toHaveAccessibleName('Table booking form, In progress');
   await expect(card).toBeFocused();
+  const doing = region(page, 'In progress').getByRole('listitem');
+  await expect(doing.first()).toContainText('Table booking');
+  await page.keyboard.press('ArrowDown');
+  await expect(doing.last()).toContainText('Table booking');
+  await expect(card).toBeFocused();
   await page.keyboard.press('ArrowRight');
   await expect(card).toHaveAccessibleName('Table booking form, In review');
   await expect(card).toBeFocused();

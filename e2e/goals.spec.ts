@@ -89,6 +89,14 @@ test('a roadmap goal: a step is planned once and closed on Today', async ({
   await page.goBack();
   await expect(head).toContainText(`${done + 1} of ${total} steps`);
   await expect(region(page, 'Recent progress')).toContainText(title);
+
+  await page.goto('/goals');
+  const card = region(page, 'Senior Fullstack Developer');
+  await button(page, 'Edit: Senior Fullstack Developer').click();
+  await button(page, 'Delete').click();
+  await expect(card).toHaveCount(0);
+  await button(page, 'Undo').click();
+  await expect(card).toBeVisible();
 });
 
 test('numbers are written down, a goal is completed and reopened', async ({

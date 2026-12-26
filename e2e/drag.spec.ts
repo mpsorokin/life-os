@@ -45,7 +45,9 @@ async function pull(
 test.describe('mouse', () => {
   test.skip(({ isMobile }) => isMobile, 'desktop only');
 
-  test('day line: moving, overlap and undo', async ({ page }) => {
+  test('day line: moving, overlap, undo, edge, Escape, keyboard, no time', async ({
+    page,
+  }) => {
     await page.goto('/');
     const hour = (await boxOf(page.locator('.ribbon-track'))).width / 16;
     const gym = button(page, /^Workout: upper body, /);
@@ -69,12 +71,9 @@ test.describe('mouse', () => {
     await expect(region(page, 'Gym this week')).toContainText(
       'Workout: upper body Today, 16:15–17:30',
     );
-  });
-
-  test('day line: edge, Escape, keyboard, no time', async ({ page }) => {
-    await page.goto('/');
-    const hour = (await boxOf(page.locator('.ribbon-track'))).width / 16;
-    const gym = button(page, /^Workout: upper body, /);
+    await pull(page, gym.locator('.ribbon-block'), 2.75 * hour, 0);
+    await page.mouse.up();
+    await expect(gym).toHaveAccessibleName(/19:00–20:15$/);
     const edge = gym.locator('[data-edge=end]');
 
     await pull(page, edge, 0.75 * hour, 0);
@@ -112,6 +111,15 @@ test.describe('mouse', () => {
   test('hour grid: another day and time, all day, length', async ({ page }) => {
     await page.goto('/planner/hours');
     const field = await boxOf(page.locator('.hours-field'));
+    const lunch = await boxOf(page.getByText('15:00', { exact: true }));
+    await page.mouse.click(field.x + field.width * 0.93, lunch.y + 25);
+    await expect(page.getByLabel('Day', { exact: true })).toHaveValue(
+      '2026-12-27',
+    );
+    await expect(page.getByLabel('Time', { exact: true })).toHaveValue('15:00');
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+
     const column = field.width / 7;
     const task = button(page, /^Write a generic/);
     await pull(page, task, column, 62 * 1.5, 0.3);
@@ -138,17 +146,6 @@ test.describe('mouse', () => {
     await page.mouse.up();
     await expect(status(page)).toContainText('Wed, 23 December');
     await expect(task).toHaveAccessibleName(/constraint$/); // a chip now
-  });
-
-  test('a click on an empty hour opens a new task', async ({ page }) => {
-    await page.goto('/planner/hours');
-    const field = await boxOf(page.locator('.hours-field'));
-    const lunch = await boxOf(page.getByText('15:00', { exact: true }));
-    await page.mouse.click(field.x + field.width * 0.93, lunch.y + 25);
-    await expect(page.getByLabel('Day', { exact: true })).toHaveValue(
-      '2026-12-27',
-    );
-    await expect(page.getByLabel('Time', { exact: true })).toHaveValue('15:00');
   });
 
   test('month: moving to another day', async ({ page }) => {

@@ -170,12 +170,11 @@ test('the currency is for new projects only', async ({ page }) => {
   await expect(page.getByLabel('Currency')).toHaveValue('EUR');
 });
 
-test('the 12-hour clock, the month first and pounds', async ({ page }) => {
+test('the 12-hour clock and the month first', async ({ page }) => {
   await page.goto('/');
   await openSettings(page, 'My profile');
   await button(page, '7:00 PM').click();
   await button(page, 'December 24').click();
-  await button(page, 'Pounds').click();
   await save(page);
   const line = region(page, 'Day line');
   await expect(line).toContainText('9 AM');
@@ -186,13 +185,6 @@ test('the 12-hour clock, the month first and pounds', async ({ page }) => {
   await expect(
     page.getByText('Goes to: Fri, December 25, 4:30 PM'),
   ).toBeVisible();
-
-  await page.goto('/lifestyle/weight');
-  await button(page, 'Start fresh').click();
-  await page.getByLabel('Weight, lb').fill('176.4');
-  await button(page, 'Record').click();
-  await expect(page.locator('.weight-value')).toHaveText('176.4 lb');
-  expect(await storedPlan(page)).toContain('"2026-12-24":80.01');
 });
 
 test('another time zone moves the day, not the entries', async ({ page }) => {

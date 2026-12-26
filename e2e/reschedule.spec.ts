@@ -98,11 +98,9 @@ test('a task moves to a window that holds it, and undo brings it back', async ({
   expect(await storedPlan(page)).toContain('"date":"2026-12-25"');
   await button(page, 'Undo').click();
   await expect(button(page, 'Move to another time: Essay')).toBeVisible();
-});
 
-test('a taken window is not used', async ({ page }) => {
-  await start(page);
-  await addTask(page, 'Essay', { minutes: 45 });
+  await page.clock.setFixedTime(NOW);
+  await page.reload();
   await button(page, 'Move to another time: Essay').click();
   await expect(option(page, 'Later today')).toContainText('14:15–15:00');
   // The minute passes while the dialog is open, and the page has not noticed it.

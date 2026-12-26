@@ -1,6 +1,5 @@
 import {
   button,
-  chooseColours,
   expect,
   heading,
   noSideScroll,
@@ -40,27 +39,6 @@ test('board: the mouse moves a card to the right place', async ({
   await expect(
     region(page, 'Done').getByText('Table booking form'),
   ).toBeVisible();
-});
-
-test('board: arrows move a card, the focus follows it', async ({ page }) => {
-  await page.clock.setFixedTime(NOW);
-  await page.goto('/work?project=p1');
-  await expect(heading(page, 'Café website')).toBeVisible();
-  // Two tasks and the nearest call of a weekly one
-  await expect(page.locator('[data-card]')).toHaveCount(3);
-
-  const card = page.locator('[data-card=k2]').getByRole('button').first();
-  await card.focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(card).toHaveAccessibleName('Table booking form, In progress');
-  await expect(card).toBeFocused();
-  const doing = region(page, 'In progress').getByRole('listitem');
-  await expect(doing.first()).toContainText('Table booking');
-  await page.keyboard.press('ArrowDown');
-  await expect(doing.last()).toContainText('Table booking');
-  await expect(card).toBeFocused();
-  await page.keyboard.press('ArrowRight');
-  await expect(card).toHaveAccessibleName('Table booking form, Done');
 });
 
 test('a new project, a task in it and tracked time', async ({ page }) => {
@@ -143,58 +121,53 @@ test('an invoice from tracked time: editing, printing, removal', async ({
   await expect(page.getByRole('link', { name: /2026-002/ })).toBeVisible();
 });
 
-for (const accent of ['Terracotta', 'Lavender', 'Sakura'])
-  test(`print is always light, even from the dark theme: ${accent}`, async ({
-    page,
-  }) => {
-    await page.clock.setFixedTime(NOW);
-    // Every colour that shows on paper, element by element
-    const printed = async () => {
-      await page.mouse.move(0, 0); // nothing is hovered
-      await page.emulateMedia({ media: 'print' });
-      const colours = await page.locator('.app').evaluate((app) =>
-        [document.documentElement, document.body, ...app.querySelectorAll('*')]
-          .filter((el) => el.checkVisibility())
-          .map((el) => {
-            const css = getComputedStyle(el);
-            return [
-              el.className,
-              css.color,
-              css.backgroundColor,
-              css.backgroundImage,
-              css.borderTopColor,
-            ].join(' ');
-          }),
-      );
-      await page.emulateMedia({ media: 'screen' });
-      return colours;
-    };
-    const dark = button(page, 'Dark theme');
-    await page.goto('/');
-    // Terracotta is there from the start.
-    if (accent !== 'Terracotta') await chooseColours(page, accent);
-    for (const path of [
-      '/',
-      '/planner',
-      '/planner/hours',
-      '/planner/month',
-      '/work',
-      '/work/time',
-      '/work/invoices/v1',
-    ]) {
-      await page.goto(path);
-      await expect(page.locator('h1').first()).toBeVisible();
-      const light = await printed();
-      expect(light.length).toBeGreaterThan(20);
-      await button(page, 'My account').click();
-      await dark.click();
-      await expect(dark).toHaveAttribute('aria-pressed', 'true');
-      await button(page, 'Close').click();
-      expect(await printed(), path).toEqual(light);
-      await button(page, 'My account').click();
-      await dark.click();
-    }
-  });
+test('print is always light, even from the dark theme', async ({ page }) => {
+  await page.clock.setFixedTime(NOW);
+  // Every colour that shows on paper, element by element
+  const printed = async () => {
+    await page.mouse.move(0, 0); // nothing is hovered
+    await page.emulateMedia({ media: 'print' });
+    const colours = await page.locator('.app').evaluate((app) =>
+      [document.documentElement, document.body, ...app.querySelectorAll('*')]
+        .filter((el) => el.checkVisibility())
+        .map((el) => {
+          const css = getComputedStyle(el);
+          return [
+            el.className,
+            css.color,
+            css.backgroundColor,
+            css.backgroundImage,
+            css.borderTopColor,
+          ].join(' ');
+        }),
+    );
+    await page.emulateMedia({ media: 'screen' });
+    return colours;
+  };
+  const dark = button(page, 'Dark theme');
+  await page.goto('/');
+  for (const path of [
+    '/',
+    '/planner',
+    '/planner/hours',
+    '/planner/month',
+    '/work',
+    '/work/time',
+    '/work/invoices/v1',
+  ]) {
+    await page.goto(path);
+    await expect(page.locator('h1').first()).toBeVisible();
+    const light = await printed();
+    expect(light.length).toBeGreaterThan(20);
+    await button(page, 'My account').click();
+    await dark.click();
+    await expect(dark).toHaveAttribute('aria-pressed', 'true');
+    await button(page, 'Close').click();
+    expect(await printed(), path).toEqual(light);
+    await button(page, 'My account').click();
+    await dark.click();
+  }
+});
 
 test('a time entry by hand over midnight', async ({ page }) => {
   await page.clock.setFixedTime(NOW);

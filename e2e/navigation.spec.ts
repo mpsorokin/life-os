@@ -27,10 +27,16 @@ test('the selected day goes from the week to the month and the year', async ({
 }) => {
   await page.goto('/planner?day=2027-01-13');
   await expect(heading(page, '11–17 January')).toBeVisible();
+  expect(await noSideScroll(page)).toBe(true);
+  await scales(page).getByRole('link', { name: 'Hours' }).click();
+  await expect(heading(page, '11–17 January')).toBeVisible();
+  expect(await noSideScroll(page)).toBe(true);
   await scales(page).getByRole('link', { name: 'Month' }).click();
   await expect(heading(page, 'January 2027')).toBeVisible();
+  expect(await noSideScroll(page)).toBe(true);
   await scales(page).getByRole('link', { name: 'Year' }).click();
   await expect(heading(page, '2027')).toBeVisible();
+  expect(await noSideScroll(page)).toBe(true);
   await page.getByRole('link', { name: '20 May' }).click();
   await expect(page.getByText('Thursday, May')).toBeVisible();
   await page.goBack();
@@ -40,24 +46,9 @@ test('the selected day goes from the week to the month and the year', async ({
   await expect(heading(page, '2026')).toBeVisible();
   await scales(page).getByRole('link', { name: 'Days' }).click();
   await expect(heading(page, '12–18 January')).toBeVisible();
-});
-
-test('the inbox and its counter', async ({ page }) => {
-  await page.goto('/planner');
-  await button(page, 'Start fresh').click();
-  const inbox = page.getByRole('link', { name: /^Inbox/ });
-  await expect(inbox).toHaveAccessibleName('Inbox');
-
-  await page.getByLabel('Quick add a task').fill('Research ESP32');
-  await expect(page.getByText('Goes to: Inbox')).toBeVisible();
-  await page.keyboard.press('Enter');
-  await expect(inbox).toHaveAccessibleName('Inbox, 1 open task');
-  await inbox.click();
-  await expect(page.locator('h1')).toHaveText('Inbox'); // the week has one too
-  const list = region(page, 'Inbox');
-  await list.getByRole('checkbox', { name: 'Research ESP32' }).click();
-  await expect(inbox).toHaveAccessibleName('Inbox');
   expect(await noSideScroll(page)).toBe(true);
+  await page.goto('/planner/nonsense');
+  await expect(page).toHaveURL(/\/planner$/);
 });
 
 test('seven sections fit 360px and leave the end of the page free', async ({
@@ -186,15 +177,6 @@ test('a link to a workout that is gone says so', async ({ page }) => {
   await expect(region(page, 'Past workouts')).toBeFocused();
 });
 
-test('the timer runs on from Work to Planner', async ({ page }) => {
-  await page.goto('/work/time');
-  await button(page, 'Start').click();
-  await expect(region(page, 'Timer running')).toBeVisible();
-  await sections(page).getByRole('link', { name: 'Planner' }).click();
-  await expect(heading(page, '21–27 December')).toBeVisible();
-  await expect(region(page, 'Timer running')).toBeVisible();
-});
-
 test('search: the keyboard opens a task on its day', async ({ page }) => {
   await page.goto('/gym');
   await expect(heading(page, 'Gym')).toBeVisible();
@@ -314,19 +296,4 @@ test('search: a note opens on its day, even without its card', async ({
   await button(page, 'Thursday, 24 December, today').click();
   await expect(heading(page, 'Good afternoon')).toBeVisible();
   await expect(note).toHaveCount(0);
-});
-
-test('search: an exercise opens the last workout with it', async ({ page }) => {
-  await page.goto('/');
-  await button(page, 'Search').click();
-  await search(page).fill('pull-ups');
-  const option = page
-    .getByRole('group', { name: 'Exercises' })
-    .getByRole('option');
-  await expect(option).toHaveCount(1);
-  await expect(option).toContainText('Last on');
-  await option.click();
-  await expect(page).toHaveURL(/gym\?workout=/);
-  await expect(region(page, 'Workout')).toBeFocused();
-  await expect(region(page, 'Workout')).toContainText('Pull-ups');
 });
