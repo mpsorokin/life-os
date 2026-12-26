@@ -9,11 +9,12 @@ import {
   repeatFood,
   saveIngredient,
   setFoodGrams,
+  setFoodTime,
 } from './food.ts';
 import {
   archiveMeal,
   changeMealLog,
-  findMeals,
+  findFood,
   logMeal,
   saveMeal,
   servingOf,
@@ -121,6 +122,20 @@ describe('a portion', () => {
     expect(repeatFood(changed, 'gone', { id: 'y', day: TODAY })).toBe(changed);
   });
 
+  it('keeps its time, and a repeated one gets a time of its own', () => {
+    const at = { id: 'x', day: YESTERDAY, time: '08:15' };
+    const meal = logMeal(planner, { ...at, servings: 1 }, breakfast);
+    const both = logFood(meal, { ...at, id: 'p', grams: 5 }, oats);
+    const timesOf = (of: Planner) => of.foodLogs.map(({ time }) => time);
+    expect(timesOf(both)).toEqual(['08:15', '08:15']);
+    expect(timesOf(setFoodTime(both, 'x', '09:00'))).toEqual([
+      ...['09:00', '08:15'],
+    ]);
+    expect(timesOf(setFoodTime(both, 'x', undefined))[0]).toBeUndefined();
+    const again = repeatFood(both, 'x', { id: 'y', day: TODAY });
+    expect(timesOf(again).at(-1)).toBeUndefined();
+  });
+
   it('of a product is repeated too', () => {
     const one = logFood(planner, { id: 'x', day: YESTERDAY, grams: 50 }, oats);
     const again = repeatFood(one, 'x', { id: 'y', day: TODAY });
@@ -147,13 +162,17 @@ describe('a recipe', () => {
   it('is found by its name, the last ones first, unless archived', () => {
     const lunch = { ...breakfast, id: 'l', name: 'A lunch' };
     const used = add(saveMeal(planner, lunch), 'x', TODAY, 1);
-    expect(findMeals(used)).toMatchObject({
-      recent: [{ id: 'm' }],
-      others: [{ id: 'l' }],
-    });
-    expect(findMeals(used, 'lunch').recent).toEqual([]);
+    const idsOf = (query?: string) => {
+      const { recent, others } = findFood(used, query);
+      return [recent, others].map((list) => list.map(({ id }) => id));
+    };
+    expect(idsOf()).toEqual([
+      ['meal:m'],
+      ['meal:l', 'ingredient:milk', 'ingredient:oats'],
+    ]);
+    expect(idsOf('lunch')).toEqual([[], ['meal:l']]);
     const archived = archiveMeal(used, 'm', true);
-    expect(findMeals(archived).recent).toEqual([]);
+    expect(findFood(archived).recent).toEqual([]);
     expect(kcalOn(archived, TODAY)).toBe(200);
   });
 

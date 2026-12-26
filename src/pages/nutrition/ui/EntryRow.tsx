@@ -8,7 +8,7 @@ import {
   scaled,
   type FoodLog,
 } from '@/entities/planner/index.ts';
-import { counted } from '@/shared/lib/index.ts';
+import { counted, timeLabel } from '@/shared/lib/index.ts';
 import { Icon } from '@/shared/ui/index.ts';
 
 interface Props {
@@ -29,6 +29,7 @@ export default function EntryRow({ log, ...props }: Props) {
       <p>
         <b>{log.name}</b>
         <span>
+          {log.time && `${timeLabel(log.time)}, `}
           {amount}: protein {protein}, fat {fat}, carbs {carbs}
         </span>
       </p>

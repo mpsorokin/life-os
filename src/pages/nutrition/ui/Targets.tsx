@@ -15,6 +15,7 @@ import {
 import { fullDate, isDay } from '@/shared/lib/index.ts';
 import { Dialog, hasWrongField, Icon, NumberInput } from '@/shared/ui/index.ts';
 import { parseAmount } from '../model/amounts.ts';
+import BodyNeeds from './BodyNeeds.tsx';
 
 interface Props {
   planner: Planner;
@@ -27,6 +28,7 @@ export default function Targets({ planner, day, onClose }: Props) {
   const form = useRef<HTMLFormElement>(null);
   const [from, setFrom] = useState(day);
   const [values, setValues] = useState<FoodTargets>(targetsOn(planner, day));
+  const [filled, setFilled] = useState(0); // how often the numbers were worked out
   const changes = targetChanges(planner);
   const isKnown = Object.hasOwn(planner.foodTargets, from);
   // Nothing to end, nothing to set
@@ -49,6 +51,13 @@ export default function Targets({ planner, day, onClose }: Props) {
         Your own numbers, any of them can stay empty. They hold from the date
         until the next change, and the days before it keep what they had.
       </p>
+      <BodyNeeds
+        planner={planner}
+        onFill={(needs) => {
+          setValues(needs);
+          setFilled(filled + 1);
+        }}
+      />
       <form className="food-form" ref={form} onSubmit={submit}>
         <label>
           From
@@ -59,14 +68,14 @@ export default function Targets({ planner, day, onClose }: Props) {
             onChange={(event) => open(event.target.value)}
           />
         </label>
-        <div className="form-pair" key={from}>
+        <div className="form-pair" key={`${from}/${filled}`}>
           {NUTRIENTS.map(([name, title], i) => {
             const label = `${title}, ${name === 'kcal' ? 'kcal' : 'g'}`;
             return (
               <label key={name}>
                 {label}
                 <NumberInput
-                  isFirst={i === 0 && from === day}
+                  isFirst={i === 0 && (from === day || filled > 0)}
                   className="field"
                   label={label}
                   placeholder="No target"

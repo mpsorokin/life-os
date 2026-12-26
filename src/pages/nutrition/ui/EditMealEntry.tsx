@@ -10,6 +10,7 @@ import {
   removeFood,
   scaled,
   servingsLabel,
+  setFoodTime,
   type FoodPart,
   type MealLog,
   type Planner,
@@ -26,6 +27,7 @@ import {
 import ChooseProduct from './ChooseProduct.tsx';
 import PartsFields from './PartsFields.tsx';
 import ServingsField from './ServingsField.tsx';
+import TimeField from './TimeField.tsx';
 
 interface Props {
   planner: Planner;
@@ -42,6 +44,7 @@ export default function EditMealEntry(props: Props) {
   const [parts, setParts] = useState<(Omit<FoodPart, 'grams'> & Typed)[]>(
     log.parts,
   );
+  const [time, setTime] = useState(log.time);
   const [isChoosing, setChoosing] = useState(false);
   // The product that was just chosen; empty: none, but the list was open
   const [added, setAdded] = useState<string | null>(null);
@@ -50,7 +53,9 @@ export default function EditMealEntry(props: Props) {
   const submit = (event: SubmitEvent) => {
     event.preventDefault();
     if (!areWhole(parts) || servings === null) return;
-    changePlanner((p) => changeMealLog(p, id, { servings, parts }));
+    changePlanner((p) =>
+      setFoodTime(changeMealLog(p, id, { servings, parts }), id, time),
+    );
     onClose();
   };
   return (
@@ -83,6 +88,7 @@ export default function EditMealEntry(props: Props) {
               value={servings}
               onChange={setServings}
             />
+            <TimeField value={time} onChange={setTime} />
             <PartsFields
               legend="Mass in one serving, g"
               rows={parts.map((part) => ({

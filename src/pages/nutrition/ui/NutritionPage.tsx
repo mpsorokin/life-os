@@ -65,6 +65,7 @@ export default function NutritionPage() {
         <DaySummary
           logs={logs}
           targets={targetsOn(planner, day)}
+          isToday={day === today}
           onTargets={() => setOpen({ kind: 'targets' })}
         />
         <Journal

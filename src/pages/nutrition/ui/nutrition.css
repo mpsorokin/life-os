@@ -150,6 +150,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+.food-left {
+  margin: 12px 0 4px;
+}
+
 .food-none {
   margin-top: 8px;
   color: var(--soft);
@@ -230,10 +234,6 @@ dialog:has(.food-steps) {
   color: var(--accent-ink);
 }
 
-.food-steps > .segment {
-  margin-top: 10px;
-}
-
 /* The products of a meal: the name, the mass and a cross */
 .food-parts li {
   display: grid;
@@ -264,6 +264,21 @@ dialog:has(.food-steps) {
   margin-top: 18px;
 }
 
+/* The targets worked out from the body, folded above their form */
+.food-needs {
+  margin: 10px 0 14px;
+}
+
+.food-needs > :is(label, p, .btn) {
+  margin-top: 10px;
+}
+
+.food-activity {
+  display: grid;
+  gap: 6px;
+}
+
+.food-needs .field-hint,
 .food-form .field-hint {
   color: var(--accent-ink);
 }
@@ -304,8 +319,9 @@ dialog:has(.food-steps) {
     gap: 8px 20px;
   }
 
-  .food-summary > .add {
+  .food-summary > :is(.add, .food-left) {
     flex-basis: 100%;
+    margin: 0;
   }
 
   /* An earlier day has one more button, so the name takes a line of its own. */

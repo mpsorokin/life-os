@@ -175,6 +175,8 @@ it('finds an exercise by its former name, without a workout and archived', () =>
   expect(searchPlanner(planner, 'press', TODAY)).toMatchObject([
     { id: 'bench-press', done: true, workout: undefined },
     { id: 'dumbbell-shoulder-press', done: false },
+    { id: 'incline-dumbbell-press', done: false },
+    { id: 'overhead-press', done: false },
     { id: 'leg-press', title: 'Sled', done: false },
   ]);
 });

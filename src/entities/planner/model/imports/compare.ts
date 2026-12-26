@@ -157,6 +157,9 @@ const DOUBTS: Record<string, LoadDoubt> = {
   'incline-dumbbell-curls': 'pair',
   'walking-lunges': 'pair',
   shrugs: 'pair',
+  'incline-dumbbell-press': 'pair',
+  'lateral-raises': 'pair',
+  'hammer-curls': 'pair',
 };
 export const loadDoubt = (
   planner: Planner,

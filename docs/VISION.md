@@ -41,8 +41,10 @@ The main difference from the planners it was modelled on: the parts are connecte
 | A clock for the workout, rest and supersets | The phone can be locked between the sets, and the length is right in the end |
 | Progress of an exercise, with the workout behind every number | Shows whether the training works, by results and not by awards |
 | Templates of workouts with a target for each set | A program is started again in one tap, and what was planned is not taken for what was done |
+| A little more weight, offered only when every target was reached | The next step is at hand, and a missed set brings no advice |
 | Weight: 7-day average, old entries at hand | Daily jumps do not mislead, and a mistake is corrected on its own day |
 | Food: own products and meals, the total of a day and of a week | Shows what was written down, next to the user's own targets if there are any and without judgement, and a corrected label or recipe does not change the past |
+| Targets from the body and what is left for today | A place to start from that can be changed, and an answer to what else to eat |
 | Year: colour of the day, filter by habit | The whole year at a glance |
 
 ## Leaving out

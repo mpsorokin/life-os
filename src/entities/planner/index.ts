@@ -22,6 +22,7 @@ export * from './model/growth/exercises.ts';
 export * from './model/growth/focus.ts';
 export * from './model/growth/food.ts';
 export * from './model/growth/foodLabels.ts';
+export * from './model/growth/foodNeeds.ts';
 export * from './model/growth/foodTargets.ts';
 export * from './model/growth/foodWeek.ts';
 export * from './model/tasks/freeTime.ts';
@@ -35,6 +36,11 @@ export * from './model/growth/oneRepMax.ts';
 export * from './model/growth/performed.ts';
 export * from './model/growth/progress.ts';
 export { bestSet } from './model/growth/results.ts';
+export {
+  addReadyProgram,
+  READY_PROGRAMS,
+  type ReadyProgram,
+} from './model/growth/readyPrograms.ts';
 export * from './model/growth/session.ts';
 export * from './model/growth/sets.ts';
 export * from './model/growth/training.ts';
@@ -49,6 +55,7 @@ export {
 } from './model/data/history.ts';
 export * from './model/imports/apply.ts';
 export * from './model/imports/compare.ts';
+export * from './model/imports/food.ts';
 export {
   readGymFile,
   type FoundWorkout,

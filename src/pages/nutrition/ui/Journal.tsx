@@ -7,7 +7,7 @@ import {
   type Meal,
   type Planner,
 } from '@/entities/planner/index.ts';
-import { counted, fullDate, isDay, uid } from '@/shared/lib/index.ts';
+import { clockOf, counted, fullDate, isDay, uid } from '@/shared/lib/index.ts';
 import EntryRow from './EntryRow.tsx';
 
 interface Props {
@@ -27,7 +27,7 @@ export default function Journal(props: Props) {
   // A date that is not finished or is ahead stays in its field until it is left.
   const [typed, setTyped] = useState<string | null>(null);
   const repeat = ({ id, name }: FoodLog) => {
-    const copy = { id: uid(), day: today };
+    const copy = { id: uid(), day: today, time: clockOf(Date.now()) };
     changeWithUndo((p) => repeatFood(p, id, copy), `${name} added to today`);
   };
   return (

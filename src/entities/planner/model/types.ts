@@ -602,6 +602,7 @@ export interface IngredientLog {
   id: string;
   kind: 'ingredient';
   day: string;
+  time?: string; // HH:MM, not set: nobody said when
   grams: number;
   ingredientId?: string;
   name: string;
@@ -613,6 +614,7 @@ export interface MealLog {
   id: string;
   kind: 'meal';
   day: string;
+  time?: string;
   servings: number;
   mealId?: string;
   name: string;

@@ -172,7 +172,7 @@ export const isPortion = (value: number) => Number.isFinite(value) && value > 0;
 // so a form that is sent twice makes one entry.
 export function logFood(
   planner: Planner,
-  entry: Pick<IngredientLog, 'id' | 'day' | 'grams'>,
+  entry: Pick<IngredientLog, 'id' | 'day' | 'time' | 'grams'>,
   ingredient: Ingredient,
 ): Planner {
   if (!isPortion(entry.grams)) return planner;
@@ -182,6 +182,7 @@ export function logFood(
     ...planner,
     foodLogs: upsert(planner.foodLogs, {
       ...{ id: entry.id, kind: 'ingredient', day: entry.day },
+      ...(entry.time !== undefined && { time: entry.time }),
       ...{ grams: entry.grams, ingredientId: id, name, per100 },
     }),
   };
@@ -202,17 +203,29 @@ export const setFoodGrams = (
       }
     : planner;
 
+// Of a product and of a meal alike. Undefined: it is not known when.
+export const setFoodTime = (
+  planner: Planner,
+  id: string,
+  time: string | undefined,
+): Planner => ({
+  ...planner,
+  foodLogs: planner.foodLogs.map((log) =>
+    log.id === id && log.time !== time ? { ...log, time } : log,
+  ),
+});
+
 // Writes the same down for another day: what was in it then, not what the product or
-// the recipe says now.
+// the recipe says now. The time is not that of the first one.
 export function repeatFood(
   planner: Planner,
   id: string,
-  copy: Pick<FoodLog, 'id' | 'day'>,
+  copy: Pick<FoodLog, 'id' | 'day' | 'time'>,
 ): Planner {
   const log = planner.foodLogs.find((other) => other.id === id);
-  return log
-    ? { ...planner, foodLogs: upsert(planner.foodLogs, { ...log, ...copy }) }
-    : planner;
+  if (!log) return planner;
+  const again = { ...log, time: undefined, ...copy };
+  return { ...planner, foodLogs: upsert(planner.foodLogs, again) };
 }
 
 export const removeFood = (planner: Planner, id: string): Planner => ({

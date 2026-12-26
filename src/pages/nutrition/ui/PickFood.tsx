@@ -5,15 +5,17 @@ import { Icon } from '@/shared/ui/index.ts';
 const SHOWN = 20;
 
 interface Props<T> {
-  one: 'product' | 'meal';
+  one: 'product' | 'food'; // food: products and meals together
   found: FoundFood<T>;
   textOf: (item: T) => string; // under the name
-  isTaken: boolean; // there is one with exactly this name
+  isTaken: boolean; // there is a product with exactly this name
+  isMealTaken?: boolean; // or a meal
   isArchived: boolean; // and so in the archive
   query: string;
   onQuery: (query: string) => void;
   onPick: (item: T) => void;
-  onCreate: (name: string) => void;
+  onCreate: (name: string) => void; // a product
+  onCreateMeal?: (name: string) => void;
 }
 
 // The recent ones, then the others. The focus stays in the field, arrows choose, Enter
@@ -21,11 +23,12 @@ interface Props<T> {
 export default function PickFood<T extends { id: string; name: string }>(
   props: Props<T>,
 ) {
-  const { one, found, query, onQuery, onPick, onCreate } = props;
+  const { one, found, query, onQuery, onPick, onCreate, onCreateMeal } = props;
   const listId = useId();
   const [chosen, setChosen] = useState(-1);
 
-  const many = one === 'meal' ? 'Meals' : 'Products';
+  const many = one === 'food' ? 'Products and meals' : 'Products';
+  const what = one === 'food' ? 'food' : 'a product';
   const name = tidyName(query);
   const { recent, others } = found;
   const items = [...recent, ...others.slice(0, SHOWN)];
@@ -37,6 +40,7 @@ export default function PickFood<T extends { id: string; name: string }>(
     },
   ].filter(({ list }) => list.length > 0);
   const newName = props.isTaken ? '' : name;
+  const newMeal = props.isMealTaken ? '' : name;
 
   // Nothing typed, nothing chosen: Enter in an empty field adds nothing.
   const active = Math.min(
@@ -73,13 +77,13 @@ export default function PickFood<T extends { id: string; name: string }>(
       <input
         type="text"
         role="combobox"
-        aria-label={`Find a ${one}`}
+        aria-label={`Find ${what}`}
         aria-expanded={items.length > 0}
         aria-controls={listId}
         aria-activedescendant={activeId}
         aria-autocomplete="list"
         autoComplete="off"
-        placeholder={`Find a ${one}`}
+        placeholder={`Find ${what}`}
         autoFocus
         data-autofocus=""
         value={query}
@@ -122,16 +126,28 @@ export default function PickFood<T extends { id: string; name: string }>(
           <p className="muted">
             {name
               ? `Nothing was found for “${name}”.`
-              : `No ${many.toLowerCase()} yet. Enter a name to make the first one.`}
+              : `No ${many.toLowerCase().replace(' and ', ' or ')} yet. Enter a name to make the first one.`}
             {props.isArchived &&
-              ` There is one in the archive: it can be brought back under ${many} on the page.`}
+              ' There is one in the archive: it can be brought back on the page.'}
           </p>
         )}
       </div>
       <button type="button" className="add" onClick={() => onCreate(newName)}>
         <Icon name="plus" />
-        {newName ? `Create “${newName}”` : `New ${one}`}
+        {newName
+          ? `Create ${onCreateMeal ? 'the product ' : ''}“${newName}”`
+          : 'New product'}
       </button>
+      {onCreateMeal && (
+        <button
+          type="button"
+          className="add"
+          onClick={() => onCreateMeal(newMeal)}
+        >
+          <Icon name="plus" />
+          {newMeal ? `Create the meal “${newMeal}”` : 'New meal'}
+        </button>
+      )}
     </div>
   );
 }

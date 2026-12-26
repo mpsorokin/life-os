@@ -1,4 +1,4 @@
-import { useState, type SubmitEvent } from 'react';
+import { useState, type ReactNode, type SubmitEvent } from 'react';
 import {
   countedLabel,
   nutrientsIn,
@@ -14,6 +14,7 @@ interface Props {
   grams: number | null;
   onSave: (grams: number) => void;
   onRemove?: () => void;
+  children?: ReactNode; // another field
 }
 
 // How much of a product it was, and what that comes to
@@ -45,6 +46,7 @@ export default function PortionForm(props: Props) {
           onChange={setGrams}
         />
       </label>
+      {props.children}
       <output className="food-preview">
         {grams === null
           ? 'Enter the mass to see what it comes to.'

@@ -9,7 +9,7 @@ import {
   isPortion,
   sameNamed,
 } from './food.ts';
-import type { FoodPart, Meal, MealLog, Planner } from '../types.ts';
+import type { FoodPart, Ingredient, Meal, MealLog, Planner } from '../types.ts';
 
 export const findMeal = (planner: Planner, id: string | undefined) =>
   planner.meals.find((meal) => meal.id === id);
@@ -20,9 +20,34 @@ export const mealNamed = (planner: Planner, name: string, id?: string) =>
 export const mealsOf = (planner: Planner, archived = false) =>
   byName(planner.meals, archived);
 
-export const findMeals = (planner: Planner, query = '') =>
-  findNamed(planner.meals, query, planner.foodLogs, (log) =>
-    log.kind === 'meal' ? log.mealId : undefined,
+// A product or a meal in one list. The id says which, so it is not that of the product.
+export type FoodChoice = { id: string; name: string; archived?: boolean } & (
+  | { kind: 'ingredient'; ingredient: Ingredient }
+  | { kind: 'meal'; meal: Meal }
+);
+
+// Both together, the last ones written down first
+export const findFood = (planner: Planner, query = '') =>
+  findNamed(
+    [
+      ...planner.meals.map((meal): FoodChoice => {
+        const { id, name, archived } = meal;
+        return { id: `meal:${id}`, name, archived, kind: 'meal', meal };
+      }),
+      ...planner.ingredients.map((ingredient): FoodChoice => {
+        const { id, name, archived } = ingredient;
+        return {
+          ...{ id: `ingredient:${id}`, name, archived },
+          ...{ kind: 'ingredient', ingredient },
+        };
+      }),
+    ],
+    query,
+    planner.foodLogs,
+    (log) =>
+      log.kind === 'meal'
+        ? `meal:${log.mealId}`
+        : `ingredient:${log.ingredientId}`,
   );
 
 const areParts = (parts: readonly { ingredientId: string; grams: number }[]) =>
@@ -67,10 +92,10 @@ export function archiveMeal(
 // a form that is sent twice makes one entry.
 export function logMeal(
   planner: Planner,
-  entry: Pick<MealLog, 'id' | 'day' | 'servings'>,
+  entry: Pick<MealLog, 'id' | 'day' | 'time' | 'servings'>,
   meal: Meal,
 ): Planner {
-  const { id, day, servings } = entry;
+  const { id, day, time, servings } = entry;
   const recipe = findMeal(planner, meal.id) ?? meal;
   const parts = servingOf(planner, recipe);
   if (!isPortion(servings) || !parts) return planner;
@@ -79,6 +104,7 @@ export function logMeal(
     ...planner,
     foodLogs: upsert(planner.foodLogs, {
       ...{ id, kind: 'meal', day, servings, mealId, name, parts },
+      ...(time !== undefined && { time }),
     }),
   };
 }

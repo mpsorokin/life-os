@@ -24,6 +24,7 @@ import {
 import { PageHead } from '@/shared/ui/index.ts';
 import { GymTabs } from '@/widgets/section-tabs/index.ts';
 import { WorkoutTemplateEditor } from '@/widgets/workout-template-editor/index.ts';
+import ReadyPrograms from './ReadyPrograms.tsx';
 import TemplateCard from './TemplateCard.tsx';
 import './workoutTemplates.css';
 
@@ -144,6 +145,7 @@ export default function WorkoutTemplatesPage() {
           {cards(archived)}
         </details>
       )}
+      <ReadyPrograms planner={planner} />
       {editing && (
         <WorkoutTemplateEditor
           planner={planner}

@@ -60,7 +60,7 @@ const journal = () =>
 
 function addNew(name: string, grams: string) {
   press('Add food');
-  type('Find a product', name);
+  type('Find food', name);
   fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' });
   type('Calories, kcal', '200');
   type('Protein, g', '10');
@@ -75,8 +75,8 @@ it('takes a new product to the total of the day', () => {
   open();
   expect(total()).toContain('No entries');
   press('Add food');
-  type('Find a product', 'Bar');
-  press('Create “Bar”');
+  type('Find food', 'Bar');
+  press('Create the product “Bar”');
   const save = screen.getByRole<HTMLButtonElement>('button', {
     name: 'Save product',
   });
@@ -166,9 +166,9 @@ it('goes back to the list with what was typed', () => {
   open();
   addNew('Bar', '150');
   press('Add food');
-  type('Find a product', 'ba');
+  type('Find food', 'ba');
   fireEvent.click(screen.getByRole('option'));
-  press('Back to products');
+  press('Back to the list');
   expect(screen.getByRole<HTMLInputElement>('combobox').value).toBe('ba');
   expect(document.activeElement).toBe(screen.getByRole('combobox'));
   // Enter takes the recent one, and the same food may be eaten twice.
@@ -203,8 +203,7 @@ function withBreakfast() {
 }
 function addBreakfast(servings: string) {
   press('Add food');
-  press('Meals');
-  fireEvent.click(screen.getByRole('option'));
+  fireEvent.click(screen.getByRole('option', { name: /^Breakfast/ }));
   type('Servings', servings);
   press('Add');
 }
@@ -214,9 +213,8 @@ it('makes a meal on the way and adds half a serving', () => {
   withBreakfast();
   open();
   press('Add food');
-  press('Meals');
-  type('Find a meal', 'Porridge');
-  press('Create “Porridge”');
+  type('Find food', 'Porridge');
+  press('Create the meal “Porridge”');
   const choose = (name: string, grams: string) => {
     press('Add a product');
     type('Find a product', name);
@@ -279,8 +277,7 @@ it('warns about an archived product in a recipe', () => {
   press('Edit the product Milk');
   press('Archive');
   press('Add food');
-  press('Meals');
-  fireEvent.click(screen.getByRole('option'));
+  fireEvent.click(screen.getByRole('option', { name: /^Breakfast/ }));
   expect(dialog()).toContain('In the archive: “Milk”.');
   press('Add');
   expect(total()).toContain('200 kcal');
@@ -322,4 +319,73 @@ it('sums the week over the days with entries and opens a day', () => {
   expect(document.activeElement?.textContent).toBe(fullDate(monday));
   press('Next week');
   expect(week.textContent).toContain('No entries in this week.');
+});
+
+it('finds products and meals in one list', () => {
+  withBreakfast();
+  open();
+  press('Add food');
+  const names = () =>
+    screen.getAllByRole('option').map((o) => o.querySelector('b')?.textContent);
+  expect(names()).toEqual(['Breakfast', 'Milk', 'Oats']);
+  type('Find food', 'oat');
+  expect(names()).toEqual(['Oats']);
+  // The name is free for a meal, but not for a product.
+  type('Find food', 'Oats');
+  expect(screen.getByRole('button', { name: 'New product' })).toBeTruthy();
+  press('Create the meal “Oats”');
+  expect(screen.getByLabelText<HTMLInputElement>('Name').value).toBe('Oats');
+});
+
+it('knows when food of today was eaten, and lets it be corrected', () => {
+  withBreakfast();
+  open(`?day=${yesterday}`);
+  addBreakfast('1');
+  press('Next day');
+  addBreakfast('1');
+  const times = () => currentPlanner().foodLogs.map(({ time }) => time);
+  expect(times()).toEqual([undefined, expect.stringMatching(/^\d\d:\d\d$/)]);
+  press('Edit this entry: Breakfast, 1 serving');
+  type('Time, if you know it', '07:05');
+  press('Save');
+  expect(times()[1]).toBe('07:05');
+  expect(journal()[0]?.textContent).toContain('07:05, 1 serving');
+});
+
+it('says what is left for today only', () => {
+  withBreakfast();
+  open(`?day=${yesterday}`);
+  addBreakfast('1');
+  press('Set targets');
+  type('Calories, kcal', '2000');
+  type('Fat, g', '1');
+  press('Save');
+  expect(total()).not.toContain('Left');
+  press('Next day');
+  addBreakfast('2');
+  expect(total()).toContain('Left for today: 1600 kcal');
+  expect(total()).not.toContain('fat -');
+});
+
+it('works the targets out from the body and stores only them', () => {
+  changePlanner((p) => ({ ...p, weights: { [yesterday]: 80 } }));
+  open();
+  press('Set targets');
+  const fill = screen.getByRole<HTMLButtonElement>('button', {
+    name: 'Fill in the targets',
+    hidden: true,
+  });
+  expect(fill.disabled).toBe(true);
+  type('Sex, for the formula', 'male');
+  type('Age', '30');
+  type('Height, cm', '180');
+  fireEvent.click(fill);
+  const field = screen.getByLabelText<HTMLInputElement>('Calories, kcal');
+  expect(field.value).toBe('2759');
+  expect(document.activeElement).toBe(field);
+  type('Calories, kcal', '2500');
+  press('Save');
+  expect(currentPlanner().foodTargets).toEqual({
+    [today]: { kcal: 2500, protein: 192, fat: 64, carbs: 354 },
+  });
 });

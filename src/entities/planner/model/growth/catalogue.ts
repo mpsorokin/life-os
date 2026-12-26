@@ -47,6 +47,22 @@ const BUILT_IN: ExerciseDefinition[] = [
   builtIn('incline-dumbbell-curls', 'Incline Dumbbell Curls', 'biceps'),
   builtIn('rope-triceps-pushdown', 'Rope Triceps Pushdown', 'triceps'),
   builtIn('shrugs', 'Shrugs', 'back'),
+  builtIn('deadlift', 'Deadlift', 'back'),
+  builtIn('barbell-row', 'Barbell Row', 'back'),
+  builtIn('lat-pulldown', 'Lat Pulldown', 'back'),
+  builtIn('incline-dumbbell-press', 'Incline Dumbbell Press', 'chest'),
+  builtIn('overhead-press', 'Overhead Press', 'shoulders'),
+  builtIn('lateral-raises', 'Lateral Raises', 'shoulders', ['Lateral Raise']),
+  builtIn('face-pulls', 'Face Pulls', 'shoulders', ['Face Pull']),
+  builtIn('hammer-curls', 'Hammer Curls', 'biceps', ['Hammer Curl']),
+  builtIn('triceps-pushdown', 'Triceps Pushdown', 'triceps', [
+    'Tricep Pushdowns',
+  ]),
+  builtIn('romanian-deadlift', 'Romanian Deadlift', 'legs'),
+  builtIn('leg-curl', 'Leg Curl', 'legs', ['Leg Curls']),
+  builtIn('leg-extension', 'Leg Extension', 'legs', ['Leg Extensions']),
+  builtIn('calf-raises', 'Calf Raises', 'legs', ['Calf Raise']),
+  builtIn('crunch-machine', 'Crunch Machine', 'core'),
 ];
 
 export const isBuiltIn = (id: string) => BUILT_IN.some((e) => e.id === id);
@@ -78,7 +94,19 @@ const made = new WeakMap<ExerciseDefinition[], Catalogue>();
 function catalogueOf(own: ExerciseDefinition[]): Catalogue {
   const known = made.get(own);
   if (known) return known;
-  const byId = new Map([...BUILT_IN, ...own].map((e) => [e.id, e]));
+  // The user may have made an exercise before the app got it. Then only theirs is there,
+  // with its workouts.
+  const ids = new Set(own.map(({ id }) => id));
+  const names = new Set(
+    own
+      .filter(({ id }) => !isBuiltIn(id))
+      .flatMap((e) => namesOf(e).map(nameKey)),
+  );
+  const free = BUILT_IN.filter(
+    (e) =>
+      ids.has(e.id) || !namesOf(e).some((name) => names.has(nameKey(name))),
+  );
+  const byId = new Map([...free, ...own].map((e) => [e.id, e]));
   const all = [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
   const byName = new Map<string, ExerciseDefinition[]>();
   for (const exercise of all)
@@ -94,6 +122,16 @@ export const exercisesOf = (planner: Planner) =>
 
 export const findExercise = (planner: Planner, id: string) =>
   catalogueOf(planner.exercises).byId.get(id);
+
+// The built-in exercise, or the user's own one that stands in its place
+export function counterpartOf(planner: Planner, id: string) {
+  const exercise = BUILT_IN.find((e) => e.id === id);
+  const names = exercise ? namesOf(exercise) : [];
+  return (
+    findExercise(planner, id) ??
+    names.flatMap((name) => exercisesNamed(planner, name))[0]
+  );
+}
 
 // All that have this name or alias. More than one only if two tabs or devices have
 // named them apart from each other.

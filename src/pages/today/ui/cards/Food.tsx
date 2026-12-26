@@ -3,6 +3,9 @@ import {
   countedLabels,
   foodOn,
   foodTotal,
+  hasTargets,
+  leftToTargets,
+  targetsLabel,
   targetsOn,
 } from '@/entities/planner/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
@@ -13,8 +16,11 @@ import type { CardProps } from './props.ts';
 // The total of the chosen day. Everything else about food is on its own page.
 export default function Food({ planner, day, today }: CardProps) {
   const logs = foodOn(planner, day);
-  const { kcal, protein, fat, carbs } = countedLabels(foodTotal(logs));
-  const target = targetsOn(planner, day).kcal;
+  const total = foodTotal(logs);
+  const { kcal, protein, fat, carbs } = countedLabels(total);
+  const targets = targetsOn(planner, day);
+  const target = targets.kcal;
+  const left = leftToTargets(targets, total);
   const isAhead = day > today;
   return (
     <section className="card" aria-label="Food">
@@ -32,6 +38,9 @@ export default function Food({ planner, day, today }: CardProps) {
           <p className="muted">
             Protein {protein}, fat {fat}, carbs {carbs}
           </p>
+          {day === today && hasTargets(left) && (
+            <p>Left for today: {targetsLabel(left)}</p>
+          )}
         </>
       ) : (
         <p className="muted">

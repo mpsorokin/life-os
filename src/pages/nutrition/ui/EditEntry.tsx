@@ -1,13 +1,16 @@
+import { useState } from 'react';
 import {
   changePlanner,
   changeWithUndo,
   removeFood,
   setFoodGrams,
+  setFoodTime,
   type IngredientLog,
 } from '@/entities/planner/index.ts';
 import { fullDate } from '@/shared/lib/index.ts';
 import { Dialog } from '@/shared/ui/index.ts';
 import PortionForm from './PortionForm.tsx';
+import TimeField from './TimeField.tsx';
 
 interface Props {
   log: IngredientLog;
@@ -18,6 +21,7 @@ interface Props {
 // Corrects one portion. It is counted by the label it was written down with.
 export default function EditEntry({ log, onRemoved, onClose }: Props) {
   const { id, name, day } = log;
+  const [time, setTime] = useState(log.time);
   return (
     <Dialog title="Entry" onClose={onClose}>
       <p className="muted">For {fullDate(day)}</p>
@@ -26,7 +30,9 @@ export default function EditEntry({ log, onRemoved, onClose }: Props) {
         per100={log.per100}
         grams={log.grams}
         onSave={(grams) => {
-          changePlanner((p) => setFoodGrams(p, id, grams));
+          changePlanner((p) =>
+            setFoodTime(setFoodGrams(p, id, grams), id, time),
+          );
           onClose();
         }}
         onRemove={() => {
@@ -37,7 +43,9 @@ export default function EditEntry({ log, onRemoved, onClose }: Props) {
           );
           onClose();
         }}
-      />
+      >
+        <TimeField value={time} onChange={setTime} />
+      </PortionForm>
     </Dialog>
   );
 }

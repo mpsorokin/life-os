@@ -153,6 +153,36 @@ export function copyLastTime(
   });
 }
 
+// A little more than last time, for each set. Null if it is too early for that: a set has
+// no target, or one of last time was missed, lighter than planned or without a weight.
+export function heavierLoads(
+  sets: WorkoutSet[],
+  previous: WorkoutItem | undefined,
+  stepKg: number,
+): number[] | null {
+  if (sets.length === 0 || !previous || previous.loadUnclear) return null;
+  const last = doneSets(previous);
+  const loads = sets.flatMap(({ target }, i) => {
+    const { reps, loadKg } = last[i] ?? { reps: null, loadKg: null };
+    const isReached =
+      typeof target?.reps === 'number' &&
+      (reps ?? 0) >= target.reps &&
+      loadKg !== null &&
+      loadKg > 0 &&
+      loadKg >= (target.loadKg ?? 0);
+    return isReached ? [loadKg + stepKg] : [];
+  });
+  return loads.length === sets.length ? loads : null;
+}
+
+// Only where no weight was typed yet. The reps stay to be filled in.
+export const withLoads = (sets: WorkoutSet[], loads: number[]): WorkoutSet[] =>
+  sets.map((set, i) =>
+    set.completed || set.loadKg !== null
+      ? set
+      : { ...set, loadKg: loads[i] ?? null },
+  );
+
 // Whether no set of last time had as much weight and as many reps
 export const isAhead = (set: WorkoutSet, previous: WorkoutItem | undefined) =>
   isFilled(set) &&

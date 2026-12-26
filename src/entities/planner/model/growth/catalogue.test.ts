@@ -95,6 +95,7 @@ describe('a name', () => {
     ).toEqual([
       ['x', true],
       ['y', true],
+      ['barbell-row', false],
       ['seated-cable-row', false],
     ]);
   });
@@ -271,6 +272,8 @@ it('looks for the best match, then for what was done lately', () => {
     'Leg Press',
     'Bench press',
     'Dumbbell Shoulder Press',
+    'Incline Dumbbell Press',
+    'Overhead Press',
   ]);
   expect(names('press leg')).toEqual(['Leg Press']);
   expect(names('\u0436\u0438\u043c')).toEqual(['Press']);

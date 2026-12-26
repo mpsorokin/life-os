@@ -1,5 +1,9 @@
 import { useRef, useState } from 'react';
-import type { WeightUnit } from '@/entities/account/index.ts';
+import {
+  loadLabel,
+  parseLoad,
+  type WeightUnit,
+} from '@/entities/account/index.ts';
 import {
   copyLastTime,
   DIRECTIONS,
@@ -7,10 +11,12 @@ import {
   emptySet,
   goalFor,
   groupOf,
+  heavierLoads,
   isItemDone,
   linkItems,
   previousOf,
   unlinkItems,
+  withLoads,
   type Planner,
   type Workout,
   type WorkoutItem,
@@ -21,6 +27,9 @@ import { uid, useFocusNext } from '@/shared/lib/index.ts';
 import { color, Icon } from '@/shared/ui/index.ts';
 import type { ChangeItems } from './Exercises.tsx';
 import SetRow from './SetRow.tsx';
+
+// The smallest step that most gyms have plates for
+const STEP: Record<WeightUnit, string> = { kg: '2.5', lb: '5' };
 
 interface Props {
   planner: Planner;
@@ -61,6 +70,15 @@ export default function ExerciseBlock(props: Props) {
           i < last.length && !completed && reps === null && loadKg === null,
       ));
 
+  // The targets were reached last time, so a little more may be right.
+  const heavier =
+    props.canLink &&
+    item.sets.some(({ loadKg, completed }) => loadKg === null && !completed)
+      ? heavierLoads(item.sets, previous, parseLoad(STEP[units], units) ?? 0)
+      : null;
+  const [load = 0] = heavier ?? [];
+  const isOneLoad = heavier?.every((other) => other === load);
+
   const isDone = isItemDone(item);
   const canFold = onMark !== undefined && isDone;
   const [isOpen, setIsOpen] = useState(!canFold);
@@ -69,6 +87,7 @@ export default function ExerciseBlock(props: Props) {
   const about = [
     !previous && 'First time',
     previous && !onChange && `Last time ${setsLabel(previous, units)}`,
+    heavier && 'Every target was reached last time',
     goal && `Skill goal: ${goal}`,
     partners.length > 0 &&
       `Superset with ${partners.map(({ exercise }) => exercise).join(', ')}`,
@@ -192,6 +211,25 @@ export default function ExerciseBlock(props: Props) {
               >
                 <Icon name="copy" />
                 Copy last time
+              </button>
+            )}
+            {heavier && (
+              <button
+                type="button"
+                className="add"
+                aria-label={`${item.exercise}: ${STEP[units]} ${units} more than last time`}
+                onClick={() => {
+                  focusNext('.set:not([data-done]) .set-reps');
+                  changeSets(
+                    (sets) => withLoads(sets, heavier),
+                    `${item.exercise}: ${STEP[units]} ${units} more than last time`,
+                  );
+                }}
+              >
+                <Icon name="chevron-up" />
+                {isOneLoad
+                  ? `Try ${loadLabel(load, units)}`
+                  : `Try ${STEP[units]} ${units} more`}
               </button>
             )}
             {props.canLink &&

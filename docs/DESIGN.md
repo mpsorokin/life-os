@@ -84,7 +84,7 @@ Journal, Exercises and Templates are a switch next to the title. The catalogue h
 
 The progress of an exercise comes after its last results: the switch, three best results, each a link to its workout, then columns for the last workouts and the same as a list. The estimate of a one-rep max is folded under them and says that it is an estimate. Copy last time stands next to Add a set, only while a set is empty.
 
-A template of a workout is a white card like that of a day: the name, how much is in it and when it was used, the first exercises with their targets, then Start as the filled button. While a workout is unfinished there is no Start, and one card above them all has Resume. In the editor every set is a row with the target reps and weight, and an exercise has two arrows for its place. A superset moves as a whole. An archived exercise says so in words and offers to replace it.
+A template of a workout is a white card like that of a day: the name, how much is in it and when it was used, the first exercises with their targets, then Start as the filled button. While a workout is unfinished there is no Start, and one card above them all has Resume. In the editor every set is a row with the target reps and weight, and an exercise has two arrows for its place. A superset moves as a whole. An archived exercise says so in words and offers to replace it. The ready programs are folded under the templates, the same cards with one pale button, Add to my templates.
 
 ## Habits
 
@@ -102,15 +102,19 @@ On the left the day to write down with its field, the last measurement in one li
 
 The journal with Add food and the week under it are on the left, the total, the meals and the products on the right. On a phone the total comes first as one short line, then the journal, the week, and the meals and products last. The calories are the large thin number, the rest stands beside it in small text, without rings or colours for good and bad. A day without entries says No entries and never shows a zero.
 
-A target stands after its number in small text, "of 2000 kcal", without a percentage or a word about how good it is. In the week it is the pale column behind the filled one. A day without entries has a dash in place of a column. The columns are buttons, the chosen day has a tint.
+A target stands after its number in small text, "of 2000 kcal", without a percentage or a word about how good it is. In the week it is the pale column behind the filled one. A day without entries has a dash in place of a column. The columns are buttons, the chosen day has a tint. What is left for today is one line of plain text under the numbers. A reached target goes from it without a word, and nothing turns red.
 
-A meal is one row like a product, with its products folded under it and Edit recipe at their end. The pencil corrects the entry, and the two dialogs say in their first line what they change. An earlier day has one more button in a row, Repeat today; on a phone the name then takes a line of its own.
+A meal is one row like a product, with its products folded under it and Edit recipe at their end. The time, if it is known, comes first in the small line. The pencil corrects the entry, and the two dialogs say in their first line what they change. An earlier day has one more button in a row, Repeat today; on a phone the name then takes a line of its own.
 
-Adding is one dialog at the top of the screen with three steps: find, make a new product or meal if needed, say how much. Products and Meals are the usual switch above the search. Back returns to the list with what was typed. The day it is for stands under the title in every step. In a meal a product is a row with its name, a field for the mass and a cross. The search for one more takes the place of the form and gives it back as it was.
+Adding is one dialog at the top of the screen with three steps: find, make a new product or meal if needed, say how much. Products and meals are one list, and the line under a name tells them apart: per 100 g or one serving. Under the list are two buttons, for a new product and a new meal. Back returns to the list with what was typed. The day it is for stands under the title in every step. In a meal a product is a row with its name, a field for the mass and a cross. The search for one more takes the place of the form and gives it back as it was.
+
+In the targets the numbers from the body are folded above the form, with the result in words and a pale button that fills in the fields.
 
 ## Import of the gym history
 
 A dialog over the settings, like a restore, but wider. The numbers come first: to add, already here, left out. Files with errors stand above them in an outline of the accent colour, and nothing can be added until each is left out. What has to be decided is a row with the day on the left and a switch on the right, and what stands there at first never replaces anything. Each exercise has two lists under its name, one below the other on a phone. The main button says how much it adds. Imported weights that are not clear say so in words next to the sets, never by colour alone.
+
+The import of products and meals is the same dialog, narrower: the numbers, then each new product with its label and each meal with what is in it. A label that does not add up says so under it.
 
 ## Goals
 

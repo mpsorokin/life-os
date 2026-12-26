@@ -72,7 +72,7 @@ const isWithin = (raw: unknown, from: number, to: number): raw is number =>
   typeof raw === 'number' && raw >= from && raw <= to;
 
 // A field that is not known may change the meaning of the others: units, a status.
-const strange = (raw: Record<string, unknown>, known: string[]) => {
+export const strange = (raw: Record<string, unknown>, known: string[]) => {
   const field = Object.keys(raw).find((key) => !known.includes(key));
   return field === undefined
     ? null

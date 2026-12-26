@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { examplePlanner } from '../data/example.ts';
 import { applyRows, isNothing, rowsBetween } from '../data/rows.ts';
 import {
@@ -6,12 +6,14 @@ import {
   copyLastTime,
   editSet,
   emptySet,
+  heavierLoads,
   isAhead,
   itemOf,
   markFilled,
   openSets,
   parseReps,
   totalsOf,
+  withLoads,
 } from './sets.ts';
 import { bestSet } from './results.ts';
 import type { Workout, WorkoutItem, WorkoutSet } from '../types.ts';
@@ -150,4 +152,44 @@ it('takes whole reps only', () => {
   expect(parseReps(' 12 ')).toBe(12);
   for (const text of ['', '0', '8.5', '8,5', '-3', '1000', 'ten'])
     expect(parseReps(text)).toBeNull();
+});
+
+describe('a little more than last time', () => {
+  const target = (reps: number | null, loadKg: number | null = null) => ({
+    ...{ id: 's', reps: null, loadKg: null, completed: false },
+    target: { reps, loadKg },
+  });
+  const plan = [target(8), target(8)];
+  const last = (reps: number[], loadKg: number | null = 60) =>
+    itemOf('i', 'Bench press', reps, loadKg);
+
+  it('is offered when every target was reached', () => {
+    expect(heavierLoads(plan, last([8, 9]), 2.5)).toEqual([62.5, 62.5]);
+    // One more set last time changes nothing.
+    expect(heavierLoads(plan, last([8, 8, 3]), 2.5)).toEqual([62.5, 62.5]);
+  });
+
+  it('is not offered too early', () => {
+    for (const previous of [
+      undefined,
+      last([8, 7]),
+      last([8]),
+      last([8, 8], null),
+      last([8, 8], 0),
+      { ...last([8, 8]), loadUnclear: true },
+    ])
+      expect(heavierLoads(plan, previous, 2.5)).toBeNull();
+    expect(heavierLoads([target(null)], last([8]), 2.5)).toBeNull();
+    expect(heavierLoads([emptySet('s')], last([8]), 2.5)).toBeNull();
+    expect(heavierLoads([], last([8]), 2.5)).toBeNull();
+    // Lighter than the template says
+    expect(heavierLoads([target(8, 65)], last([8]), 2.5)).toBeNull();
+  });
+
+  it('fills only what is empty', () => {
+    const typed = { ...target(8), loadKg: 50 };
+    expect(
+      withLoads([typed, target(8)], [62.5, 65]).map(({ loadKg }) => loadKg),
+    ).toEqual([50, 65]);
+  });
 });
