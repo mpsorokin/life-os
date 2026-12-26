@@ -62,7 +62,8 @@ export default function ReviewPage() {
           <p className="muted">There is nothing to look back at.</p>
         </section>
       );
-    if (review?.finished) return <Finished review={review} today={today} />;
+    if (review?.finished)
+      return <Finished planner={planner} review={review} today={today} />;
     if (review && opened === monday)
       return (
         <Draft

@@ -3,7 +3,11 @@ import {
   parseWeight,
   profileStore,
 } from '@/entities/account/index.ts';
-import type { GoalProgress, Planner } from '@/entities/planner/index.ts';
+import {
+  isArchived,
+  type GoalProgress,
+  type Planner,
+} from '@/entities/planner/index.ts';
 import { useStoredValue } from '@/shared/lib/index.ts';
 import { Segment } from '@/shared/ui/index.ts';
 import { KINDS } from '../model/labels.ts';
@@ -114,11 +118,18 @@ export default function ProgressFields(props: Props) {
               <option value="focus">Focus sessions</option>
               {planner.habits.length > 0 && (
                 <optgroup label="Habits">
-                  {planner.habits.map(({ id, name }) => (
-                    <option key={id} value={id}>
-                      {name}
-                    </option>
-                  ))}
+                  {planner.habits
+                    .filter(
+                      (habit) =>
+                        habit.id === progress.habit ||
+                        !isArchived(habit, props.today),
+                    )
+                    .map((habit) => (
+                      <option key={habit.id} value={habit.id}>
+                        {habit.name}
+                        {isArchived(habit, props.today) && ' (archived)'}
+                      </option>
+                    ))}
                 </optgroup>
               )}
               {progress.habit &&

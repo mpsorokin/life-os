@@ -1,0 +1,87 @@
+.habit-mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
+/* A workout has done it: the box is closed, not weak. */
+.habit-mark .check:disabled[aria-checked='true'] {
+  opacity: 1;
+}
+
+.step {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--card);
+  font-size: calc(21px * var(--text));
+  line-height: 1;
+}
+
+.dialog-body .step {
+  background: var(--tint);
+}
+
+.step:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.habit-mark input.field:not([type='checkbox']) {
+  width: 58px;
+  height: 44px;
+  padding: 0 4px;
+  appearance: textfield;
+  text-align: center;
+}
+
+.habit-mark input::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+/* What the day is marked by */
+.habit-basis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+}
+
+.habit-basis :is(a, button) {
+  padding-block: 11px;
+  margin-block: -11px;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.habit-day {
+  display: grid;
+  gap: calc(14px * var(--space));
+}
+
+.habit-day-mark {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.habit-day ul {
+  margin: 0;
+}
+
+.habit-day li a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+  color: inherit;
+  text-decoration-color: var(--ring);
+  text-underline-offset: 3px;
+}
+
+.habit-day li a:hover {
+  text-decoration-color: currentColor;
+}

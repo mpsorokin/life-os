@@ -52,7 +52,7 @@ function Bar(props: { name: string; share: number; children: ReactNode }) {
 }
 
 export function WeekProgress({ planner, day, today }: CardProps) {
-  const { tasks, habits } = weekProgress(planner, day);
+  const { tasks, habits, weekly } = weekProgress(planner, day, today);
   const share = ({ done, total }: typeof tasks) => (total ? done / total : 0);
   return (
     <section className="card" aria-label="Weekly progress">
@@ -66,6 +66,11 @@ export function WeekProgress({ planner, day, today }: CardProps) {
       <Bar name="Habits" share={share(habits)}>
         {habits.total ? `${Math.round(share(habits) * 100)}%` : 'none planned'}
       </Bar>
+      {weekly.total > 0 && (
+        <Bar name="Any days" share={share(weekly)}>
+          {weekly.done} of {weekly.total}
+        </Bar>
+      )}
       {mondayOf(day) <= reviewWeek(today) ? (
         <Link className="add" to={pathTo.review(day)}>
           <Icon name="clipboard-check" />

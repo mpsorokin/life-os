@@ -27,6 +27,13 @@
   font-weight: 500;
 }
 
+.habit-week [role='rowheader'] small {
+  display: block;
+  color: var(--soft);
+  font-size: calc(14px * var(--text));
+  font-weight: 450;
+}
+
 .habit-week .dot,
 .habit-cards .dot {
   margin-right: 8px;
@@ -34,6 +41,7 @@
 
 .habit-cell {
   display: inline-grid;
+  vertical-align: middle;
   place-items: center;
   width: 44px;
   height: 44px;
@@ -51,7 +59,12 @@
   box-shadow: inset 0 0 0 1.5px var(--empty-line);
 }
 
-.habit-cell[aria-pressed='true'] {
+/* Planned for this day by hand */
+.habit-cell[data-plan]:not([data-done]) {
+  box-shadow: inset 0 0 0 2px var(--c-ink);
+}
+
+.habit-cell:is([aria-pressed='true'], [data-done]) {
   background: var(--c-ink);
   color: var(--on-mark);
 }
@@ -96,6 +109,71 @@
 
 .habit-heat [data-future] {
   opacity: 0.35;
+}
+
+.habit-cards .segment button {
+  flex: 1;
+  padding: 0 4px;
+}
+
+.habit-cards .card {
+  scroll-margin: 90px;
+}
+
+.habit-cards > .card > .add {
+  text-align: left;
+}
+
+.habit-ask,
+.habit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.habit-ask {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--accent-ink);
+  border-radius: calc(16px * var(--round));
+}
+
+.habit-ask p {
+  flex-basis: 100%;
+}
+
+.habit-break {
+  margin-top: 10px;
+  font-weight: 560;
+}
+
+.habit-actions {
+  gap: 0 18px;
+  margin-top: 6px;
+}
+
+.habit-weeks {
+  margin-top: 8px;
+}
+
+.habit-weeks button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.habit-weeks button:hover {
+  background: var(--tint);
+}
+
+.habit-weeks span {
+  color: var(--soft);
 }
 
 .habit-new {

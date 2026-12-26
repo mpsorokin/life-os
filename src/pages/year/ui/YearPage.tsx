@@ -1,5 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
-import { usePlanner } from '@/entities/planner/index.ts';
+import { useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router';
+import {
+  habitDates,
+  isArchived,
+  usePlanner,
+} from '@/entities/planner/index.ts';
 import { newTask } from '@/features/edit-task/index.ts';
 import { dateInMonth, fromDay, useDayParam } from '@/shared/lib/index.ts';
 import { color, Icon, PageHead, Segment } from '@/shared/ui/index.ts';
@@ -7,20 +12,34 @@ import { PlannerTabs } from '@/widgets/section-tabs/index.ts';
 import MonthCard from './MonthCard.tsx';
 import './year.css';
 
-// The year of the selected day. Another year keeps its month and date.
+const HABIT = 'habit';
+
+// The year of the selected day. Another year keeps its month and date, and the habit
+// that is shown.
 export default function YearPage() {
-  const { today, day, openDay } = useDayParam();
+  const { today, day, openDay } = useDayParam(HABIT);
+  const [params, setParams] = useSearchParams();
   const planner = usePlanner(today);
   const thisYear = fromDay(today).getFullYear();
   const year = fromDay(day).getFullYear();
-  const [only, setOnly] = useState<string | null>(null);
   const months = useRef<HTMLDivElement>(null);
-  const habit = planner.habits.find((h) => h.id === only);
+  const habit = planner.habits.find((h) => h.id === params.get(HABIT));
+  const setOnly = (id: string | null) => {
+    const next = new URLSearchParams(params);
+    if (id === null) next.delete(HABIT);
+    else next.set(HABIT, id);
+    void setParams(next, { replace: true, preventScrollReset: true });
+  };
 
   // From the first year with entries to the next one, and the selected one
   const first = Math.min(
     thisYear,
-    ...Object.keys(planner.marks).map((day) => fromDay(day).getFullYear()),
+    ...planner.habits.flatMap((h) =>
+      habitDates(planner, h)
+        .slice(0, 1)
+        .map((one) => fromDay(one).getFullYear()),
+    ),
+    ...Object.keys(planner.marks).map((one) => fromDay(one).getFullYear()),
   );
   const years = [
     ...new Set([
@@ -68,19 +87,22 @@ export default function YearPage() {
           {!habit && <Icon name="check" />}
           Whole day
         </button>
-        {planner.habits.map((h) => (
-          <button
-            type="button"
-            key={h.id}
-            className="tinted"
-            style={color(h.color)}
-            aria-pressed={h.id === habit?.id}
-            onClick={() => setOnly(h.id)}
-          >
-            <i className="dot" />
-            {h.name}
-          </button>
-        ))}
+        {planner.habits
+          .filter((h) => h === habit || !isArchived(h, today))
+          .map((h) => (
+            <button
+              type="button"
+              key={h.id}
+              className="tinted"
+              style={color(h.color)}
+              aria-pressed={h.id === habit?.id}
+              onClick={() => setOnly(h.id)}
+            >
+              <i className="dot" />
+              {h.name}
+              {isArchived(h, today) && ' (archived)'}
+            </button>
+          ))}
       </div>
       <p className="muted year-tip">
         The darker the day, the more is done. A dot marks a workout, green is a
@@ -100,7 +122,7 @@ export default function YearPage() {
             month={month}
             today={today}
             selected={day}
-            only={habit?.id}
+            only={habit}
           />
         ))}
       </div>

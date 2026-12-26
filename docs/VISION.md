@@ -2,7 +2,7 @@
 
 The planner answers one question: **what to do today to move towards the goals**. The tree gives the steps, the week spreads them over the days, Today shows the day, and the gym and habits bring the facts.
 
-The main difference from the planners it was modelled on: the parts are connected. Close a task, and the skill step closes. Log a workout, and the "Gym" habit is marked, and the step closes if the result is reached.
+The main difference from the planners it was modelled on: the parts are connected. Close a task, and the skill step closes. Log a workout, and a habit that goes by the gym is marked, and the step closes if the result is reached.
 
 ## Taking now
 
@@ -36,6 +36,7 @@ The main difference from the planners it was modelled on: the parts are connecte
 | Goals with a next step, by steps, numbers, time or a value | A goal step goes into the plan and closes together with the task |
 | Milestones of goals | A result to check on a day, seen in the calendar and in Countdown |
 | Habits by week and over 5 weeks | A miss does not reset progress, days are counted |
+| Habits of any days of the week, marks from the journals | Three workouts a week need no set days, and nothing is written down twice |
 | Gym: goal of the week, sets, last time | A base for the future full tracker |
 | A clock for the workout, rest and supersets | The phone can be locked between the sets, and the length is right in the end |
 | Progress of an exercise, with the workout behind every number | Shows whether the training works, by results and not by awards |

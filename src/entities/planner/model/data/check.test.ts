@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
 import { lostLinks, plannerError } from './check.ts';
 import { examplePlanner } from './example.ts';
-import { removeHabit, removeTask } from '../planner.ts';
+import { removeHabit } from '../growth/habits.ts';
+import { removeTask } from '../planner.ts';
 import type { Planner } from '../types.ts';
 
 const planner = examplePlanner('2026-12-24');

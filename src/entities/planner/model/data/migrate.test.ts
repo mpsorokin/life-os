@@ -339,7 +339,10 @@ describe('data of version 0.6, with built-in texts in another language', () => {
   const oldHabits = planner.habits.map((habit) => ({
     ...habit,
     name: old(habit.name),
-    unit: habit.unit && old(habit.unit),
+    rules: habit.rules.map((rule) => ({
+      ...rule,
+      unit: rule.unit && old(rule.unit),
+    })),
   }));
   const [task] = planner.tasks;
   const [workout] = planner.workouts;

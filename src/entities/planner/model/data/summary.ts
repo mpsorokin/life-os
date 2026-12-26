@@ -29,6 +29,7 @@ export function summaryOf(planner: Planner): Summary {
       ['Roadmaps', planner.trees.length],
       ['Habits', planner.habits.length],
       ['Days with habits', Object.keys(planner.marks).length],
+      ['Days with planned habits', Object.keys(planner.habitDays).length],
       ['Workouts', planner.workouts.length],
       ['Workout templates', planner.workoutTemplates.length],
       ['Own and changed exercises', planner.exercises.length],

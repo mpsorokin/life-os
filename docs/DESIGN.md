@@ -86,6 +86,14 @@ The progress of an exercise comes after its last results: the switch, three best
 
 A template of a workout is a white card like that of a day: the name, how much is in it and when it was used, the first exercises with their targets, then Start as the filled button. While a workout is unfinished there is no Start, and one card above them all has Resume. In the editor every set is a row with the target reps and weight, and an exercise has two arrows for its place. A superset moves as a whole. An archived exercise says so in words and offers to replace it.
 
+## Habits
+
+The week is a grid of circles. A filled one is done, a tinted one is asked for on that day, an outline is a free day and says nothing bad, a thick outline in the colour of the habit is a day planned by hand, a faint one is a pause or the archive. The goal of the week stands in words under the name: "2 of 3 days, 1 to go". More than the goal is written as it is, "4 of 3", while a bar stops at its end. When fewer days are left than there is to do, both numbers are given and nothing is called missed.
+
+On Today the habits of any days are a group of their own under those of the day. The ones that have reached their goal are folded behind one line, but not the row that was just marked. What a day is marked by is a quiet underlined link: Manual, From Gym, From Weight, Food logged.
+
+A card has the rule in words, five weeks as bars, a switch of the period and the number of days done, which opens the list of weeks. A question, such as a goal for a short week, is a box with an outline of the accent colour. Pause and Archive are plain buttons, the archive is a switch in the header that appears with the first archived habit.
+
 ## Weight
 
 On the left the day to write down with its field, the last measurement in one line, the average in large thin digits and the goal; on the right the chart and the list under one switch of the period. On a phone the left column comes first. The heading of the form is Today or the date that is being corrected, and Back to today stands under it. Every number says which days it is of. A change is written in words, never in green or red. Edit is a pencil at the end of a row, and on a phone the row stays whole without scrolling. The weight card of Today has the same field, but only on the page of today.

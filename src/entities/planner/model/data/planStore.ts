@@ -24,7 +24,13 @@ import {
 import type { Planner } from '../types.ts';
 import { examplePlanner, isExampleId } from './example.ts';
 import { isHistory, type PlanChange } from './history.ts';
-import { planText, readPlanner, withSets } from './migrate.ts';
+import {
+  planText,
+  readPlanner,
+  withRules,
+  withSets,
+  withSuggestion,
+} from './migrate.ts';
 import { withExercises } from '../growth/catalogue.ts';
 import {
   applyRows,
@@ -126,9 +132,17 @@ function changesIn(text: string | null): LateNote | null {
     const raw: unknown = JSON.parse(text ?? 'null');
     if (!isChanges(raw)) return null;
     // A tab with an older version may have left it.
-    const upsert = raw.upsert.map((row) =>
-      row.table === 'workouts' ? { ...row, value: withSets(row.value) } : row,
-    );
+    const upsert = raw.upsert.map((row) => {
+      if (row.table === 'workouts')
+        return { ...row, value: withSets(row.value) };
+      const isOld =
+        row.table === 'habits' &&
+        isRecord(row.value) &&
+        row.value.rules === undefined;
+      return isOld
+        ? { ...row, value: withSuggestion(withRules(row.value)) }
+        : row;
+    });
     const history = isHistory(raw.history) ? raw.history : [];
     return { ...raw, upsert, history };
   } catch {

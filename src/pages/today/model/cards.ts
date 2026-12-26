@@ -7,7 +7,9 @@ import {
   eventsOn,
   findSkill,
   findTask,
+  fixedTotal,
   habitShare,
+  habitsOfWeek,
   habitsOn,
   importLabel,
   lastingChanges,
@@ -19,6 +21,7 @@ import {
   taskOfStep,
   tasksOfWeek,
   tasksOn,
+  weeklyTotal,
   type Goal,
   type GoalPart,
   type PlanChange,
@@ -30,6 +33,7 @@ import {
   addDays,
   dayAndMonth,
   daysBetween,
+  mondayOf,
   weekOf,
 } from '@/shared/lib/index.ts';
 
@@ -86,21 +90,16 @@ export const comingDays = (planner: Planner, today: string, count: number) =>
     .filter(({ tasks, events }) => tasks.length + events.length > 0);
 
 // The whole plan of the week, not only the days that have passed
-export function weekProgress(planner: Planner, day: string) {
+export function weekProgress(planner: Planner, day: string, today: string) {
   const days = weekOf(day);
   const tasks = [
     ...days.flatMap((d) => tasksOn(planner, d)),
     ...tasksOfWeek(planner, day),
   ];
-  const habits = days.flatMap((d) =>
-    habitsOn(planner, d).map((habit) => habitShare(planner, habit, d)),
-  );
   return {
     tasks: { done: tasks.filter((t) => t.done).length, total: tasks.length },
-    habits: {
-      done: habits.reduce((sum, share) => sum + share, 0),
-      total: habits.length,
-    },
+    habits: fixedTotal(planner, days),
+    weekly: weeklyTotal(habitsOfWeek(planner, mondayOf(day), today)),
   };
 }
 

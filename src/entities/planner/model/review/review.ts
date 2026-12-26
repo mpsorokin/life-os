@@ -11,6 +11,7 @@ import {
 import type { PlanChange } from '../data/history.ts';
 import { goalParts, type GoalPart } from '../growth/goalParts.ts';
 import { openMilestones, saveMilestone } from '../growth/milestones.ts';
+import { habitResults } from '../growth/habits.ts';
 import { countGoal, goalTasksInWeek } from '../growth/progress.ts';
 import { removeTask, tasksOn, toggleTask } from '../planner.ts';
 import {
@@ -83,6 +84,21 @@ export function startReview(
     change: '',
   };
   return { ...planner, reviews: upsert(planner.reviews, review) };
+}
+
+// Until the review is finished, a mark or a workout that is corrected counts in it, by
+// the rules of its day. What a finished review says never changes.
+export function reviewNow(planner: Planner, review: Review): Review {
+  if (review.finished) return review;
+  const today = planDay(review.at);
+  const previous = addDays(review.id, -7);
+  return {
+    ...review,
+    result: { ...review.result, ...habitResults(planner, review.id, today) },
+    before: reviewOf(planner, previous)?.finished
+      ? review.before
+      : { ...review.before, ...habitResults(planner, previous, today) },
+  };
 }
 
 // A finished review does not change any more.
@@ -391,7 +407,10 @@ export function finishReview(
     return planner;
   const outcome = reviewOutcome(planner, review, today);
   const next = nextWeek(monday, today);
+  const { result, before } = reviewNow(planner, review);
   return changeReview(applyReview(planner, review, today), monday, () => ({
+    result,
+    before,
     finished: { at, next, outcome },
   }));
 }

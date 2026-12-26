@@ -1,15 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { cleanStart, examplePlanner } from './data/example.ts';
 import { workoutsInWeek } from './growth/gym.ts';
-import {
-  habitsOn,
-  markOf,
-  saveTask,
-  setMark,
-  shareOf,
-  tasksOn,
-  toggleTask,
-} from './planner.ts';
+import { habitsOn, markOf, setMark } from './growth/habits.ts';
+import { saveTask, shareOf, tasksOn, toggleTask } from './planner.ts';
 import { findSkill, unlocksBy } from './growth/skills.ts';
 import type { Planner } from './types.ts';
 

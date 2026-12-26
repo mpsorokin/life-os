@@ -3,12 +3,13 @@ import { isRecord } from '@/shared/lib/index.ts';
 import { EXAMPLE_TREES } from './exampleTrees.ts';
 import { examplePlanner } from './example.ts';
 import { withCurrentTexts } from './legacyTexts.ts';
-import { withExercises } from '../growth/catalogue.ts';
+import { nameKey, withExercises } from '../growth/catalogue.ts';
 import { STARTER_TEMPLATES } from '../templates/starters.ts';
 import { CURRENCY_IDS, DEFAULT_CURRENCY } from '../work/projects.ts';
 import type {
   Countdown,
   Currency,
+  Habit,
   InvoiceLine,
   Planner,
   Task,
@@ -74,6 +75,7 @@ const LATER_RECORDS = [
   'notes',
   'dayStarts',
   'foodTargets',
+  'habitDays',
 ] as const;
 type Later = (typeof LATER_LISTS)[number] | (typeof LATER_RECORDS)[number];
 type OldPlanner = Omit<Planner, Later> & Partial<Pick<Planner, Later>>;
@@ -118,7 +120,7 @@ export function damagedPart(raw: unknown, optional?: string[]): string | null {
 // events (added in 0.18), templates and starts of days (added in 0.19), the
 // catalogue of exercises (added in 0.26), imports (added in 0.27), templates of
 // workouts (added in 1.1), products and the journal of food (added in 1.7), meals
-// and targets of a day (added in 1.8).
+// and targets of a day (added in 1.8), habits planned for a day (added in 1.9).
 const withNewParts = ({
   interview,
   ...planner
@@ -144,6 +146,7 @@ const withNewParts = ({
   foodLogs: planner.foodLogs ?? [],
   meals: planner.meals ?? [],
   foodTargets: planner.foodTargets ?? {},
+  habitDays: planner.habitDays ?? {},
 });
 
 const isCurrency = (currency: Currency) => CURRENCY_IDS.includes(currency);
@@ -218,13 +221,32 @@ export const withSets = (workout: unknown): unknown =>
       }
     : workout;
 
+/* Rules of habits */
+
+// Until format 6 a habit had one rule for all of its days. It becomes the first one.
+// The marks stay as they are: who made them, the user or a workout, is not known.
+export function withRules(raw: unknown): unknown {
+  if (!isRecord(raw) || raw.rules !== undefined) return raw;
+  const { days, target, unit, since, ...habit } = raw;
+  const rule = { from: since, days, target, unit, source: 'manual' };
+  return { ...habit, rules: [rule] };
+}
+
+// Workouts used to mark the habit with this name. Now the user is asked first.
+export const withSuggestion = (raw: unknown): unknown =>
+  isRecord(raw) && typeof raw.name === 'string' && nameKey(raw.name) === 'gym'
+    ? { ...raw, suggest: 'gym' }
+    : raw;
+
 /* Reading */
 
 // Grows when an older app could no longer read the plan, on the device as in a
 // backup, or would spoil it. 2: countdowns in place of the date of the interview.
 // 3: sets with weights. 4: the catalogue of exercises. 5: meals in the journal of food.
-export const PLAN_FORMAT = 5;
+// 6: rules of habits.
+export const PLAN_FORMAT = 6;
 const FIRST_STORED = 3; // before it the plan stood alone
+const FIRST_RULES = 6;
 
 // The plan as it is stored. It stands under its format, so a tab with an older
 // version finds no plan in it and says so, and does not write over it.
@@ -241,12 +263,33 @@ export function readPlanner(raw: unknown): Planner | null {
     return Number.isInteger(raw.format) &&
       Number(raw.format) >= FIRST_STORED &&
       Number(raw.format) <= PLAN_FORMAT
-      ? readPlan(raw.plan)
+      ? Number(raw.format) < FIRST_RULES
+        ? readOldHabits(raw.plan)
+        : readPlan(raw.plan)
       : null;
-  return readPlan(
+  return readOldHabits(
     Array.isArray(raw.workouts)
       ? { ...raw, workouts: raw.workouts.map(withSets) }
       : raw,
+  );
+}
+
+// The name is looked at after the texts are up to date.
+function readOldHabits(raw: unknown): Planner | null {
+  if (!isRecord(raw) || !Array.isArray(raw.habits)) return readPlan(raw);
+  const old = new Set(
+    raw.habits.flatMap((habit: unknown) =>
+      isRecord(habit) && habit.rules === undefined ? habit.id : [],
+    ),
+  );
+  const planner = readPlan({ ...raw, habits: raw.habits.map(withRules) });
+  return (
+    planner && {
+      ...planner,
+      habits: planner.habits.map((habit) =>
+        old.has(habit.id) ? (withSuggestion(habit) as Habit) : habit,
+      ),
+    }
   );
 }
 

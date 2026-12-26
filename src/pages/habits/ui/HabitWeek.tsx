@@ -1,44 +1,79 @@
 import {
   changePlanner,
+  habitAmount,
   habitShare,
+  habitStart,
+  habitTarget,
+  habitWeek,
+  isActive,
+  isAssigned,
   isHabitDone,
+  isPlanned,
+  isWeekly,
   markOf,
+  ruleOn,
   setMark,
   type Habit,
   type Planner,
 } from '@/entities/planner/index.ts';
-import { dayAndMonth, weekdayOf, weekdayShort } from '@/shared/lib/index.ts';
+import { openHabitDay, weekWords } from '@/features/edit-habit/index.ts';
+import { dayAndMonth, weekdayShort } from '@/shared/lib/index.ts';
 import { color, Icon } from '@/shared/ui/index.ts';
 
 interface Props {
   planner: Planner;
+  habits: Habit[];
   days: string[];
   today: string;
 }
 
+const TAPPED = 10; // a larger amount is typed, not tapped
+
+// A plain mark is made by a tap. A journal, a goal of the week and a large amount have
+// more to say about a day, so they open it.
+const opensDay = (habit: Habit, day: string) =>
+  isWeekly(habit, day) ||
+  (ruleOn(habit, day)?.source ?? 'manual') !== 'manual' ||
+  habitTarget(habit, day) > TAPPED;
+
 // A grid, not a <table>: on a phone the habit name sits above its days.
-export default function HabitWeek({ planner, days, today }: Props) {
+export default function HabitWeek({ planner, habits, days, today }: Props) {
   const cell = (habit: Habit, day: string) => {
-    const value = markOf(planner, habit, day);
+    const value = habitAmount(planner, habit, day);
+    const target = habitTarget(habit, day);
     const done = isHabitDone(planner, habit, day);
-    const state =
-      habit.target > 1
-        ? `${value} of ${habit.target}`
-        : done
-          ? 'done'
-          : 'not done';
+    const isAway = !isActive(habit, day) && day >= habitStart(habit);
+    const isOpened = opensDay(habit, day);
+    const isPlan = isAssigned(planner, habit, day);
+    const state = isAway
+      ? 'paused or archived'
+      : [
+          target > 1 ? `${value} of ${target}` : done ? 'done' : 'not done',
+          isPlan && 'planned for this day',
+        ]
+          .filter(Boolean)
+          .join(', ');
+    // Days ahead can only be planned.
+    const isLocked = isAway || (day > today && !isWeekly(habit, day));
     return (
       <div role="cell" key={day}>
         <button
           type="button"
           className="habit-cell"
-          disabled={day > today}
-          data-off={!habit.days.includes(weekdayOf(day)) || undefined}
-          aria-pressed={done}
+          disabled={isLocked}
+          data-off={!isPlanned(planner, habit, day) || undefined}
+          data-plan={isPlan || undefined}
+          data-done={done || undefined}
+          aria-pressed={isOpened ? undefined : done}
+          aria-haspopup={isOpened ? 'dialog' : undefined}
           aria-label={`${habit.name}, ${dayAndMonth(day)}: ${state}`}
           style={color(habit.color, habitShare(planner, habit, day))}
           onClick={() =>
-            changePlanner((p) => setMark(p, habit, day, done ? 0 : value + 1))
+            isOpened
+              ? openHabitDay(habit, day)
+              : changePlanner((p) =>
+                  setMark(p, habit, day, done ? 0 : markOf(p, habit, day) + 1),
+                )
           }
         >
           {done ? <Icon name="check" /> : value > 0 && value}
@@ -61,20 +96,24 @@ export default function HabitWeek({ planner, days, today }: Props) {
           </span>
         ))}
       </div>
-      {planner.habits.map((habit) => (
-        <div
-          role="row"
-          key={habit.id}
-          className="tinted"
-          style={color(habit.color)}
-        >
-          <span role="rowheader">
-            <i className="dot" />
-            {habit.name}
-          </span>
-          {days.map((day) => cell(habit, day))}
-        </div>
-      ))}
+      {habits.map((habit) => {
+        const week = habitWeek(planner, habit, days[0] ?? today, today);
+        return (
+          <div
+            role="row"
+            key={habit.id}
+            className="tinted"
+            style={color(habit.color)}
+          >
+            <span role="rowheader">
+              <i className="dot" />
+              {habit.name}
+              {week && <small>{weekWords(week, today)}</small>}
+            </span>
+            {days.map((day) => cell(habit, day))}
+          </div>
+        );
+      })}
     </div>
   );
 }

@@ -7,6 +7,7 @@
 /* The fill from the left shows the share done */
 .habits li {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   min-height: 54px;
@@ -15,31 +16,60 @@
   background: linear-gradient(90deg, var(--c-fill) var(--p), var(--c-wash) 0);
 }
 
-.habits li > div {
-  flex: 1;
+/* On a narrow screen the buttons of an amount go under a long name */
+.habits li > div:first-child {
+  flex: 1 1 124px;
   min-width: 0;
+}
+
+.habits .habit-mark {
+  margin-left: auto;
 }
 
 .habits b {
   display: block;
+  overflow-wrap: anywhere;
   font-weight: 540;
 }
 
-.habits div > span {
+.habits li > div > span {
+  display: block;
   color: color-mix(in oklab, var(--ink) 78%, var(--card));
   font-size: calc(14.5px * var(--text));
 }
 
-.step {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--card);
-  font-size: calc(21px * var(--text));
-  line-height: 1;
+/* Any days of the week: a group of its own under the habits of the day */
+.habits-week h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: calc(15.5px * var(--text));
+  font-weight: 600;
 }
 
-.step:disabled {
-  opacity: 0.45;
-  cursor: default;
+.habits-week h3 span {
+  color: var(--soft);
+  font-size: calc(14.5px * var(--text));
+  font-weight: 450;
+}
+
+.habits :is(.habit-open, .habit-ask) {
+  display: block;
+  padding-block: 11px;
+  margin-block: -11px;
+  text-align: left;
+}
+
+.habits .habit-open:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.habits .habit-ask {
+  color: var(--accent-ink);
+  font-size: calc(14.5px * var(--text));
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

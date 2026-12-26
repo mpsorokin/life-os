@@ -13,6 +13,7 @@ import {
   startWorkout,
   type JournalFilter,
 } from './gym.ts';
+import { isHabitDone } from './habits.ts';
 import { findSkill } from './skills.ts';
 import { eventsBetween } from '../data/history.ts';
 import type { Workout } from '../types.ts';
@@ -56,7 +57,9 @@ it('a finished one marks the habit, the skill step and the linked task', () => {
     done: true,
     items: [{ exercise: 'Pull-ups', sets: [{ reps: 10 }, { reps: 8 }] }],
   });
-  expect(next.marks[TODAY]?.gym).toBe(1);
+  const gym = next.habits.find(({ id }) => id === 'gym');
+  expect(gym && isHabitDone(next, gym, TODAY)).toBe(true);
+  expect(next.marks[TODAY]?.gym).toBeUndefined();
   expect(findSkill(next, 'pullups')?.steps.every((s) => s.done)).toBe(true);
   expect(next.tasks.find((t) => t.id === 'd')?.done).toBe(true);
 });

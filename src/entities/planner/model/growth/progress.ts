@@ -1,10 +1,10 @@
 // How far a goal is. Each goal is counted in one way, see GoalProgress.
 import { weekOf } from '@/shared/lib/index.ts';
-import { isHabitDone, markOf } from '../planner.ts';
 import { sumMinutes } from '../work/time.ts';
 import { lastWeighing } from './bodyWeight.ts';
 import { ownParts, skillParts } from './goalParts.ts';
 import { isGoalActive } from './goals.ts';
+import { habitAmount, habitDates, isHabitDone } from './habits.ts';
 import type { Goal, GoalProgress, Planner, Task, TimeEntry } from '../types.ts';
 
 export const progressOf = (goal: Goal): GoalProgress =>
@@ -84,13 +84,14 @@ export function eventsOf(
       .map(({ date }) => [date, 1]);
   const habit = planner.habits.find(({ id }) => id === progress.habit);
   if (!habit) return [];
-  // A day of a habit counts once it is done, its marks count one by one.
-  return Object.keys(planner.marks)
+  // A day of a habit counts once it is done, its marks count one by one. What a journal
+  // says counts as one for a day.
+  return habitDates(planner, habit)
     .filter(isIn)
     .filter(
       (day) => progress.count === 'events' || isHabitDone(planner, habit, day),
     )
-    .map((day) => [day, markOf(planner, habit, day)]);
+    .map((day) => [day, habitAmount(planner, habit, day)]);
 }
 
 // The last value by date, null: nothing is measured yet

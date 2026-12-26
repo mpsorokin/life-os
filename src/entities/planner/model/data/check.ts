@@ -33,6 +33,9 @@ import type {
   GoalStep,
   GymImport,
   Habit,
+  HabitBreak,
+  HabitResult,
+  HabitRule,
   Ingredient,
   IngredientLog,
   Invoice,
@@ -343,15 +346,36 @@ const DAY_START: Fields<DayStart> = {
   until: count,
   off: listOf(id),
 };
+const HABIT_RULE: Fields<HabitRule> = {
+  from: day,
+  days: weekdays,
+  perWeek: maybe(from1to(7)),
+  target: from1to(1_000_000),
+  unit: orNull(isText),
+  source: oneOf('manual', 'gym', 'weight', 'nutrition'),
+};
+// At least one, each later than the one before it
+const habitRules: Check = (value) =>
+  listOf(shape(HABIT_RULE))(value) &&
+  (value as HabitRule[]).length > 0 &&
+  (value as HabitRule[]).every(
+    ({ from }, i, rules) => i === 0 || (rules[i - 1]?.from ?? '') < from,
+  );
+const habitBreak: Check = (value) =>
+  shape<HabitBreak>({
+    kind: oneOf('pause', 'archive'),
+    from: day,
+    to: orNull(day),
+  })(value) && ((value as HabitBreak).to ?? '9') >= (value as HabitBreak).from;
 const HABIT: Fields<Habit> = {
   id,
   name: isText,
   color: isText,
-  days: weekdays,
-  target: from1to(1_000_000),
-  unit: orNull(isText),
-  since: day,
+  rules: habitRules,
+  breaks: maybe(listOf(habitBreak)),
+  weekGoals: maybe(mapOf(monday, from1to(7))),
   remind: maybe(isTime),
+  suggest: maybe(oneOf('gym')),
 };
 const WORKOUT: Fields<Workout> = {
   id,
@@ -544,6 +568,16 @@ const doneOf = shape<WeekResult['tasks']>({ done: amount, total: amount });
 const RESULT: Fields<WeekResult> = {
   tasks: doneOf,
   habits: doneOf,
+  weekly: maybe(doneOf),
+  each: maybe(
+    entries<HabitResult>({
+      id,
+      name: isText,
+      done: count,
+      total: count,
+      weekly: maybe(isBoolean),
+    }),
+  ),
   focus: amount,
   workouts: doneOf,
   steps: orNull(count),
@@ -651,6 +685,7 @@ const REST: Fields<Omit<Planner, keyof typeof LISTS>> = {
   dayStarts: mapOf(day, shape(DAY_START)),
   foodTargets: mapOf(day, shape(TARGETS)),
   marks: mapOf(day, mapOf(id, amount)),
+  habitDays: mapOf(day, mapOf(id, isBoolean)),
   weights: mapOf(day, amount),
 };
 

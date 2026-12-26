@@ -2,14 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { plannerError } from '../data/check.ts';
 import { cleanStart, examplePlanner } from '../data/example.ts';
 import { eventsBetween, type PlanChange } from '../data/history.ts';
-import {
-  removeTask,
-  saveHabit,
-  saveTask,
-  setMark,
-  tasksOn,
-  toggleTask,
-} from '../planner.ts';
+import { saveHabit, setMark } from '../growth/habits.ts';
+import { removeTask, saveTask, tasksOn, toggleTask } from '../planner.ts';
 import { pinTask, prioritiesOf } from '../tasks/priorities.ts';
 import { findTask, repeatTask } from '../tasks/repeats.ts';
 import { placeTask } from '../tasks/schedule.ts';
@@ -26,6 +20,7 @@ import {
   nextWeek,
   planNext,
   repeatTwin,
+  reviewNow,
   reviewOf,
   reviewOutcome,
   reviewRows,
@@ -160,16 +155,52 @@ describe('what a week came to', () => {
       id: 'h',
       name: 'h',
       color: '',
-      days: [1, 2, 6],
-      target: 2,
-      unit: null,
-      since: '2027-01-12',
+      rules: [
+        {
+          from: '2027-01-12',
+          days: [1, 2, 6],
+          target: 2,
+          unit: null,
+          source: 'manual',
+        },
+      ],
     };
     const planner = setMark(saveHabit(empty, habit), habit, '2027-01-12', 1);
     const habits = (today: string) =>
       weekResult(planner, null, MONDAY, today).habits;
     expect(habits('2027-01-14')).toEqual({ done: 0.5, total: 1 });
     expect(habits(NEXT)).toEqual({ done: 0.5, total: 2 });
+  });
+
+  it('follows a corrected habit until the review is finished', () => {
+    const habit: Habit = {
+      id: 'h',
+      name: 'h',
+      color: '',
+      rules: [
+        {
+          ...{ from: '2027-01-01', days: [], perWeek: 3, target: 1 },
+          ...{ unit: null, source: 'manual' },
+        },
+      ],
+    };
+    const start = setMark(saveHabit(empty, habit), habit, '2027-01-12', 1);
+    const draft = startReview(start, null, MONDAY, AT);
+    const review = (planner: Planner) => {
+      const found = reviewOf(planner, MONDAY);
+      if (!found) throw new Error('no review');
+      return reviewNow(planner, found).result;
+    };
+    expect(review(draft).weekly).toEqual({ done: 1, total: 3 });
+    const more = setMark(draft, habit, '2027-01-13', 1);
+    expect(review(more).weekly).toEqual({ done: 2, total: 3 });
+    const finished = finishReview(more, MONDAY, AT);
+    const later = setMark(finished, habit, '2027-01-14', 1);
+    expect(review(later).weekly).toEqual({ done: 2, total: 3 });
+    expect(review(later).each).toEqual([
+      { id: 'h', name: 'h', done: 2, total: 3, weekly: true },
+    ]);
+    expect(plannerError(later)).toBeNull();
   });
 
   it('says when the history does not cover the week', () => {

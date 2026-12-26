@@ -10,8 +10,10 @@ import {
   deadlinesUntil,
   dueLabel,
   eventLabel,
-  habitsOn,
+  habitWeek,
+  isActive,
   isHabitDone,
+  isPlanned,
   lengthLabel,
   MINUTE,
   startOn,
@@ -23,6 +25,7 @@ import {
 import { PATHS, pathTo } from '@/shared/config/index.ts';
 import {
   addDays,
+  counted,
   DAY,
   dayWindow,
   isNight,
@@ -130,9 +133,13 @@ export function alertsOf(
     }
 
   if (settings.habits)
-    for (const habit of habitsOn(planner, today)) {
+    for (const habit of planner.habits) {
       const { remind } = habit;
-      if (!remind || isHabitDone(planner, habit, today)) continue;
+      if (!remind || !isActive(habit, today)) continue;
+      if (isHabitDone(planner, habit, today)) continue;
+      // One of any days waits every day until the goal of the week is reached.
+      const week = habitWeek(planner, habit, today, today);
+      if (week ? week.left === 0 : !isPlanned(planner, habit, today)) continue;
       const at = momentAt(
         today,
         toMinutes(remind) + (isNight(remind) ? DAY : 0),
@@ -143,7 +150,9 @@ export function alertsOf(
         at,
         until: momentAt(today, dayWindow().end),
         title: habit.name,
-        text: 'Not done yet today',
+        text: week
+          ? `${week.done} of ${counted(week.goal ?? 0, 'day')} this week`
+          : 'Not done yet today',
         path: PATHS.today,
       });
     }

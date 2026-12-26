@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { weightLabel } from '@/entities/account/index.ts';
 import {
   bestSet,
@@ -5,7 +6,8 @@ import {
   weighings,
   weightLine,
 } from '@/entities/planner/index.ts';
-import { PATHS, pathTo } from '@/shared/config/index.ts';
+import { periodWords } from '@/features/edit-habit/index.ts';
+import { pathTo } from '@/shared/config/index.ts';
 import { counted } from '@/shared/lib/index.ts';
 import { AsTable, Bars, DataTable } from '@/shared/ui/index.ts';
 import { WeightChart } from '@/widgets/weight-chart/index.ts';
@@ -35,11 +37,23 @@ export default function Lifestyle(props: GroupProps) {
   );
   const weights = weighings(planner, period);
   const mean = meanWeight(planner, period);
-  const habits = habitRows(planner, period);
-  const marked = habitsShare(habits);
-  const markedBefore = habitsShare(habitRows(planner, before));
+  const habits = habitRows(planner, period, today);
+  const habitsBefore = habitRows(planner, before, today);
+  const marked = habitsShare(habits, 'fixed');
+  const kept = habitsShare(habits, 'weekly');
+  const fixed = habits.filter((habit) => habit.fixed.total > 0);
+  // A habit may have changed from one kind to the other. One that was only done on days
+  // that did not ask for it stands here as well.
+  const weekly = habits.filter(
+    (habit) =>
+      habit.weekly.weeks > 0 ||
+      habit.current !== null ||
+      habit.fixed.total === 0,
+  );
+  const linkTo = (id: string) => pathTo.habit(id, period.to);
   const daysBefore = workoutDays(planner, before);
   const weeks = fourWeeks(planner, period.to);
+  const hasWeekly = weeks.some((week) => week.weekly.total > 0);
 
   const facts: Fact[] = [
     {
@@ -88,20 +102,50 @@ export default function Lifestyle(props: GroupProps) {
     },
     {
       id: 'habits',
-      name: 'Habits',
+      name: 'Habits of set days',
       value: marked === null ? null : share(marked),
       none: 'None planned',
-      about: against(marked, markedBefore, share, pointsLabel),
+      about: against(
+        marked,
+        habitsShare(habitsBefore, 'fixed'),
+        share,
+        pointsLabel,
+      ),
       formula:
         'What was done out of what was planned for the days of the period. A habit done in part adds its share. Days without the habit and days ahead do not count.',
-      rows: habits.map(({ id, name, done, total }) => ({
-        id,
+      rows: fixed.map((habit) => ({
+        id: habit.id,
         day: null,
-        title: name,
-        note: `${Number(done.toFixed(1))} of ${counted(total, 'day')}`,
-        to: PATHS.habits,
+        title: habit.name,
+        note: periodWords(habit),
+        to: linkTo(habit.id),
       })),
     },
+    ...(weekly.length > 0
+      ? [
+          {
+            id: 'weekly-habits',
+            name: 'Habits of any days',
+            value: kept === null ? null : share(kept),
+            none: 'No whole weeks yet',
+            about: against(
+              kept,
+              habitsShare(habitsBefore, 'weekly'),
+              share,
+              pointsLabel,
+            ),
+            formula:
+              'Days done out of the goals of the whole weeks inside the period. Extra days of one week do not make up for another. The week that goes on and weeks of a pause do not count.',
+            rows: weekly.map((habit) => ({
+              id: habit.id,
+              day: null,
+              title: habit.name,
+              note: `${counted(habit.days, 'day')} done. ${periodWords(habit)}`,
+              to: linkTo(habit.id),
+            })),
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -139,12 +183,12 @@ export default function Lifestyle(props: GroupProps) {
           </>
         )}
       </section>
-      {habits.length > 0 && (
-        <section className="card" aria-label="Habits one by one">
-          <h2>Habits one by one</h2>
+      {fixed.length > 0 && (
+        <section className="card" aria-label="Habits of set days one by one">
+          <h2>Habits of set days</h2>
           <Bars
             label="Share of each habit"
-            bars={habits.map(({ id, name, color, done, total }) => ({
+            bars={fixed.map(({ id, name, color, fixed: { done, total } }) => ({
               id,
               name,
               color,
@@ -154,16 +198,52 @@ export default function Lifestyle(props: GroupProps) {
           />
         </section>
       )}
+      {weekly.length > 0 && (
+        <section
+          className="card habit-goals"
+          aria-label="Habits of any days one by one"
+        >
+          <h2>Habits of any days</h2>
+          <DataTable
+            label="Habits with a goal of the week"
+            head={['Habit', 'Days', 'Whole weeks', 'This week']}
+            rows={weekly.map(({ id, name, days, weekly: whole, current }) => [
+              name,
+              <Link
+                key={id}
+                to={linkTo(id)}
+                aria-label={`${name}: ${counted(days, 'day')}`}
+              >
+                {days}
+              </Link>,
+              whole.weeks > 0
+                ? `${whole.done} of ${whole.total}, ${share(whole.done / whole.total)}`
+                : '–',
+              current ? `${current.done} of ${current.goal ?? 0}` : '–',
+            ])}
+          />
+        </section>
+      )}
       <section className="card" aria-label="Four weeks">
         <h2>Four weeks</h2>
         <DataTable
           label="The last four weeks of the period"
-          head={['Week', 'Workouts', 'Weight', 'Habits']}
+          head={[
+            ...['Week', 'Workouts', 'Weight', 'Habits'],
+            ...(hasWeekly ? ['Any days'] : []),
+          ]}
           rows={weeks.map((week) => [
             rangeLabel(week),
             week.workouts,
             week.weight === null ? '–' : kilos(week.weight),
             week.habits === null ? '–' : share(week.habits),
+            ...(hasWeekly
+              ? [
+                  week.weekly.total > 0
+                    ? `${week.weekly.done} of ${week.weekly.total}`
+                    : '–',
+                ]
+              : []),
           ])}
         />
         {period.to === today && (

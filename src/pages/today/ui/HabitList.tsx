@@ -1,15 +1,18 @@
+import { useState } from 'react';
 import {
-  changePlanner,
-  habitShare,
+  habitWeek,
   habitsOn,
+  isAssigned,
   isHabitDone,
-  markOf,
-  setMark,
+  isWeekly,
+  weeklyHabitsOn,
   type Habit,
   type Planner,
 } from '@/entities/planner/index.ts';
 import { newHabit } from '@/features/edit-habit/index.ts';
-import { CheckButton, color, Icon } from '@/shared/ui/index.ts';
+import { counted } from '@/shared/lib/index.ts';
+import { Icon } from '@/shared/ui/index.ts';
+import HabitRow from './HabitRow.tsx';
 import './habitList.css';
 
 interface Props {
@@ -18,70 +21,88 @@ interface Props {
   today: string;
 }
 
+// Those of the week that have reached their goal are folded, unless one was marked just
+// now: it should not run away from under the finger.
+function ThisWeek({ planner, day, today }: Props) {
+  const [isOpen, setOpen] = useState(false);
+  const [touched, setTouched] = useState<ReadonlySet<string>>(new Set());
+  const habits = weeklyHabitsOn(planner, day);
+  if (habits.length === 0) return null;
+  const isReached = (habit: Habit) =>
+    habitWeek(planner, habit, day, today)?.left === 0;
+  const isShown = (habit: Habit) =>
+    !isReached(habit) ||
+    touched.has(habit.id) ||
+    (isAssigned(planner, habit, day) && !isHabitDone(planner, habit, day));
+  const folded = habits.filter((habit) => !isShown(habit));
+  const rows = (list: Habit[]) => (
+    <ul className="habits">
+      {list.map((habit) => (
+        <HabitRow
+          key={habit.id}
+          planner={planner}
+          habit={habit}
+          day={day}
+          today={today}
+          onMark={() => setTouched(new Set([...touched, habit.id]))}
+        />
+      ))}
+    </ul>
+  );
+  return (
+    <section className="habits-week" aria-label="Habits of this week">
+      <h3>
+        This week
+        <span>
+          {habits.filter(isReached).length} of {counted(habits.length, 'goal')}
+        </span>
+      </h3>
+      {rows(habits.filter(isShown))}
+      {folded.length > 0 && (
+        <>
+          <button
+            type="button"
+            className="add"
+            aria-expanded={isOpen}
+            onClick={() => setOpen(!isOpen)}
+          >
+            <Icon name={isOpen ? 'chevron-up' : 'chevron-down'} />
+            Reached this week: {folded.length}
+          </button>
+          {isOpen && rows(folded)}
+        </>
+      )}
+    </section>
+  );
+}
+
 export default function HabitList({ planner, day, today }: Props) {
-  const onMark = (habit: Habit, value: number) =>
-    changePlanner((p) => setMark(p, habit, day, value));
   const habits = habitsOn(planner, day);
+  const fixed = habits.filter((habit) => !isWeekly(habit, day));
   const done = habits.filter((h) => isHabitDone(planner, h, day)).length;
   return (
-    <section className="card">
+    <section className="card" aria-label="Habits">
       <div className="card-top">
         <h2>Habits</h2>
         <span>
           {done} of {habits.length}
         </span>
       </div>
-      {habits.length === 0 && <p className="muted">No habits on this day.</p>}
+      {fixed.length === 0 && (
+        <p className="muted">No habits are set for this day.</p>
+      )}
       <ul className="habits">
-        {habits.map((habit) => {
-          const value = markOf(planner, habit, day);
-          const isDone = value >= habit.target;
-          return (
-            <li
-              key={habit.id}
-              className="tinted"
-              style={color(habit.color, habitShare(planner, habit, day))}
-              data-done={isDone || undefined}
-            >
-              <div>
-                <b>{habit.name}</b>
-                {habit.target > 1 && (
-                  <span>
-                    {value} of {habit.target} {habit.unit}
-                  </span>
-                )}
-              </div>
-              {habit.target > 1 ? (
-                <>
-                  <button
-                    type="button"
-                    className="step"
-                    aria-label={`${habit.name}: less`}
-                    disabled={value === 0}
-                    onClick={() => onMark(habit, value - 1)}
-                  >
-                    −
-                  </button>
-                  <button
-                    type="button"
-                    className="step"
-                    aria-label={`${habit.name}: more`}
-                    onClick={() => onMark(habit, value + 1)}
-                  >
-                    +
-                  </button>
-                </>
-              ) : (
-                <CheckButton
-                  checked={isDone}
-                  label={habit.name}
-                  onToggle={() => onMark(habit, isDone ? 0 : 1)}
-                />
-              )}
-            </li>
-          );
-        })}
+        {fixed.map((habit) => (
+          <HabitRow
+            key={habit.id}
+            planner={planner}
+            habit={habit}
+            day={day}
+            today={today}
+          />
+        ))}
       </ul>
+      <ThisWeek key={day} planner={planner} day={day} today={today} />
       <button
         type="button"
         className="add"

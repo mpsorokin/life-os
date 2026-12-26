@@ -142,15 +142,34 @@ export interface DayStart {
   off: string[]; // items that were left out
 }
 
+// Where a habit gets its days from: marks made by hand, or a journal
+export type HabitSource = 'manual' | 'gym' | 'weight' | 'nutrition';
+
+export interface HabitRule {
+  from: string; // the first day it holds on, until the next rule
+  days: number[]; // 1 = Monday. Empty with a goal of the week
+  perWeek?: number; // any so many days of a week in place of the set ones
+  target: number; // for a day, 1 = plain checkbox. With a journal always 1
+  unit: string | null;
+  source: HabitSource;
+}
+
+export interface HabitBreak {
+  kind: 'pause' | 'archive';
+  from: string;
+  to: string | null; // the last day, inclusive. null: archived until it is restored
+}
+
 export interface Habit {
   id: string;
   name: string;
   color: string;
-  days: number[]; // 1 = Monday
-  target: number; // 1 = plain checkbox
-  unit: string | null;
-  since: string;
+  rules: HabitRule[]; // never empty, the oldest first. The habit begins with the first one
+  breaks?: HabitBreak[];
+  // Monday → the goal agreed for a week with fewer free days than the usual goal
+  weekGoals?: Record<string, number>;
   remind?: string; // HH:MM on its days, while it is not done
+  suggest?: 'gym'; // workouts used to mark it by its name. The user has not answered yet
 }
 
 // What a template aims at with a set, null: nothing is said
@@ -460,9 +479,21 @@ export interface ReviewTask {
   moved?: boolean; // planned for the week, but had left it by then
 }
 
+// Days of one habit in a week
+export interface HabitResult {
+  id: string;
+  name: string; // the habit itself may be deleted later
+  done: number;
+  total: number;
+  weekly?: boolean; // out of a goal of the week, not out of set days
+}
+
 export interface WeekResult {
   tasks: { done: number; total: number };
-  habits: { done: number; total: number }; // one done in part adds its share
+  // Of set days, one done in part adds its share
+  habits: { done: number; total: number };
+  weekly?: { done: number; total: number }; // days out of goals of the week
+  each?: HabitResult[]; // not set in older reviews, like the one above
   focus: number; // minutes
   workouts: { done: number; total: number }; // days, out of the goal of the week
   steps: number | null; // steps of goals, null: not known
@@ -607,7 +638,8 @@ export interface Planner {
   events: CalendarEvent[];
   repeats: Repeat[];
   habits: Habit[];
-  marks: Record<string, Record<string, number>>; // day → habit → amount
+  marks: Record<string, Record<string, number>>; // day → habit → amount, by hand only
+  habitDays: Record<string, Record<string, boolean>>; // day → habit planned for it
   weights: Record<string, number>;
   workouts: Workout[];
   exercises: ExerciseDefinition[]; // the user's own, and changes of the built-in ones

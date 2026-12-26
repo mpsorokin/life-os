@@ -52,6 +52,12 @@ export const pathTo = {
     `${PATHS.goals}/${id}${show === undefined ? '' : `?show=${show}`}`,
   tree: (id: string) => `${PATHS.roadmaps}?tree=${id}`,
   skill: (id: string) => `${PATHS.roadmaps}?skill=${id}`,
+  // The card of a habit, an archived one too, with the week of the day
+  habit: (id: string, day: string) =>
+    `${PATHS.habits}?day=${day}&habit=${encodeURIComponent(id)}`,
+  // The year with the days of one habit
+  habitYear: (id: string, day: string) =>
+    `${PATHS.year}?day=${day}&habit=${encodeURIComponent(id)}`,
   // Opens the weight of that day to write down or correct
   weight: (day: string) => `${PATHS.weight}?day=${day}`,
   // The journal of food of that day

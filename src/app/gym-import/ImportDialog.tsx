@@ -230,9 +230,10 @@ export default function ImportDialog(props: Props) {
         ) : (
           <>
             <p>
-              The workouts count on their own days. Tasks, habits, skill steps
-              and finished reviews stay as they are. The files do not say how
-              long a workout took, so its length stays empty.
+              The workouts count on their own days, also in habits that go by
+              the gym. Tasks, skill steps and finished reviews stay as they are.
+              The files do not say how long a workout took, so its length stays
+              empty.
             </p>
             <Check checked={isKg} onChange={setKg}>
               All weights in these files are in kilograms

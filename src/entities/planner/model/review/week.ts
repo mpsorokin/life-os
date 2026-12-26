@@ -14,7 +14,8 @@ import {
 } from '../data/history.ts';
 import { focusOn } from '../growth/focus.ts';
 import { workoutsInWeek } from '../growth/gym.ts';
-import { habitShare, habitsOn, tasksOfWeek, tasksOn } from '../planner.ts';
+import { habitResults } from '../growth/habits.ts';
+import { tasksOfWeek, tasksOn } from '../planner.ts';
 import { findTask } from '../tasks/repeats.ts';
 import type { Planner, ReviewTask, Task, WeekResult } from '../types.ts';
 
@@ -101,11 +102,6 @@ export function weekResult(
 ): WeekResult {
   const tasks = weekPlan(planner, changes, monday);
   const days = weekOf(monday);
-  const habits = days
-    .filter((day) => day <= today)
-    .flatMap((day) =>
-      habitsOn(planner, day).map((habit) => habitShare(planner, habit, day)),
-    );
   const since = (changes ?? [])
     .map(({ day }) => day)
     .reduce<string | null>((a, b) => (a !== null && a < b ? a : b), null);
@@ -115,10 +111,7 @@ export function weekResult(
       done: tasks.filter(({ done }) => done).length,
       total: tasks.length,
     },
-    habits: {
-      done: habits.reduce((sum, share) => sum + share, 0),
-      total: habits.length,
-    },
+    ...habitResults(planner, monday, today),
     focus: days.reduce((sum, day) => sum + focusOn(planner, day), 0),
     workouts: {
       done: workoutsInWeek(planner, monday),
@@ -130,5 +123,9 @@ export function weekResult(
 }
 
 // Nothing was planned and nothing was done
-export const isEmptyWeek = ({ tasks, habits, focus, workouts }: WeekResult) =>
-  tasks.total === 0 && habits.total === 0 && focus === 0 && workouts.done === 0;
+export const isEmptyWeek = (result: WeekResult) =>
+  result.tasks.total === 0 &&
+  result.habits.total === 0 &&
+  (result.weekly?.total ?? 0) === 0 &&
+  result.focus === 0 &&
+  result.workouts.done === 0;

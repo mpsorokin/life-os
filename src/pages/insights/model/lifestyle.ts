@@ -1,11 +1,12 @@
 // Workouts, weight and habits of a period
 import {
-  habitShare,
-  habitsOn,
+  habitPeriod,
+  habitResults,
   weighings,
+  type HabitPeriod,
   type Planner,
 } from '@/entities/planner/index.ts';
-import { addDays, eachDay, mondayOf } from '@/shared/lib/index.ts';
+import { addDays, mondayOf } from '@/shared/lib/index.ts';
 import { isIn, type Range } from './period.ts';
 
 export const workoutDays = (planner: Planner, range: Range) =>
@@ -23,42 +24,46 @@ export function meanWeight(planner: Planner, range: Range): number | null {
     : weights.reduce((sum, { kg }) => sum + kg, 0) / weights.length;
 }
 
-export interface HabitRow {
+export interface HabitRow extends HabitPeriod {
   id: string;
   name: string;
   color: string;
-  done: number; // one done in part adds its share
-  total: number;
 }
 
-export function habitRows(planner: Planner, range: Range): HabitRow[] {
-  const rows = new Map(
-    planner.habits.map(({ id, name, color }) => [
-      id,
-      { id, name, color, done: 0, total: 0 },
-    ]),
-  );
-  for (const day of eachDay(range))
-    for (const habit of habitsOn(planner, day)) {
-      const row = rows.get(habit.id);
-      if (!row) continue;
-      row.total++;
-      row.done += habitShare(planner, habit, day);
-    }
-  return [...rows.values()].filter(({ total }) => total > 0);
-}
+// The habits that the period asked for or that were done in it
+export const habitRows = (
+  planner: Planner,
+  range: Range,
+  today: string,
+): HabitRow[] =>
+  planner.habits
+    .map((habit) => ({
+      id: habit.id,
+      name: habit.name,
+      color: habit.color,
+      ...habitPeriod(planner, habit, range, today),
+    }))
+    .filter(
+      ({ days, fixed, weekly, current }) =>
+        days + fixed.total + weekly.weeks > 0 || current !== null,
+    );
 
-export function habitsShare(rows: HabitRow[]): number | null {
-  const total = rows.reduce((sum, row) => sum + row.total, 0);
+// Out of the set days, or out of the goals of whole weeks. null: there are none
+export function habitsShare(
+  rows: HabitRow[],
+  by: 'fixed' | 'weekly',
+): number | null {
+  const total = rows.reduce((sum, row) => sum + row[by].total, 0);
   return total === 0
     ? null
-    : rows.reduce((sum, row) => sum + row.done, 0) / total;
+    : rows.reduce((sum, row) => sum + row[by].done, 0) / total;
 }
 
 export interface WeekRow extends Range {
   workouts: number;
   weight: number | null;
-  habits: number | null;
+  habits: number | null; // of set days
+  weekly: { done: number; total: number }; // days out of the goals of the week
 }
 
 // The last four weeks up to the end of the period, the latest first. The last one
@@ -67,10 +72,12 @@ export const fourWeeks = (planner: Planner, to: string): WeekRow[] =>
   [0, 1, 2, 3].map((ago) => {
     const from = addDays(mondayOf(to), -7 * ago);
     const range = { from, to: ago === 0 ? to : addDays(from, 6) };
+    const { habits, weekly } = habitResults(planner, from, range.to);
     return {
       ...range,
       workouts: workoutDays(planner, range),
       weight: meanWeight(planner, range),
-      habits: habitsShare(habitRows(planner, range)),
+      habits: habits.total === 0 ? null : habits.done / habits.total,
+      weekly,
     };
   });

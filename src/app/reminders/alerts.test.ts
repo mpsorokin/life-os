@@ -60,10 +60,15 @@ const habit: Habit = {
   id: 'h',
   name: 'Stretching',
   color: '#22604f',
-  days: [1, 2, 3, 4, 5, 6, 7],
-  target: 2,
-  unit: null,
-  since: '2026-12-01',
+  rules: [
+    {
+      from: '2026-12-01',
+      days: [1, 2, 3, 4, 5, 6, 7],
+      target: 2,
+      unit: null,
+      source: 'manual',
+    },
+  ],
   remind: '20:00',
 };
 const all: NotificationSettings = {
@@ -148,8 +153,33 @@ describe('what there is to remind of', () => {
     expect(names(part, at(DAY, '20:00'))).toEqual(['habit:h']);
     const done = setMark(planner, habit, DAY, 2);
     expect(names(done, at(DAY, '20:00'))).toEqual([]);
-    const other = plan({ habits: [{ ...habit, days: [1] }] });
+    const rules = habit.rules.map((rule) => ({ ...rule, days: [1] }));
+    const other = plan({ habits: [{ ...habit, rules }] });
     expect(names(other, at(DAY, '20:00'))).toEqual([]);
+  });
+
+  it('a habit of any days, until the day or the week is done', () => {
+    const [rule] = habit.rules;
+    if (!rule) throw new Error('no rule');
+    const weekly: Habit = {
+      ...habit,
+      rules: [{ ...rule, days: [], perWeek: 2, target: 1 }],
+    };
+    const planner = plan({ habits: [weekly] });
+    const evening = (one: Planner) => names(one, at(DAY, '20:00'));
+    expect(evening(planner)).toEqual(['habit:h']);
+    expect(evening(setMark(planner, weekly, DAY, 1))).toEqual([]);
+    const one = setMark(planner, weekly, '2026-12-21', 1);
+    expect(evening(one)).toEqual(['habit:h']);
+    expect(evening(setMark(one, weekly, '2026-12-22', 1))).toEqual([]);
+    for (const kind of ['pause', 'archive'] as const)
+      expect(
+        evening(
+          plan({
+            habits: [{ ...weekly, breaks: [{ kind, from: DAY, to: DAY }] }],
+          }),
+        ),
+      ).toEqual([]);
   });
 
   it('a week to look back at, from Sunday evening to Monday', () => {

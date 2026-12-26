@@ -3,6 +3,7 @@
 import { addDays, mondayOf, weekdayOf } from '@/shared/lib/index.ts';
 import { EXAMPLE_TREES } from './exampleTrees.ts';
 import { goalYear } from '../growth/goals.ts';
+import { restartHabit } from '../growth/habits.ts';
 import { itemOf } from '../growth/sets.ts';
 import { STARTER_TEMPLATES } from '../templates/starters.ts';
 import { momentOf } from '../work/time.ts';
@@ -11,6 +12,7 @@ import type {
   Direction,
   Goal,
   Habit,
+  HabitSource,
   Invoice,
   Planner,
   Project,
@@ -39,9 +41,15 @@ function exampleHabits(since: string): Habit[] {
     days = EVERY_DAY,
     target = 1,
     unit: string | null = null,
-  ): Habit => ({ id, name, color, days, target, unit, since });
+    source: HabitSource = 'manual',
+  ): Habit => ({
+    id,
+    name,
+    color,
+    rules: [{ from: since, days, target, unit, source }],
+  });
   return [
-    habit('gym', 'Gym', '#22604f', [2, 4, 6]),
+    habit('gym', 'Gym', '#22604f', [2, 4, 6], 1, null, 'gym'),
     habit('task', 'Solve a problem', '#b8432b', [1, 2, 3, 4, 5]),
     habit('water', 'Water', '#3f7fb5', EVERY_DAY, 8, 'glasses'),
     habit('read', 'Read for 20 minutes', '#a8701a'),
@@ -368,6 +376,7 @@ export function examplePlanner(today: string): Planner {
     repeats: [exampleRepeat(today)],
     habits,
     marks: {},
+    habitDays: {},
     weights: {},
     workouts: [],
     exercises: [],
@@ -391,7 +400,8 @@ export function examplePlanner(today: string): Planner {
   for (let ago = DAYS; ago >= 0; ago--) {
     const date = addDays(today, -ago);
     const marks: Record<string, number> = {};
-    for (const { id, days, target } of habits) {
+    for (const { id, rules } of habits) {
+      const { days = [], target = 1 } = rules[0] ?? {};
       if (!days.includes(weekdayOf(date))) continue;
       if (ago === 0 && id !== 'water' && id !== 'task') continue;
       const luck = chance(id + date) + (DAYS - ago) / 400;
@@ -406,7 +416,9 @@ export function examplePlanner(today: string): Planner {
         (80.6 + ago * 0.045 + chance(`w${date}`) * 1.1).toFixed(1),
       );
 
+    // The workout itself says it, a mark is for the days before the journal.
     if (marks.gym && ago > 0 && ago < 36) {
+      delete marks.gym;
       const up = Math.floor((36 - ago) / 9);
       planner.workouts.push({
         id: `d${ago}`,
@@ -475,8 +487,9 @@ export const cleanStart = (planner: Planner, today: string): Planner => ({
         ? { ...repeat, task: { ...repeat.task, project: undefined } }
         : repeat,
     ),
-  habits: planner.habits.map((habit) => ({ ...habit, since: today })),
+  habits: planner.habits.map((habit) => restartHabit(habit, today)),
   marks: {},
+  habitDays: {},
   weights: {},
   workouts: planner.workouts
     .filter((w) => !isExampleId(w.id))

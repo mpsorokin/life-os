@@ -1,4 +1,4 @@
-// Tasks, habits and day totals. All functions are pure: planner in, new planner out.
+// Tasks and day totals. All functions are pure: planner in, new planner out.
 import {
   addDays,
   clockOf,
@@ -8,9 +8,9 @@ import {
   mondayOf,
   toDay,
   upsert,
-  weekdayOf,
 } from '@/shared/lib/index.ts';
 import { setGoalStep } from './growth/goals.ts';
+import { habitShare, habitsOn, isPlanned } from './growth/habits.ts';
 import { isProved } from './growth/results.ts';
 import { byHand } from './tasks/done.ts';
 import {
@@ -189,64 +189,16 @@ export function toggleTask(planner: Planner, id: string): Planner {
   return next;
 }
 
-/* Habits */
-
-export const isPlanned = (habit: Habit, day: string) =>
-  habit.since <= day && habit.days.includes(weekdayOf(day));
-
-export const habitsOn = (planner: Planner, day: string) =>
-  planner.habits.filter((habit) => isPlanned(habit, day));
-
-export const markOf = (planner: Planner, habit: Habit, day: string) =>
-  planner.marks[day]?.[habit.id] ?? 0;
-
-export const isHabitDone = (planner: Planner, habit: Habit, day: string) =>
-  markOf(planner, habit, day) >= habit.target;
-
-export const habitShare = (planner: Planner, habit: Habit, day: string) =>
-  Math.min(markOf(planner, habit, day) / habit.target, 1);
-
-export const setMark = (
-  planner: Planner,
-  habit: Habit,
-  day: string,
-  value: number,
-): Planner => ({
-  ...planner,
-  // Marked a day before the habit began: count the habit from that day.
-  habits:
-    day < habit.since
-      ? planner.habits.map((h) =>
-          h.id === habit.id ? { ...h, since: day } : h,
-        )
-      : planner.habits,
-  marks: {
-    ...planner.marks,
-    [day]: { ...planner.marks[day], [habit.id]: Math.max(0, value) },
-  },
-});
-
-export const saveHabit = (planner: Planner, habit: Habit): Planner => ({
-  ...planner,
-  habits: upsert(planner.habits, habit),
-});
-
-export const removeHabit = (planner: Planner, id: string): Planner => ({
-  ...planner,
-  habits: planner.habits.filter((habit) => habit.id !== id),
-});
-
 /* The whole day */
 
-// How many tasks and habits the day has and how much of them is done. A habit
-// done in part counts by its share. `only` counts a single habit.
+// How many tasks and habits the day has and how much of them is done. A habit done in
+// part counts by its share, one of any days of the week only if it was planned for this.
 export function dayTotal(
   planner: Planner,
   day: string,
-  only?: string,
 ): { done: number; total: number } {
-  const habits = habitsOn(planner, day).filter((h) => !only || h.id === only);
-  const tasks = only ? [] : tasksOn(planner, day);
+  const habits = habitsOn(planner, day);
+  const tasks = tasksOn(planner, day);
   return {
     done:
       habits.reduce((sum, h) => sum + habitShare(planner, h, day), 0) +
@@ -256,11 +208,17 @@ export function dayTotal(
 }
 
 // Share done: 0…1, or null if nothing was planned for the day
-export function shareOf(
-  planner: Planner,
-  day: string,
-  only?: string,
-): number | null {
-  const { done, total } = dayTotal(planner, day, only);
+export function shareOf(planner: Planner, day: string): number | null {
+  const { done, total } = dayTotal(planner, day);
   return total === 0 ? null : done / total;
+}
+
+// The same for one habit. A day that did not ask for it shows only what was done.
+export function habitShareOf(
+  planner: Planner,
+  habit: Habit,
+  day: string,
+): number | null {
+  const share = habitShare(planner, habit, day);
+  return share > 0 || isPlanned(planner, habit, day) ? share : null;
 }

@@ -82,6 +82,18 @@ function shares(
 
 const outOf = ({ done, total }: Part) => `${done} of ${total}`;
 
+const NOTHING: Part = { done: 0, total: 0 };
+
+const weekly = (now: Part, then: Part): Metric => ({
+  name: 'Habits of any days',
+  now: now.total > 0 ? outOf(now) : 'None',
+  then: then.total > 0 ? outOf(then) : 'None',
+  change:
+    now.total > 0 && then.total > 0
+      ? changeOf(now.done - then.done, String)
+      : NONE,
+});
+
 export function compareWeeks(now: WeekResult, then: WeekResult): Metric[] {
   const tasks = (part: Part) => (part.total > 0 ? outOf(part) : 'No plan');
   const steps = (count: number | null) =>
@@ -104,6 +116,9 @@ export function compareWeeks(now: WeekResult, then: WeekResult): Metric[] {
       change: changeOf(now.focus - then.focus, lengthLabel),
     },
     shares('Habits', now.habits, then.habits, 0, 'None'),
+    ...(now.weekly?.total || then.weekly?.total
+      ? [weekly(now.weekly ?? NOTHING, then.weekly ?? NOTHING)]
+      : []),
     {
       name: 'Days with a workout',
       now: outOf(now.workouts),

@@ -5,6 +5,7 @@ import {
   changeWithUndo,
   dropReview,
   nextWeek,
+  reviewNow,
   type Planner,
   type Review,
   type ReviewStep,
@@ -59,7 +60,9 @@ export default function Draft(props: Props) {
           </button>
         ))}
       </nav>
-      {review.step === 'results' && <Results review={review} />}
+      {review.step === 'results' && (
+        <Results review={reviewNow(planner, review)} planner={planner} />
+      )}
       {review.step === 'sort' && <SortOut {...context} />}
       {review.step === 'next' && <NextWeek {...context} />}
       {review.step === 'finish' && (

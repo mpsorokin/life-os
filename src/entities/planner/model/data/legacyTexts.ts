@@ -47,7 +47,7 @@ function isOld(planner: Planner, example: Planner): boolean {
 
 export function withCurrentTexts(planner: Planner, old = false): Planner {
   // Ids of example workouts depend on the day the example was made for.
-  const since = planner.habits[0]?.since ?? '2026-12-24';
+  const since = planner.habits[0]?.rules[0]?.from ?? '2026-12-24';
   const example = examplePlanner(addDays(since, DAYS));
   if (!old && !isOld(planner, example)) return planner;
   const texts = new Map<string, string>();

@@ -28,6 +28,7 @@ export * from './model/tasks/freeTime.ts';
 export * from './model/growth/goalParts.ts';
 export * from './model/growth/goals.ts';
 export * from './model/growth/gym.ts';
+export * from './model/growth/habits.ts';
 export * from './model/growth/meals.ts';
 export * from './model/growth/milestones.ts';
 export * from './model/growth/oneRepMax.ts';

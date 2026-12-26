@@ -7,9 +7,7 @@ import { doneItems, newItem } from './sets.ts';
 import { findSkill, setStep } from './skills.ts';
 import { findTask } from '../tasks/repeats.ts';
 import type { Planner, Task, Workout, WorkoutItem } from '../types.ts';
-import { setMark, toggleTask } from '../planner.ts';
-
-const GYM_HABIT = 'gym';
+import { toggleTask } from '../planner.ts';
 
 const lower = (name: string) => name.trim().toLowerCase();
 
@@ -157,7 +155,7 @@ export const changeDraft = (
     ),
   });
 
-// Corrects a finished workout. It was finished once, so the habit, the steps and
+// Corrects a finished workout. It was finished once, so the steps and
 // the tasks stay as they are. `before` is what the correction was made from: if
 // something else is stored by now, nothing changes. Without a set that was done it
 // would be no workout.
@@ -253,8 +251,8 @@ export const unlinkTask = (planner: Planner, id: string): Planner => ({
   }),
 });
 
-// Finishing a workout marks the gym habit, closes skill steps and the task it was
-// planned as. Other tasks of the day stay open. Sets that are not marked as done are
+// Finishing a workout closes skill steps and the task it was planned as. Other tasks of
+// the day stay open. Habits that go by the gym see the workout by themselves. Sets that are not marked as done are
 // left out, and with none that is nothing is finished.
 // The length is that of the workout: whoever finishes it has asked about the clock.
 export function finishWorkout(planner: Planner, workout: Workout): Planner {
@@ -269,9 +267,6 @@ export function finishWorkout(planner: Planner, workout: Workout): Planner {
     items,
     done: true,
   });
-
-  const habit = next.habits.find((h) => lower(h.name) === GYM_HABIT);
-  if (habit) next = setMark(next, habit, workout.date, habit.target);
 
   for (const item of items)
     for (const { skill, step, reps } of openResults(next, item.exerciseId))

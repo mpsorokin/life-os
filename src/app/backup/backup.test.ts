@@ -73,7 +73,7 @@ describe('refuses', () => {
       expect(error(fileOf({ format }))).toContain('not a backup');
   });
   it('a newer format', () => {
-    expect(error(fileOf({ format: 6, version: '9.1.0' }))).toContain('9.1.0');
+    expect(error(fileOf({ format: 7, version: '9.1.0' }))).toContain('9.1.0');
   });
 });
 
@@ -149,7 +149,7 @@ describe('sets', () => {
         },
       ]);
       const again = backup.readBackup(JSON.stringify(first));
-      expect(again.format).toBe(5);
+      expect(again.format).toBe(6);
       expect(again.planner).toEqual(first.planner);
     }
   });
@@ -409,4 +409,49 @@ it('stops the timers at the moment of the copy', () => {
     minutes: 20,
   });
   expect(backup.withTimersStopped(stopped)).toEqual(stopped);
+});
+
+describe('habits of a file from before their rules', () => {
+  const old = (name: string, parts: Record<string, unknown> = {}) => ({
+    ...{ id: name, name, color: '#000', days: [2, 4], target: 1 },
+    ...{ unit: null, since: '2026-12-01', remind: '20:00', ...parts },
+  });
+  const marks = { '2026-12-08': { ' Gym ': 1 } };
+  const read = (habits: unknown, format = 5) =>
+    backup.readBackup(
+      fileOf({
+        format,
+        planner: { ...plan, habits, marks, habitDays: undefined },
+      }),
+    ).planner;
+
+  it('get one rule from their start and keep their marks', () => {
+    const next = read([old('Water', { target: 8, unit: 'glasses' })]);
+    expect(next.habits).toEqual([
+      {
+        ...{ id: 'Water', name: 'Water', color: '#000', remind: '20:00' },
+        rules: [
+          {
+            ...{ from: '2026-12-01', days: [2, 4], target: 8 },
+            ...{ unit: 'glasses', source: 'manual' },
+          },
+        ],
+      },
+    ]);
+    expect(next.marks).toEqual(marks);
+    expect(next.habitDays).toEqual({});
+  });
+
+  it('ask about the workouts and are not linked by a name', () => {
+    for (const format of [1, 4, 5]) {
+      const [gym] = read([old(' Gym ')], format).habits;
+      expect(gym?.suggest).toBe('gym');
+      expect(gym?.rules[0]?.source).toBe('manual');
+    }
+  });
+
+  it('are refused if they are damaged', () => {
+    expect(() => read([old('x', { days: 'all' })])).toThrow('“rules”');
+    expect(() => read([old('x')], 6)).toThrow('“habitDays” is missing');
+  });
 });

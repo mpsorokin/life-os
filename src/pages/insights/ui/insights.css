@@ -139,6 +139,21 @@
   flex: 1 1 300px;
 }
 
+.habit-goals td a {
+  display: inline-grid;
+  place-content: center end;
+  min-width: 44px;
+  min-height: 44px;
+  margin-block: calc(-11px * var(--space));
+  color: var(--ink);
+  text-decoration-color: var(--ring);
+  text-underline-offset: 4px;
+}
+
+.habit-goals td a:hover {
+  text-decoration-color: currentColor;
+}
+
 /* Workouts */
 .gym-metric {
   flex-wrap: wrap;

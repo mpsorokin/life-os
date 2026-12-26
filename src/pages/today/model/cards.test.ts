@@ -8,6 +8,7 @@ import {
   setMark,
   shareOf,
   toggleTask,
+  type Habit,
   type PlanChange,
   type Planner,
   type Task,
@@ -78,14 +79,19 @@ describe('the lists of a day', () => {
 });
 
 it('explains the percentage of the day', () => {
-  const habit = {
+  const habit: Habit = {
     id: 'h',
     name: 'Water',
     color: '#000',
-    days: [1, 2, 3, 4, 5, 6, 7],
-    target: 2,
-    unit: null,
-    since: TODAY,
+    rules: [
+      {
+        from: TODAY,
+        days: [1, 2, 3, 4, 5, 6, 7],
+        target: 2,
+        unit: null,
+        source: 'manual',
+      },
+    ],
   };
   const planner = setMark(
     {
@@ -180,11 +186,12 @@ it('counts the week of the chosen day, tasks and habits apart', () => {
     task('b', { week: '2026-12-21' }),
     task('c', { date: '2026-12-28' }),
   );
-  expect(weekProgress(planner, TODAY)).toEqual({
+  expect(weekProgress(planner, TODAY, TODAY)).toEqual({
     tasks: { done: 1, total: 2 },
     habits: { done: 0, total: 0 },
+    weekly: { done: 0, total: 0 },
   });
-  expect(weekProgress(planner, '2026-12-30').tasks.total).toBe(1);
+  expect(weekProgress(planner, '2026-12-30', TODAY).tasks.total).toBe(1);
 });
 
 it('picks up to three goals and the next step of each', () => {

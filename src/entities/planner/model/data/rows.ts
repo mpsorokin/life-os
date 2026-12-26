@@ -35,12 +35,18 @@ const BY_DAY = [
   'dayStarts',
   'foodTargets',
 ] as const;
+// One value for a habit on a day
+const BY_HABIT = ['marks', 'habitDays'] as const;
 
 type List = (typeof LISTS)[number];
 
 export interface RowKey {
-  table: List | (typeof BY_DAY)[number] | 'marks' | 'settings';
-  key: string[]; // an id, a day, a day and a habit for a mark
+  table:
+    | List
+    | (typeof BY_DAY)[number]
+    | (typeof BY_HABIT)[number]
+    | 'settings';
+  key: string[]; // an id, a day, a day and a habit
 }
 export interface Row extends RowKey {
   value: unknown;
@@ -102,15 +108,17 @@ export function rowsBetween(before: Planner, after: Planner): RowChanges {
   for (const table of BY_DAY)
     if (before[table] !== after[table])
       compare(table, valuesOf(before[table]), valuesOf(after[table]));
-  if (before.marks !== after.marks)
+  for (const table of BY_HABIT) {
+    if (before[table] === after[table]) continue;
     for (const day of new Set([
-      ...Object.keys(before.marks),
-      ...Object.keys(after.marks),
+      ...Object.keys(before[table]),
+      ...Object.keys(after[table]),
     ])) {
-      const [old, now] = [before.marks[day], after.marks[day]];
+      const [old, now] = [before[table][day], after[table][day]];
       if (old !== now)
-        compare('marks', valuesOf(old), valuesOf(now), (habit) => [day, habit]);
+        compare(table, valuesOf(old), valuesOf(now), (habit) => [day, habit]);
     }
+  }
   const settingsOf = ({ workoutGoal, example }: Planner) =>
     valuesOf({ workoutGoal, example });
   compare('settings', settingsOf(before), settingsOf(after));
@@ -153,7 +161,7 @@ export function applyRows(planner: Planner, changes: RowChanges): Planner {
       else rows.set(first, value);
     } else {
       const days = { ...(next[table] as Record<string, unknown>) };
-      const inside = table === 'marks';
+      const inside = BY_HABIT.some((name) => name === table);
       const day = inside
         ? { ...(days[first] as Record<string, unknown> | undefined) }
         : days;
