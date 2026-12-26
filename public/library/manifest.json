@@ -36,24 +36,6 @@
     "minutes": 2
   },
   {
-    "id": "transaction-isolation",
-    "title": "PostgreSQL Transaction Isolation",
-    "description": "Follow two sessions as they read and update the same account balance.",
-    "language": "en",
-    "category": "engineering",
-    "level": "Advanced",
-    "tags": [
-      "PostgreSQL",
-      "transactions",
-      "SQL"
-    ],
-    "createdAt": "2026-12-25",
-    "updatedAt": "2026-12-25",
-    "path": "engineering/transaction-isolation.md",
-    "words": 350,
-    "minutes": 2
-  },
-  {
     "id": "journal-002",
     "title": "Le Petit Journal : de Bucarest à Bangkok",
     "description": "Real news from Romania and Thailand, adapted to B1–B2 French, with a French–English glossary and grammar in context.",
@@ -73,24 +55,6 @@
     "path": "french/newspapers/journal-002.md",
     "words": 2281,
     "minutes": 12
-  },
-  {
-    "id": "le-quai",
-    "title": "Le journal du quai",
-    "description": "A neighborhood newspaper about a station café and the last train home.",
-    "language": "fr",
-    "category": "newspapers",
-    "level": "B1–B2",
-    "tags": [
-      "city",
-      "transport",
-      "vocabulary"
-    ],
-    "createdAt": "2026-12-25",
-    "updatedAt": "2026-12-25",
-    "path": "french/newspapers/le-quai.md",
-    "words": 418,
-    "minutes": 3
   },
   {
     "id": "noel-en-france-et-en-roumanie",
@@ -171,22 +135,5 @@
     "path": "general/malta-in-january.md",
     "words": 2550,
     "minutes": 13
-  },
-  {
-    "id": "quiet-sunday",
-    "title": "A quiet Sunday",
-    "description": "An experiment in planning a day with a flexible starting time.",
-    "language": "en",
-    "category": "general",
-    "level": "Easy",
-    "tags": [
-      "planning",
-      "weekend"
-    ],
-    "createdAt": "2026-12-25",
-    "updatedAt": "2026-12-25",
-    "path": "general/quiet-sunday.md",
-    "words": 151,
-    "minutes": 1
   }
 ]
