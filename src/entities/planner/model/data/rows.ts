@@ -25,9 +25,16 @@ const LISTS = [
   'imports',
   'ingredients',
   'foodLogs',
+  'meals',
 ] as const;
 // One value for a day or, for the top three, for a week
-const BY_DAY = ['weights', 'notes', 'priorities', 'dayStarts'] as const;
+const BY_DAY = [
+  'weights',
+  'notes',
+  'priorities',
+  'dayStarts',
+  'foodTargets',
+] as const;
 
 type List = (typeof LISTS)[number];
 

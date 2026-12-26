@@ -1,9 +1,15 @@
-// The journal of food: the user's own products, and how much of them was written down
-// for a day. An entry keeps the name and the label of the product as they were then, so
-// a corrected product changes only what comes after it.
+// The journal of food: the user's own products, and what was written down for a day. An
+// entry keeps the names and the labels as they were then, so a corrected product changes
+// only what comes after it. Meals made of products are in meals.ts.
 import { indexBy, upsert } from '@/shared/lib/index.ts';
 import { nameKey, tidyName } from './catalogue.ts';
-import type { FoodLog, Ingredient, Nutrients, Planner } from '../types.ts';
+import type {
+  FoodLog,
+  Ingredient,
+  IngredientLog,
+  Nutrients,
+  Planner,
+} from '../types.ts';
 
 /* Counting */
 
@@ -20,24 +26,47 @@ const mapNutrients = (
 export const nutrientsIn = (per100: Nutrients, grams: number): Nutrients =>
   mapNutrients((name) => (per100[name] * grams) / 100);
 
-export function foodTotal(
-  logs: readonly Pick<FoodLog, 'per100' | 'grams'>[],
-): Nutrients {
-  const parts = logs.map(({ per100, grams }) => nutrientsIn(per100, grams));
+export interface Portion {
+  per100: Nutrients;
+  grams: number;
+}
+
+export function portionsTotal(portions: readonly Portion[]): Nutrients {
+  const parts = portions.map(({ per100, grams }) => nutrientsIn(per100, grams));
   return mapNutrients((name) =>
     parts.reduce((sum, part) => sum + part[name], 0),
   );
 }
 
-/* Products */
+// The only place where the mass in one serving is multiplied by the servings
+export const scaled = <T extends Portion>(
+  parts: readonly T[],
+  servings: number,
+): T[] => parts.map((part) => ({ ...part, grams: part.grams * servings }));
 
-export const findIngredient = (planner: Planner, id: string) =>
-  planner.ingredients.find((ingredient) => ingredient.id === id);
+export const foodTotal = (logs: readonly FoodLog[]): Nutrients =>
+  portionsTotal(
+    logs.flatMap((log): Portion[] =>
+      log.kind === 'meal' ? scaled(log.parts, log.servings) : [log],
+    ),
+  );
 
-// Another product with this name that is still offered. An archived one does not hold
-// its name.
-export const ingredientNamed = (planner: Planner, name: string, id?: string) =>
-  planner.ingredients.find(
+/* What can be added */
+
+interface Named {
+  id: string;
+  name: string;
+  archived?: boolean;
+}
+
+// Another one with this name that is still offered. An archived one does not hold its
+// name.
+export const sameNamed = <T extends Named>(
+  list: readonly T[],
+  name: string,
+  id?: string,
+) =>
+  list.find(
     (other) =>
       other.id !== id &&
       !other.archived &&
@@ -45,41 +74,59 @@ export const ingredientNamed = (planner: Planner, name: string, id?: string) =>
   );
 
 // By the alphabet
-export const ingredientsOf = (planner: Planner, archived = false) =>
-  planner.ingredients
-    .filter((ingredient) => Boolean(ingredient.archived) === archived)
+export const byName = <T extends Named>(list: readonly T[], archived = false) =>
+  list
+    .filter((item) => Boolean(item.archived) === archived)
     .sort((a, b) => a.name.localeCompare(b.name));
 
-export interface FoundIngredients {
-  recent: Ingredient[];
-  others: Ingredient[];
+export interface FoundFood<T> {
+  recent: T[];
+  others: T[];
 }
 
 const RECENT = 8;
 
-// What can be added to a day. The recent ones are those of the last entries written
-// down, whatever day they are of. Every word has to be in the name, in any order.
-export function findIngredients(
-  planner: Planner,
-  query = '',
-): FoundIngredients {
+// The recent ones are those of the last entries written down, whatever day they are of.
+// Every word has to be in the name, in any order.
+export function findNamed<T extends Named>(
+  list: readonly T[],
+  query: string,
+  logs: readonly FoodLog[],
+  idOf: (log: FoodLog) => string | undefined,
+): FoundFood<T> {
   const words = nameKey(query).split(' ').filter(Boolean);
-  const found = ingredientsOf(planner).filter(({ name }) => {
+  const found = byName(list).filter(({ name }) => {
     const key = nameKey(name);
     return words.every((word) => key.includes(word));
   });
-  const byId = new Map(found.map((ingredient) => [ingredient.id, ingredient]));
-  const recent = new Set<Ingredient>();
-  for (let i = planner.foodLogs.length - 1; i >= 0; i -= 1) {
-    if (recent.size === RECENT) break;
-    const known = byId.get(planner.foodLogs[i]?.ingredientId ?? '');
+  const byId = new Map(found.map((item) => [item.id, item]));
+  const recent = new Set<T>();
+  for (let i = logs.length - 1; i >= 0 && recent.size < RECENT; i -= 1) {
+    const log = logs[i];
+    const known = log && byId.get(idOf(log) ?? '');
     if (known) recent.add(known);
   }
   return {
     recent: [...recent],
-    others: found.filter((ingredient) => !recent.has(ingredient)),
+    others: found.filter((item) => !recent.has(item)),
   };
 }
+
+/* Products */
+
+export const findIngredient = (planner: Planner, id: string) =>
+  planner.ingredients.find((ingredient) => ingredient.id === id);
+
+export const ingredientNamed = (planner: Planner, name: string, id?: string) =>
+  sameNamed(planner.ingredients, name, id);
+
+export const ingredientsOf = (planner: Planner, archived = false) =>
+  byName(planner.ingredients, archived);
+
+export const findIngredients = (planner: Planner, query = '') =>
+  findNamed(planner.ingredients, query, planner.foodLogs, (log) =>
+    log.kind === 'ingredient' ? log.ingredientId : undefined,
+  );
 
 // Adds a product or changes one. Without a name, or with that of another one, nothing
 // changes.
@@ -118,13 +165,14 @@ const onDay = indexBy<FoodLog>(({ day }) => day);
 export const foodOn = (planner: Planner, day: string) =>
   onDay(planner.foodLogs, day);
 
-const isPortion = (grams: number) => Number.isFinite(grams) && grams > 0;
+// Of a mass and of servings alike
+export const isPortion = (value: number) => Number.isFinite(value) && value > 0;
 
 // Writes down a portion with the label the product has now. The id is that of the form,
 // so a form that is sent twice makes one entry.
 export function logFood(
   planner: Planner,
-  entry: Pick<FoodLog, 'id' | 'day' | 'grams'>,
+  entry: Pick<IngredientLog, 'id' | 'day' | 'grams'>,
   ingredient: Ingredient,
 ): Planner {
   if (!isPortion(entry.grams)) return planner;
@@ -149,10 +197,23 @@ export const setFoodGrams = (
     ? {
         ...planner,
         foodLogs: planner.foodLogs.map((log) =>
-          log.id === id ? { ...log, grams } : log,
+          log.id === id && log.kind === 'ingredient' ? { ...log, grams } : log,
         ),
       }
     : planner;
+
+// Writes the same down for another day: what was in it then, not what the product or
+// the recipe says now.
+export function repeatFood(
+  planner: Planner,
+  id: string,
+  copy: Pick<FoodLog, 'id' | 'day'>,
+): Planner {
+  const log = planner.foodLogs.find((other) => other.id === id);
+  return log
+    ? { ...planner, foodLogs: upsert(planner.foodLogs, { ...log, ...copy }) }
+    : planner;
+}
 
 export const removeFood = (planner: Planner, id: string): Planner => ({
   ...planner,

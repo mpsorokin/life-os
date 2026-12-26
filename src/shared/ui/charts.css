@@ -79,14 +79,30 @@ h2 + .legend {
   font-variant-numeric: tabular-nums;
 }
 
-.columns-plot > div {
+.columns-plot > :is(div, button) {
   position: relative;
   flex: 1;
   min-width: 0;
 }
 
-.columns-plot > div[data-at] {
+.columns-plot > [data-at],
+.columns-plot > [aria-current] {
   background: var(--tint);
+}
+
+.columns-plot > [aria-current] small {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Nothing is known here, which is not a zero */
+.columns-plot u {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  color: var(--soft);
+  text-decoration: none;
+  translate: -50% 0;
 }
 
 .columns-plot i {

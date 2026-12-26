@@ -92,9 +92,13 @@ On the left the day to write down with its field, the last measurement in one li
 
 ## Nutrition
 
-The journal with Add food is on the left, the total and the products on the right. On a phone the total comes first as one short line, then the journal, and the products last. The calories are the large thin number, the rest stands beside it in small text, without rings or colours for good and bad. A day without entries says No entries and never shows a zero.
+The journal with Add food and the week under it are on the left, the total, the meals and the products on the right. On a phone the total comes first as one short line, then the journal, the week, and the meals and products last. The calories are the large thin number, the rest stands beside it in small text, without rings or colours for good and bad. A day without entries says No entries and never shows a zero.
 
-Adding is one dialog at the top of the screen with three steps: find, make a new product if needed, say how much. Back to products returns to the list with what was typed. The day it is for stands under the title in every step.
+A target stands after its number in small text, "of 2000 kcal", without a percentage or a word about how good it is. In the week it is the pale column behind the filled one. A day without entries has a dash in place of a column. The columns are buttons, the chosen day has a tint.
+
+A meal is one row like a product, with its products folded under it and Edit recipe at their end. The pencil corrects the entry, and the two dialogs say in their first line what they change. An earlier day has one more button in a row, Repeat today; on a phone the name then takes a line of its own.
+
+Adding is one dialog at the top of the screen with three steps: find, make a new product or meal if needed, say how much. Products and Meals are the usual switch above the search. Back returns to the list with what was typed. The day it is for stands under the title in every step. In a meal a product is a row with its name, a field for the mass and a cross. The search for one more takes the place of the form and gives it back as it was.
 
 ## Import of the gym history
 

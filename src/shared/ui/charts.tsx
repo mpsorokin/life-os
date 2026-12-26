@@ -66,27 +66,32 @@ export interface Column {
   id?: string; // needed if two of them have one title
   name: string; // under the column
   title: string;
-  value: number;
+  value: number | null; // null: nothing is known, a dash in place of the column
   plan?: number; // a pale column behind
   text: string; // “2 of 5”
+  isCurrent?: boolean;
+  isOff?: boolean; // cannot be opened
 }
 
 interface ColumnsProps {
   label: string;
   columns: Column[];
   scale: (most: number) => string; // the number at the top line
+  onOpen?: (column: Column) => void; // the columns are buttons
   children?: ReactNode; // the legend
 }
 
 const MOST_NAMES = 5; // more do not fit a phone, unless they are few and short
 
 // The column under the pointer is read out above the chart. On a phone, and with
-// a keyboard, the table below gives the same numbers.
-export function Columns({ label, columns, scale, children }: ColumnsProps) {
+// a keyboard, the table below gives the same numbers. Columns that open something are
+// buttons with their numbers in the name.
+export function Columns(props: ColumnsProps) {
+  const { label, columns, scale, onOpen, children } = props;
   const [at, setAt] = useState<number | null>(null);
   const most = Math.max(
     0,
-    ...columns.map(({ value, plan = 0 }) => Math.max(value, plan)),
+    ...columns.map(({ value, plan = 0 }) => Math.max(value ?? 0, plan)),
   );
   const step = columns.length > 7 ? Math.ceil(columns.length / MOST_NAMES) : 1;
   const pointed = at === null ? undefined : columns[at];
@@ -104,23 +109,43 @@ export function Columns({ label, columns, scale, children }: ColumnsProps) {
       </div>
       <div
         className="columns-plot"
-        role="img"
+        role={onOpen ? 'group' : 'img'}
         aria-label={label}
         onPointerLeave={() => setAt(null)}
       >
         <span className="columns-most">{scale(most)}</span>
-        {columns.map(({ id, title, name, value, plan }, i) => (
-          <div
-            key={id ?? title}
-            data-at={i === at || undefined}
-            onPointerEnter={() => setAt(i)}
-            onPointerDown={() => setAt(i)}
-          >
-            {plan !== undefined && <i data-plan="" style={height(plan)} />}
-            <i style={height(value)} />
-            {i % step === 0 && <small>{name}</small>}
-          </div>
-        ))}
+        {columns.map((column, i) => {
+          const { id, title, name, value, plan } = column;
+          const shared = {
+            'data-at': i === at || undefined,
+            onPointerEnter: () => setAt(i),
+            onPointerDown: () => setAt(i),
+          };
+          const content = (
+            <>
+              {plan !== undefined && <i data-plan="" style={height(plan)} />}
+              {value === null ? <u>–</u> : <i style={height(value)} />}
+              {i % step === 0 && <small>{name}</small>}
+            </>
+          );
+          return onOpen ? (
+            <button
+              type="button"
+              key={id ?? title}
+              {...shared}
+              aria-label={`${title}: ${column.text}`}
+              aria-current={column.isCurrent || undefined}
+              disabled={column.isOff}
+              onClick={() => onOpen(column)}
+            >
+              {content}
+            </button>
+          ) : (
+            <div key={id ?? title} {...shared}>
+              {content}
+            </div>
+          );
+        })}
       </div>
     </div>
   );

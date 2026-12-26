@@ -3,14 +3,14 @@ import {
   changeWithUndo,
   removeFood,
   setFoodGrams,
-  type FoodLog,
+  type IngredientLog,
 } from '@/entities/planner/index.ts';
 import { fullDate } from '@/shared/lib/index.ts';
 import { Dialog } from '@/shared/ui/index.ts';
 import PortionForm from './PortionForm.tsx';
 
 interface Props {
-  log: FoodLog;
+  log: IngredientLog;
   onRemoved: () => void;
   onClose: () => void;
 }

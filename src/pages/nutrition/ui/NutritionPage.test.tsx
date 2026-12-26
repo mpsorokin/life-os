@@ -9,7 +9,7 @@ import {
   currentPlanner,
   examplePlanner,
 } from '@/entities/planner/index.ts';
-import { addDays, fullDate, planDay } from '@/shared/lib/index.ts';
+import { addDays, fullDate, mondayOf, planDay } from '@/shared/lib/index.ts';
 import { Toast } from '@/shared/ui/index.ts';
 import NutritionPage from './NutritionPage.tsx';
 
@@ -177,4 +177,149 @@ it('goes back to the list with what was typed', () => {
   press('Add');
   expect(journal()).toHaveLength(2);
   expect(total()).toContain('600 kcal');
+});
+
+/* Meals */
+
+const PER_100 = { protein: 10, fat: 8, carbs: 22 };
+// Oats 300 and milk 50 kcal per 100 g, the breakfast 800 kcal in four servings
+function withBreakfast() {
+  changePlanner((planner) => ({
+    ...planner,
+    ingredients: [
+      { id: 'oats', name: 'Oats', per100: { ...PER_100, kcal: 300 } },
+      { id: 'milk', name: 'Milk', per100: { ...PER_100, kcal: 50 } },
+    ],
+    meals: [
+      {
+        ...{ id: 'm', name: 'Breakfast', servings: 4 },
+        items: [
+          { ingredientId: 'oats', grams: 200 },
+          { ingredientId: 'milk', grams: 400 },
+        ],
+      },
+    ],
+  }));
+}
+function addBreakfast(servings: string) {
+  press('Add food');
+  press('Meals');
+  fireEvent.click(screen.getByRole('option'));
+  type('Servings', servings);
+  press('Add');
+}
+const dialog = () => screen.getByRole('dialog').textContent;
+
+it('makes a meal on the way and adds half a serving', () => {
+  withBreakfast();
+  open();
+  press('Add food');
+  press('Meals');
+  type('Find a meal', 'Porridge');
+  press('Create “Porridge”');
+  const choose = (name: string, grams: string) => {
+    press('Add a product');
+    type('Find a product', name);
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' });
+    const field = screen.getByLabelText(`${name}, g`);
+    expect(document.activeElement).toBe(field);
+    fireEvent.change(field, { target: { value: grams } });
+  };
+  choose('Oats', '100');
+  type('Servings in the whole recipe', '2');
+  choose('Milk', '200');
+  expect(dialog()).toContain('Whole recipe: 400 kcal');
+  expect(dialog()).toContain('One serving: 200 kcal');
+  press('Save meal');
+  type('Servings', '0.5');
+  expect(dialog()).toContain('Oats 25 g, Milk 50 g');
+  press('Add');
+  expect(total()).toContain('100 kcal');
+  expect(currentPlanner().meals).toHaveLength(2);
+});
+
+it('changes one entry and leaves the recipe and the other entry', () => {
+  withBreakfast();
+  open();
+  addBreakfast('1');
+  addBreakfast('2');
+  expect(total()).toContain('600 kcal');
+  press('Edit this entry: Breakfast, 1 serving');
+  press('Take out Milk');
+  type('Oats, g', '20');
+  press('Save');
+  expect(total()).toContain('460 kcal');
+  expect(currentPlanner().meals[0]?.items).toHaveLength(2);
+
+  const [row] = journal();
+  if (!row) throw new Error('No entry');
+  fireEvent.click(within(row).getByRole('button', { name: 'Edit recipe' }));
+  type('Servings in the whole recipe', '8');
+  press('Save');
+  expect(total()).toContain('460 kcal');
+});
+
+it('repeats an earlier meal today as it was eaten', () => {
+  withBreakfast();
+  open(`?day=${yesterday}`);
+  addBreakfast('0.5');
+  changePlanner((p) => ({ ...p, meals: [] }));
+  press('Repeat today: Breakfast, 0.5 servings');
+  const logs = currentPlanner().foodLogs;
+  expect(logs.map(({ day }) => day)).toEqual([yesterday, today]);
+  expect(new Set(logs.map(({ id }) => id)).size).toBe(2);
+  press('Next day');
+  expect(total()).toContain('100 kcal');
+  expect(screen.queryByRole('button', { name: /^Repeat today/ })).toBeNull();
+});
+
+it('warns about an archived product in a recipe', () => {
+  withBreakfast();
+  open();
+  press('Edit the product Milk');
+  press('Archive');
+  press('Add food');
+  press('Meals');
+  fireEvent.click(screen.getByRole('option'));
+  expect(dialog()).toContain('In the archive: “Milk”.');
+  press('Add');
+  expect(total()).toContain('200 kcal');
+});
+
+it('shows a target only from its day on', () => {
+  withBreakfast();
+  open(`?day=${yesterday}`);
+  addBreakfast('1');
+  press('Next day');
+  addBreakfast('1');
+  press('Set targets');
+  type('Calories, kcal', '2000');
+  type('Fat, g', '0');
+  press('Save');
+  expect(total()).toContain('200 of 2000 kcal');
+  expect(total()).toContain('of 0 g');
+  press('Previous day');
+  expect(total()).toContain('200 kcal');
+  expect(total()).not.toContain('of 2000');
+});
+
+it('sums the week over the days with entries and opens a day', () => {
+  withBreakfast();
+  const monday = addDays(mondayOf(today), -7);
+  open(`?day=${monday}`);
+  addBreakfast('2');
+  press('Next day');
+  addBreakfast('3');
+  const week = screen.getByRole('region', { name: 'Week' });
+  expect(week.textContent).toContain('1000 kcal');
+  expect(week.textContent).toContain('Average over the 2 days with entries');
+  expect(week.textContent).toContain('500 kcal');
+  expect(week.textContent).toContain('5 days without entries, not counted.');
+  press(`${fullDate(addDays(monday, 2))}: No entries`);
+  expect(total()).toContain('No entries');
+  press(`${fullDate(monday)}: 400 kcal`);
+  expect(total()).toContain('400 kcal');
+  expect(document.activeElement?.textContent).toBe(fullDate(monday));
+  press('Next week');
+  expect(week.textContent).toContain('No entries in this week.');
 });

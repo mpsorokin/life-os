@@ -83,6 +83,27 @@ it('adds the journal of food to data of version 1.6, but not in place of a damag
   expect(readPlanner({ ...planner, foodLogs: {} })).toBeNull();
 });
 
+it('adds meals and targets to data of version 1.7, whose entries stay', () => {
+  const per100 = { kcal: 200, protein: 10, fat: 8, carbs: 22 };
+  const log = {
+    ...{ id: 'x', kind: 'ingredient', day: '2026-12-24', grams: 50 },
+    ...{ ingredientId: 'bar', name: 'Bar', per100 },
+  };
+  const plan = {
+    ...planner,
+    foodLogs: [log],
+    meals: undefined,
+    foodTargets: undefined,
+  };
+  expect(readPlanner({ format: 4, plan })).toMatchObject({
+    meals: [],
+    foodTargets: {},
+    foodLogs: [log],
+  });
+  for (const part of [{ meals: {} }, { foodTargets: [] }])
+    expect(readPlanner({ format: 4, plan: { ...plan, ...part } })).toBeNull();
+});
+
 describe('the interview date of version 0.12', () => {
   const old = {
     ...planner,
@@ -214,7 +235,7 @@ describe('sets of version 0.24, which were only reps', () => {
 it('reads the plan only under the format it knows', () => {
   const stored = JSON.parse(planText(planner)) as object;
   expect(readPlanner(stored)).toEqual(JSON.parse(JSON.stringify(planner)));
-  for (const format of [PLAN_FORMAT + 1, 2, '3', null])
+  for (const format of [PLAN_FORMAT + 1, 2, 3.5, '3', null])
     expect(readPlanner({ ...stored, format })).toBeNull();
   expect(readPlanner({ ...stored, format: 3 })).not.toBeNull();
   // A tab of version 0.24 looks for these at the top, so it does not take the plan.

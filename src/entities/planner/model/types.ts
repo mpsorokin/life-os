@@ -550,9 +550,24 @@ export interface Ingredient {
   archived?: boolean; // not offered any more
 }
 
-// Something written down as eaten on a day. The name and the label are those of that
-// moment: a later change of the product does not touch them.
-export interface FoodLog {
+// A recipe of a few products. Meals are not put into each other.
+export interface Meal {
+  id: string;
+  name: string;
+  servings: number; // how many the whole recipe makes, 2.5 too
+  items: MealItem[]; // each product once
+  archived?: boolean; // not offered any more
+}
+export interface MealItem {
+  ingredientId: string;
+  grams: number; // in the whole recipe
+}
+
+// Something written down as eaten on a day. The names and the labels are those of that
+// moment: a later change of the product or of the recipe does not touch them.
+export type FoodLog = IngredientLog | MealLog;
+
+export interface IngredientLog {
   id: string;
   kind: 'ingredient';
   day: string;
@@ -561,6 +576,26 @@ export interface FoodLog {
   name: string;
   per100: Nutrients;
 }
+
+// What was eaten is always the mass in one serving times the servings.
+export interface MealLog {
+  id: string;
+  kind: 'meal';
+  day: string;
+  servings: number;
+  mealId?: string;
+  name: string;
+  parts: FoodPart[];
+}
+export interface FoodPart {
+  ingredientId: string;
+  name: string;
+  per100: Nutrients;
+  grams: number; // in one serving
+}
+
+// What the user wants a day to come to. Null: no target.
+export type FoodTargets = { [K in keyof Nutrients]: number | null };
 
 export interface Planner {
   example: boolean; // made-up data, see example.ts
@@ -588,5 +623,7 @@ export interface Planner {
   dayStarts: Record<string, DayStart>;
   imports: GymImport[];
   ingredients: Ingredient[]; // products
+  meals: Meal[];
   foodLogs: FoodLog[]; // the last one written down goes last
+  foodTargets: Record<string, FoodTargets>; // by the first day they hold on
 }

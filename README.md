@@ -23,7 +23,7 @@ The date and the day summary are always on top. The ring shows how much of the d
 **Customize Today**, at the bottom of the page and in the account menu, opens the editor:
 
 - Move cards by the handle or with the arrows, hide them, choose a size. A computer and a phone have their own order. On a phone there is one column, so there are no sizes.
-- Add more cards: free time, next up, coming up, deadlines, tomorrow, the inbox, the top three, quick notes, weekly progress, goals, focus statistics, weight, a calendar, the year and recent activity.
+- Add more cards: free time, next up, coming up, deadlines, tomorrow, the inbox, the top three, quick notes, weekly progress, goals, focus statistics, weight, food, a calendar, the year and recent activity.
 - Some cards have settings: how many days to look ahead, which goals to show, which events to count the days to.
 - Nothing changes until Save. Hiding a card or restoring the defaults deletes no entries. A focus session goes on without its card and is shown in a strip on top.
 
@@ -138,9 +138,13 @@ One value a day, in kilograms or pounds. It is written down on **Lifestyle, Weig
 
 - **Products** are your own, the list starts empty. A product has a name and what its label says for 100 g, calories too: they are not worked out from the rest. A zero is a value, an empty field is not.
 - **Add food** finds a product, the recent ones first, or makes a new one, then asks for the mass in grams and shows what it comes to. The same food can be added twice a day.
-- **An entry keeps the label it was written down with.** A changed or archived product leaves earlier days as they were. Edit in the journal changes the mass of that entry alone. A removal can be undone.
+- **Meals** are recipes: a few products with their masses in the whole recipe, and how many servings that makes. Both sums are shown before saving, that of the recipe and that of one serving. Add food has them next to the products and asks how many servings it was, 0.5 too. A meal is one entry of the journal, with its products folded under it. Meals are not put into each other.
+- **An entry keeps the label it was written down with**, and a meal also what was in it. A changed or archived product or recipe leaves earlier days as they were. Edit this entry changes the mass, the servings or the products of that entry alone, Edit recipe counts only for what is added later. A removal can be undone.
+- **Repeat today**, on an entry of an earlier day, writes the same down for today, with what was really in it. Add food takes the recipe as it is now, and says so if a product of it is in the archive.
+- **Targets** of a day are your own numbers for any of the four, none are worked out for you. They hold from a date until the next change, so a new target does not change the weeks before it. Without one only what was written down is shown.
+- **Week** shows the week of the chosen day: the sum of its entries, and the average over the days that have any. Days without entries are named and are not counted as zero. A column opens its day.
 - **The day** stays in the address, like that of the weight. A day ahead is not taken. "No entries" means that nothing was written down, not that nothing was eaten.
-- Sums are rounded only on the screen. There are no recipes, targets or millilitres yet.
+- Sums are rounded only on the screen. There are no millilitres. The card Food of Today shows the total of the day, once it is added in Customize Today; hiding it deletes nothing.
 
 ## Goals
 

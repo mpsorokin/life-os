@@ -54,6 +54,9 @@ export const pathTo = {
   skill: (id: string) => `${PATHS.roadmaps}?skill=${id}`,
   // Opens the weight of that day to write down or correct
   weight: (day: string) => `${PATHS.weight}?day=${day}`,
+  // The journal of food of that day
+  food: (day: string, today: string) =>
+    day === today ? PATHS.nutrition : `${PATHS.nutrition}?day=${day}`,
   workout: (id: string) => `${PATHS.gym}?workout=${id}`,
   // The id may be made of a name in any language.
   exercise: (id: string) =>

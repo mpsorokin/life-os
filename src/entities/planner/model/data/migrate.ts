@@ -67,8 +67,14 @@ const LATER_LISTS = [
   'imports',
   'ingredients',
   'foodLogs',
+  'meals',
 ] as const;
-const LATER_RECORDS = ['priorities', 'notes', 'dayStarts'] as const;
+const LATER_RECORDS = [
+  'priorities',
+  'notes',
+  'dayStarts',
+  'foodTargets',
+] as const;
 type Later = (typeof LATER_LISTS)[number] | (typeof LATER_RECORDS)[number];
 type OldPlanner = Omit<Planner, Later> & Partial<Pick<Planner, Later>>;
 
@@ -111,7 +117,8 @@ export function damagedPart(raw: unknown, optional?: string[]): string | null {
 // countdowns, priorities and notes (added in 0.13), reviews (added in 0.16),
 // events (added in 0.18), templates and starts of days (added in 0.19), the
 // catalogue of exercises (added in 0.26), imports (added in 0.27), templates of
-// workouts (added in 1.1), products and the journal of food (added in 1.7).
+// workouts (added in 1.1), products and the journal of food (added in 1.7), meals
+// and targets of a day (added in 1.8).
 const withNewParts = ({
   interview,
   ...planner
@@ -135,6 +142,8 @@ const withNewParts = ({
   imports: planner.imports ?? [],
   ingredients: planner.ingredients ?? [],
   foodLogs: planner.foodLogs ?? [],
+  meals: planner.meals ?? [],
+  foodTargets: planner.foodTargets ?? {},
 });
 
 const isCurrency = (currency: Currency) => CURRENCY_IDS.includes(currency);
@@ -213,8 +222,8 @@ export const withSets = (workout: unknown): unknown =>
 
 // Grows when an older app could no longer read the plan, on the device as in a
 // backup, or would spoil it. 2: countdowns in place of the date of the interview.
-// 3: sets with weights. 4: the catalogue of exercises.
-export const PLAN_FORMAT = 4;
+// 3: sets with weights. 4: the catalogue of exercises. 5: meals in the journal of food.
+export const PLAN_FORMAT = 5;
 const FIRST_STORED = 3; // before it the plan stood alone
 
 // The plan as it is stored. It stands under its format, so a tab with an older
@@ -229,7 +238,9 @@ const RECORDS = ['marks', 'weights'];
 export function readPlanner(raw: unknown): Planner | null {
   if (!isRecord(raw)) return null;
   if (raw.format !== undefined)
-    return raw.format === FIRST_STORED || raw.format === PLAN_FORMAT
+    return Number.isInteger(raw.format) &&
+      Number(raw.format) >= FIRST_STORED &&
+      Number(raw.format) <= PLAN_FORMAT
       ? readPlan(raw.plan)
       : null;
   return readPlan(

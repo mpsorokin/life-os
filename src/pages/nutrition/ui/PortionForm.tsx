@@ -1,7 +1,12 @@
 import { useState, type SubmitEvent } from 'react';
-import { nutrientsIn, type Nutrients } from '@/entities/planner/index.ts';
+import {
+  countedLabel,
+  nutrientsIn,
+  per100Label,
+  type Nutrients,
+} from '@/entities/planner/index.ts';
 import { FormActions, NumberInput } from '@/shared/ui/index.ts';
-import { countedLabel, parseGrams, per100Label } from '../model/amounts.ts';
+import { parsePortion } from '../model/amounts.ts';
 
 interface Props {
   name: string;
@@ -35,7 +40,7 @@ export default function PortionForm(props: Props) {
           inputMode="decimal"
           hint="A mass in grams, more than zero."
           value={grams}
-          parse={parseGrams}
+          parse={parsePortion}
           format={String}
           onChange={setGrams}
         />

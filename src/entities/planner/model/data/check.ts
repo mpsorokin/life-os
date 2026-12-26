@@ -25,7 +25,8 @@ import type {
   Countdown,
   ExerciseDefinition,
   FocusSession,
-  FoodLog,
+  FoodPart,
+  FoodTargets,
   Goal,
   GoalProgress,
   GoalRecord,
@@ -33,8 +34,12 @@ import type {
   GymImport,
   Habit,
   Ingredient,
+  IngredientLog,
   Invoice,
   InvoiceLine,
+  Meal,
+  MealItem,
+  MealLog,
   Milestone,
   Nutrients,
   Origin,
@@ -75,6 +80,7 @@ type Fields<T> = { [K in keyof Required<T>]: Check };
 
 const number: Check = (value) => Number.isFinite(value);
 const amount: Check = (value) => number(value) && Number(value) >= 0;
+const positive: Check = (value) => amount(value) && value !== 0;
 const count: Check = (value) => Number.isInteger(value) && Number(value) >= 0;
 const from1to =
   (max: number): Check =>
@@ -410,14 +416,49 @@ const INGREDIENT: Fields<Ingredient> = {
   per100,
   archived: maybe(isBoolean),
 };
-const FOOD_LOG: Fields<FoodLog> = {
+const FOOD_LOG: Fields<IngredientLog> = {
   id,
   kind: oneOf('ingredient'),
   day,
-  grams: (value) => amount(value) && value !== 0,
+  grams: positive,
   ingredientId: maybe(id),
   name: isText,
   per100,
+};
+// At least one product, none of them twice
+const products =
+  <T extends { ingredientId: string }>(fields: Fields<T>): Check =>
+  (value) =>
+    listOf(shape(fields))(value) &&
+    (value as T[]).length > 0 &&
+    new Set((value as T[]).map(({ ingredientId }) => ingredientId)).size ===
+      (value as T[]).length;
+const MEAL: Fields<Meal> = {
+  id,
+  name: isText,
+  servings: positive,
+  items: products<MealItem>({ ingredientId: id, grams: positive }),
+  archived: maybe(isBoolean),
+};
+const MEAL_LOG: Fields<MealLog> = {
+  id,
+  kind: oneOf('meal'),
+  day,
+  servings: positive,
+  mealId: maybe(id),
+  name: isText,
+  parts: products<FoodPart>({
+    ingredientId: id,
+    name: isText,
+    per100,
+    grams: positive,
+  }),
+};
+const TARGETS: Fields<FoodTargets> = {
+  kcal: orNull(amount),
+  protein: orNull(amount),
+  fat: orNull(amount),
+  carbs: orNull(amount),
 };
 const TREE: Fields<Tree> = {
   id,
@@ -572,9 +613,12 @@ const topThree: Check = (value) =>
   (value as string[]).length <= MAX_PRIORITIES &&
   new Set(value as string[]).size === (value as string[]).length;
 
-// A template of a day and one of a week have different fields.
-const fieldsOf = (fields: Record<string, Check>, item: { kind?: unknown }) =>
-  fields === DAY_TEMPLATE && item.kind === 'week' ? WEEK_TEMPLATE : fields;
+// A template of a day and one of a week have different fields, and so do a product and
+// a meal in the journal of food.
+function fieldsOf(fields: Record<string, Check>, { kind }: { kind?: unknown }) {
+  if (fields === DAY_TEMPLATE && kind === 'week') return WEEK_TEMPLATE;
+  return fields === FOOD_LOG && kind === 'meal' ? MEAL_LOG : fields;
+}
 
 const LISTS = {
   tasks: ['Task', TASK],
@@ -596,6 +640,7 @@ const LISTS = {
   imports: ['Gym import', IMPORT],
   ingredients: ['Product', INGREDIENT],
   foodLogs: ['Food entry', FOOD_LOG],
+  meals: ['Meal', MEAL],
 } satisfies Partial<Record<keyof Planner, [string, Record<string, Check>]>>;
 
 const REST: Fields<Omit<Planner, keyof typeof LISTS>> = {
@@ -604,6 +649,7 @@ const REST: Fields<Omit<Planner, keyof typeof LISTS>> = {
   priorities: mapOf(monday, topThree),
   notes: mapOf(day, isText),
   dayStarts: mapOf(day, shape(DAY_START)),
+  foodTargets: mapOf(day, shape(TARGETS)),
   marks: mapOf(day, mapOf(id, amount)),
   weights: mapOf(day, amount),
 };
@@ -662,6 +708,7 @@ export function lostLinks(planner: Planner): number {
   const repeats = ids(planner.repeats);
   const programs = ids(planner.workoutTemplates);
   const ingredients = ids(planner.ingredients);
+  const meals = ids(planner.meals);
   const milestones = ids(
     planner.goals.flatMap((goal) => goal.milestones ?? []),
   );
@@ -689,8 +736,16 @@ export function lostLinks(planner: Planner): number {
       ({ taskId }) => taskId !== undefined && !findTask(planner, taskId),
     ),
     ...planner.events.map(({ project }) => isLost(project, projects)),
-    ...planner.foodLogs.map(({ ingredientId }) =>
-      isLost(ingredientId, ingredients),
+    ...planner.foodLogs.flatMap((log) =>
+      log.kind === 'meal'
+        ? [
+            isLost(log.mealId, meals),
+            ...log.parts.map((part) => isLost(part.ingredientId, ingredients)),
+          ]
+        : isLost(log.ingredientId, ingredients),
+    ),
+    ...planner.meals.flatMap(({ items }) =>
+      items.map(({ ingredientId }) => isLost(ingredientId, ingredients)),
     ),
     ...planner.templates.flatMap((template) =>
       template.kind === 'week'

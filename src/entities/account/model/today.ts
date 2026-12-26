@@ -109,6 +109,11 @@ const LIST = {
     about: 'The average over 7 days',
     sizes: ['S', 'M'],
   },
+  food: {
+    name: 'Food',
+    about: 'What the journal of food comes to on the day',
+    sizes: ['S', 'M'],
+  },
   calendar: {
     name: 'Mini calendar',
     about: 'A month to jump to any day',

@@ -268,7 +268,7 @@ describe('a plan of version 0.24', () => {
     add(tab, task('a'));
     await settled();
     expect(JSON.parse(localStorage.getItem(KEY) ?? '')).toMatchObject({
-      format: 4,
+      format: 5,
     });
     expect(setsIn(await openTab())).toEqual(sets);
   });
@@ -316,7 +316,7 @@ it('does not write over a format that comes later', async () => {
   const tab = await openTab();
   add(tab, task('a'));
   await settled();
-  const later = JSON.stringify({ format: 5, plan: plan(tab) });
+  const later = JSON.stringify({ format: 6, plan: plan(tab) });
   localStorage.setItem(KEY, later);
   add(tab, task('b'));
   await settled();

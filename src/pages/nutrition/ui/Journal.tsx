@@ -1,16 +1,24 @@
 import { useState } from 'react';
-import { nutrientsIn, type FoodLog } from '@/entities/planner/index.ts';
-import { counted, fullDate, isDay } from '@/shared/lib/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
-import { countedLabels } from '../model/amounts.ts';
+import {
+  changeWithUndo,
+  findMeal,
+  repeatFood,
+  type FoodLog,
+  type Meal,
+  type Planner,
+} from '@/entities/planner/index.ts';
+import { counted, fullDate, isDay, uid } from '@/shared/lib/index.ts';
+import EntryRow from './EntryRow.tsx';
 
 interface Props {
+  planner: Planner;
   logs: readonly FoodLog[];
   day: string;
   today: string;
   onDay: (day: string) => void;
   onAdd: () => void;
   onEdit: (log: FoodLog) => void;
+  onRecipe: (meal: Meal) => void;
 }
 
 // The entries of the chosen day in the order they were written down
@@ -18,10 +26,14 @@ export default function Journal(props: Props) {
   const { logs, day, today } = props;
   // A date that is not finished or is ahead stays in its field until it is left.
   const [typed, setTyped] = useState<string | null>(null);
+  const repeat = ({ id, name }: FoodLog) => {
+    const copy = { id: uid(), day: today };
+    changeWithUndo((p) => repeatFood(p, id, copy), `${name} added to today`);
+  };
   return (
     <section className="card food-journal" aria-label="Journal">
       <div className="card-top">
-        <h2>{day === today ? 'Today' : fullDate(day)}</h2>
+        <h2 tabIndex={-1}>{day === today ? 'Today' : fullDate(day)}</h2>
         {logs.length > 0 && (
           <span>{counted(logs.length, 'entry', 'entries')}</span>
         )}
@@ -44,29 +56,18 @@ export default function Journal(props: Props) {
         />
       </div>
       {logs.length > 0 ? (
-        <ul>
+        <ul className="food-rows">
           {logs.map((log) => {
-            const { kcal, protein, fat, carbs } = countedLabels(
-              nutrientsIn(log.per100, log.grams),
-            );
+            const meal =
+              log.kind === 'meal' && findMeal(props.planner, log.mealId);
             return (
-              <li key={log.id}>
-                <p>
-                  <b>{log.name}</b>
-                  <span>
-                    {log.grams} g: protein {protein}, fat {fat}, carbs {carbs}
-                  </span>
-                </p>
-                <strong>{kcal} kcal</strong>
-                <button
-                  type="button"
-                  className="icon-button"
-                  aria-label={`Edit ${log.name}, ${log.grams} g`}
-                  onClick={() => props.onEdit(log)}
-                >
-                  <Icon name="pencil" />
-                </button>
-              </li>
+              <EntryRow
+                key={log.id}
+                log={log}
+                onEdit={() => props.onEdit(log)}
+                onRepeat={day < today ? () => repeat(log) : undefined}
+                onRecipe={meal ? () => props.onRecipe(meal) : undefined}
+              />
             );
           })}
         </ul>

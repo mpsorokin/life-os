@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { archiveExercise, saveExercise } from '../growth/catalogue.ts';
 import { logFood, saveIngredient } from '../growth/food.ts';
+import { NO_TARGETS, setTargets } from '../growth/foodTargets.ts';
+import { logMeal, saveMeal } from '../growth/meals.ts';
 import { removeTask, saveTask } from '../planner.ts';
 import type { Planner } from '../types.ts';
 import { cleanStart, examplePlanner } from './example.ts';
@@ -88,6 +90,13 @@ const OATS = {
   per100: { kcal: 370, protein: 13, fat: 7, carbs: 60 },
 };
 
+const PORRIDGE = {
+  id: 'own-porridge',
+  name: 'Porridge',
+  servings: 2,
+  items: [{ ingredientId: OATS.id, grams: 120 }],
+};
+
 describe('a change put into a plan', () => {
   const [a, b, ...rest] = PLANNER.tasks;
   if (!a || !b) throw new Error('The example has too few tasks');
@@ -129,6 +138,18 @@ describe('a change put into a plan', () => {
         saveIngredient(PLANNER, OATS),
         { id: 'own-f', day: '2026-12-24', grams: 60 },
         OATS,
+      ),
+    ],
+    [
+      'meals, their entries and targets of a day',
+      setTargets(
+        logMeal(
+          saveMeal(saveIngredient(PLANNER, OATS), PORRIDGE),
+          { id: 'own-f', day: '2026-12-24', servings: 0.5 },
+          PORRIDGE,
+        ),
+        '2026-12-21',
+        { ...NO_TARGETS, kcal: 2000 },
       ),
     ],
     ['the end of the example', cleanStart(PLANNER, '2026-12-24')],

@@ -73,7 +73,7 @@ describe('refuses', () => {
       expect(error(fileOf({ format }))).toContain('not a backup');
   });
   it('a newer format', () => {
-    expect(error(fileOf({ format: 5, version: '9.1.0' }))).toContain('9.1.0');
+    expect(error(fileOf({ format: 6, version: '9.1.0' }))).toContain('9.1.0');
   });
 });
 
@@ -149,7 +149,7 @@ describe('sets', () => {
         },
       ]);
       const again = backup.readBackup(JSON.stringify(first));
-      expect(again.format).toBe(4);
+      expect(again.format).toBe(5);
       expect(again.planner).toEqual(first.planner);
     }
   });
@@ -260,6 +260,58 @@ it('takes a file from before the journal of food, but not a damaged one', () => 
     expect(() => read({ foodLogs: [{ ...log, ...part }] })).toThrow(
       'Food entry 1 (Bar) has a wrong',
     );
+});
+
+it('takes a file from before the meals, but not a damaged one', () => {
+  const read = (parts: Record<string, unknown>, format = 5) =>
+    backup.readBackup(fileOf({ format, planner: { ...plan, ...parts } }))
+      .planner;
+  const without = { meals: undefined, foodTargets: undefined };
+  expect(read(without, 4)).toMatchObject({ meals: [], foodTargets: {} });
+  expect(() => read(without)).toThrow('“meals” is missing');
+
+  const per100 = { kcal: 200, protein: 10, fat: 8, carbs: 22 };
+  const product = { id: 'own-p', name: 'Bar', per100 };
+  const item = { ingredientId: 'own-p', grams: 100 };
+  const meal = { id: 'own-m', name: 'Snack', servings: 2.5, items: [item] };
+  const part = { ...item, name: 'Bar', per100, grams: 40 };
+  const log = {
+    ...{ id: 'own-f', kind: 'meal', day: '2026-12-24', servings: 0.5 },
+    ...{ mealId: 'own-m', name: 'Snack', parts: [part] },
+  };
+  const targets = { kcal: 2000, protein: null, fat: 0, carbs: null };
+  const all = {
+    ...{ ingredients: [product], meals: [meal], foodLogs: [log] },
+    foodTargets: { '2026-12-21': targets },
+  };
+  expect(read(all)).toMatchObject(all);
+  const counts = new Map(summaryOf(read(all)).counts);
+  expect(counts.get('Meals')).toBe(1);
+  expect(counts.get('Changes of food targets')).toBe(1);
+
+  for (const wrong of [
+    { servings: 0 },
+    { items: [] },
+    { items: [item, item] },
+    { items: [{ ...item, grams: 0 }] },
+  ])
+    expect(() => read({ meals: [{ ...meal, ...wrong }] })).toThrow(
+      'Meal 1 (Snack) has a wrong',
+    );
+  for (const wrong of [
+    { servings: '1' },
+    { parts: [] },
+    { parts: [{ ...part, per100: { ...per100, fat: null } }] },
+    { kind: 'other' },
+  ])
+    expect(() => read({ foodLogs: [{ ...log, ...wrong }] })).toThrow(
+      'Food entry 1 (Snack) has a wrong',
+    );
+  for (const wrong of [
+    { 'some day': targets },
+    { '2026-12-21': { ...targets, kcal: -1 } },
+  ])
+    expect(() => read({ foodTargets: wrong })).toThrow('“foodTargets”');
 });
 
 it('takes a file from before the reviews, but not a damaged one', () => {

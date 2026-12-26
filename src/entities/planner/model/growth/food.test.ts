@@ -8,6 +8,7 @@ import {
   foodTotal,
   logFood,
   nutrientsIn,
+  portionsTotal,
   removeFood,
   saveIngredient,
   setFoodGrams,
@@ -57,9 +58,9 @@ describe('counting', () => {
       grams: 40,
     }));
     // Rounded one by one they would be 0.
-    expect(foodTotal(logs).kcal).toBeCloseTo(1.6);
-    expect(foodTotal(logs).carbs).toBeCloseTo(0.64);
-    expect(foodTotal(logs).protein).toBe(0);
+    expect(portionsTotal(logs).kcal).toBeCloseTo(1.6);
+    expect(portionsTotal(logs).carbs).toBeCloseTo(0.64);
+    expect(portionsTotal(logs).protein).toBe(0);
   });
 });
 

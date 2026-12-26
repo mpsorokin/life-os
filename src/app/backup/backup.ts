@@ -133,6 +133,7 @@ const OPTIONAL = [
 ];
 // What the format before it did not have
 const ADDED_IN_4 = ['exercises'];
+const ADDED_IN_5 = ['meals', 'foodTargets'];
 
 function plannerFrom(raw: unknown, format: number): Planner {
   // Before the conversion: it puts empty lists in place of what is not there.
@@ -140,6 +141,7 @@ function plannerFrom(raw: unknown, format: number): Planner {
     ...OPTIONAL,
     ...(format < 2 ? ADDED_LATER : []),
     ...(format < 4 ? ADDED_IN_4 : []),
+    ...(format < 5 ? ADDED_IN_5 : []),
   ]);
   if (part)
     throw new Error(`The file is damaged. “${part}” is missing or damaged.`);

@@ -1,8 +1,9 @@
-/* The journal on the left, its total and the products on the right */
+/* The journal and its week on the left, the total, the meals and the products on the
+   right */
 .nutrition {
   display: grid;
-  grid-template-areas: 'journal total' 'journal products';
-  grid-template-rows: auto 1fr;
+  grid-template-areas: 'journal total' 'journal side' 'week side';
+  grid-template-rows: auto auto 1fr;
   grid-template-columns: minmax(0, 1fr) 380px;
   gap: calc(18px * var(--space));
   align-items: start;
@@ -16,8 +17,14 @@
   grid-area: total;
 }
 
-.food-products {
-  grid-area: products;
+.food-week {
+  grid-area: week;
+}
+
+.food-side {
+  display: grid;
+  grid-area: side;
+  gap: calc(18px * var(--space));
 }
 
 .food-tools {
@@ -28,53 +35,87 @@
   margin: 14px 0 8px;
 }
 
-:is(.food-journal, .food-products) li {
+.food-rows > li {
   display: flex;
   align-items: center;
   gap: 12px;
   border-bottom: 1px solid var(--line);
 }
 
-:is(.food-journal, .food-products) li:last-child {
+.food-rows > li:last-child {
   border: 0;
 }
 
-:is(.food-journal, .food-products) li p {
+.food-rows > li > p {
   flex: 1;
   min-width: 0;
   padding: calc(10px * var(--space)) 0;
 }
 
-:is(.food-journal, .food-products) li b {
+.food-rows > li b {
   display: block;
   overflow-wrap: anywhere;
   font-weight: 540;
   line-height: 1.25;
 }
 
-:is(.food-journal, .food-products) li span {
+.food-rows > li > p span {
   display: block;
   margin-top: 2px;
   color: var(--soft);
   font-size: calc(14.5px * var(--text));
 }
 
-.food-journal li strong {
+.food-rows > li strong {
   flex: none;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-:is(.food-journal, .food-products) .icon-button {
+.food-rows .icon-button:last-of-type {
   margin-right: -10px;
 }
 
-.food-products summary {
+.food-rows .icon-button + .icon-button {
+  margin-left: -12px;
+}
+
+/* What was in a meal, folded under its row */
+.food-rows > li:has(> details) {
+  flex-wrap: wrap;
+}
+
+.food-rows > li > details {
+  flex-basis: 100%;
+  margin-top: -12px;
+}
+
+.food-rows details ul {
+  color: var(--soft);
+  font-size: calc(15px * var(--text));
+}
+
+.food-rows details li {
+  padding: 3px 0;
+  overflow-wrap: anywhere;
+}
+
+:is(.food-list, .food-rows) summary {
   display: flex;
   align-items: center;
   min-height: 44px;
   color: var(--soft);
   cursor: pointer;
+}
+
+/* The mark of what is folded, as under the charts */
+:is(.food-list, .food-rows) summary::before {
+  content: '+';
+  width: 18px;
+}
+
+:is(.food-list, .food-rows) [open] > summary::before {
+  content: '−';
 }
 
 /* The total */
@@ -114,6 +155,35 @@
   color: var(--soft);
 }
 
+/* The week */
+.food-week .card-top {
+  flex-wrap: wrap;
+}
+
+.food-week dl {
+  margin: 10px 0 0;
+}
+
+.food-week dl > div {
+  padding: 5px 0;
+}
+
+.food-week dt {
+  color: var(--soft);
+  font-size: calc(14.5px * var(--text));
+}
+
+.food-week dd {
+  margin: 0;
+  font-weight: 540;
+}
+
+.food-week > .segment {
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 14px;
+}
+
 /* The dialog stays at the top: its steps and the list differ in height. */
 dialog:has(.food-steps) {
   width: min(520px, calc(100vw - 24px));
@@ -143,8 +213,55 @@ dialog:has(.food-steps) {
 }
 
 .food-preview {
+  display: grid;
+  gap: 4px;
   min-height: 1.4em;
   font-weight: 540;
+}
+
+.food-preview small {
+  color: var(--soft);
+  font-size: calc(14.5px * var(--text));
+  font-weight: 450;
+}
+
+.food-warning {
+  margin-top: 6px;
+  color: var(--accent-ink);
+}
+
+.food-steps > .segment {
+  margin-top: 10px;
+}
+
+/* The products of a meal: the name, the mass and a cross */
+.food-parts li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px 44px;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.food-parts li b {
+  display: block;
+  overflow-wrap: anywhere;
+  font-weight: 540;
+  line-height: 1.25;
+}
+
+.food-parts li span {
+  color: var(--soft);
+  font-size: calc(14px * var(--text));
+}
+
+.food-parts .icon-button {
+  margin-right: -10px;
+}
+
+.dialog-body .food-list {
+  margin-top: 18px;
 }
 
 .food-form .field-hint {
@@ -153,9 +270,22 @@ dialog:has(.food-steps) {
 
 @media (max-width: 1000px) {
   .nutrition {
-    grid-template-areas: 'total' 'journal' 'products';
+    grid-template-areas: 'total' 'journal' 'week' 'side';
     grid-template-rows: none;
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Four names on a narrow phone with large text */
+@media (max-width: 430px) {
+  .food-week > .segment button {
+    flex: 1 0 auto;
+    padding: 0 8px;
+  }
+
+  .food-week > .segment {
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 }
 
@@ -172,6 +302,25 @@ dialog:has(.food-steps) {
     align-items: center;
     justify-content: space-between;
     gap: 8px 20px;
+  }
+
+  .food-summary > .add {
+    flex-basis: 100%;
+  }
+
+  /* An earlier day has one more button, so the name takes a line of its own. */
+  .food-journal .food-rows > li[data-past] {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
+  .food-rows > li[data-past] > p {
+    flex-basis: 100%;
+    padding-bottom: 0;
+  }
+
+  .food-rows > li[data-past] > strong {
+    margin-right: auto;
   }
 
   .food-kcal {
