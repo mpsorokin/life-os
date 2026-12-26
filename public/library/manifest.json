@@ -177,5 +177,68 @@
     "path": "general/malta-in-january.md",
     "words": 2550,
     "minutes": 13
+  },
+  {
+    "id": "the-art-of-managing-your-own-life",
+    "title": "The Art of Managing Your Own Life",
+    "description": "A practical essay on designing personal systems, balancing goals with flexibility, and measuring meaningful progress.",
+    "language": "en",
+    "category": "general",
+    "level": "C1–C2",
+    "tags": [
+      "productivity",
+      "personal-systems",
+      "time-management",
+      "goals",
+      "self-development",
+      "vocabulary"
+    ],
+    "createdAt": "2026-12-26",
+    "updatedAt": "2026-12-26",
+    "path": "general/the-art-of-managing-your-own-life.md",
+    "words": 2957,
+    "minutes": 15
+  },
+  {
+    "id": "the-rise-of-the-one-person-company",
+    "title": "The Rise of the One-Person Company",
+    "description": "How artificial intelligence changes solo entrepreneurship, product economics, distribution, engineering and sustainable growth.",
+    "language": "en",
+    "category": "general",
+    "level": "C1–C2",
+    "tags": [
+      "entrepreneurship",
+      "artificial-intelligence",
+      "solo-business",
+      "saas",
+      "software-engineering",
+      "vocabulary"
+    ],
+    "createdAt": "2026-12-26",
+    "updatedAt": "2026-12-26",
+    "path": "general/the-rise-of-the-one-person-company.md",
+    "words": 3290,
+    "minutes": 17
+  },
+  {
+    "id": "why-modern-life-feels-so-fast",
+    "title": "Why Modern Life Feels So Fast",
+    "description": "An exploration of subjective time, digital attention, modern work, memory and the deliberate choice to slow down.",
+    "language": "en",
+    "category": "general",
+    "level": "C1–C2",
+    "tags": [
+      "time-perception",
+      "technology",
+      "attention",
+      "psychology",
+      "slow-living",
+      "vocabulary"
+    ],
+    "createdAt": "2026-12-26",
+    "updatedAt": "2026-12-26",
+    "path": "general/why-modern-life-feels-so-fast.md",
+    "words": 2606,
+    "minutes": 14
   }
 ]
