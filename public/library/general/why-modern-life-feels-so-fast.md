@@ -90,7 +90,7 @@ Anticipation is useful. We plan journeys, prepare for interviews, build savings,
 
 During a workday, we look forward to the weekend. During the weekend, we worry about Monday. While studying one subject, we imagine what life will be like after mastering it. Even leisure becomes a stage in a larger productivity narrative: rest now so that tomorrow can be more efficient.
 
-This pattern is particularly tempting for ambitious people. They may derive satisfaction from milestones but struggle to inhabit the process that leads toward them. A finished course matters, yet the evenings spent learning also constitute part of a life, not an administrative obstacle to future success.
+This pattern is particularly tempting for ambitious people. They may derive satisfaction from milestones but struggle to inhabit the process that leads towards them. A finished course matters, yet the evenings spent learning also constitute part of a life, not an administrative obstacle to future success.
 
 A healthier relationship with ambition allows two perspectives to coexist. We can care about long-term outcomes while paying attention to the immediate experience of effort, companionship, and discovery. Planning becomes less oppressive when the present is not continually sacrificed to an imagined future.
 
@@ -122,7 +122,7 @@ The most promising approach is selective. Accept speed where it genuinely serves
 
 Remember that subjective time has several dimensions. Some moments feel slow while happening; some periods seem long only in retrospect. Rather than trying to control every sensation, concentrate on the conditions that support meaningful memories, sustained attention, and enough room for other people.
 
-The question is not simply how to slow life down. It is how to stop allowing every demand to determine its pace. A day can be productive and spacious, technologically connected and emotionally present. Achieving that balance is less about escaping the modern world than learning to inhabit it deliberately.
+The question is not simply how to slow life down. It is how to stop allowing every demand to determine its pace. A day can be productive and spacious, technologically connected and emotionally present. Achieving that balance is less about escaping the modern world than about learning to inhabit it deliberately.
 
 ## Advanced Vocabulary and Collocations
 

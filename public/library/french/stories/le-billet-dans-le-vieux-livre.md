@@ -37,7 +37,7 @@ Camille aurait pu remettre le billet dans le roman et continuer sa promenade. Po
 
 Le lendemain, le ciel s'était éclairci. Camille a traversé la vieille ville, où les commerçants installaient leurs produits sur les étals. Elle a acheté une brioche et s'est arrêtée devant un stand de fromages. La vendeuse lui a fait goûter un morceau de tomme et lui a raconté comment sa famille fabriquait ce fromage depuis trois générations. Camille a écouté sans regarder l'heure. Ce détail, si simple, lui a paru presque extraordinaire.
 
-Vers onze heures, elle est arrivée près du lac. L'eau était calme, les sommets enneigés se reflétaient dans la lumière pâle, et quelques cyclistes passaient sur la promenade. Elle a cherché longtemps avant d'apercevoir un banc peint en bleu, un peu à l'écart du chemin. Une femme âgée y était assise, une écharpe rouge autour du cou. Sur ses genoux reposait un petit album de photographies.
+Vers onze heures, elle est arrivée près du lac. L'eau était calme, les sommets enneigés s'y reflétaient dans la lumière pâle, et quelques cyclistes passaient sur la promenade. Elle a cherché longtemps avant d'apercevoir un banc peint en bleu, un peu à l'écart du chemin. Une femme âgée y était assise, une écharpe rouge autour du cou. Sur ses genoux reposait un petit album de photographies.
 
 Camille s'est approchée avec prudence. « Excusez-moi, connaissez-vous l'histoire de ce banc ? » La femme a levé les yeux. « Bien sûr. Mon mari et moi venions ici chaque hiver. Pourquoi cette question ? » Camille lui a montré le billet. La femme l'a lu lentement, puis elle a éclaté de rire. « Incroyable ! C'est mon écriture. Je pensais avoir perdu ce billet il y a vingt ans. »
 
@@ -63,7 +63,7 @@ En arrivant à Lyon, Camille a glissé la note d'Élise dans son agenda. À côt
 
 - **loin des écrans** — away from screens; taking a break from digital devices.
 - **se ressembler** — to be alike, to resemble one another.
-- **une averse légère** — a light shower of rain.
+- **une pluie légère** — light rain.
 - **une librairie** — a bookshop, not a library.
 - **d'occasion** — second-hand, pre-owned.
 - **glisser entre deux pages** — to slip between two pages.
@@ -90,9 +90,9 @@ En arrivant à Lyon, Camille a glissé la note d'Élise dans son agenda. À côt
 
 ## Compréhension
 
-1. Pourquoi Camille voulait-elle passer le week-end loin de Lyon ?
+1. Pourquoi Camille voulait-elle passer le week-end loin des écrans ?
 2. Où a-t-elle trouvé le billet, et que disait le message ?
-3. Qu'est-ce qui a permis à Camille de reconnaître Élise ?
+3. Comment Camille a-t-elle appris que le billet venait d'Élise ?
 4. Pourquoi Élise retournait-elle parfois au banc bleu ?
 5. En quoi la décision de Camille dans le train du retour est-elle importante ?
 

@@ -102,7 +102,7 @@ The phrase “AI agent” suggests a system that independently pursues goals acr
 
 A one-person company should distinguish between actions that are safe to automate and those that require confirmation. Formatting a report is different from refunding a customer. Drafting a marketing email is different from sending messages to thousands of recipients. Generating database migration suggestions is different from applying them to production.
 
-Controls should include scoped permissions, audit logs, spending limits, retries, sensible timeouts, and human approval for consequential operations. Sensitive information must be handled under appropriate privacy and security obligations. An automated workflow that occasionally makes a costly mistake may be less efficient than a slower, supervised process.
+Controls should include scoped permissions, audit logs, spending limits, retries, sensible timeouts, and human approval for consequential operations. Sensitive information must be handled in line with the applicable privacy and security obligations. An automated workflow that occasionally makes a costly mistake may be less efficient than a slower, supervised process.
 
 Reliable automation usually starts narrow. Identify a repetitive task, define success and failure, add monitoring, and expand only after observing performance. The strongest automation strategy is not maximal autonomy; it is proportionate autonomy aligned with business risk.
 
@@ -199,4 +199,4 @@ The future may contain more businesses that are small in headcount but sophistic
 
 ## Writing Practice
 
-Write a 200–250 word proposal for a small software business aimed at a narrowly defined audience. Explain the problem, the first product feature, the likely acquisition channel, two operating costs, and one reason customers would continue paying. Use at least six expressions from the vocabulary section.
+Write a 200–250-word proposal for a small software business aimed at a narrowly defined audience. Explain the problem, the first product feature, the likely acquisition channel, two operating costs, and one reason customers would continue paying. Use at least six expressions from the vocabulary section.

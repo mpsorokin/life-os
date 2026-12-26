@@ -21,13 +21,13 @@ updatedAt: 2026-12-26
 
 Pour notre voyageur, Julien, c'est le premier matin à Shanghai. Il est arrivé la veille, après un long vol, et il a encore un peu sommeil. Pourtant, il préfère sortir plutôt que de rester dans sa chambre d'hôtel. Il veut comprendre comment vivent les habitants, pas seulement photographier les monuments les plus connus. Dans la rue, il remarque une chose : les immeubles modernes côtoient de petites maisons et des commerces anciens.
 
-Il entre dans une boulangerie de quartier et montre du doigt ce qui lui paraît délicieux. La vendeuse lui sourit et lui donne deux petits pains. Julien ne connaît pas encore assez de chinois pour avoir une longue conversation, mais quelques mots et beaucoup de patience suffisent pour ce premier échange.
+Il entre dans une boulangerie de quartier et montre du doigt ce qui lui paraît délicieux. La vendeuse lui sourit et lui donne deux petits pains. Julien ne parle pas encore assez bien chinois pour avoir une longue conversation, mais quelques mots et beaucoup de patience suffisent pour ce premier échange.
 
 ## Le métro et les quartiers
 
 Après le petit-déjeuner, Julien descend dans le métro. Le réseau est immense, et les stations sont souvent très fréquentées. Sur le quai, les voyageurs attendent derrière des lignes tracées au sol. Certains lisent, d'autres écoutent de la musique ou regardent de courtes vidéos. Julien vérifie trois fois la direction de son train : il ne veut pas se tromper dès le premier jour.
 
-Il descend près de la Concession française, un quartier connu pour ses rues bordées d'arbres. Ici, l'atmosphère paraît différente. On trouve des cafés, des librairies, des boutiques indépendantes et de vieux bâtiments. En marchant, il découvre une cour calme derrière une avenue bruyante. Une dame arrose ses plantes devant sa porte, tandis qu'un livreur s'arrête pour consulter son téléphone.
+Il descend près de l'ancienne Concession française, un quartier connu pour ses rues bordées d'arbres. Ici, l'atmosphère paraît différente. On trouve des cafés, des librairies, des boutiques indépendantes et de vieux bâtiments. En marchant, il découvre une cour calme derrière une avenue bruyante. Une dame arrose ses plantes devant sa porte, tandis qu'un livreur s'arrête pour consulter son téléphone.
 
 Julien comprend alors qu'une métropole n'est pas un seul paysage. Elle est composée de centaines de petites scènes. Dans une même journée, on peut passer d'une rue presque silencieuse à une station bondée, puis à un centre commercial immense. C'est cette diversité qui lui donne envie de continuer à explorer.
 

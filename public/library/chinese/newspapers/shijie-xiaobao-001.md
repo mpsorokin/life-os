@@ -24,7 +24,7 @@ _第一期 · 2026年12月26日_
 
 ## 泰国：曼谷的一天
 
-安娜在泰国曼谷工作。她每天早上七点起床，八点出门。她家附近有一个小市场。她常常在那里买水果和早饭。曼谷的天气很热，所以她每天带一瓶水。她坐车去公司，和同事一起工作。下班以后，她喜欢去公园走一走。有时候，她和朋友一起吃晚饭。他们喜欢吃米饭、鸡肉和菜。今天是星期六，她不用去公司。她想在家休息，也想给妈妈打电话。下午天气好的时候，她想和朋友去喝咖啡。
+安娜在泰国曼谷工作。她每天早上七点起床，八点出门。她家附近有一个小市场。她常常在那里买水果和早饭。曼谷的天气很热，所以她每天带一瓶水。她坐车去公司，和同事一起工作。下班以后，她喜欢去公园走一走。有时候，她和朋友一起吃晚饭。他们喜欢吃米饭、鸡肉和菜。今天是星期六，她不用去公司。她想在家休息，也想给妈妈打电话。如果下午天气好，她想和朋友去喝咖啡。
 
 ## 科技：手机和我们的生活
 
@@ -38,7 +38,7 @@ Zài Zhōngguó, hěn duō rén zuò gāotiě qù bié de chéngshì. Xiǎo Wán
 
 ### 泰国：曼谷的一天
 
-Ānnà zài Tàiguó Màngǔ gōngzuò. Tā měitiān zǎoshang qī diǎn qǐchuáng, bā diǎn chūmén. Tā jiā fùjìn yǒu yí ge xiǎo shìchǎng. Tā chángcháng zài nàli mǎi shuǐguǒ hé zǎofàn. Màngǔ de tiānqì hěn rè, suǒyǐ tā měitiān dài yì píng shuǐ. Tā zuò chē qù gōngsī, hé tóngshì yìqǐ gōngzuò. Xiàbān yǐhòu, tā xǐhuan qù gōngyuán zǒu yi zǒu. Yǒu shíhou, tā hé péngyou yìqǐ chī wǎnfàn. Tāmen xǐhuan chī mǐfàn, jīròu hé cài. Jīntiān shì xīngqīliù, tā bú yòng qù gōngsī. Tā xiǎng zài jiā xiūxi, yě xiǎng gěi māma dǎ diànhuà. Xiàwǔ tiānqì hǎo de shíhou, tā xiǎng hé péngyou qù hē kāfēi.
+Ānnà zài Tàiguó Màngǔ gōngzuò. Tā měitiān zǎoshang qī diǎn qǐchuáng, bā diǎn chūmén. Tā jiā fùjìn yǒu yí ge xiǎo shìchǎng. Tā chángcháng zài nàli mǎi shuǐguǒ hé zǎofàn. Màngǔ de tiānqì hěn rè, suǒyǐ tā měitiān dài yì píng shuǐ. Tā zuò chē qù gōngsī, hé tóngshì yìqǐ gōngzuò. Xiàbān yǐhòu, tā xǐhuan qù gōngyuán zǒu yi zǒu. Yǒu shíhou, tā hé péngyou yìqǐ chī wǎnfàn. Tāmen xǐhuan chī mǐfàn, jīròu hé cài. Jīntiān shì xīngqīliù, tā bú yòng qù gōngsī. Tā xiǎng zài jiā xiūxi, yě xiǎng gěi māma dǎ diànhuà. Rúguǒ xiàwǔ tiānqì hǎo, tā xiǎng hé péngyou qù hē kāfēi.
 
 ### 科技：手机和我们的生活
 
@@ -48,11 +48,11 @@ Xiànzài, hěn duō rén měitiān dōu yòng shǒujī. Lǐ Míng zǎoshang yò
 
 ### China: Taking a high-speed train to Beijing
 
-In China, many people take high-speed trains to other cities. Xiao Wang lives in Shanghai, and his friend lives in Beijing. On Saturday morning, he takes the metro to the railway station. He has bought his train ticket on his phone. After boarding, he finds his seat. He reads a book and also looks at the houses and trees outside the window. At noon, he eats on the train and drinks a cup of tea. In the afternoon, he arrives in Beijing. His friend is waiting for him at the station. They travel home together. In the evening, they eat at a small restaurant and talk about many interesting things. Xiao Wang says, “Taking the high-speed train is very convenient! I want to come to Beijing again next month.”
+In China, many people take high-speed trains to other cities. Xiao Wang lives in Shanghai, and his friend lives in Beijing. On Saturday morning, he takes the metro to the railway station. He bought his train ticket on his phone. After boarding, he finds his seat. He reads a book and also looks at the houses and trees outside the window. At noon, he eats on the train and drinks a cup of tea. In the afternoon, he arrives in Beijing. His friend is waiting for him at the station. They travel home together. In the evening, they eat at a small restaurant and talk about many interesting things. Xiao Wang says, “Taking the high-speed train is very convenient! I want to come to Beijing again next month.”
 
 ### Thailand: A day in Bangkok
 
-Anna works in Bangkok, Thailand. Every day she gets up at seven in the morning and leaves home at eight. There is a small market near her home. She often buys fruit and breakfast there. Bangkok is hot, so she takes a bottle of water with her every day. She takes transport to the office and works with her colleagues. After work, she likes to go for a walk in the park. Sometimes she has dinner with friends. They like to eat rice, chicken and vegetables. Today is Saturday, so she does not need to go to the office. She wants to rest at home and call her mother. If the weather is good in the afternoon, she wants to go for coffee with a friend.
+Anna works in Bangkok, Thailand. Every day she gets up at seven in the morning and leaves home at eight. There is a small market near her home. She often buys fruit and breakfast there. Bangkok is hot, so she takes a bottle of water with her every day. She goes to the office by car or bus and works with her colleagues. After work, she likes to go for a walk in the park. Sometimes she has dinner with friends. They like to eat rice, chicken and vegetables. Today is Saturday, so she does not need to go to the office. She wants to rest at home and call her mother. If the weather is good in the afternoon, she wants to go for coffee with a friend.
 
 ### Technology: Phones and our lives
 

@@ -7,7 +7,7 @@ category: newspapers
 level: 'B1–B2'
 tags: [christmas, france, romania, culture, traditions]
 createdAt: 2026-12-25
-updatedAt: 2026-12-25
+updatedAt: 2026-12-26
 ---
 
 _Le Petit Journal · Édition nº 003 · 25 décembre 2026 · Culture et société_
@@ -48,7 +48,7 @@ En Roumanie, les colinde sont des chants associés aux fêtes de fin d'année. D
 
 En France, les chants de Noël accompagnent également les célébrations, mais les pratiques dépendent beaucoup des familles. Certaines assistent à une messe, tandis que d'autres privilégient un repas sans dimension religieuse. Le Père Noël, appelé Moș Crăciun en roumain, demeure une figure familière aux enfants des deux pays.
 
-L'ouverture des cadeaux n'obéit pas partout au même horaire. Certains attendent le matin du 25 décembre, alors que d'autres ouvrent leurs paquets dès la veille. L'essentiel, pour beaucoup de parents, est de créer un souvenir dont leurs enfants se souviendront longtemps.
+L'ouverture des cadeaux n'obéit pas partout au même horaire. Certains attendent le matin du 25 décembre, alors que d'autres ouvrent leurs paquets dès la veille. L'essentiel, pour beaucoup de parents, est de créer un souvenir que leurs enfants garderont longtemps.
 
 ## Société — Le prix des fêtes
 
@@ -62,7 +62,7 @@ Les commerçants, de leur côté, espèrent que cette période attirera suffisam
 
 Imaginons une jeune Roumaine installée à Lyon et un Français qui travaille à Bucarest. Tous deux découvrent que vivre dans un autre pays modifie leur manière de célébrer les fêtes. La première pourrait préparer un cozonac pour ses collègues français, tandis que le second inviterait ses amis roumains à goûter une bûche au chocolat.
 
-Au début, chacun aurait peut-être regretté certaines habitudes de son enfance. Mais en découvrant les traditions de ses voisins, chacun pourrait aussi enrichir sa propre expérience. Il n'est pas nécessaire de renoncer à ses coutumes pour apprécier celles des autres.
+Au début, chacun regretterait peut-être certaines habitudes de son enfance. Mais en découvrant les traditions de ses voisins, chacun pourrait aussi enrichir sa propre expérience. Il n'est pas nécessaire de renoncer à ses coutumes pour apprécier celles des autres.
 
 La langue constitue également un moyen de rapprochement. Apprendre à souhaiter un joyeux Noël en roumain ou en français peut paraître insignifiant. Pourtant, cet effort montre que l'on s'intéresse à la culture de son interlocuteur. Une simple formule de politesse ouvre parfois la voie à une conversation beaucoup plus personnelle.
 
@@ -106,7 +106,7 @@ Les situations individuelles sont des exemples imaginaires. Ce dossier culturel 
 | affaiblir                  | to weaken                 |
 | une dépense                | an expense                |
 | une huître                 | an oyster                 |
-| une volaille               | poultry                   |
+| une volaille               | a bird (poultry)          |
 | la bûche de Noël           | a Yule log cake           |
 | farci                      | stuffed                   |
 | garnir                     | to fill, garnish          |

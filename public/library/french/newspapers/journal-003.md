@@ -29,7 +29,7 @@ Un homme âgé s’assoit à la table voisine. Il habite dans le quartier depuis
 
 Après cette conversation, Camille change ses plans. Elle visite une librairie, achète un petit carnet et se promène dans les rues sans chercher un monument particulier. À midi, elle trouve un restaurant qui propose une soupe chaude. Pendant qu’elle mange, elle note les expressions françaises qu’elle a entendues. Elle se rend compte que les rencontres les plus intéressantes de son voyage n’étaient pas inscrites dans son programme.
 
-Cette scène imaginaire montre une forme de voyage accessible à tous. Bien sûr, les horaires des musées, le prix des chambres et les conditions du transport restent importants. Mais en hiver, il est souvent agréable de prévoir moins d’activités et de laisser davantage de place aux surprises. On peut ainsi profiter d’une ville sans avoir l’impression de courir d’un endroit à l’autre.
+Cette scène imaginaire montre une forme de voyage accessible à tous. Bien sûr, les horaires des musées, le prix des chambres et les conditions de transport restent importants. Mais en hiver, il est souvent agréable de prévoir moins d’activités et de laisser davantage de place aux surprises. On peut ainsi profiter d’une ville sans avoir l’impression de courir d’un endroit à l’autre.
 
 ## Une escapade en train
 
@@ -51,7 +51,7 @@ Pour fabriquer une baguette, le boulanger utilise de la farine, de l’eau, du s
 
 La boulangerie représente aussi un lieu de rencontre. Quelques mots échangés avec la personne qui sert les clients peuvent sembler sans importance. Pourtant, lorsque ces petits échanges se répètent chaque jour, ils créent un sentiment de familiarité. Pour quelqu’un qui apprend le français, commander du pain devient même une excellente occasion de pratiquer la langue dans une situation réelle.
 
-En hiver, le plaisir est encore plus évident : sortir d’une rue froide pour entrer dans une boulangerie qui sent le pain chaud rappelle que la vie quotidienne contient de nombreuses expériences qu’il n’est pas nécessaire de chercher très loin.
+En hiver, le plaisir est encore plus évident : quitter une rue froide pour entrer dans une boulangerie qui sent le pain chaud rappelle que la vie quotidienne contient de nombreuses expériences qu’il n’est pas nécessaire de chercher très loin.
 
 ## Brèves européennes : deux villes à découvrir
 
@@ -61,7 +61,7 @@ En 2026, Oulu, en Finlande, et Trenčín, en Slovaquie, ont porté le titre de c
 
 Trenčín représente un autre exemple de ville qui n’a pas besoin d’être une grande capitale nationale pour participer à la vie culturelle européenne. Le programme des capitales de la culture permet de découvrir des lieux dont on entend moins souvent parler et d’encourager les habitants à prendre part aux activités de leur région.
 
-Les événements de l’année ne sont pas forcément encore accessibles au moment de votre lecture. Il est donc préférable de consulter les sites des villes avant d’organiser un séjour. Même lorsque les festivals sont terminés, une visite peut rester intéressante, notamment pour découvrir les bâtiments, les musées et les traditions locales.
+Les événements de l’année ne sont plus forcément accessibles au moment de votre lecture. Il est donc préférable de consulter les sites des villes avant d’organiser un séjour. Même lorsque les festivals sont terminés, une visite peut rester intéressante, notamment pour découvrir les bâtiments, les musées et les traditions locales.
 
 ## Vie quotidienne : retrouver le plaisir de rester chez soi
 
@@ -110,7 +110,7 @@ Enfin, on peut inviter des amis sans préparer une réception compliquée. Une s
 
 ## Grammaire en contexte
 
-- **Imparfait :** _qu’il n’était pas nécessaire de faire quelque chose d’extraordinaire_. The imparfait describes a general state in reported speech.
+- **Imparfait :** _les rencontres les plus intéressantes de son voyage n’étaient pas inscrites dans son programme_. The imparfait describes a past state, not a completed action.
 - **Passé composé :** _L’UNESCO a inscrit les savoir-faire artisanaux et la culture de la baguette de pain sur sa liste du patrimoine culturel immatériel._ This presents a completed event in 2022.
 - **Plus-que-parfait :** _Elle avait prévu de visiter plusieurs monuments._ The plan existed before the morning described in the story.
 - **Futur simple :** _Le résultat ne sera pas forcément parfait._ The result is projected into the future.

@@ -41,7 +41,7 @@ Yet autonomy is not a binary property. An agent that can finish a simple, well-s
 
 There is strong evidence that the technology has advanced, but we should interpret the numbers carefully. Stanford's 2026 AI Index describes rapid investment, widespread adoption, and improvements across demanding technical benchmarks. Its findings also highlight persistent gaps in reliability and responsible evaluation. Strong results on a benchmark are encouraging; they do not prove that a system can manage every unpredictable situation in an ordinary workplace.
 
-Research organisation METR offers a particularly useful way of thinking about progress. Rather than asking whether a model is generally intelligent, its researchers estimate a task-completion time horizon: how long a task would typically take a human, at a level where an AI agent can complete it with a specified probability of success. This makes improvements easier to discuss, but the metric has limitations. A controlled software task is not identical to negotiating with a customer or resolving a disagreement between colleagues.
+Research organisation METR offers a particularly useful way of thinking about progress. Rather than asking whether a model is generally intelligent, its researchers estimate a task-completion time horizon: the length of task, measured by the time a human expert would need, that an AI agent can complete with a specified probability of success. This makes improvements easier to discuss, but the metric has limitations. A controlled software task is not identical to negotiating with a customer or resolving a disagreement between colleagues.
 
 Economic evidence requires equal caution. Companies are spending heavily on AI infrastructure and applications, yet expenditure is not the same thing as productivity. An organisation might purchase expensive tools before discovering whether they improve quality or reduce costs. Likewise, a successful pilot does not guarantee that a system will perform consistently across thousands of real users.
 
@@ -55,7 +55,7 @@ This does not mean software engineering has become effortless. A model may gener
 
 The engineer's responsibilities are consequently shifting. Understanding distributed systems, database transactions, observability, caching, authentication, and failure recovery matters more when implementation can be partially delegated. Architects must recognise which decisions are reversible, where the boundaries between services belong, and how to measure the consequences of changes.
 
-A particularly valuable skill is writing precise acceptance criteria. Instead of asking an agent to “make the application faster,” an engineer might specify the relevant endpoint, realistic traffic, a latency target, acceptable infrastructure costs, and regression tests. This transforms a vague ambition into something measurable. It also forces the human to think carefully before outsourcing execution.
+A particularly valuable skill is writing precise acceptance criteria. Instead of asking an agent to “make the application faster”, an engineer might specify the relevant endpoint, realistic traffic, a latency target, acceptable infrastructure costs, and regression tests. This transforms a vague ambition into something measurable. It also forces the human to think carefully before outsourcing execution.
 
 Developers who combine deep technical knowledge with the ability to orchestrate agents could become remarkably productive. Nevertheless, productivity should be measured by reliable outcomes, not by the number of generated lines. A thousand lines of unnecessary code are still unnecessary, even if they appeared in seconds.
 
@@ -67,7 +67,7 @@ This creates an appealing possibility: a very small team delivering a product th
 
 However, fewer hours spent writing code do not eliminate the other difficulties of business. A product still needs a genuine audience, trustworthy data, useful features, customer support, legal compliance, and a sustainable business model. If creating software becomes cheap, differentiation may become harder. Customers will not reward an application merely because it was easy to build.
 
-The advantage therefore shifts from the ability to produce features towards the ability to identify worthwhile problems. Distribution, judgement, and credibility may become more scarce than code. The people who succeed are likely to understand their users, recognise weak assumptions early, and make deliberate decisions about what _not_ to create.
+The advantage therefore shifts from the ability to produce features towards the ability to identify worthwhile problems. Distribution, judgement, and credibility may become scarcer than code. The people who succeed are likely to understand their users, recognise weak assumptions early, and make deliberate decisions about what _not_ to create.
 
 ## Personal AI and the Value of Context
 
@@ -141,7 +141,7 @@ Perhaps the enduring lesson of 2026 is that intelligence is becoming easier to a
 | **trade-off**       | a compromise between competing benefits               | Every design involves a trade-off.                        |
 | **consequently**    | as a result                                           | The workflow changed; consequently, expectations changed. |
 | **orchestrate**     | coordinate several processes or participants          | A senior engineer can orchestrate several agents.         |
-| **scarce**          | insufficient in supply; difficult to obtain           | Good judgement may become more scarce than code.          |
+| **scarce**          | insufficient in supply; difficult to obtain           | Good judgement may become scarcer than code.              |
 | **differentiation** | the quality of being distinguishable from competitors | Product differentiation matters when software is cheap.   |
 | **liability**       | a source of risk or potential disadvantage            | Personal data can become a liability.                     |
 | **undermine**       | gradually weaken or damage                            | Over-optimisation can undermine autonomy.                 |

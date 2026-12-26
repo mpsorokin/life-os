@@ -57,6 +57,28 @@
     "minutes": 2
   },
   {
+    "id": "comment-vivrons-nous-en-2050",
+    "title": "Comment vivrons-nous en 2050 ?",
+    "description": "Medicine, transport, robotics, energy and the environmental and social challenges of 2050, with French–English vocabulary and grammar in context.",
+    "language": "fr",
+    "category": "newspapers",
+    "level": "B1–B2",
+    "tags": [
+      "future",
+      "science",
+      "medicine",
+      "energy",
+      "environment",
+      "vocabulary",
+      "grammar"
+    ],
+    "createdAt": "2026-12-26",
+    "updatedAt": "2026-12-26",
+    "path": "french/newspapers/comment-vivrons-nous-en-2050.md",
+    "words": 1582,
+    "minutes": 8
+  },
+  {
     "id": "journal-002",
     "title": "Le Petit Journal : de Bucarest à Bangkok",
     "description": "Real news from Romania and Thailand, adapted to B1–B2 French, with a French–English glossary and grammar in context.",
@@ -96,7 +118,7 @@
     "createdAt": "2026-12-26",
     "updatedAt": "2026-12-26",
     "path": "french/newspapers/journal-003.md",
-    "words": 2228,
+    "words": 2233,
     "minutes": 12
   },
   {
@@ -114,9 +136,53 @@
       "traditions"
     ],
     "createdAt": "2026-12-25",
-    "updatedAt": "2026-12-25",
+    "updatedAt": "2026-12-26",
     "path": "french/newspapers/noel-en-france-et-en-roumanie.md",
     "words": 1531,
+    "minutes": 8
+  },
+  {
+    "id": "paris-a-travers-les-siecles",
+    "title": "Paris à travers les siècles",
+    "description": "A historical walk through Paris, from Lutetia to the reopening of Notre-Dame, with French–English vocabulary and grammar in context.",
+    "language": "fr",
+    "category": "newspapers",
+    "level": "B1–B2",
+    "tags": [
+      "paris",
+      "france",
+      "history",
+      "architecture",
+      "culture",
+      "vocabulary",
+      "grammar"
+    ],
+    "createdAt": "2026-12-26",
+    "updatedAt": "2026-12-26",
+    "path": "french/newspapers/paris-a-travers-les-siecles.md",
+    "words": 1659,
+    "minutes": 9
+  },
+  {
+    "id": "pourquoi-la-vie-devient-elle-plus-chere",
+    "title": "Pourquoi la vie devient-elle plus chère ?",
+    "description": "Inflation, rising rents and changing consumer habits seen through several European households, with budgeting ideas and French–English vocabulary.",
+    "language": "fr",
+    "category": "newspapers",
+    "level": "B1–B2",
+    "tags": [
+      "economics",
+      "inflation",
+      "housing",
+      "europe",
+      "budget",
+      "vocabulary",
+      "grammar"
+    ],
+    "createdAt": "2026-12-26",
+    "updatedAt": "2026-12-26",
+    "path": "french/newspapers/pourquoi-la-vie-devient-elle-plus-chere.md",
+    "words": 1565,
     "minutes": 8
   },
   {
@@ -140,6 +206,50 @@
     "minutes": 6
   },
   {
+    "id": "deux-semaines-sous-le-soleil-de-phuket",
+    "title": "Deux semaines sous le soleil de Phuket",
+    "description": "A European traveller discovers markets, quiet beaches, food and the local rhythm of life in Phuket, with French–English vocabulary and grammar in context.",
+    "language": "fr",
+    "category": "stories",
+    "level": "B1–B2",
+    "tags": [
+      "thailand",
+      "phuket",
+      "travel",
+      "food",
+      "everyday-life",
+      "vocabulary",
+      "grammar"
+    ],
+    "createdAt": "2026-12-26",
+    "updatedAt": "2026-12-26",
+    "path": "french/stories/deux-semaines-sous-le-soleil-de-phuket.md",
+    "words": 1486,
+    "minutes": 8
+  },
+  {
+    "id": "l-art-de-reprendre-le-controle-de-sa-vie",
+    "title": "L’art de reprendre le contrôle de sa vie",
+    "description": "After months of fatigue and disorder, a young professional rebuilds his daily life step by step, with French–English vocabulary and grammar in context.",
+    "language": "fr",
+    "category": "stories",
+    "level": "B1–B2",
+    "tags": [
+      "personal-development",
+      "habits",
+      "time-management",
+      "motivation",
+      "everyday-life",
+      "vocabulary",
+      "grammar"
+    ],
+    "createdAt": "2026-12-26",
+    "updatedAt": "2026-12-26",
+    "path": "french/stories/l-art-de-reprendre-le-controle-de-sa-vie.md",
+    "words": 1385,
+    "minutes": 7
+  },
+  {
     "id": "le-billet-dans-le-vieux-livre",
     "title": "Le billet dans le vieux livre",
     "description": "A winter short story set in Annecy about an old train ticket, an unexpected encounter and making room for the unplanned, with French–English vocabulary and exercises.",
@@ -158,7 +268,7 @@
     "createdAt": "2026-12-26",
     "updatedAt": "2026-12-26",
     "path": "french/stories/le-billet-dans-le-vieux-livre.md",
-    "words": 1441,
+    "words": 1438,
     "minutes": 8
   },
   {
@@ -182,6 +292,28 @@
     "minutes": 9
   },
   {
+    "id": "une-journee-dans-le-monde-de-demain",
+    "title": "Une journée dans le monde de demain",
+    "description": "A day with a young engineer in a society where artificial intelligence accompanies every activity, with French–English vocabulary and grammar in context.",
+    "language": "fr",
+    "category": "stories",
+    "level": "B1–B2",
+    "tags": [
+      "artificial-intelligence",
+      "future",
+      "work",
+      "technology",
+      "everyday-life",
+      "vocabulary",
+      "grammar"
+    ],
+    "createdAt": "2026-12-26",
+    "updatedAt": "2026-12-26",
+    "path": "french/stories/une-journee-dans-le-monde-de-demain.md",
+    "words": 1424,
+    "minutes": 8
+  },
+  {
     "id": "ai-2026-the-year-work-changed",
     "title": "AI in 2026: The Year Work Changed, and What Comes Next",
     "description": "An evidence-informed reflection on AI agents, software engineering, scientific discovery and the future of work, with advanced English vocabulary and reading questions.",
@@ -200,8 +332,51 @@
     "createdAt": "2026-12-26",
     "updatedAt": "2026-12-26",
     "path": "general/ai-2026-the-year-work-changed.md",
-    "words": 3127,
+    "words": 3125,
     "minutes": 16
+  },
+  {
+    "id": "beyond-the-tourist-trail-southeast-asia",
+    "title": "Beyond the Tourist Trail: Discovering Southeast Asia",
+    "description": "An independent journey through Vietnam, Thailand and Malaysia: neighbourhoods, street food, traditions, chance encounters and practical advice.",
+    "language": "en",
+    "category": "general",
+    "level": "B2–C1",
+    "tags": [
+      "travel",
+      "vietnam",
+      "thailand",
+      "malaysia",
+      "food",
+      "culture",
+      "vocabulary"
+    ],
+    "createdAt": "2026-12-26",
+    "updatedAt": "2026-12-26",
+    "path": "general/beyond-the-tourist-trail-southeast-asia.md",
+    "words": 2316,
+    "minutes": 12
+  },
+  {
+    "id": "living-to-one-hundred",
+    "title": "Living to One Hundred: The Science of Longevity",
+    "description": "What research into ageing really shows about genes, prevention, exercise and new biotechnology, and how to tell evidence from exaggerated promises.",
+    "language": "en",
+    "category": "general",
+    "level": "C1–C2",
+    "tags": [
+      "science",
+      "longevity",
+      "health",
+      "biotechnology",
+      "medicine",
+      "vocabulary"
+    ],
+    "createdAt": "2026-12-26",
+    "updatedAt": "2026-12-26",
+    "path": "general/living-to-one-hundred.md",
+    "words": 2635,
+    "minutes": 14
   },
   {
     "id": "malta-in-january",
@@ -220,10 +395,31 @@
       "vocabulary"
     ],
     "createdAt": "2026-12-25",
-    "updatedAt": "2026-12-25",
+    "updatedAt": "2026-12-26",
     "path": "general/malta-in-january.md",
-    "words": 2550,
+    "words": 2557,
     "minutes": 13
+  },
+  {
+    "id": "shanghai-from-trading-port-to-global-metropolis",
+    "title": "Shanghai: From Trading Port to Global Metropolis",
+    "description": "How a walled county town became a treaty port, an industrial city and an international powerhouse, and how its old and new layers coexist.",
+    "language": "en",
+    "category": "general",
+    "level": "C1–C2",
+    "tags": [
+      "shanghai",
+      "china",
+      "history",
+      "architecture",
+      "culture",
+      "vocabulary"
+    ],
+    "createdAt": "2026-12-26",
+    "updatedAt": "2026-12-26",
+    "path": "general/shanghai-from-trading-port-to-global-metropolis.md",
+    "words": 2660,
+    "minutes": 14
   },
   {
     "id": "sunday-observer-001",
@@ -269,6 +465,48 @@
     "minutes": 15
   },
   {
+    "id": "the-changing-meaning-of-wealth",
+    "title": "The Changing Meaning of Wealth",
+    "description": "An analysis of modern prosperity: financial independence, purchasing power, geographical mobility, the value of time and the limits of old definitions.",
+    "language": "en",
+    "category": "general",
+    "level": "C1–C2",
+    "tags": [
+      "economics",
+      "wealth",
+      "society",
+      "money",
+      "time",
+      "vocabulary"
+    ],
+    "createdAt": "2026-12-26",
+    "updatedAt": "2026-12-26",
+    "path": "general/the-changing-meaning-of-wealth.md",
+    "words": 2651,
+    "minutes": 14
+  },
+  {
+    "id": "the-quiet-power-of-discipline",
+    "title": "The Quiet Power of Discipline",
+    "description": "Why habits, emotional regulation and delayed gratification matter more than motivation, and how to stay disciplined without giving up joy or freedom.",
+    "language": "en",
+    "category": "general",
+    "level": "C1–C2",
+    "tags": [
+      "psychology",
+      "discipline",
+      "habits",
+      "motivation",
+      "self-development",
+      "vocabulary"
+    ],
+    "createdAt": "2026-12-26",
+    "updatedAt": "2026-12-26",
+    "path": "general/the-quiet-power-of-discipline.md",
+    "words": 2549,
+    "minutes": 13
+  },
+  {
     "id": "the-rise-of-the-one-person-company",
     "title": "The Rise of the One-Person Company",
     "description": "How artificial intelligence changes solo entrepreneurship, product economics, distribution, engineering and sustainable growth.",
@@ -286,8 +524,29 @@
     "createdAt": "2026-12-26",
     "updatedAt": "2026-12-26",
     "path": "general/the-rise-of-the-one-person-company.md",
-    "words": 3290,
+    "words": 3292,
     "minutes": 17
+  },
+  {
+    "id": "the-world-after-the-ai-revolution",
+    "title": "The World After the AI Revolution",
+    "description": "How artificial intelligence is changing employment, education, creativity and everyday life, and which skills will keep their value.",
+    "language": "en",
+    "category": "general",
+    "level": "C1–C2",
+    "tags": [
+      "artificial-intelligence",
+      "future-of-work",
+      "education",
+      "creativity",
+      "society",
+      "vocabulary"
+    ],
+    "createdAt": "2026-12-26",
+    "updatedAt": "2026-12-26",
+    "path": "general/the-world-after-the-ai-revolution.md",
+    "words": 2623,
+    "minutes": 14
   },
   {
     "id": "why-modern-life-feels-so-fast",
@@ -307,7 +566,7 @@
     "createdAt": "2026-12-26",
     "updatedAt": "2026-12-26",
     "path": "general/why-modern-life-feels-so-fast.md",
-    "words": 2606,
+    "words": 2607,
     "minutes": 14
   }
 ]

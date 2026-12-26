@@ -70,7 +70,7 @@ Crucially, some days should contain no productivity target at all. Rest can be a
 
 Measurements can reveal patterns that memory obscures. People consistently underestimate some activities and overestimate others. A weekly record may show that a project receives attention only when it feels exciting, that exercise has quietly disappeared, or that a recurring obligation consumes more time than expected.
 
-However, numbers are not automatically meaningful. A streak rewards consecutive appearances, even when the underlying sessions are trivial. A percentage can appear objective while depending on arbitrary weighting. Counting pages read says little about understanding; counting commits says little about software quality. The danger is Goodhart's law in everyday clothing: once a measure becomes the target, behaviour may shift toward improving the number rather than the outcome.
+However, numbers are not automatically meaningful. A streak rewards consecutive appearances, even when the underlying sessions are trivial. A percentage can appear objective while depending on arbitrary weighting. Counting pages read says little about understanding; counting commits says little about software quality. The danger is Goodhart's law in everyday clothing: once a measure becomes the target, behaviour may shift towards improving the number rather than the outcome.
 
 Choose metrics that answer useful questions. Frequency shows whether an activity is happening. Duration provides an imperfect estimate of investment. Milestones indicate movement through a larger project. Occasional qualitative reflections reveal whether the work is actually helping.
 
