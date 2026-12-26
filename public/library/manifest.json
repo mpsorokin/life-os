@@ -162,24 +162,6 @@
     "minutes": 8
   },
   {
-    "id": "phuket",
-    "title": "Deux semaines à Phuket",
-    "description": "A traveler follows a handwritten invitation across the island.",
-    "language": "fr",
-    "category": "stories",
-    "level": "B1",
-    "tags": [
-      "travel",
-      "Thailand",
-      "island"
-    ],
-    "createdAt": "2026-12-25",
-    "updatedAt": "2026-12-25",
-    "path": "french/stories/phuket.md",
-    "words": 313,
-    "minutes": 2
-  },
-  {
     "id": "shanghai-une-ville-qui-ne-dort-jamais",
     "title": "Shanghai, une ville qui ne dort jamais",
     "description": "A B1–B2 journey through Shanghai’s neighbourhoods, food, transport and everyday rhythms, with a French–English glossary and reading questions.",
