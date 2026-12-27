@@ -210,6 +210,7 @@ describe('the next windows', () => {
     expect(suggestPlaces(planner, own, search('14:10'), 7)).toEqual({
       list: [],
       isDueTight: true,
+      isAllAbove: false,
     });
     // A shorter one fits, and the deadline has not moved.
     expect(
@@ -224,6 +225,19 @@ describe('the next windows', () => {
     expect(shown(planner, own, search('14:10'))).toHaveLength(3);
   });
 
+  it('leaves out what is offered already, and says if that is all', () => {
+    const own = task();
+    const planner = plan({ tasks: [own] });
+    const how = search('14:10');
+    const [first, ...rest] = suggestPlaces(planner, own, how, 7).list;
+    const offered = first ? [first.place] : [];
+    const next = suggestPlaces(planner, own, how, 7, undefined, offered);
+    expect(next.list).toHaveLength(3);
+    expect(next.list.slice(0, 2)).toEqual(rest);
+    const today = suggestPlaces(planner, own, how, 1, undefined, offered);
+    expect(today).toEqual({ list: [], isDueTight: false, isAllAbove: true });
+  });
+
   it('looks further when asked', () => {
     const own = task();
     const how = search('14:10', {
@@ -234,6 +248,7 @@ describe('the next windows', () => {
     expect(suggestPlaces(planner, own, how, 7)).toEqual({
       list: [],
       isDueTight: false,
+      isAllAbove: false,
     });
     expect(shown(planner, own, how, 28)).toEqual(['2027-01-05 08:00']);
   });

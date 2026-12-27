@@ -228,7 +228,13 @@ export interface Suggestions {
   list: Suggestion[];
   // The deadline is what leaves no room, and it falls within the days looked through
   isDueTight: boolean;
+  isAllAbove: boolean; // there are windows, but each of them is offered already
 }
+
+const isSameTime = (a: Place, b: Place) =>
+  a.date === b.date &&
+  a.time === b.time &&
+  Boolean(a.night) === Boolean(b.night);
 
 const beforeDue = (due: Deadline, day: string) => {
   const left = daysBetween(day, due.date);
@@ -246,6 +252,7 @@ export function suggestPlaces(
   search: Search,
   days: number,
   part?: PartOfDay,
+  offered: Place[] = [], // are on the screen already
 ): Suggestions {
   const { now, minutes } = search;
   const rest = removeTask(planner, task.id);
@@ -272,9 +279,14 @@ export function suggestPlaces(
     ...inPart.map((found) => ({ ...found, fits: true })),
     ...others.map((found) => ({ ...found, fits: false })),
   ]
+    .map((found) => ({
+      ...found,
+      place: placeIn(found.day, found.slot, minutes),
+    }))
+    .filter(({ place }) => !offered.some((other) => isSameTime(other, place)))
     .slice(0, SHOWN)
-    .map(({ day, slot, fits }) => ({
-      place: placeIn(day, slot, minutes),
+    .map(({ day, slot, fits, place }) => ({
+      place,
       why: [
         slot.start === soonest && 'the soonest',
         !fits && part && `not in the ${part}`,
@@ -286,9 +298,10 @@ export function suggestPlaces(
   return {
     list,
     isDueTight:
-      list.length === 0 &&
+      all.length === 0 &&
       due !== undefined &&
       due.date < addDays(toDay(now), days),
+    isAllAbove: list.length === 0 && all.length > 0,
   };
 }
 

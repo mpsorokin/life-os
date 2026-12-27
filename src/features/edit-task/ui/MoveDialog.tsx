@@ -163,7 +163,7 @@ function ConfirmSeries(props: ConfirmProps) {
 
 // Every way to move one task, with the exact place it leads to. The windows are
 // counted on the device from the plan, so it works without a network.
-function MoveForm({ task, also, onMoved }: MoveRequest & { task: Task }) {
+function MoveForm({ task, onMoved }: MoveRequest & { task: Task }) {
   const now = useNow();
   const today = planDay(now);
   const planner = usePlanner(today);
@@ -211,12 +211,10 @@ function MoveForm({ task, also, onMoved }: MoveRequest & { task: Task }) {
     const id = uid();
     onMoved?.();
     changeWithUndo(
-      (plan) => {
-        const next = isSeries
+      (plan) =>
+        isSeries
           ? moveSeries(plan, task.id, full, id)
-          : placeTask(plan, task.id, full);
-        return also ? also(next) : next;
-      },
+          : placeTask(plan, task.id, full),
       `${task.title}: ${isSeries ? 'this and later, from ' : ''}${whenLabel(full)}`,
     );
   };
@@ -264,7 +262,7 @@ function MoveForm({ task, also, onMoved }: MoveRequest & { task: Task }) {
   const options = moveOptions(planner, task, search).filter(
     ({ place }) => !place || isAllowed(place),
   );
-  const { list, isDueTight } = suggestPlaces(
+  const { list, isDueTight, isAllAbove } = suggestPlaces(
     planner,
     subject,
     isSeries
@@ -272,6 +270,7 @@ function MoveForm({ task, also, onMoved }: MoveRequest & { task: Task }) {
       : search,
     days,
     part === 'any' ? undefined : (part satisfies PartOfDay),
+    options.flatMap(({ place }) => place ?? []),
   );
   const isAhead = isDay(day) && day >= today;
   const wholeDay: Place = { date: day, time: null };
@@ -379,7 +378,9 @@ function MoveForm({ task, also, onMoved }: MoveRequest & { task: Task }) {
             </>
           ) : (
             <p role="status">
-              {noRoom} in the next {counted(days, 'day')}.
+              {isAllAbove
+                ? `There are no other free windows in the next ${counted(days, 'day')}.`
+                : `${noRoom} in the next ${counted(days, 'day')}.`}
             </p>
           ))}
         {days === HORIZONS[0] && !isDueTight && list.length < 3 && (
