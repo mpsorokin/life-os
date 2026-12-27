@@ -48,7 +48,7 @@ One white card with the tasks to sort out, Someday in a second one below. The bu
 
 ## Moving a task
 
-One dialog with a list of plain tiles: the name of the move, then the exact day and time under it. A move with no room is an outline with the reason and cannot be pressed. "After the deadline" stands in the tile in the accent colour and in words. The next windows come below, with the parts of the day as a switch. Moving a series is the only choice with a second step and a filled button.
+One dialog with a list of plain tiles: the name of the move, then the exact day and time under it. A move with no room is an outline with the reason and cannot be pressed. "After the deadline" stands in the tile in the accent colour and in words. The next windows come below, with the parts of the day as a switch, and none that is in the list above. Moving a series is the only choice with a second step and a filled button.
 
 ## Reminders
 
@@ -56,7 +56,7 @@ A white card with an outline of the accent colour, under the header on the right
 
 ## Weekly review
 
-The offer is one line of text under the menu, never a dialog. The four steps are a switch like the tabs of a section, any of them can be opened. The two weeks are a plain table with thin lines: the reviewed week in bold, the change in words and signs, not in colour. What will happen to a task is chosen in its row, on a phone under its title, and the bar for several tasks stays in sight at the bottom. Too much for a day and a choice to make again are in the accent colour. The filled button is for the next step only.
+The offer is one line of text under the menu, never a dialog. The four steps are a switch like the tabs of a section, any of them can be opened. The two weeks are a plain table with thin lines: the reviewed week in bold, the change in words and signs, not in colour. What will happen to a task is chosen in its row, on a phone under its title, and nothing there moves it at once, and the bar for several tasks stays in sight at the bottom. Too much for a day and a choice to make again are in the accent colour. The filled button is for the next step only.
 
 ## Insights
 
@@ -74,7 +74,7 @@ The button next to the date is a small pale pill on the red card, never a second
 
 The open workout is on the left, the goal of the week and the journal on the right. On a phone they follow in that order. Another unfinished workout is a white card with Resume: above a past workout, where Resume is the filled button, and below an unfinished one, where Finish is. The journal has one line of name and one of numbers for a workout, and the open one has its name in the accent colour. A finished workout is corrected in a dialog, so nothing changes until Save.
 
-A set is one row: its number, last time in grey, reps, weight, a round mark and a cross. On a phone and in the dialog last time goes under the fields. Last time is also the pale hint in an empty field, never a value. In a workout by a template the target of the set stands before it, darker, and takes its place in the field. A done set has a green outline, and reps are filled with green when last time had no set with as much weight and as many reps. What is wrong is said under the row in words. Finish opens an outlined box in place of the button: what was done, the length to correct, and the sets without a mark.
+A set is one row: its number, last time in grey, reps, weight, a round mark and a cross. On a phone and in the dialog last time goes under the fields. An empty field has only a dash, so nothing in it looks like a result. Use last, an underlined link after last time, fills the two fields of an empty set and marks nothing. In a workout by a template the target of the set stands before last time, darker. A done set has a green outline, and reps are filled with green when last time had no set with as much weight and as many reps. What is wrong is said under the row in words. Finish opens an outlined box in place of the button: what was done, the length to correct, and the sets without a mark.
 
 A workout that goes on has its clock in an outlined box that stays at the top while the sets scroll: the time in large thin digits, pause, and the set that comes next. The rest is a second row in it, there only when it is offered or running. The end of a rest is said in words, once. An exercise whose sets are all done folds into one line with its results. What can be done with an exercise stands under its sets. A superset has one green line along its exercises and letters before the numbers of the sets: A1, B1.
 
@@ -84,7 +84,7 @@ Journal, Exercises and Templates are a switch next to the title. The catalogue h
 
 The progress of an exercise comes after its last results: the switch, three best results, each a link to its workout, then columns for the last workouts and the same as a list. The estimate of a one-rep max is folded under them and says that it is an estimate. Copy last time stands next to Add a set, only while a set is empty.
 
-A template of a workout is a white card like that of a day: the name, how much is in it and when it was used, the first exercises with their targets, then Start as the filled button. While a workout is unfinished there is no Start, and one card above them all has Resume. In the editor every set is a row with the target reps and weight, and an exercise has two arrows for its place. A superset moves as a whole. An archived exercise says so in words and offers to replace it. The ready programs are folded under the templates, the same cards with one pale button, Add to my templates.
+A template of a workout is a white card like that of a day: the name, how much is in it and when it was used, the first exercises with their targets, then Start as the filled button and Plan as a pale one, which opens the form of a task. While a workout is unfinished there is no Start, and one card above them all has Resume. In the editor every set is a row with the target reps and weight, and an exercise has two arrows for its place. A superset moves as a whole. An archived exercise says so in words and offers to replace it. The ready programs are folded under the templates, the same cards with one pale button, Add to my templates.
 
 ## Habits
 
@@ -112,7 +112,7 @@ In the targets the numbers from the body are folded above the form, with the res
 
 ## Reading aloud
 
-The headphones in the bar of the reader open the player and start it, and close it again. The player is a white card that stays in sight at the bottom, above the menu on a phone: the slider across the whole width, then start again on the left, back, play and forward in the middle, the speed on the right. Play is the only filled button. The position is shown by the slider alone, without a count in words. A missing voice is said in words above the slider.
+The headphones in the bar of the reader open the player and start it, and close it again. The player is a white card that stays in sight at the bottom, above the menu on a phone: the slider across the whole width, then start again on the left, back, play and forward in the middle, the speed on the right. Play is the only filled button. A text that was left goes on from the same sentence, and Start again is the way to its beginning. The position is shown by the slider alone, without a count in words. A missing voice is said in words above the slider.
 
 ## Import of the gym history
 
@@ -171,7 +171,7 @@ A deadline is written in the task caption: "by 28 December, 18:00". An overdue o
 
 ## Board
 
-The colour of a column shows its stage, not its position: not started is peach, in progress is lilac, done is green. A custom column takes the colour of its stage. A project lane starts with a dot in the project's colour.
+The colour of a column shows its stage, not its position: not started is peach, in progress is lilac, done is green. A custom column takes the colour of its stage. A project lane starts with a dot in the project's colour. The form of a task from the board has a list of its columns, for a phone where the next column is out of reach.
 
 ## Printing
 
