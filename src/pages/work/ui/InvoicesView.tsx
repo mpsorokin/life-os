@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import {
   hoursOf,
@@ -9,11 +10,13 @@ import {
   unbilledAmount,
   unbilledOf,
   usePlanner,
+  type Project,
 } from '@/entities/planner/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
 import { dayAndMonth, toDay, useToday } from '@/shared/lib/index.ts';
 import { color, Icon, PageHead } from '@/shared/ui/index.ts';
 import { addInvoice } from '../model/addInvoice.ts';
+import NewInvoice from './NewInvoice.tsx';
 import WorkTabs from './WorkTabs.tsx';
 import './invoices.css';
 
@@ -21,8 +24,9 @@ export default function InvoicesView() {
   const today = useToday();
   const planner = usePlanner(today);
   const navigate = useNavigate();
-  const create = (project: string | null) =>
-    void navigate(pathTo.invoice(addInvoice(toDay(Date.now()), project)));
+  const [billed, setBilled] = useState<Project | null>(null);
+  const createBlank = () =>
+    void navigate(pathTo.invoice(addInvoice(toDay(Date.now()), null)));
 
   const waiting = moneyTotal(
     planner.invoices
@@ -43,7 +47,7 @@ export default function InvoicesView() {
         about={waiting ? `Awaiting payment: ${waiting}` : 'Everything is paid.'}
       >
         <WorkTabs />
-        <button type="button" className="btn" onClick={() => create(null)}>
+        <button type="button" className="btn" onClick={createBlank}>
           Blank invoice
         </button>
       </PageHead>
@@ -58,7 +62,7 @@ export default function InvoicesView() {
                 key={project.id}
                 className="tinted"
                 style={color(project.color)}
-                onClick={() => create(project.id)}
+                onClick={() => setBilled(project)}
               >
                 <Icon name="plus" />
                 <span>
@@ -103,6 +107,13 @@ export default function InvoicesView() {
             );
           })}
         </ul>
+      )}
+      {billed && (
+        <NewInvoice
+          planner={planner}
+          project={billed}
+          onClose={() => setBilled(null)}
+        />
       )}
     </>
   );

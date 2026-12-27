@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import {
   DEFAULT_CURRENCY,
   hoursOf,
@@ -18,7 +18,7 @@ import { startTracking } from '@/features/track-time/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
 import { counted, useStoredValue, useToday } from '@/shared/lib/index.ts';
 import { color, Icon, PageHead } from '@/shared/ui/index.ts';
-import { addInvoice } from '../model/addInvoice.ts';
+import NewInvoice from './NewInvoice.tsx';
 import ProjectEditor, { type ProjectDraft } from './ProjectEditor.tsx';
 import WorkTabs from './WorkTabs.tsx';
 import './projects.css';
@@ -27,7 +27,7 @@ export default function ProjectsView() {
   const today = useToday();
   const planner = usePlanner(today);
   const { currency } = useStoredValue(profileStore);
-  const navigate = useNavigate();
+  const [billed, setBilled] = useState<Project | null>(null);
   const [edited, setEdited] = useState<ProjectDraft | null>(null);
   // Archived projects go last.
   const projects = [...planner.projects].sort(
@@ -156,11 +156,7 @@ export default function ProjectsView() {
                     type="button"
                     className="btn"
                     aria-label={`Create an invoice: ${project.name}`}
-                    onClick={() =>
-                      void navigate(
-                        pathTo.invoice(addInvoice(today, project.id)),
-                      )
-                    }
+                    onClick={() => setBilled(project)}
                   >
                     Invoice
                   </button>
@@ -170,6 +166,13 @@ export default function ProjectsView() {
           );
         })}
       </div>
+      {billed && (
+        <NewInvoice
+          planner={planner}
+          project={billed}
+          onClose={() => setBilled(null)}
+        />
+      )}
       {edited && (
         <ProjectEditor draft={edited} onClose={() => setEdited(null)} />
       )}

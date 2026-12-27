@@ -26,6 +26,39 @@
   font-weight: 600;
 }
 
+.invoice-preview {
+  width: 100%;
+  margin: calc(16px * var(--space)) 0;
+  border-collapse: collapse;
+}
+
+.invoice-preview :is(th, td) {
+  padding: 10px 0 10px 12px;
+  border-top: 1px solid var(--line);
+  font-weight: 400;
+  text-align: right;
+}
+
+.invoice-preview :is(th, td):first-child {
+  padding-left: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.invoice-preview thead th {
+  border: 0;
+  color: var(--soft);
+  font-size: calc(14.5px * var(--text));
+}
+
+.invoice-preview td {
+  white-space: nowrap;
+}
+
+.invoice-preview tfoot :is(th, td) {
+  font-weight: 600;
+}
+
 .invoices {
   padding-block: 8px;
 }
