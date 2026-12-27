@@ -13,6 +13,7 @@ import {
   type Draft,
   type WorkoutTemplate,
 } from '@/entities/planner/index.ts';
+import { newTask } from '@/features/edit-task/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
 import {
   counted,
@@ -21,7 +22,7 @@ import {
   uid,
   useToday,
 } from '@/shared/lib/index.ts';
-import { PageHead } from '@/shared/ui/index.ts';
+import { PageHead, showToast } from '@/shared/ui/index.ts';
 import { GymTabs } from '@/widgets/section-tabs/index.ts';
 import { WorkoutTemplateEditor } from '@/widgets/workout-template-editor/index.ts';
 import ReadyPrograms from './ReadyPrograms.tsx';
@@ -42,7 +43,8 @@ function startNow(id: string): string | null {
 
 // The programs to train by. A quick start needs none of them.
 export default function WorkoutTemplatesPage() {
-  const planner = usePlanner(useToday());
+  const today = useToday();
+  const planner = usePlanner(today);
   const navigate = useNavigate();
   const [editing, setEditing] = useState<Draft<WorkoutTemplate> | null>(null);
 
@@ -65,6 +67,14 @@ export default function WorkoutTemplatesPage() {
     if (path) void navigate(path);
   };
 
+  const plan = ({ id, name }: WorkoutTemplate) =>
+    newTask(today, {
+      title: name,
+      dir: 'gym',
+      training: { template: id },
+      onSaved: () => showToast(`“${name}” is in the plan`),
+    });
+
   const create = (
     <button type="button" className="btn" onClick={() => setEditing(EMPTY)}>
       New template
@@ -79,6 +89,7 @@ export default function WorkoutTemplatesPage() {
           template={template}
           last={days.get(template.id)}
           onStart={draft ? undefined : () => start(template.id)}
+          onPlan={() => plan(template)}
           onEdit={() => setEditing(template)}
         />
       ))}

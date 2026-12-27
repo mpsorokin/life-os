@@ -15,7 +15,6 @@ import {
 import {
   addDays,
   isNight,
-  isSame,
   useStoredValue,
   useToday,
 } from '@/shared/lib/index.ts';
@@ -28,7 +27,7 @@ import {
   newEvent,
   newTask,
   type Common,
-  type TaskDraft,
+  type TaskRequest,
 } from '../model.ts';
 import DeadlineFields from './DeadlineFields.tsx';
 import EventFields from './EventFields.tsx';
@@ -65,7 +64,7 @@ interface Props {
 }
 
 interface FieldsProps extends Props {
-  draft: TaskDraft;
+  draft: TaskRequest;
   onValue: (value: Common) => void;
 }
 
@@ -73,7 +72,7 @@ function TaskFields({ draft, extra, onValue }: FieldsProps) {
   const today = useToday();
   const planner = usePlanner(today);
   const form = useTaskForm(draft, planner, today, close);
-  const { task, patch, kind, repeat, start } = form;
+  const { task, patch, kind, repeat, start, board } = form;
   const { minutes } = task;
   // What is typed here would be lost, so the way out is there only before that.
   const stored = draft.id ? findTask(planner, draft.id) : undefined;
@@ -120,7 +119,7 @@ function TaskFields({ draft, extra, onValue }: FieldsProps) {
         </fieldset>
       )}
       <WhenFields form={form} today={today} />
-      {stored && !stored.done && isSame(task, draft) && (
+      {stored && !stored.done && !form.isChanged && (
         <button
           type="button"
           className="add"
@@ -181,6 +180,23 @@ function TaskFields({ draft, extra, onValue }: FieldsProps) {
           />
         </label>
       )}
+      {board && (
+        <label>
+          Column on the board
+          <select
+            value={board.column ?? ''}
+            onChange={(event) => form.setColumn(event.target.value)}
+          >
+            {board.columns.map(({ id, name, stage }) => (
+              <option key={id} value={id}>
+                {stage === 'done' && !task.done
+                  ? `${name}, completes the task`
+                  : name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {kind === 'day' && (
         <label className="form-check">
           <input
@@ -209,8 +225,14 @@ export default function TaskDialog({ extra }: Props) {
   const draft = event ?? task;
   if (!draft) return null;
   const kind = event?.kind ?? 'task';
-  // A task that closes a step or gets ready for a milestone stays a task.
-  const isFree = !draft.id && !task?.step && !task?.goal && !task?.prepares;
+  // A task that closes a step or gets ready for a milestone stays a task, and so does
+  // one that somebody waits for.
+  const isFree =
+    !draft.id &&
+    !task?.step &&
+    !task?.goal &&
+    !task?.prepares &&
+    !task?.onSaved;
 
   const turnInto = (next: typeof kind) => {
     if (next === kind || !common.current) return;

@@ -52,7 +52,7 @@ export default function BoardCard(props: Props) {
         className="board-title"
         aria-label={`${task.title}, ${props.column}`}
         aria-describedby="board-help"
-        onClick={() => editTask(task)}
+        onClick={() => editTask({ ...task, onBoard: true })}
         onKeyDown={props.onKeyDown}
       >
         <b>{task.title}</b>

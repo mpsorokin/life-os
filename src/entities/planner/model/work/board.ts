@@ -17,12 +17,15 @@ export type Lane = string | null | undefined;
 export const columnsOf = (planner: Planner, lane: Lane) =>
   findProject(planner, lane)?.columns ?? DEFAULT_COLUMNS;
 
-export const stageOf = (task: Task): Stage =>
+export const stageOf = (task: Pick<Task, 'done' | 'doing'>): Stage =>
   task.done ? 'done' : task.doing ? 'doing' : 'todo';
 
 // The column a task remembers counts only while it agrees with the stage:
 // the task may have been moved on the board of all projects.
-function columnFor(columns: BoardColumn[], task: Task) {
+function columnFor(
+  columns: BoardColumn[],
+  task: Pick<Task, 'done' | 'doing' | 'column'>,
+) {
   const stage = stageOf(task);
   const fitting = columns.filter((column) => column.stage === stage);
   return (
@@ -31,6 +34,12 @@ function columnFor(columns: BoardColumn[], task: Task) {
     columns[0]
   );
 }
+
+// Where a task stands on the board of its project
+export const columnOf = (
+  planner: Planner,
+  task: Pick<Task, 'done' | 'doing' | 'column' | 'project'>,
+) => columnFor(columnsOf(planner, task.project), task);
 
 const isIn = (planner: Planner, lane: Lane, task: Task) =>
   lane === undefined ||

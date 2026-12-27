@@ -85,7 +85,7 @@ export default function BoardView() {
     <>
       <PageHead
         title={project ? project.name : 'Board'}
-        about="Drag a card between columns. On the keyboard: arrows."
+        about="Drag a card between columns or open it to choose one. On the keyboard: arrows."
         aboutId="board-help"
       >
         {project && editColumns(project)}

@@ -9,6 +9,7 @@ import {
   saveTask,
 } from '@/entities/planner/index.ts';
 import {
+  newTask,
   newTaskLength,
   quickDraft,
   whenLabel,
@@ -71,10 +72,24 @@ export default function QuickAdd() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const cancel = () => {
+  const clear = () => {
     setText('');
     quickDraft.set(null);
+  };
+  const cancel = () => {
+    clear();
     draft?.onCancel?.();
+  };
+  // Opens the form of a task. The text stays until it is saved there.
+  const planWorkout = () => {
+    const { date, week } = parsed;
+    newTask(date ?? (week ? null : today), {
+      ...parsed,
+      date: date ?? (week ? null : today),
+      training: {},
+      rule,
+      onSaved: clear,
+    });
   };
   const submit = (event: SubmitEvent) => {
     event.preventDefault();
@@ -94,8 +109,7 @@ export default function QuickAdd() {
           : saveTask(planner, task),
       `Added: ${parsed.title}, ${[details, parsed.due && dueLabel(parsed.due)].filter(Boolean).join(', ')}`,
     );
-    setText('');
-    quickDraft.set(null);
+    clear();
   };
 
   return (
@@ -133,6 +147,11 @@ export default function QuickAdd() {
           <button type="submit" className="btn dark">
             Add
           </button>
+          {parsed.dir === 'gym' && (
+            <button type="button" className="btn soft" onClick={planWorkout}>
+              Plan as workout
+            </button>
+          )}
         </div>
       )}
     </form>

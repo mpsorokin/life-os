@@ -32,6 +32,7 @@ interface Props {
   template: WorkoutTemplate;
   last: string | undefined; // the day it was used
   onStart?: () => void; // nothing while a workout is unfinished
+  onPlan: () => void;
   onEdit: () => void;
 }
 
@@ -72,16 +73,26 @@ export default function TemplateCard(props: Props) {
           name={name}
           archived={archived}
           main={
-            props.onStart && (
+            <>
+              {props.onStart && (
+                <button
+                  type="button"
+                  className="btn"
+                  aria-label={`Start: ${name}`}
+                  onClick={props.onStart}
+                >
+                  Start
+                </button>
+              )}
               <button
                 type="button"
-                className="btn"
-                aria-label={`Start: ${name}`}
-                onClick={props.onStart}
+                className="btn soft"
+                aria-label={`Plan: ${name}`}
+                onClick={props.onPlan}
               >
-                Start
+                Plan
               </button>
-            )
+            </>
           }
           onEdit={props.onEdit}
           archive={archiveWorkoutTemplate}

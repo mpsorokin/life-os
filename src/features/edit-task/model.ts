@@ -10,8 +10,8 @@ import {
   type CalendarEvent,
   type Draft,
   type EventKind,
-  type Planner,
   type Place,
+  type RepeatRule,
   type Task,
 } from '@/entities/planner/index.ts';
 import { calendarStore } from '@/entities/account/index.ts';
@@ -27,9 +27,16 @@ import type { IconName } from '@/shared/ui/index.ts';
 
 export type TaskDraft = Draft<Task>;
 
-export const editedTask = memoryValue<TaskDraft | null>(null);
+// What the form is opened with
+export interface TaskRequest extends TaskDraft {
+  rule?: RepeatRule; // how a new task repeats
+  onBoard?: boolean; // opened from the board, so its column can be chosen
+  onSaved?: () => void;
+}
 
-export const editTask = (draft: TaskDraft) => editedTask.set(draft);
+export const editedTask = memoryValue<TaskRequest | null>(null);
+
+export const editTask = (draft: TaskRequest) => editedTask.set(draft);
 
 // The length from the settings, for a task that gets a time. Without a time the
 // length stays unknown: the inbox can show what is not estimated yet.
@@ -44,7 +51,10 @@ export function newTaskLength(time: string | null): Pick<Task, 'minutes'> {
 export const lengthOnGrid = (task: Task) =>
   task.minutes ?? calendarStore.get().taskMinutes;
 
-export const newTask = (date: string | null, extra: Partial<TaskDraft> = {}) =>
+export const newTask = (
+  date: string | null,
+  extra: Partial<TaskRequest> = {},
+) =>
   editedTask.set({
     title: '',
     date,
@@ -66,7 +76,6 @@ export const LENGTHS = [15, 30, 45, 60, 75, 90, 120, 180, 240];
 
 export interface MoveRequest {
   id: string; // of the task, an occurrence of a repeat too
-  also?: (planner: Planner) => Planner; // goes into the same change and its undo
   onMoved?: () => void;
 }
 
