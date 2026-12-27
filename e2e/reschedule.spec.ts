@@ -136,9 +136,15 @@ test('no room before the deadline is said, and the deadline stays', async ({
     'No free window of 45 min is left before the deadline, by 24 December, 18:00.',
   );
   await expect(option(page, 'Later today')).toContainText('after the deadline');
-  // A shorter one fits.
+  // A shorter one fits. The window is in the list above, not again below.
   await page.getByLabel('How long it takes').selectOption('30');
-  await expect(next.getByRole('button', { name: /17:30–18:00/ })).toBeVisible();
+  await expect(option(page, 'Later today')).toContainText('17:30–18:00');
+  await expect(option(page, 'Later today')).not.toContainText(
+    'after the deadline',
+  );
+  await expect(next.getByRole('button', { name: /17:30–18:00/ })).toHaveCount(
+    0,
+  );
   await page.getByLabel('How long it takes').selectOption('45');
   await option(page, 'Later today').getByRole('button').click();
   await expect(dialog(page)).toHaveCount(0);

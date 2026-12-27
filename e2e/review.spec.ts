@@ -188,7 +188,15 @@ test('a task done elsewhere has to be chosen again', async ({
   const other = await context.newPage();
   await other.clock.setFixedTime(MONDAY);
   await other.goto('/?day=2026-12-23');
-  await other.getByRole('checkbox', { name: 'First thing' }).first().click();
+  const done = other.getByRole('checkbox', { name: 'First thing' }).first();
+  await done.click();
+  await expect(done).toBeChecked();
+  await expect
+    .poll(
+      async () =>
+        (await plan(other)).tasks.find(({ id }) => id === 'own-one')?.done,
+    )
+    .toBe(true);
   await other.close();
 
   await expect(page.getByText('Done after the review began.')).toBeVisible();

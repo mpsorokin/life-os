@@ -87,6 +87,11 @@ test('an invoice from tracked time: editing, printing, removal', async ({
   });
   await page.goto('/work/invoices');
   await button(page, /Invoice for “Café website”/).click();
+  const preview = page.getByRole('dialog', {
+    name: 'Invoice for “Café website”',
+  });
+  await expect(preview).toContainText('$220');
+  await button(page, 'Create the invoice').click();
   await expect(heading(page, 'Invoice 2026-002')).toBeVisible();
   const sheet = page.getByRole('article');
   await expect(sheet).toContainText(/Total \$220/);

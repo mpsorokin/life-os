@@ -124,7 +124,7 @@ test('a finished workout becomes a template and is done by it again', async ({
   const weight = page.getByLabel('Bench press, set 2, weight, kg');
   await expect(reps).toHaveValue('');
   await expect(weight).toHaveValue('');
-  await expect(weight).toHaveAttribute('placeholder', '45');
+  await expect(weight).toHaveAttribute('placeholder', '–');
   await expect(workout).toContainText('Target 8 × 45 kg');
   await expect(workout).not.toContainText('Volume');
   expect(await noSideScroll(page)).toBe(true);
