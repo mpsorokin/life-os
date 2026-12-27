@@ -424,6 +424,14 @@
   display: inline-block;
 }
 
+.set-use {
+  min-height: 44px;
+  padding: 0 10px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .set > .field-hint {
   grid-row: auto;
   grid-column: 2 / -1;

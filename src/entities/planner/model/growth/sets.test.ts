@@ -6,6 +6,7 @@ import {
   copyLastTime,
   editSet,
   emptySet,
+  fillFromLast,
   heavierLoads,
   isAhead,
   itemOf,
@@ -83,6 +84,17 @@ it('copies last time only into empty sets and marks nothing', () => {
     loadKg: null,
     completed: false,
   });
+});
+
+it('fills one set with last time, and only while it is empty', () => {
+  const previous = item('Bench press', set(8, 40), set(7, 45));
+  const second = emptySet('two');
+  const filled = { id: 'two', reps: 7, loadKg: 45, completed: false };
+  expect(fillFromLast(second, previous, 1)).toEqual(filled);
+  const typed = { ...second, loadKg: 50 };
+  expect(fillFromLast(typed, previous, 1)).toBe(typed);
+  expect(fillFromLast(second, previous, 2)).toBe(second);
+  expect(fillFromLast(second, undefined, 0)).toBe(second);
 });
 
 it('compares nothing with weights that are not clear', () => {

@@ -25,6 +25,7 @@ interface Props {
   units: WeightUnit;
   onChange: (change: (set: WorkoutSet) => WorkoutSet) => void;
   onMark: (completed: boolean) => void; // by hand, after the change
+  onUseLast?: () => void; // while the set is empty and there is a last time
   onRemove: () => void;
 }
 
@@ -33,9 +34,6 @@ export default function SetRow(props: Props) {
   const { target } = set;
   const name = `${props.exercise}, set ${props.number}`;
   const last = doneSets(previous)[props.number - 1];
-  // In an empty field stands what the template aims at, else what was done last time.
-  const load =
-    target?.loadKg ?? (previous?.loadUnclear ? null : (last?.loadKg ?? null));
   // Typing other reps into a done set clears the field on the way. The mark comes
   // back with the new reps, but not one that the user has taken away.
   const wasDone = useRef(false);
@@ -58,6 +56,16 @@ export default function SetRow(props: Props) {
               {previous?.loadUnclear && ', weight not clear'}
             </span>
           )}
+          {props.onUseLast && (
+            <button
+              type="button"
+              className="set-use"
+              aria-label={`${name}: use last time`}
+              onClick={props.onUseLast}
+            >
+              Use last
+            </button>
+          )}
         </span>
       )}
       <NumberInput
@@ -65,7 +73,7 @@ export default function SetRow(props: Props) {
         label={`${name}, reps`}
         inputMode="numeric"
         hint="Reps are a whole number from 1 to 999."
-        placeholder={String(target?.reps ?? last?.reps ?? '–')}
+        placeholder="–"
         value={set.reps}
         isAhead={isAhead(set, previous)}
         parse={parseReps}
@@ -83,7 +91,7 @@ export default function SetRow(props: Props) {
         label={`${name}, weight, ${units}`}
         inputMode="decimal"
         hint={`A weight is a number like 42.5, up to ${formatLoad(1000, units)} ${units}.`}
-        placeholder={load === null ? '–' : formatLoad(load, units)}
+        placeholder="–"
         value={set.loadKg}
         parse={(text) => parseLoad(text, units)}
         format={(kg) => formatLoad(kg, units)}

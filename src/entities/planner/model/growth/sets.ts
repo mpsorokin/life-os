@@ -130,27 +130,36 @@ export function totalsOf(workout: Workout): Totals {
   return { ...totals, volumeKg: volumeOf(known), weighed: known.length };
 }
 
-// Fills what is empty with last time, as something to change. Nothing is marked as done,
-// what was typed stays, and sets that are missing are added. A weight that nobody has
-// explained is not taken over: here it would count.
+const isUntouched = ({ reps, loadKg, completed }: WorkoutSet) =>
+  !completed && reps === null && loadKg === null;
+
+// Fills an empty set with one of last time, as something to change: it is not marked as
+// done, and what was typed stays. A weight that nobody has explained is not taken over:
+// here it would count.
+export function fillFromLast(
+  set: WorkoutSet,
+  previous: WorkoutItem | undefined,
+  index: number,
+): WorkoutSet {
+  const last = doneSets(previous)[index];
+  if (!last || !isUntouched(set)) return set;
+  return {
+    ...set,
+    reps: last.reps,
+    loadKg: previous?.loadUnclear ? null : last.loadKg,
+  };
+}
+
+// The same for the whole exercise. Sets that are missing are added.
 export function copyLastTime(
   sets: WorkoutSet[],
   previous: WorkoutItem,
   ids: string[], // for the sets that are added, one for each of last time
 ): WorkoutSet[] {
-  const last = doneSets(previous);
-  const length = Math.max(sets.length, last.length);
-  return Array.from({ length }, (_, i) => {
-    const set = sets[i] ?? emptySet(ids[i] ?? '');
-    const from = last[i];
-    if (!from || set.completed || set.reps !== null || set.loadKg !== null)
-      return set;
-    return {
-      ...set,
-      reps: from.reps,
-      loadKg: previous.loadUnclear ? null : from.loadKg,
-    };
-  });
+  const length = Math.max(sets.length, doneSets(previous).length);
+  return Array.from({ length }, (_, i) =>
+    fillFromLast(sets[i] ?? emptySet(ids[i] ?? ''), previous, i),
+  );
 }
 
 // A little more than last time, for each set. Null if it is too early for that: a set has
