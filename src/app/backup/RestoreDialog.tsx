@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { readDraft, SETTINGS_STORES } from '@/app/settings/draft.ts';
 import {
   currentPlanner,
@@ -20,7 +20,7 @@ import {
 import { Dialog, Segment, showToast } from '@/shared/ui/index.ts';
 import { isRunning, withTimersStopped, type Backup } from './backup.ts';
 import { momentLabel } from './momentLabel.ts';
-import { restoreBackup } from './restore.ts';
+import { previousSince, restoreBackup } from './restore.ts';
 import { useExport } from './useExport.ts';
 import './backup.css';
 
@@ -70,6 +70,11 @@ export default function RestoreDialog(props: Props) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const { start, answer, warning } = useExport();
+  // When the state before the last restore was put aside. Only one is kept.
+  const [previous, setPrevious] = useState<number | null>(null);
+  useEffect(() => {
+    void previousSince().then(setPrevious);
+  }, []);
 
   const now = hasPlanner ? currentPlanner() : null;
   const before = now && summaryOf(now);
@@ -162,6 +167,14 @@ export default function RestoreDialog(props: Props) {
           {before &&
             ' What is here now is put aside, and you can bring it back from Data and backup.'}
         </p>
+        {previous !== null && (
+          <p>
+            <b>
+              The planner put aside on {momentLabel(previous)} will be gone:
+              only one is kept.
+            </b>
+          </p>
+        )}
         {before && (
           <button type="button" className="btn soft" onClick={() => start()}>
             Export the current planner first
