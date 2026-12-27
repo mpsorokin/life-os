@@ -28,16 +28,29 @@ export default function Targets({ planner, day, onClose }: Props) {
   const form = useRef<HTMLFormElement>(null);
   const [from, setFrom] = useState(day);
   const [values, setValues] = useState<FoodTargets>(targetsOn(planner, day));
-  const [filled, setFilled] = useState(0); // how often the numbers were worked out
+  const [filled, setFilled] = useState(0); // how often the numbers were put in at once
+  const [shown, setShown] = useState(day); // the day whose targets were put in last
+  const [isTouched, setIsTouched] = useState(false); // since then
   const changes = targetChanges(planner);
   const isKnown = Object.hasOwn(planner.foodTargets, from);
   // Nothing to end, nothing to set
   const isReady =
     isDay(from) && (hasTargets(values) || changes.some(([d]) => d <= from));
 
-  const open = (next: string) => {
+  const show = (date: string) => {
+    setShown(date);
+    setValues(targetsOn(planner, date));
+    setIsTouched(false);
+  };
+  // Another date brings its own targets only until something is typed.
+  const changeFrom = (next: string) => {
     setFrom(next);
-    if (isDay(next)) setValues(targetsOn(planner, next));
+    if (isDay(next) && !isTouched) show(next);
+  };
+  const edit = (start: string) => {
+    setFrom(start);
+    show(start);
+    setFilled(filled + 1);
   };
   const submit = (event: SubmitEvent) => {
     event.preventDefault();
@@ -55,6 +68,7 @@ export default function Targets({ planner, day, onClose }: Props) {
         planner={planner}
         onFill={(needs) => {
           setValues(needs);
+          setIsTouched(true);
           setFilled(filled + 1);
         }}
       />
@@ -65,17 +79,22 @@ export default function Targets({ planner, day, onClose }: Props) {
             type="date"
             required
             value={from}
-            onChange={(event) => open(event.target.value)}
+            onChange={(event) => changeFrom(event.target.value)}
           />
         </label>
-        <div className="form-pair" key={`${from}/${filled}`}>
+        {isTouched && isKnown && from !== shown && (
+          <p className="muted" role="status">
+            Save replaces the targets that are set from this day.
+          </p>
+        )}
+        <div className="form-pair" key={filled}>
           {NUTRIENTS.map(([name, title], i) => {
             const label = `${title}, ${name === 'kcal' ? 'kcal' : 'g'}`;
             return (
               <label key={name}>
                 {label}
                 <NumberInput
-                  isFirst={i === 0 && (from === day || filled > 0)}
+                  isFirst={i === 0}
                   className="field"
                   label={label}
                   placeholder="No target"
@@ -84,7 +103,10 @@ export default function Targets({ planner, day, onClose }: Props) {
                   value={values[name]}
                   parse={parseAmount}
                   format={String}
-                  onChange={(value) => setValues({ ...values, [name]: value })}
+                  onChange={(value) => {
+                    setValues({ ...values, [name]: value });
+                    setIsTouched(true);
+                  }}
                 />
               </label>
             );
@@ -125,7 +147,7 @@ export default function Targets({ planner, day, onClose }: Props) {
                   type="button"
                   className="icon-button"
                   aria-label={`Edit the targets from ${fullDate(start)}`}
-                  onClick={() => open(start)}
+                  onClick={() => edit(start)}
                 >
                   <Icon name="pencil" />
                 </button>
