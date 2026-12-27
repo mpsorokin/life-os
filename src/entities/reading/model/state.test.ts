@@ -57,6 +57,7 @@ it('prepares only user data for stable per-document upserts', () => {
   changeDocument('newspaper', {
     position: 0.3,
     read: 0.5,
+    heard: { part: 17, of: 40 },
     bookmarks: [{ label: 'Section', position: 0.25 }],
   });
   const state = readReading(JSON.parse(JSON.stringify(readingStore.get())));
@@ -84,4 +85,11 @@ it('takes the place in the document for the progress of older data', () => {
   const old = { ...stateOf(readingStore.get(), 'old'), read: undefined };
   const state = readReading({ ...readingStore.get(), documents: { old } });
   expect(stateOf(state, 'old').read).toBe(0.4);
+});
+
+it('drops a sentence that cannot be there and keeps the rest', () => {
+  changeDocument('story', { position: 0.4, heard: { part: 40, of: 40 } });
+  const doc = stateOf(readReading(readingStore.get()), 'story');
+  expect(doc.position).toBe(0.4);
+  expect(doc.heard).toBeUndefined();
 });

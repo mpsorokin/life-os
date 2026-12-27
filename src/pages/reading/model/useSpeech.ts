@@ -74,10 +74,11 @@ export function useSpeech(language: string, speed: number) {
     index,
     last,
     playing,
+    seeking,
     problem,
-    open: (next: string[]) => {
+    open: (next: string[], from = 0) => {
       setParts(next);
-      setIndex(0);
+      setIndex(from);
       play();
     },
     close: () => {

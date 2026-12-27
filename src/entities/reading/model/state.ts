@@ -18,6 +18,9 @@ export type DocumentState = {
   status: Status;
   position: number; // the place in the whole document
   read: number; // how much of the text before the vocabulary
+  // The sentence that is read aloud next, and how many there were: in a text that has
+  // changed since the number means nothing
+  heard?: { part: number; of: number };
   favorite: boolean;
   bookmarks: { position: number; label: string }[];
   openedAt: number;
@@ -48,6 +51,11 @@ const between = (n: unknown, min: number, max: number) =>
   typeof n === 'number' && n >= min && n <= max;
 const position = (n: unknown) => between(n, 0, 1);
 const time = (n: unknown) => between(n, 0, 8.64e15);
+const isHeard = (value: unknown): value is DocumentState['heard'] =>
+  isRecord(value) &&
+  Number.isInteger(value.part) &&
+  Number.isInteger(value.of) &&
+  between(value.part, 0, Number(value.of) - 1);
 function validDocument(value: unknown) {
   return (
     isRecord(value) &&
@@ -91,7 +99,14 @@ export function readReading(raw: unknown): ReadingState {
   // Before `read` the progress counted the vocabulary too.
   const documents = Object.fromEntries(
     Object.entries(raw.documents as ReadingState['documents']).map(
-      ([id, doc]) => [id, { ...doc, read: doc.read ?? doc.position }],
+      ([id, { heard, ...doc }]) => [
+        id,
+        {
+          ...doc,
+          read: doc.read ?? doc.position,
+          ...(isHeard(heard) && { heard }),
+        },
+      ],
     ),
   );
   const overrides: Record<string, Preferences> = {};
@@ -176,6 +191,7 @@ export function readingRows(userId: string, state: ReadingState) {
       status: d.status,
       position: d.position,
       read: d.read,
+      heard: d.heard ?? null,
       favorite: d.favorite,
       bookmarks: d.bookmarks,
       opened_at: d.openedAt ? new Date(d.openedAt).toISOString() : null,
@@ -210,6 +226,7 @@ export function readingFromRows(
           status: row.status,
           position: row.position,
           read: row.read,
+          heard: row.heard,
           favorite: row.favorite,
           bookmarks: row.bookmarks,
           openedAt: row.opened_at === null ? 0 : Date.parse(row.opened_at),

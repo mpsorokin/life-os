@@ -137,6 +137,13 @@ export default function Reader({
   const read = shareOf(position);
   const speech = useSpeech(doc.language, state.speed);
   const listening = speech.parts !== null;
+  const { parts, index, seeking } = speech;
+  useEffect(() => {
+    if (!parts || seeking) return;
+    changeDocument(id, {
+      heard: index > 0 ? { part: index, of: parts.length } : undefined,
+    });
+  }, [id, parts, index, seeking]);
   const [panel, setPanel] = useState<
     'settings' | 'contents' | 'bookmarks' | null
   >(null);
@@ -186,8 +193,11 @@ export default function Reader({
             aria-pressed={listening}
             onClick={() => {
               if (listening) speech.close();
-              else if (article.current)
-                speech.open(spokenParts(article.current, doc.language));
+              else if (article.current) {
+                const next = spokenParts(article.current, doc.language);
+                const { heard } = info;
+                speech.open(next, heard?.of === next.length ? heard.part : 0);
+              }
             }}
           >
             <Icon name="headphones" />
@@ -254,6 +264,7 @@ export default function Reader({
               status: complete ? 'Reading' : 'Completed',
               position: complete ? 0 : 1,
               read: complete ? 0 : 1,
+              ...(complete && { heard: undefined }),
             });
             goTo(complete ? 0 : 1);
           }}
@@ -263,7 +274,12 @@ export default function Reader({
         <button
           className="reading-link"
           onClick={() => {
-            changeDocument(id, { status: 'Unread', position: 0, read: 0 });
+            changeDocument(id, {
+              status: 'Unread',
+              position: 0,
+              read: 0,
+              heard: undefined,
+            });
             void navigate(back, { replace: true });
           }}
         >
