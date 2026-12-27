@@ -2,7 +2,6 @@ import {
   findTask,
   focusOn,
   lengthLabel,
-  runningEntry,
   tasksOn,
   type Planner,
 } from '@/entities/planner/index.ts';
@@ -12,6 +11,7 @@ import {
   chooseFocusTask,
   finishTimer,
   idleTimer,
+  nextTask,
   timerStore,
 } from '../model.ts';
 import { focusSettings } from '../settings.ts';
@@ -28,8 +28,8 @@ export function FocusCard({
   const { timer, running, clock, share, ...labels } = useTimer();
   const { lengths } = useStoredValue(focusSettings);
   const spent = focusOn(planner, today);
-  const tracked = findTask(planner, runningEntry(planner)?.task ?? '');
-  const task = findTask(planner, timer.task ?? '') ?? tracked;
+  const chosen = timer.id ? timer.task : nextTask(timer, planner);
+  const task = findTask(planner, chosen ?? '');
   const tasks = tasksOn(planner, today).filter(({ done }) => !done);
   const choices =
     task && !tasks.some(({ id }) => id === task.id) ? [task, ...tasks] : tasks;
@@ -55,7 +55,7 @@ export function FocusCard({
         </button>
       </div>
       <i className="focus-bar" />
-      {timer.id && !timer.rest && timer.task && task && (
+      {timer.id && !timer.rest && task && (
         <p className="muted focus-task">{task.title}</p>
       )}
       {!timer.id && choices.length > 0 && (
@@ -84,10 +84,7 @@ export function FocusCard({
           options={lengths.map((length) => [length, `${length} min`] as const)}
           value={timer.length}
           onChange={(length) =>
-            timerStore.set({
-              ...idleTimer(length),
-              ...(timer.task && { task: timer.task }),
-            })
+            timerStore.set({ ...idleTimer(length), task: timer.task })
           }
         />
       )}

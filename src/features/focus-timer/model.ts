@@ -6,6 +6,7 @@ import {
   runningEntry,
   saveFocus,
   type FocusSession,
+  type Planner,
 } from '@/entities/planner/index.ts';
 import { isRecord, planDay, storedValue, uid } from '@/shared/lib/index.ts';
 import { showToast } from '@/shared/ui/index.ts';
@@ -18,7 +19,8 @@ export interface FocusTimer {
   left: number; // ms, while paused
   endsAt: number | null; // null while paused
   rest?: true; // a break: it is not recorded
-  task?: string; // what the session is for
+  // What the session is for. Null: nothing, by choice. Not set: nobody has chosen.
+  task?: string | null;
   startedAt?: number; // the first start of the session
   pausedAt?: number; // the last pause, while it lasts
 }
@@ -67,27 +69,29 @@ export function sessionOf(timer: FocusTimer, now: number): FocusSession | null {
   };
 }
 
-// Without a task of its own a new session belongs to the one that is being tracked.
+// What the next session is for. Until something is chosen it is the task that is
+// being tracked.
+export const nextTask = ({ task }: FocusTimer, planner: Planner) =>
+  task === undefined ? runningEntry(planner)?.task : task;
+
 export function startTimer(): void {
   const timer = timerStore.get();
   const now = Date.now();
   const isNew = timer.id === null;
-  const task = isNew
-    ? (timer.task ?? runningEntry(currentPlanner())?.task)
-    : timer.task;
+  const task = isNew ? nextTask(timer, currentPlanner()) : timer.task;
   timerStore.set({
     ...timer,
     id: timer.id ?? uid(),
     endsAt: now + timer.left,
     pausedAt: undefined,
     ...(isNew && { startedAt: now }),
-    ...(task && { task }),
+    ...(task !== undefined && { task }),
   });
 }
 
-// What the next session is for, null: nothing in particular
+// Null: for nothing in particular, also while a task is being tracked
 export function chooseFocusTask(id: string | null): void {
-  timerStore.set({ ...timerStore.get(), task: id ?? undefined });
+  timerStore.set({ ...timerStore.get(), task: id });
 }
 
 export function pauseTimer(): void {

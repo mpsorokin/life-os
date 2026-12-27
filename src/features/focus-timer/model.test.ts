@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { changePlanner, startEntry } from '@/entities/planner/index.ts';
 import {
   chooseFocusTask,
   finishTimer,
@@ -96,4 +97,22 @@ it('remembers what a session was for and when it ended before a pause', () => {
     start,
     end: start + 55 * MINUTE,
   });
+});
+
+it('takes the tracked task until something is chosen, and keeps “nothing”', () => {
+  changePlanner((planner) =>
+    startEntry(
+      planner,
+      { id: 'entry', project: null, note: '', task: 'tracked' },
+      Date.now(),
+    ),
+  );
+  startTimer();
+  expect(timerStore.get().task).toBe('tracked');
+
+  timerStore.set(idleTimer(25));
+  chooseFocusTask(null);
+  startTimer();
+  pass(10);
+  expect(sessionOf(timerStore.get(), Date.now())).not.toHaveProperty('task');
 });
