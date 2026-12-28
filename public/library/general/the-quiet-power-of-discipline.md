@@ -13,7 +13,7 @@ tags:
   - self-development
   - vocabulary
 createdAt: 2026-12-26
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 ---
 
 ## The Pianist Who Did Not Feel Like It
@@ -110,22 +110,6 @@ The quiet power of discipline lies in this modesty. It does not promise to make 
 - **to mislay** — to lose something by forgetting where it is. _She had mislaid the reason for the rule._
 - **fallow** — (of land) left unplanted so that it can recover. _The field lay fallow for a year._
 - **at the mercy of** — completely in the power of. _We are often at the mercy of our moods._
-
-## Reading Comprehension
-
-1. In what two ways do dramatic stories about discipline mislead us?
-2. Why is motivation compared with a guest rather than with the owner of the house?
-3. What did the study from University College London show about the time needed to form a habit?
-4. How did the 2018 research change the interpretation of the marshmallow experiment?
-5. What did the children who managed to wait have in common?
-6. Why does the article describe procrastination as a problem of emotion?
-7. What is the difference between the harsh voice and the honest one?
-8. How can discipline increase freedom?
-
-## Writing and Discussion
-
-1. Write 180–220 words about a habit you built or abandoned. Explain what helped or got in the way, using at least five expressions from the vocabulary.
-2. Discuss: is it possible to be too disciplined? Give an example.
 
 ## Sources
 

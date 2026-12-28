@@ -14,7 +14,7 @@ tags:
   - vocabulary
   - grammar
 createdAt: 2026-12-26
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 ---
 
 ## Une ville née sur l’eau
@@ -98,19 +98,6 @@ Cette histoire résume assez bien celle de Paris. La ville a été assiégée, i
 - **Futur dans le passé :** _savaient qu’ils ne verraient jamais la cathédrale achevée_. The conditionnel expresses a future seen from the past.
 - **Plus-que-parfait :** _Napoléon III avait nommé préfet de la Seine un homme énergique_. This event took place before 1871, the last date mentioned.
 - **Pronom « y » :** _Les Parisiens s’y promenaient_. The pronoun replaces **sur le pont**.
-
-## Compréhension
-
-1. Quels vestiges romains peut-on encore voir à Paris ?
-2. D’où vient le nom du Quartier latin ?
-3. Pourquoi le Pont Neuf était-il révolutionnaire ?
-4. Quels ont été les avantages et les inconvénients des travaux d’Haussmann ?
-5. Pourquoi la tour Eiffel n’a-t-elle pas été démontée ?
-6. Pourquoi l’auteur compare-t-il Paris à une conversation ?
-
-## Expression écrite
-
-Présentez en 120 à 150 mots l’histoire d’un bâtiment ou d’un quartier que vous connaissez. Utilisez au moins une phrase à la voix passive et deux dates.
 
 ## Source
 

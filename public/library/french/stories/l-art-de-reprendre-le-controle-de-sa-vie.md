@@ -14,7 +14,7 @@ tags:
   - vocabulary
   - grammar
 createdAt: 2026-12-26
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 ---
 
 ## Le yaourt
@@ -107,16 +107,3 @@ Leïla a goûté la soupe. Il manquait du sel. Elle n’a rien dit et elle s’e
 - **Il faudrait que + subjonctif :** _il faudrait que nous repoussions l’un des deux autres_. The expression of necessity requires the subjunctive.
 - **Conditionnel passé :** _Vous auriez dû me le dire plus tôt._ The speaker expresses a mild reproach.
 - **Ne… que :** _Karim ne connaissait que trois morceaux_. This restriction means “only”.
-
-## Compréhension
-
-1. Dans quel état se trouve Karim au début de l’histoire ?
-2. Pourquoi son premier programme échoue-t-il ?
-3. Que signifie l’image du « tour de la chambre » ?
-4. Que découvre-t-il en notant ses activités pendant une semaine ?
-5. Comment réagit Mme Vasseur quand il propose de repousser un projet ?
-6. Selon Karim, qu’est-ce qu’une habitude solide ?
-
-## Expression écrite
-
-Écrivez de 120 à 150 mots : quel serait votre « tour de chambre » si vous vouliez améliorer votre quotidien ? Expliquez pourquoi vous commenceriez par là.

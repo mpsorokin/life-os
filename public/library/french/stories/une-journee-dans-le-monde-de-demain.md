@@ -14,7 +14,7 @@ tags:
   - vocabulary
   - grammar
 createdAt: 2026-12-26
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 ---
 
 ## Six heures quarante-deux
@@ -125,16 +125,3 @@ Puis il a appelé sa mère. Elle a décroché à la première sonnerie.
 - **Plus-que-parfait :** _Alba avait commandé du lait_. The action took place before the main scene.
 - **Si + plus-que-parfait, conditionnel passé :** _S’il avait signé ce matin-là, personne ne lui aurait rien reproché_. This describes an unreal situation in the past.
 - **Futur simple :** _J’apporterai le dessert._ The speaker makes a promise about the future.
-
-## Compréhension
-
-1. Pourquoi la réponse d’Alba à la mère d’Adrien le gêne-t-elle ?
-2. Pourquoi la vieille dame préfère-t-elle ne pas être accompagnée par un robot ?
-3. Quel détail attire l’attention d’Adrien dans le rapport ?
-4. Que découvrent Adrien et Inès sous le pont ?
-5. Quels avantages et quelles limites Samuel voit-il dans les tuteurs numériques ?
-6. Quelle nouvelle règle Adrien donne-t-il à son assistante ?
-
-## Expression écrite
-
-Écrivez de 120 à 150 mots : quelles tâches confieriez-vous à un assistant comme Alba, et lesquelles garderiez-vous pour vous ? Utilisez au moins trois verbes au conditionnel.

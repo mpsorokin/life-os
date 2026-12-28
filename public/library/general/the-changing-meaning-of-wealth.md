@@ -13,7 +13,7 @@ tags:
   - time
   - vocabulary
 createdAt: 2026-12-26
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 ---
 
 ## Two Neighbours
@@ -114,20 +114,5 @@ Wealth, on this view, is not the quantity of things that a person can acquire. I
 - **sense of proportion** — the ability to judge what is really important. _Keep a sense of proportion about money._
 - **balance sheet** — a statement of what is owned and owed. _A broader balance sheet would include time._
 - **on the grounds that** — for the reason that. _He refused on the grounds that it was unfair._
-
-## Reading Comprehension
-
-1. Why do some people consider the translator wealthier than the surgeon?
-2. How does the image of the bath explain the difference between income and wealth?
-3. Why can average purchasing power be misleading?
-4. What, according to the article, did many supporters of financial independence really want?
-5. What did the 2017 studies find about spending money to save time?
-6. Why does the article describe the ability to stay as a form of wealth?
-7. Why does the author refuse to conclude that money does not matter?
-
-## Writing and Discussion
-
-1. Write 180–220 words defining wealth for yourself. Mention one thing that money can provide and one that it cannot.
-2. Discuss: should governments measure well-being as carefully as they measure national income?
 
 _Editorial note: the two neighbours are fictional. The article is a general reflection and does not constitute financial advice._

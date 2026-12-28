@@ -13,7 +13,7 @@ tags:
   - slow-living
   - vocabulary
 createdAt: 2026-12-26
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 ---
 
 ## The Strange Acceleration of Everyday Life
@@ -150,18 +150,3 @@ The question is not simply how to slow life down. It is how to stop allowing eve
 - **selective** — choosing carefully rather than accepting everything. _Selective use of technology can help._
 - **inhabit the present** — engage fully with current experience. _It is difficult to inhabit the present while anticipating every milestone._
 - **restore a stopping point** — introduce a natural end to an activity. _A reading session restores a stopping point._
-
-## Reading Comprehension
-
-1. Why can faster communication increase perceived pressure?
-2. How can an event feel short during the experience but long in memory?
-3. What role do stopping points play in digital media consumption?
-4. Why is busyness an unreliable proxy for progress?
-5. How does cultural abundance contribute to fear of missing out?
-6. Why might excessive optimization make leisure less satisfying?
-7. What limitations apply to explanations of why adult years appear to pass quickly?
-8. How does the article distinguish useful efficiency from meaningful slowness?
-
-## Writing Practice
-
-Write 180–220 words about a recent week that seemed to disappear. Identify two sources of fragmented attention and propose one change that might make future weeks more memorable. Use at least five terms from the vocabulary section.

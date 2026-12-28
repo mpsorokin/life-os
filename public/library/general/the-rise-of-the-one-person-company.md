@@ -13,7 +13,7 @@ tags:
   - software-engineering
   - vocabulary
 createdAt: 2026-12-26
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 ---
 
 ## The Company With Only One Employee
@@ -183,20 +183,3 @@ The future may contain more businesses that are small in headcount but sophistic
 - **sustainable economics** — a business model that remains financially viable over time. _Sustainable economics matters more than publicity._
 - **geographic flexibility** — freedom to work from different locations. _The business may offer geographic flexibility._
 - **core business** — the central value-generating activity of a company. _Protect time for the core business._
-
-## Reading Comprehension
-
-1. How does a product business differ from traditional freelancing?
-2. Why should recurring revenue not be confused with personal income?
-3. Which tasks can AI accelerate, and where must the founder retain responsibility?
-4. Why is asking about customers' past behaviour more informative than asking whether they like an idea?
-5. What can monthly churn reveal about a subscription business?
-6. Why might a deliberately simple architecture be advantageous for a solo developer?
-7. How do distribution and customer support influence product success?
-8. What is the distinction between automation and proportionate autonomy?
-9. How might widespread access to AI weaken some competitive advantages?
-10. What would make entrepreneurship a reasonable experiment rather than a reckless career change?
-
-## Writing Practice
-
-Write a 200–250-word proposal for a small software business aimed at a narrowly defined audience. Explain the problem, the first product feature, the likely acquisition channel, two operating costs, and one reason customers would continue paying. Use at least six expressions from the vocabulary section.

@@ -7,7 +7,7 @@ category: 'newspapers'
 level: 'B1–B2'
 tags: ['shanghai', 'china', 'travel', 'technology', 'culture']
 createdAt: '2026-12-25'
-updatedAt: '2026-12-25'
+updatedAt: 2026-12-28
 ---
 
 _Voyages · Société · Technologie_  
@@ -110,14 +110,6 @@ De retour chez lui, il souhaite conserver certaines habitudes : marcher réguli�
 | désormais                | from now on                |
 | atteindre                | to achieve / reach         |
 | sur soi-même             | about oneself              |
-
-## Compréhension écrite
-
-1. Pourquoi le voyageur préfère-t-il découvrir les quartiers ordinaires ?
-2. Quelles précautions prend-il avant d’acheter un appareil électronique ?
-3. Comment transforme-t-il son séjour en exercice de chinois ?
-4. Pourquoi décide-t-il de consulter moins souvent ses messages ?
-5. Quelles habitudes souhaite-t-il conserver après son retour ?
 
 ## Grammaire en contexte
 

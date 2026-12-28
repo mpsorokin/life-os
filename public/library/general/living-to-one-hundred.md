@@ -13,7 +13,7 @@ tags:
   - medicine
   - vocabulary
 createdAt: 2026-12-26
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 ---
 
 ## The Woman Who Outlived Her Lawyer
@@ -110,22 +110,6 @@ The sensible attitude lies somewhere between cynicism and faith. The biology of 
 - **survivorship bias** — the error of looking only at those who succeeded. _Survivorship bias makes bad advice look wise._
 - **to dispose of** — to deal with something conclusively. _A few questions dispose of most claims._
 - **ceiling** — an upper limit. _Is there a natural ceiling to human life?_
-
-## Reading Comprehension
-
-1. Why was the lawyer's bargain a bad one in the end?
-2. Why is an average life expectancy of thirty easily misunderstood?
-3. What is the difference between lifespan and healthspan?
-4. What does a heritability of fifty per cent not mean?
-5. Why does the article call a daily walk “most of the benefit”?
-6. What doubts have been raised about the blue zones?
-7. Which questions help to judge a claim about a longevity product?
-8. Which gap could be closed without any new molecule?
-
-## Writing and Discussion
-
-1. Write 180–220 words in reply to this question: if a safe drug could add twenty healthy years to your life, would you take it? Consider the effects on society as well as on yourself.
-2. Find an advertisement for a health product and explain in two minutes which of the article's questions it fails to answer.
 
 ## Sources
 

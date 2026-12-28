@@ -20,7 +20,7 @@
   {
     "id": "shijie-xiaobao-001",
     "title": "世界小报：火车、泰国和手机",
-    "description": "Three adapted short features about high-speed rail in China, everyday life in Bangkok and mobile technology, with pinyin, English translations and exercises.",
+    "description": "Three adapted short features about high-speed rail in China, everyday life in Bangkok and mobile technology, with pinyin and English translations.",
     "language": "zh",
     "category": "newspapers",
     "level": "HSK 1–2",
@@ -33,10 +33,10 @@
       "vocabulary"
     ],
     "createdAt": "2026-12-26",
-    "updatedAt": "2026-12-26",
+    "updatedAt": "2026-12-28",
     "path": "chinese/newspapers/shijie-xiaobao-001.md",
-    "words": 1940,
-    "minutes": 9
+    "words": 1560,
+    "minutes": 7
   },
   {
     "id": "ho-chi-minh",
@@ -93,9 +93,9 @@
       "grammar"
     ],
     "createdAt": "2026-12-26",
-    "updatedAt": "2026-12-26",
+    "updatedAt": "2026-12-28",
     "path": "french/newspapers/comment-vivrons-nous-en-2050.md",
-    "words": 1582,
+    "words": 1490,
     "minutes": 8
   },
   {
@@ -114,15 +114,15 @@
       "grammar"
     ],
     "createdAt": "2026-12-25",
-    "updatedAt": "2026-12-25",
+    "updatedAt": "2026-12-28",
     "path": "french/newspapers/journal-002.md",
-    "words": 2281,
-    "minutes": 12
+    "words": 2104,
+    "minutes": 11
   },
   {
     "id": "journal-003",
     "title": "Le Petit Journal : L’Europe en hiver",
-    "description": "A winter edition about European travel, French bread culture, the 2026 cultural capitals and everyday life, with a French–English glossary and exercises.",
+    "description": "A winter edition about European travel, French bread culture, the 2026 cultural capitals and everyday life, with a French–English glossary.",
     "language": "fr",
     "category": "newspapers",
     "level": "B1–B2",
@@ -136,10 +136,10 @@
       "grammar"
     ],
     "createdAt": "2026-12-26",
-    "updatedAt": "2026-12-26",
+    "updatedAt": "2026-12-28",
     "path": "french/newspapers/journal-003.md",
-    "words": 2233,
-    "minutes": 12
+    "words": 1920,
+    "minutes": 10
   },
   {
     "id": "noel-en-france-et-en-roumanie",
@@ -178,10 +178,10 @@
       "grammar"
     ],
     "createdAt": "2026-12-26",
-    "updatedAt": "2026-12-26",
+    "updatedAt": "2026-12-28",
     "path": "french/newspapers/paris-a-travers-les-siecles.md",
-    "words": 1659,
-    "minutes": 9
+    "words": 1576,
+    "minutes": 8
   },
   {
     "id": "pourquoi-la-vie-devient-elle-plus-chere",
@@ -200,9 +200,9 @@
       "grammar"
     ],
     "createdAt": "2026-12-26",
-    "updatedAt": "2026-12-26",
+    "updatedAt": "2026-12-28",
     "path": "french/newspapers/pourquoi-la-vie-devient-elle-plus-chere.md",
-    "words": 1565,
+    "words": 1476,
     "minutes": 8
   },
   {
@@ -220,9 +220,9 @@
       "culture"
     ],
     "createdAt": "2026-12-25",
-    "updatedAt": "2026-12-25",
+    "updatedAt": "2026-12-28",
     "path": "french/newspapers/shanghai-tradition-et-modernite.md",
-    "words": 1199,
+    "words": 1153,
     "minutes": 6
   },
   {
@@ -242,10 +242,10 @@
       "grammar"
     ],
     "createdAt": "2026-12-26",
-    "updatedAt": "2026-12-26",
+    "updatedAt": "2026-12-28",
     "path": "french/stories/deux-semaines-sous-le-soleil-de-phuket.md",
-    "words": 1486,
-    "minutes": 8
+    "words": 1391,
+    "minutes": 7
   },
   {
     "id": "l-art-de-reprendre-le-controle-de-sa-vie",
@@ -264,15 +264,15 @@
       "grammar"
     ],
     "createdAt": "2026-12-26",
-    "updatedAt": "2026-12-26",
+    "updatedAt": "2026-12-28",
     "path": "french/stories/l-art-de-reprendre-le-controle-de-sa-vie.md",
-    "words": 1385,
+    "words": 1303,
     "minutes": 7
   },
   {
     "id": "le-billet-dans-le-vieux-livre",
     "title": "Le billet dans le vieux livre",
-    "description": "A winter short story set in Annecy about an old train ticket, an unexpected encounter and making room for the unplanned, with French–English vocabulary and exercises.",
+    "description": "A winter short story set in Annecy about an old train ticket, an unexpected encounter and making room for the unplanned, with French–English vocabulary.",
     "language": "fr",
     "category": "stories",
     "level": "B1–B2",
@@ -286,15 +286,15 @@
       "grammar"
     ],
     "createdAt": "2026-12-26",
-    "updatedAt": "2026-12-26",
+    "updatedAt": "2026-12-28",
     "path": "french/stories/le-billet-dans-le-vieux-livre.md",
-    "words": 1438,
-    "minutes": 8
+    "words": 1346,
+    "minutes": 7
   },
   {
     "id": "shanghai-une-ville-qui-ne-dort-jamais",
     "title": "Shanghai, une ville qui ne dort jamais",
-    "description": "A B1–B2 journey through Shanghai’s neighbourhoods, food, transport and everyday rhythms, with a French–English glossary and reading questions.",
+    "description": "A B1–B2 journey through Shanghai’s neighbourhoods, food, transport and everyday rhythms, with a French–English glossary.",
     "language": "fr",
     "category": "stories",
     "level": "B1–B2",
@@ -306,9 +306,9 @@
       "everyday-life"
     ],
     "createdAt": "2026-12-26",
-    "updatedAt": "2026-12-26",
+    "updatedAt": "2026-12-28",
     "path": "french/stories/shanghai-une-ville-qui-ne-dort-jamais.md",
-    "words": 1737,
+    "words": 1631,
     "minutes": 9
   },
   {
@@ -328,15 +328,15 @@
       "grammar"
     ],
     "createdAt": "2026-12-26",
-    "updatedAt": "2026-12-26",
+    "updatedAt": "2026-12-28",
     "path": "french/stories/une-journee-dans-le-monde-de-demain.md",
-    "words": 1424,
-    "minutes": 8
+    "words": 1332,
+    "minutes": 7
   },
   {
     "id": "ai-2026-the-year-work-changed",
     "title": "AI in 2026: The Year Work Changed, and What Comes Next",
-    "description": "An evidence-informed reflection on AI agents, software engineering, scientific discovery and the future of work, with advanced English vocabulary and reading questions.",
+    "description": "An evidence-informed reflection on AI agents, software engineering, scientific discovery and the future of work, with advanced English vocabulary.",
     "language": "en",
     "category": "general",
     "level": "B2–C1",
@@ -350,10 +350,10 @@
       "vocabulary"
     ],
     "createdAt": "2026-12-26",
-    "updatedAt": "2026-12-26",
+    "updatedAt": "2026-12-28",
     "path": "general/ai-2026-the-year-work-changed.md",
-    "words": 3125,
-    "minutes": 16
+    "words": 2949,
+    "minutes": 15
   },
   {
     "id": "beyond-the-tourist-trail-southeast-asia",
@@ -372,10 +372,10 @@
       "vocabulary"
     ],
     "createdAt": "2026-12-26",
-    "updatedAt": "2026-12-26",
+    "updatedAt": "2026-12-28",
     "path": "general/beyond-the-tourist-trail-southeast-asia.md",
-    "words": 2316,
-    "minutes": 12
+    "words": 2197,
+    "minutes": 11
   },
   {
     "id": "living-to-one-hundred",
@@ -393,10 +393,10 @@
       "vocabulary"
     ],
     "createdAt": "2026-12-26",
-    "updatedAt": "2026-12-26",
+    "updatedAt": "2026-12-28",
     "path": "general/living-to-one-hundred.md",
-    "words": 2635,
-    "minutes": 14
+    "words": 2484,
+    "minutes": 13
   },
   {
     "id": "malta-in-january",
@@ -415,9 +415,9 @@
       "vocabulary"
     ],
     "createdAt": "2026-12-25",
-    "updatedAt": "2026-12-26",
+    "updatedAt": "2026-12-28",
     "path": "general/malta-in-january.md",
-    "words": 2557,
+    "words": 2480,
     "minutes": 13
   },
   {
@@ -436,15 +436,15 @@
       "vocabulary"
     ],
     "createdAt": "2026-12-26",
-    "updatedAt": "2026-12-26",
+    "updatedAt": "2026-12-28",
     "path": "general/shanghai-from-trading-port-to-global-metropolis.md",
-    "words": 2660,
-    "minutes": 14
+    "words": 2526,
+    "minutes": 13
   },
   {
     "id": "sunday-observer-001",
     "title": "The Sunday Observer: Beyond the Age of Acceleration",
-    "description": "A weekend newspaper on the economics of time, auditable AI, local commerce, public spaces, travel and lifelong learning, with advanced vocabulary and exercises.",
+    "description": "A weekend newspaper on the economics of time, auditable AI, local commerce, public spaces, travel and lifelong learning, with advanced vocabulary.",
     "language": "en",
     "category": "general",
     "level": "C1–C2",
@@ -458,10 +458,10 @@
       "vocabulary"
     ],
     "createdAt": "2026-12-26",
-    "updatedAt": "2026-12-26",
+    "updatedAt": "2026-12-28",
     "path": "general/sunday-observer-001.md",
-    "words": 3837,
-    "minutes": 20
+    "words": 3471,
+    "minutes": 18
   },
   {
     "id": "the-art-of-managing-your-own-life",
@@ -479,9 +479,9 @@
       "vocabulary"
     ],
     "createdAt": "2026-12-26",
-    "updatedAt": "2026-12-26",
+    "updatedAt": "2026-12-28",
     "path": "general/the-art-of-managing-your-own-life.md",
-    "words": 2957,
+    "words": 2835,
     "minutes": 15
   },
   {
@@ -500,10 +500,10 @@
       "vocabulary"
     ],
     "createdAt": "2026-12-26",
-    "updatedAt": "2026-12-26",
+    "updatedAt": "2026-12-28",
     "path": "general/the-changing-meaning-of-wealth.md",
-    "words": 2651,
-    "minutes": 14
+    "words": 2522,
+    "minutes": 13
   },
   {
     "id": "the-quiet-power-of-discipline",
@@ -521,9 +521,9 @@
       "vocabulary"
     ],
     "createdAt": "2026-12-26",
-    "updatedAt": "2026-12-26",
+    "updatedAt": "2026-12-28",
     "path": "general/the-quiet-power-of-discipline.md",
-    "words": 2549,
+    "words": 2402,
     "minutes": 13
   },
   {
@@ -542,10 +542,10 @@
       "vocabulary"
     ],
     "createdAt": "2026-12-26",
-    "updatedAt": "2026-12-26",
+    "updatedAt": "2026-12-28",
     "path": "general/the-rise-of-the-one-person-company.md",
-    "words": 3292,
-    "minutes": 17
+    "words": 3123,
+    "minutes": 16
   },
   {
     "id": "the-world-after-the-ai-revolution",
@@ -563,10 +563,10 @@
       "vocabulary"
     ],
     "createdAt": "2026-12-26",
-    "updatedAt": "2026-12-26",
+    "updatedAt": "2026-12-28",
     "path": "general/the-world-after-the-ai-revolution.md",
-    "words": 2623,
-    "minutes": 14
+    "words": 2490,
+    "minutes": 13
   },
   {
     "id": "why-modern-life-feels-so-fast",
@@ -584,15 +584,15 @@
       "vocabulary"
     ],
     "createdAt": "2026-12-26",
-    "updatedAt": "2026-12-26",
+    "updatedAt": "2026-12-28",
     "path": "general/why-modern-life-feels-so-fast.md",
-    "words": 2607,
-    "minutes": 14
+    "words": 2478,
+    "minutes": 13
   },
   {
     "id": "world-briefing-2026-12-28",
     "title": "The World Briefing: Romania, Thailand and the AI Agent Economy",
-    "description": "A December 2026 news briefing examining Romania’s fiscal choices, Thailand’s tourism slowdown and the push for interoperable AI agents, with advanced English vocabulary and reading questions.",
+    "description": "A December 2026 news briefing examining Romania’s fiscal choices, Thailand’s tourism slowdown and the push for interoperable AI agents, with advanced English vocabulary.",
     "language": "en",
     "category": "general",
     "level": "C1–C2",
@@ -609,7 +609,7 @@
     "createdAt": "2026-12-28",
     "updatedAt": "2026-12-28",
     "path": "general/world-briefing-2026-12-28.md",
-    "words": 2006,
-    "minutes": 11
+    "words": 1773,
+    "minutes": 9
   }
 ]

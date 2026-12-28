@@ -14,7 +14,7 @@ tags:
   - vocabulary
   - grammar
 createdAt: 2026-12-26
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 ---
 
 ## Le ticket de caisse
@@ -94,19 +94,6 @@ Sophie, elle, a trouvé une solution modeste. Avec deux voisines, elle achète d
 - **Conditionnel passé :** _ils auraient dû payer presque le double_. The payment was necessary in theory but did not take place.
 - **Si + présent, présent :** _S’il augmente de 10 %, il passe à 11 euros._ This presents a logical consequence.
 - **Il vaut mieux… que… :** _il vaut mieux regarder le prix au kilo que le prix du paquet_. This is a useful way to give advice.
-
-## Compréhension
-
-1. Pourquoi Sophie a-t-elle l’impression de s’appauvrir ?
-2. Pourquoi les prix ne baissent-ils pas lorsque l’inflation ralentit ?
-3. Quelles sont les causes de la hausse des loyers dans les grandes villes ?
-4. Comment les Popescu ont-ils changé leurs habitudes ?
-5. Qu’est-ce que la « réduflation », et comment peut-on la repérer ?
-6. Pourquoi les ménages modestes sont-ils souvent les plus touchés ?
-
-## Expression écrite
-
-Écrivez de 120 à 150 mots : comment vos habitudes de consommation ont-elles évolué ces dernières années ? Donnez deux exemples précis et expliquez leurs avantages et leurs inconvénients.
 
 ## Source et note de la rédaction
 

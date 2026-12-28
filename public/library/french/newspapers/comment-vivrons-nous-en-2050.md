@@ -14,7 +14,7 @@ tags:
   - vocabulary
   - grammar
 createdAt: 2026-12-26
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 ---
 
 ## Prévoir sans se tromper ?
@@ -98,19 +98,6 @@ L’année 2050 paraît lointaine, mais elle est plus proche de nous que l’an 
 - **Conditionnel présent :** _des robots pourraient porter des objets lourds_. The author presents a possibility, not a certainty.
 - **Si + imparfait, conditionnel présent :** _Si elles nous servaient d’excuse pour ne plus venir, elles seraient une triste invention._ This is a hypothesis about the present or the future.
 - **Il se peut que + subjonctif :** _Il se peut que quelques appareils transportent un jour des malades_. The subjunctive follows an expression of possibility.
-
-## Compréhension
-
-1. Quelle leçon l’auteur tire-t-il des dessins de 1900 ?
-2. Quelles questions pose l’utilisation des données médicales ?
-3. Pourquoi les voitures électriques ne suffiront-elles pas à résoudre les problèmes des villes ?
-4. Pourquoi une maison est-elle plus compliquée qu’une usine pour un robot ?
-5. Quels sont les trois grands défis présentés dans l’article ?
-6. Pourquoi la scène du dimanche est-elle crédible selon l’auteur ?
-
-## Expression écrite
-
-Imaginez en 120 à 150 mots votre journée du 26 décembre 2050. Utilisez au moins cinq verbes au futur simple et un verbe au futur antérieur.
 
 ## Sources et note de la rédaction
 

@@ -7,7 +7,7 @@ category: general
 level: 'B2–C1'
 tags: [malta, travel, january, winter, itinerary, reviews, vocabulary]
 createdAt: 2026-12-25
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 ---
 
 ## A Different Kind of Mediterranean Escape
@@ -129,14 +129,6 @@ Perhaps the best way to think about Malta is as a destination that rewards curio
 | to factor in                           | to consider when planning                                    | Factor in bus connections.                                |
 | a hidden gem                           | a little-known attractive place                              | A tiny bakery became our hidden gem.                      |
 | to prioritise                          | to give something greater importance                         | Prioritise heating when booking a flat.                   |
-
-## Reading Comprehension and Speaking Practice
-
-1. Why does the article suggest travelling to Malta with a flexible itinerary?
-2. How do the reviews differ, and what do they reveal about expectations?
-3. What makes Valletta and Mdina attractive for different reasons?
-4. Would you prefer a five-day stay based in Valletta or one night on Gozo? Justify your answer.
-5. Use **strike a balance**, **factor in** and **live up to expectations** in three original sentences about travel.
 
 ## Sources and Further Reading
 

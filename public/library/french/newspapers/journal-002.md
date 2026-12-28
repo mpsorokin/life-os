@@ -7,7 +7,7 @@ category: newspapers
 level: 'B1–B2'
 tags: [romania, thailand, christmas, tourism, transport, grammar]
 createdAt: 2026-12-25
-updatedAt: 2026-12-25
+updatedAt: 2026-12-28
 ---
 
 **N° 002 — Vendredi 25 décembre 2026 | Roumanie & Thaïlande | B1–B2**
@@ -107,15 +107,6 @@ Préparer ses déplacements, respecter les lieux visités et découvrir les trad
 - **Il vaut mieux + infinitif** : conseil. Il vaut mieux vérifier les horaires.
 - **Conditionnel journalistique** : information rapportée avec prudence. Les retombées auraient dépassé cinq milliards de bahts.
 - **Que + subjonctif… ou que…** : alternative. Que l’on reste ici ou que l’on parte ailleurs, il faut se préparer.
-
-## Compréhension écrite
-
-1. Pourquoi le 8 janvier est-il une exception pour les transports urbains ?
-2. Quels avantages les marchés de Noël offrent-ils aux artisans ?
-3. Quelles dépenses les participants à un festival peuvent-ils effectuer ?
-4. Pourquoi les recettes ne suffisent-elles pas à mesurer les effets du tourisme ?
-5. Le jumelage entre Bangkok et Bucarest est-il déjà conclu ?
-6. Rédigez 100 mots : préféreriez-vous passer les fêtes à Bucarest ou en Thaïlande ? Pourquoi ?
 
 ## Sources et dates
 
@@ -227,19 +218,5 @@ _All quoted examples below come directly from this edition. CEFR levels are appr
 **Formation:** en + present participle; tout en emphasises simultaneity or contrast.
 
 **Extrait du journal:** « tout en restant attentif aux besoins des autres » — while remaining mindful of other people's needs.
-
-### Exercices — Active recall
-
-Complete with the appropriate form, then check the original article.
-
-1. Phuket ___ (accueillir, passé composé) le festival.
-2. Les habitants ___ (devoir, futur simple) faire attention aux horaires.
-3. Le marché de Noël ___ (se terminer, futur simple) le 27 décembre.
-4. Les deux capitales ___ (pouvoir, conditionnel présent) se rapprocher.
-5. Les retombées économiques ___ (dépasser, conditionnel passé) 5,6 milliards de bahts.
-6. Que l’on ___ (rester) à Bucarest ou que l’on ___ (partir) en Thaïlande… (subjonctif présent)
-7. Un éventuel jumelage ___ (évoquer, passé composé passif).
-
-**Corrigé :** 1. a accueilli ; 2. devront ; 3. se terminera ; 4. pourraient ; 5. auraient dépassé ; 6. reste / parte ; 7. a été évoqué.
 
 **Note:** the imparfait, plus-que-parfait and futur antérieur are not used as finite verb forms in this edition, so they are not included as contextual examples.

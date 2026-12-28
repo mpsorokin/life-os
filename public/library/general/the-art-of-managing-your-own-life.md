@@ -13,7 +13,7 @@ tags:
   - self-development
   - vocabulary
 createdAt: 2026-12-26
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 ---
 
 ## The Invisible Architecture of an Ordinary Day
@@ -165,18 +165,3 @@ Over time, the architecture can become more sophisticated, but complexity should
 - **impoverished** — lacking something valuable or enriching. _An output-only life may feel impoverished._
 - **judgement** — the ability to make sensible decisions. _Software should support judgement._
 - **course correction** — a deliberate change in direction. _A weekly review enables course correction._
-
-## Reading Comprehension
-
-1. Why does the article compare personal systems with city architecture?
-2. What is the distinction between goals and systems?
-3. Why should a calendar not contain every optional task?
-4. How can a minimum viable day strengthen continuity without encouraging overwork?
-5. What makes a personal metric informative rather than oppressive?
-6. Why should ongoing practices, projects, and responsibilities be represented differently?
-7. How does seasonal prioritization address opportunity cost?
-8. What would make a personal operating system worth keeping for years?
-
-## Writing Practice
-
-Write 180–220 words explaining one aspect of your life that would benefit from a simpler system. Use at least five expressions from the vocabulary section and describe one trade-off you are prepared to accept.

@@ -1,7 +1,7 @@
 ---
 id: shijie-xiaobao-001
 title: '世界小报：火车、泰国和手机'
-description: 'Three adapted short features about high-speed rail in China, everyday life in Bangkok and mobile technology, with pinyin, English translations and exercises.'
+description: 'Three adapted short features about high-speed rail in China, everyday life in Bangkok and mobile technology, with pinyin and English translations.'
 language: zh
 category: newspapers
 level: 'HSK 1–2'
@@ -13,7 +13,7 @@ tags:
   - daily-life
   - vocabulary
 createdAt: 2026-12-26
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 ---
 
 _第一期 · 2026年12月26日_
@@ -100,69 +100,5 @@ Nowadays, many people use phones every day. In the morning, Li Ming uses his pho
 - **先……然后……** (xiān... ránhòu...) — first... then...: 他先听一个句子，然后自己说一遍。 — First he listens to a sentence, then he says it himself once.
 - **如果……就……** (rúguǒ... jiù...) — if... then...: 如果他说得不好，就再听一次。 — If he does not say it well, he listens again. This is a stretch pattern for revision.
 - **把 + object + 放在 + place** (bǎ... fàng zài...) — put an object in a place: 把手机放在桌子上。 — Put the phone on the table. Treat 把 as an optional stretch pattern.
-
-## 阅读理解 — Reading comprehension
-
-Answer in Chinese, preferably using a complete sentence.
-
-1. 小王住在哪儿？
-2. 小王怎么去北京？
-3. 谁在火车站等小王？
-4. 安娜每天几点起床？
-5. 安娜为什么每天带水？
-6. 李明晚上用手机学什么？
-7. 晚上八点以后，李明常常做什么？
-
-## 练习 — Active practice
-
-### 读汉字，说拼音
-
-Read these aloud before checking the vocabulary: 高铁、座位、附近、市场、下班、软件、聊天、方便。
-
-### Put the words in order
-
-1. 地铁 / 他 / 去 / 坐 / 火车站
-2. 七点 / 安娜 / 每天 / 起床
-3. 手机 / 李明 / 学 / 用 / 英语
-
-### Translate into Chinese
-
-1. I live in Shanghai.
-2. Tomorrow I want to go to Beijing by high-speed train.
-3. I get up at seven every day.
-4. There is a small market near my home.
-5. First I listen, then I speak.
-6. In the evening I often read books at home.
-
-### Speaking
-
-Describe your own day in six short sentences. Include the time you get up, how you travel, what you eat and what you do after work.
-
-## 答案 — Answer key
-
-### Reading comprehension
-
-1. 他住在上海。
-2. 他坐高铁去北京。
-3. 他的朋友在火车站等他。
-4. 她每天七点起床。
-5. 因为曼谷的天气很热。
-6. 他用手机学英语。
-7. 他常常和家人聊天，或者看书。
-
-### Word order
-
-1. 他坐地铁去火车站。
-2. 安娜每天七点起床。
-3. 李明用手机学英语。
-
-### Translation
-
-1. 我住在上海。
-2. 明天我想坐高铁去北京。
-3. 我每天七点起床。
-4. 我家附近有一个小市场。
-5. 我先听，然后说。
-6. 晚上我常常在家看书。
 
 _Editorial note: These three short educational features use fictional everyday situations. They are adapted for HSK 1–2 learners, with a few useful stretch words and grammar patterns._

@@ -13,7 +13,7 @@ tags:
   - culture
   - vocabulary
 createdAt: 2026-12-26
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 ---
 
 ## Two Banks of One River
@@ -103,21 +103,6 @@ Yet the word also captures something real. A walled cotton town, a colonial encl
 - **to gloss over** — to avoid discussing something unpleasant. _The term glosses over a painful past._
 - **brash** — confident in a loud or showy way. _The stone banks once seemed brash._
 - **venerable** — respected because of age. _The towers will one day look venerable._
-
-## Reading Comprehension
-
-1. What evidence shows that Shanghai was more than a fishing village before 1843?
-2. Why does the author ask readers to be careful when admiring the Bund?
-3. How did the Taiping Rebellion influence the architecture of the city?
-4. Which groups of refugees came to Shanghai in the twentieth century?
-5. How did the role of the city change after 1949?
-6. What different opinions exist about places such as Xintiandi?
-7. How has the meaning of the word _haipai_ changed?
-
-## Writing and Discussion
-
-1. Write 180–220 words about a city you know in which old and new buildings stand side by side. What has been lost, and what has been kept?
-2. Discuss: is it better to restore an old district for tourists than to let it disappear?
 
 ## Sources
 

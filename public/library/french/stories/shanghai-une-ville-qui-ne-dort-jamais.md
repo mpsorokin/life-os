@@ -1,7 +1,7 @@
 ---
 id: shanghai-une-ville-qui-ne-dort-jamais
 title: 'Shanghai, une ville qui ne dort jamais'
-description: 'A B1–B2 journey through Shanghai’s neighbourhoods, food, transport and everyday rhythms, with a French–English glossary and reading questions.'
+description: 'A B1–B2 journey through Shanghai’s neighbourhoods, food, transport and everyday rhythms, with a French–English glossary.'
 language: fr
 category: stories
 level: 'B1–B2'
@@ -12,7 +12,7 @@ tags:
   - culture
   - everyday-life
 createdAt: 2026-12-26
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 ---
 
 ## Une ville qui se réveille tôt
@@ -101,16 +101,3 @@ Dans sa chambre, il écrit quelques lignes dans un carnet. Demain, il voudrait v
 - **Plus-que-parfait — earlier past action.** _Il réalise qu'il avait préparé son voyage surtout à partir de photographies impressionnantes._ The preparation happened before his experiences in Shanghai.
 - **Conditionnel présent — hypothetical situation.** _Il se demande si vivre ici serait aussi agréable qu'y passer des vacances._ The conditional presents an imagined possibility, not a confirmed fact.
 - **Comparatif — comparison.** _Les nouilles sont plus épicées qu'il ne l'imaginait._ The structure **plus + adjective + que** expresses a difference in intensity.
-
-## Compréhension
-
-1. Pourquoi Julien décide-t-il de sortir tôt malgré la fatigue ?
-2. Quelles différences remarque-t-il entre les quartiers de Shanghai ?
-3. Pourquoi choisit-il une petite cantine plutôt qu'un restaurant moderne ?
-4. Quelle difficulté rencontre-t-il au moment de payer ses achats ?
-5. En quoi la vie d'un habitant peut-elle être différente de celle d'un touriste ?
-6. Quelles sont les trois choses que Julien aimerait faire le lendemain ?
-
-## Pour aller plus loin
-
-Écris un paragraphe de 100 à 120 mots en français : _Aimerais-tu passer un mois à Shanghai ? Explique ce qui t'attire, ce qui pourrait te poser des difficultés et ce que tu voudrais apprendre pendant ton séjour._

@@ -13,7 +13,7 @@ tags:
   - society
   - vocabulary
 createdAt: 2026-12-26
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 ---
 
 ## A Revolution Without a Date
@@ -114,21 +114,6 @@ That, perhaps, is the most hopeful thing to be said about the whole affair. The 
 - **to fabricate** — to invent something in order to deceive. _The recording had been fabricated._
 - **accountability** — the obligation to explain and answer for decisions. _Automation must not remove accountability._
 - **in so far as** — to the extent that. _The rule is useful in so far as people respect it._
-
-## Reading Comprehension
-
-1. Why does the article describe a job as “a bundle of tasks”?
-2. What did the International Labour Organization conclude about most exposed jobs?
-3. Why might automating junior tasks cause problems ten years later?
-4. According to the article, what was the real purpose of the school essay?
-5. What does the history of photography suggest about the future of the arts?
-6. What is the less obvious danger of fabricated recordings?
-7. Why does knowing facts still matter?
-
-## Writing and Discussion
-
-1. Write 180–220 words on this question: which part of your own work or studies would you never delegate to a machine, and why?
-2. Give a two-minute answer: should companies be obliged to train beginners even when software can do the same tasks more cheaply?
 
 ## Source
 

@@ -1,7 +1,7 @@
 ---
 id: sunday-observer-001
 title: 'The Sunday Observer: Beyond the Age of Acceleration'
-description: 'A weekend newspaper on the economics of time, auditable AI, local commerce, public spaces, travel and lifelong learning, with advanced vocabulary and exercises.'
+description: 'A weekend newspaper on the economics of time, auditable AI, local commerce, public spaces, travel and lifelong learning, with advanced vocabulary.'
 language: en
 category: general
 level: 'C1–C2'
@@ -14,7 +14,7 @@ tags:
   - psychology
   - vocabulary
 createdAt: 2026-12-26
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 ---
 
 _Issue 001 · 26 December 2026 · Weekend edition_
@@ -142,53 +142,3 @@ The pleasure of being a beginner is not the pleasure of incompetence. It is the 
 - **abolish** — to eliminate formally or completely. _Supportive teaching does not abolish standards._
 - **counterweight** — something that balances or offsets another influence. _A creative hobby can act as a counterweight to professional pressure._
 - **for its own sake** — because something is intrinsically worthwhile. _She continued learning for its own sake._
-
-## Reading comprehension
-
-1. Why can identical productivity gains lead to different experiences for workers?
-2. What does the railway analogy reveal about measuring efficiency?
-3. How can automation transfer costs to citizens?
-4. What evidence should an AI assistant provide when proposing a software fix?
-5. How does a small business compete without imitating a large platform?
-6. What benefits do public libraries provide beyond their books?
-7. How does the travel feature distinguish flexibility from inadequate preparation?
-8. Why is comparison with experienced people of limited value to beginners?
-
-## Vocabulary practice
-
-Complete each sentence with one expression from the glossary. Change the grammatical form if required.
-
-1. Unverified reports can gradually ___ people’s confidence in a service.
-2. The system’s most serious ___ is the approval process.
-3. A preliminary investigation does not necessarily ___ an expensive intervention.
-4. Good governance requires clear ___ for important decisions.
-5. The team left Friday afternoon ___ so that unexpected work could be accommodated.
-6. A weekly drawing lesson became a welcome ___ to the pressures of management.
-
-## Writing and discussion
-
-1. Write a 180–220-word editorial about how your workplace should allocate time saved by AI. Distinguish your proposal from a prediction and address a plausible objection.
-2. Compare two definitions of convenience in a 120-word paragraph, using _complementary resource_, _tangible_ and _resilience_ naturally.
-3. Give a two-minute spoken response: Is it possible to measure the value of a public space without turning every benefit into a financial estimate?
-
-## Answer key
-
-### Reading comprehension
-
-1. Employers can choose different priorities, and workers may have different bargaining power.
-2. End-to-end outcomes matter more than the maximum speed of an individual component.
-3. Removing human support can require citizens to spend their own time correcting or navigating records.
-4. Traceable observations, a reproducible test or a clear explanation of what could not be tested.
-5. By combining dependable digital convenience with specialised advice and personal familiarity.
-6. They offer accessible, non-commercial places for learning, quiet time and informal encounters.
-7. It recommends checking practical constraints but leaving discretionary activities open.
-8. The comparison ignores the time and practice required to acquire expertise.
-
-### Vocabulary practice
-
-1. undermine
-2. bottleneck
-3. warrant
-4. accountability
-5. unallocated
-6. counterweight

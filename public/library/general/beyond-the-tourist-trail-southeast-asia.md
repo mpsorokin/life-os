@@ -14,7 +14,7 @@ tags:
   - culture
   - vocabulary
 createdAt: 2026-12-26
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 ---
 
 ## The Wrong Bus
@@ -105,19 +105,5 @@ But I could also remember the names of the people who had moved a stool, peeled 
 - **plentiful** — available in large quantities. _Buses are plentiful and cheap._
 - **well worn** — used by many people over time. _The trail is well worn._
 - **picturesque** — attractive in a charming, old-fashioned way. _The village is picturesque but not frozen in time._
-
-## Reading Comprehension
-
-1. Why does the author consider the wrong bus a stroke of luck?
-2. What is the secret of crossing a road in Hanoi?
-3. How did the author solve the problem of the crowds in Hội An?
-4. Why did the author leave the phone in a pocket during the morning ceremony in Chiang Mai?
-5. What did Mr Lim mean by “the one your mother took you to”?
-6. Why is the author suspicious of the word “authentic”?
-
-## Writing and Discussion
-
-1. Describe in 150–180 words a travel plan that went wrong but turned out well. Use at least four expressions from the vocabulary.
-2. Discuss: can travellers visit little-known places without changing them?
 
 _Editorial note: the places, dishes and customs are real; the narrator and the encounters are fictional. Check entry rules, transport and insurance conditions with official sources before travelling._

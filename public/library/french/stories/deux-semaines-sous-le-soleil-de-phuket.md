@@ -14,7 +14,7 @@ tags:
   - vocabulary
   - grammar
 createdAt: 2026-12-26
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 ---
 
 ## L’arrivée
@@ -113,16 +113,3 @@ Le lundi suivant, à midi, Luc l’a trouvé dans la cuisine du bureau, assis de
 - **Passé composé :** _un orage a éclaté en fin d’après-midi_. This is a sudden, completed event.
 - **Conditionnel passé :** _En Belgique, Matthias aurait sorti son téléphone_. This is what would have happened in different circumstances.
 - **Sans que + subjonctif :** _sans qu’elle le lui demande_. The conjunction **sans que** is followed by the subjunctive.
-
-## Compréhension
-
-1. Que contient le tableau que Matthias a préparé avant son départ ?
-2. En quoi les courses de Pi Noi sont-elles différentes de celles de Matthias ?
-3. Pourquoi Matthias se sent-il inquiet sur la petite plage ?
-4. Quelle idée de touriste abandonne-t-il pendant les dîners ?
-5. Que fait-il de son tableau le neuvième jour ?
-6. Quelles habitudes pense-t-il garder à Bruxelles ?
-
-## Expression écrite
-
-Racontez en 120 à 150 mots un voyage, réel ou imaginaire, qui a changé une petite habitude de votre vie quotidienne. Utilisez l’imparfait, le passé composé et au moins un plus-que-parfait.

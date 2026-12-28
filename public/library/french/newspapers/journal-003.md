@@ -1,7 +1,7 @@
 ---
 id: journal-003
 title: 'Le Petit Journal : L’Europe en hiver'
-description: 'A winter edition about European travel, French bread culture, the 2026 cultural capitals and everyday life, with a French–English glossary and exercises.'
+description: 'A winter edition about European travel, French bread culture, the 2026 cultural capitals and everyday life, with a French–English glossary.'
 language: fr
 category: newspapers
 level: 'B1–B2'
@@ -14,7 +14,7 @@ tags:
   - vocabulary
   - grammar
 createdAt: 2026-12-26
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 ---
 
 _Édition nº 003 · 26 décembre 2026 · Voyages, culture et vie quotidienne_
@@ -117,54 +117,6 @@ Enfin, on peut inviter des amis sans préparer une réception compliquée. Une s
 - **Conditionnel présent :** _Une famille pourrait préparer un repas ensemble._ This introduces a possible activity, rather than a requirement.
 - **Au cas où + conditionnel :** _au cas où la batterie de son téléphone serait vide_. The conditionnel expresses a hypothetical circumstance for which the traveller can prepare.
 - **Il vaut mieux + infinitif :** _il vaut mieux garder un peu de temps entre deux trains_. A useful expression for giving advice without issuing an order.
-
-## Compréhension
-
-1. Pourquoi Camille modifie-t-elle son programme à Strasbourg ?
-2. Quelles activités l’homme âgé aime-t-il faire en hiver ?
-3. Pourquoi un billet bon marché n’est-il pas toujours une bonne solution ?
-4. Qu’est-ce que l’UNESCO a reconnu en 2022 ?
-5. Quelles villes ont été capitales européennes de la culture en 2026 ?
-6. Pourquoi le programme culturel d’Oulu est-il intéressant ?
-7. Quelles activités peut-on faire à la maison sans beaucoup d’argent ?
-
-## Exercices de langue
-
-Complétez avec la forme correcte du verbe entre parenthèses.
-
-1. En 2022, l’UNESCO ___ (inscrire, passé composé) cette tradition sur sa liste.
-2. Camille ___ (prévoir, plus-que-parfait) de visiter des monuments avant de changer ses plans.
-3. Quand il était enfant, l’homme ___ (aimer, imparfait) marcher au bord de l’eau.
-4. Si le temps le permet, nous ___ (visiter, futur simple) un musée demain.
-5. Il vaut mieux ___ (vérifier) les horaires avant de partir.
-6. Nous ___ (pouvoir, conditionnel présent) préparer une soupe ensemble.
-
-## Expression écrite et orale
-
-1. Décrivez un week-end d’hiver dans une ville européenne en 120–150 mots. Utilisez au moins quatre expressions du vocabulaire et deux verbes au passé.
-2. Imaginez un dialogue dans une boulangerie : demandez le prix, choisissez deux produits et remerciez la personne qui vous sert.
-3. Préférez-vous voyager avec un programme précis ou garder du temps libre ? Expliquez votre choix en deux minutes.
-
-## Corrigé
-
-### Compréhension
-
-1. Parce qu’il pleut et qu’elle préfère découvrir la ville autrement.
-2. Marcher au bord de l’eau, lire à la bibliothèque et retrouver ses amis.
-3. Les correspondances peuvent être trop courtes ou l’arrivée trop tardive.
-4. Les savoir-faire artisanaux et la culture de la baguette de pain.
-5. Oulu et Trenčín.
-6. Il réunit les arts, la nature et les questions environnementales.
-7. Cuisiner, lire, apprendre une langue, écrire une lettre ou inviter des amis.
-
-### Exercices de langue
-
-1. a inscrit
-2. avait prévu
-3. aimait
-4. visiterons
-5. vérifier
-6. pourrions
 
 ## Sources et note de la rédaction
 

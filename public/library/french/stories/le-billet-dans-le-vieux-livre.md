@@ -1,7 +1,7 @@
 ---
 id: le-billet-dans-le-vieux-livre
 title: 'Le billet dans le vieux livre'
-description: 'A winter short story set in Annecy about an old train ticket, an unexpected encounter and making room for the unplanned, with French–English vocabulary and exercises.'
+description: 'A winter short story set in Annecy about an old train ticket, an unexpected encounter and making room for the unplanned, with French–English vocabulary.'
 language: fr
 category: stories
 level: 'B1–B2'
@@ -14,7 +14,7 @@ tags:
   - vocabulary
   - grammar
 createdAt: 2026-12-26
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 ---
 
 ## Le billet dans le vieux livre
@@ -87,15 +87,3 @@ En arrivant à Lyon, Camille a glissé la note d'Élise dans son agenda. À côt
 - **Plus-que-parfait :** « Elle avait rencontré Paul dans un train bloqué par la neige. » This places the meeting before the later scene at the bench.
 - **Conditionnel passé :** « Camille aurait pu remettre le billet dans le roman ». The construction describes an unrealised possibility in the past.
 - **Subjonctif passé :** « Elle craignait que sa curiosité ait réveillé un souvenir douloureux. » The subjunctive follows an expression of fear and refers to a possible earlier event.
-
-## Compréhension
-
-1. Pourquoi Camille voulait-elle passer le week-end loin des écrans ?
-2. Où a-t-elle trouvé le billet, et que disait le message ?
-3. Comment Camille a-t-elle appris que le billet venait d'Élise ?
-4. Pourquoi Élise retournait-elle parfois au banc bleu ?
-5. En quoi la décision de Camille dans le train du retour est-elle importante ?
-
-## Expression écrite
-
-Racontez en 120 à 150 mots une rencontre imprévue qui change votre façon de voir une journée ordinaire. Utilisez l'imparfait pour le contexte, le passé composé pour les événements et au moins une phrase au plus-que-parfait.

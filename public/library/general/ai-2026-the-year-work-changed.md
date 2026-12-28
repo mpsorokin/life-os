@@ -1,7 +1,7 @@
 ---
 id: ai-2026-the-year-work-changed
 title: 'AI in 2026: The Year Work Changed, and What Comes Next'
-description: 'An evidence-informed reflection on AI agents, software engineering, scientific discovery and the future of work, with advanced English vocabulary and reading questions.'
+description: 'An evidence-informed reflection on AI agents, software engineering, scientific discovery and the future of work, with advanced English vocabulary.'
 language: en
 category: general
 level: 'B2–C1'
@@ -16,7 +16,7 @@ tags:
     vocabulary,
   ]
 createdAt: 2026-12-26
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 ---
 
 ## The Year the Question Changed
@@ -161,23 +161,6 @@ Perhaps the enduring lesson of 2026 is that intelligence is becoming easier to a
 | **Conditional possibility**    | “A solo developer can experiment with interfaces, draft documentation, generate test cases, and prepare educational content without waiting for several specialists.” | The modal **can** expresses capability, not certainty about every individual. |
 | **Hedging**                    | “By 2030, the organisation of knowledge work could look substantially different.”                                                                                     | **Could** marks a forecast as uncertain rather than inevitable.               |
 | **Contrast**                   | “A chatbot can suggest how to organise a project. An agent can potentially inspect the project, write a plan, modify files, run tests, and report what happened.”     | Parallel sentences make a conceptual distinction clear.                       |
-
-## Reading Comprehension
-
-1. Why does the article describe 2026 as a shift from conversation to delegation?
-2. What is a task-completion time horizon, and what does it fail to capture?
-3. Why is software engineering a favourable testing ground for autonomous agents?
-4. Why might easier software development make product differentiation more difficult?
-5. What are the benefits and risks of giving a personal AI more context?
-6. Why does the article reject both extreme optimism and extreme pessimism about employment?
-7. What technical and economic factors might slow AI adoption before 2030?
-8. Which practical habits would help you verify whether an AI agent is genuinely productive?
-
-## Writing and Discussion
-
-1. **Argument essay (180–220 words):** “As AI makes implementation cheaper, human judgement becomes more valuable.” Discuss both sides and give your conclusion.
-2. **Personal reflection (120–150 words):** Identify one recurring task in your work or studies that you would delegate to an agent. Describe the safeguards you would require.
-3. **Vocabulary challenge:** Write five sentences using **oversight**, **trade-off**, **undermine**, **plausible**, and **indispensable** naturally.
 
 ## Further Reading
 

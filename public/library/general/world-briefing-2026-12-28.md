@@ -1,7 +1,7 @@
 ---
 id: world-briefing-2026-12-28
 title: 'The World Briefing: Romania, Thailand and the AI Agent Economy'
-description: 'A December 2026 news briefing examining Romania’s fiscal choices, Thailand’s tourism slowdown and the push for interoperable AI agents, with advanced English vocabulary and reading questions.'
+description: 'A December 2026 news briefing examining Romania’s fiscal choices, Thailand’s tourism slowdown and the push for interoperable AI agents, with advanced English vocabulary.'
 language: en
 category: general
 level: 'C1–C2'
@@ -80,15 +80,6 @@ The emerging shift is therefore from impressive demonstrations towards accountab
 - **Auditable** — capable of being examined and verified through records. _Agent actions should be auditable._
 - **Acceptance criteria** — conditions a deliverable must satisfy to be considered complete. _The patch must meet every acceptance criterion._
 - **Accountable execution** — carrying out work with clear responsibility and verifiable results. _The next milestone for AI is accountable execution._
-
-## Reading comprehension and discussion
-
-1. Why might lower inflation fail to improve a Romanian household's purchasing power immediately?
-2. How can reducing a budget deficit conflict with maintaining investment in transport infrastructure?
-3. Why is the number of tourists arriving in Thailand less informative than it initially appears?
-4. Which economic pressures can affect Thailand even when popular destinations remain busy?
-5. How does interoperability differ from simply giving an AI model access to more tools?
-6. What safeguards would you require before allowing several AI agents to implement and review a development ticket?
 
 ## Sources and reporting dates
 
