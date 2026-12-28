@@ -31,7 +31,7 @@ export function PlanButtons({ planner, item, today }: Props) {
     (date !== null || planned.week === week);
   return (
     <div
-      className="plan-buttons"
+      className="pills plan-buttons"
       role="group"
       aria-label={`${planned ? 'Move' : 'Plan'}: ${item.title}`}
     >

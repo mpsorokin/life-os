@@ -76,8 +76,8 @@ export default function PickFood<T extends { id: string; name: string }>(
                 className="found"
                 onClick={() => onPick(item)}
               >
-                <b>{item.name}</b>
-                <span>{props.textOf(item)}</span>
+                <b className="row-title">{item.name}</b>
+                <span className="row-note">{props.textOf(item)}</span>
               </div>
             ))}
           </div>

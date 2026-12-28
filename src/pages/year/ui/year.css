@@ -40,7 +40,7 @@
 
 .month small {
   color: var(--soft);
-  font-size: calc(13px * var(--text));
+  font-size: var(--size-xs);
 }
 
 .month a {
@@ -51,7 +51,7 @@
   border-radius: calc(10px * var(--round));
   background: color-mix(in oklab, var(--c) var(--s), var(--card));
   color: var(--ink);
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
   text-decoration: none;
 }
 
@@ -124,7 +124,7 @@
     min-height: 44px;
     border-radius: calc(12px * var(--round));
     background: var(--tint);
-    font-size: calc(14px * var(--text));
+    font-size: var(--size-s);
   }
 
   .year-index [aria-current] {

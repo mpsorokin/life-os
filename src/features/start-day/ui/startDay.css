@@ -34,15 +34,6 @@ dialog:has(.start-day) {
   gap: 24px;
 }
 
-.start-draft summary {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--soft);
-  font-size: calc(14.5px * var(--text));
-  cursor: pointer;
-}
-
 .start-draft .hours {
   max-height: 480px;
   border: 1px solid var(--line);
@@ -78,16 +69,8 @@ dialog:has(.start-day) {
 }
 
 .draft-time {
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
   font-variant-numeric: tabular-nums;
-}
-
-.draft-list div > b,
-.unplaced li > b {
-  display: block;
-  overflow-wrap: anywhere;
-  font-weight: 540;
-  line-height: 1.25;
 }
 
 .draft-list div > b::before {
@@ -106,7 +89,7 @@ dialog:has(.start-day) {
   display: block;
   margin-top: 2px;
   color: var(--soft);
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
 }
 
 .draft-list [data-standing] :is(b, .draft-time) {
@@ -123,24 +106,7 @@ dialog:has(.start-day) {
 }
 
 .draft-buttons {
-  display: flex;
   grid-column: 1 / -1;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.draft-buttons button {
-  min-height: 44px;
-  padding: 0 14px;
-  border-radius: 99px;
-  background: var(--tint);
-  color: var(--ink);
-  font-size: calc(14.5px * var(--text));
-  font-weight: 500;
-}
-
-.draft-buttons button:hover {
-  background: var(--field);
 }
 
 .draft-buttons [aria-pressed='true'] {
@@ -151,7 +117,7 @@ dialog:has(.start-day) {
 .draft-quiet {
   margin-top: 8px;
   color: var(--soft);
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
 }
 
 .draft-quiet li {
@@ -160,15 +126,12 @@ dialog:has(.start-day) {
 
 .unplaced {
   margin-bottom: 14px;
-  padding: 14px 16px;
-  border: 1.5px solid var(--accent-ink);
-  border-radius: calc(18px * var(--round));
 }
 
 .unplaced h3 {
   margin: 0;
   color: var(--accent-ink);
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
   font-weight: 620;
 }
 
@@ -201,7 +164,7 @@ dialog:has(.start-day) {
 }
 
 .start-bar p {
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
 }
 
 .start-bar [data-short] {
@@ -224,7 +187,7 @@ dialog:has(.start-day) {
 .save-parts li .form-check + .form-check {
   padding-left: 33px;
   color: var(--soft);
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
 }
 
 @media (max-width: 800px) {
@@ -256,7 +219,7 @@ dialog:has(.start-day) {
   .draft-time {
     grid-column: 1;
     color: var(--soft);
-    font-size: calc(14.5px * var(--text));
+    font-size: var(--size-s);
   }
 
   .draft-list li > div:not(.draft-fields) {

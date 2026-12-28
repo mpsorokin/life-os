@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { ACCENTS, type Accent } from '@/app/accent.ts';
 import { lookData, type Look } from '@/app/look.ts';
 import { useIsSystemDark, type Theme } from '@/app/theme.ts';
-import { Icon } from '@/shared/ui/index.ts';
+import { Icon, ShareBar } from '@/shared/ui/index.ts';
 
 interface Props {
   theme: Theme;
@@ -38,7 +38,7 @@ export default function LookPreview({ theme, accent, look }: Props) {
             </i>
             Plan the day
           </p>
-          <span className="look-progress" />
+          <ShareBar share={0.62} />
           <span className="look-button">Done</span>
         </div>
       </div>

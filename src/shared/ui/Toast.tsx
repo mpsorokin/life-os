@@ -20,6 +20,7 @@ export function Toast() {
           {message.undo && (
             <button
               type="button"
+              className="link-button"
               onClick={() => {
                 message.undo?.();
                 hideToast();

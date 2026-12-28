@@ -79,7 +79,7 @@ export default function ProgressFields(props: Props) {
             </option>
           ))}
         </select>
-        <span>{KINDS[progress.kind].about}</span>
+        <span className="goal-about">{KINDS[progress.kind].about}</span>
       </label>
       {progress.kind === 'numeric' && (
         <div className="form-pair">

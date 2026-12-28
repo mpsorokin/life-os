@@ -7,7 +7,7 @@ import {
 } from '@/entities/planner/index.ts';
 import type { ReactNode } from 'react';
 import { counted, useStoredValue } from '@/shared/lib/index.ts';
-import { Fold, shareStyle } from '@/shared/ui/index.ts';
+import { Fold, ShareBar } from '@/shared/ui/index.ts';
 import './dayLoad.css';
 
 const percent = (share: number) => `${Number((share * 100).toFixed(1))}%`;
@@ -70,7 +70,7 @@ export function DayLoad({ planner, day, isFolded, children }: Props) {
               ? `${lengthLabel(over)} more than the day holds`
               : `${lengthLabel(load.taken)} of ${lengthLabel(load.allowed)}, ${lengthLabel(load.left)} left`}
           </p>
-          <i style={shareStyle(Math.min(share, 1))} />
+          <ShareBar share={Math.min(share, 1)} />
         </>
       )}
       {isFolded ? <Fold title="Details">{() => more}</Fold> : more}

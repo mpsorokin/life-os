@@ -7,7 +7,7 @@ import {
   monthWeeks,
   WEEKDAY_LABELS,
 } from '@/shared/lib/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
+import { IconButton } from '@/shared/ui/index.ts';
 import type { CardProps } from './props.ts';
 
 export default function MiniCalendar({ day, today, onOpen }: CardProps) {
@@ -19,23 +19,17 @@ export default function MiniCalendar({ day, today, onOpen }: CardProps) {
   return (
     <section className="card" aria-label="Mini calendar">
       <div className="card-top">
-        <button
-          type="button"
-          className="icon-button"
-          aria-label="Previous month"
+        <IconButton
+          icon="chevron-left"
+          label="Previous month"
           onClick={() => leaf(-1)}
-        >
-          <Icon name="chevron-left" />
-        </button>
+        />
         <h2 aria-live="polite">{monthTitle(month)}</h2>
-        <button
-          type="button"
-          className="icon-button"
-          aria-label="Next month"
+        <IconButton
+          icon="chevron-right"
+          label="Next month"
           onClick={() => leaf(1)}
-        >
-          <Icon name="chevron-right" />
-        </button>
+        />
       </div>
       <div className="mini-days">
         {WEEKDAY_LABELS.map((label) => (

@@ -116,7 +116,7 @@ export default function FreeDialog(props: Props) {
                   .filter(Boolean)
                   .join(', ')}
               </span>
-              <div>
+              <div className="pills">
                 {(minutes ? [minutes] : guesses).map((length) => (
                   <button
                     type="button"

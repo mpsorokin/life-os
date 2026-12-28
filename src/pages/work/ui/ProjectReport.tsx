@@ -1,5 +1,5 @@
 import { lengthLabel, money, type reportOf } from '@/entities/planner/index.ts';
-import { color } from '@/shared/ui/index.ts';
+import { color, ShareBar } from '@/shared/ui/index.ts';
 
 interface Props {
   report: ReturnType<typeof reportOf>;
@@ -19,11 +19,11 @@ export default function ProjectReport(props: Props) {
           <li
             key={row.project}
             className="tinted"
-            style={color(colorOf(row.project), total ? row.minutes / total : 0)}
+            style={color(colorOf(row.project))}
           >
             <b>{nameOf(row.project)}</b>
             <span>{lengthLabel(row.minutes)}</span>
-            <i />
+            <ShareBar share={total ? row.minutes / total : 0} />
             {row.amount !== null && (
               <small>{money(row.amount, row.currency)}</small>
             )}

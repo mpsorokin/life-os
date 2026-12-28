@@ -16,7 +16,13 @@ import {
   weekdayShort,
   weekLabel,
 } from '@/shared/lib/index.ts';
-import { Columns, Icon, Legend, Segment } from '@/shared/ui/index.ts';
+import {
+  Columns,
+  Icon,
+  IconButton,
+  Legend,
+  Segment,
+} from '@/shared/ui/index.ts';
 
 interface Props {
   planner: Planner;
@@ -56,23 +62,17 @@ export default function FoodWeek(props: Props) {
       <div className="card-top">
         <h2>{isNow ? 'This week' : weekLabel(day)}</h2>
         <div className="food-arrows">
-          <button
-            type="button"
-            className="icon-button"
-            aria-label="Previous week"
+          <IconButton
+            icon="chevron-left"
+            label="Previous week"
             onClick={() => onWeek(addDays(day, -7))}
-          >
-            <Icon name="chevron-left" />
-          </button>
-          <button
-            type="button"
-            className="icon-button"
-            aria-label="Next week"
+          />
+          <IconButton
+            icon="chevron-right"
+            label="Next week"
             disabled={isNow}
             onClick={() => onWeek(next < today ? next : today)}
-          >
-            <Icon name="chevron-right" />
-          </button>
+          />
         </div>
       </div>
       {average ? (

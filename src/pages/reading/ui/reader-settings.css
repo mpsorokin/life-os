@@ -47,7 +47,7 @@ dialog:has(.reader-settings) {
   gap: 8px;
 }
 .reader-caption {
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
   color: var(--soft);
   flex-wrap: wrap;
   overflow-wrap: anywhere;
@@ -65,7 +65,7 @@ dialog:has(.reader-settings) {
   flex: 1;
   padding: 0 2px;
   min-width: 0;
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
 }
 .reader-options {
   min-height: 0;
@@ -107,7 +107,7 @@ dialog:has(.reader-settings) {
   border: 1px solid var(--field);
   color: var(--ink);
   overflow-wrap: anywhere;
-  font-size: calc(13px * var(--text));
+  font-size: var(--size-xs);
   font-weight: 500;
   display: grid;
   grid-template-rows: auto 1fr;
@@ -345,7 +345,7 @@ dialog:has(.reader-settings) {
   }
   .reader-controls > .segment button {
     min-height: 40px;
-    font-size: min(calc(14px * var(--text)), 3.45vw);
+    font-size: min(var(--size-s), 3.45vw);
   }
   .reader-choice {
     font-size: 12px;

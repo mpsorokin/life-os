@@ -15,7 +15,13 @@ import {
   usePicked,
   useToday,
 } from '@/shared/lib/index.ts';
-import { color, Icon, PageHead, Segment } from '@/shared/ui/index.ts';
+import {
+  color,
+  Icon,
+  IconButton,
+  PageHead,
+  Segment,
+} from '@/shared/ui/index.ts';
 import { GoalsTabs } from '@/widgets/section-tabs/index.ts';
 import SkillEditor from './SkillEditor.tsx';
 import SkillList from './SkillList.tsx';
@@ -90,14 +96,11 @@ export default function TreePage() {
           </div>
         )}
         {tree && (
-          <button
-            type="button"
-            className="icon-button"
-            aria-label={`Edit the roadmap: ${tree.name}`}
+          <IconButton
+            icon="pencil"
+            label={`Edit the roadmap: ${tree.name}`}
             onClick={() => setEditing('edit-tree')}
-          >
-            <Icon name="pencil" />
-          </button>
+          />
         )}
         <button
           type="button"

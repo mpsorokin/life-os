@@ -20,7 +20,7 @@ export default function FinishResult({ planner, workout, steps }: Props) {
   const sets = workout.items.flatMap((item) => item.sets).length;
   const outcomes = outcomesOf(planner, workout.id);
   return (
-    <section className="workout-result" aria-label="What it has brought">
+    <section className="box workout-result" aria-label="What it has brought">
       <p>
         <b>
           Recorded: {counted(sets, 'set')} of{' '}

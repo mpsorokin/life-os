@@ -9,7 +9,7 @@ import {
 } from '@/entities/planner/index.ts';
 import { SaveDay, StartDay } from '@/features/start-day/index.ts';
 import { counted, useDayParam } from '@/shared/lib/index.ts';
-import { Icon, PageHead } from '@/shared/ui/index.ts';
+import { Fold, Icon, PageHead } from '@/shared/ui/index.ts';
 import { PlannerTabs } from '@/widgets/section-tabs/index.ts';
 import ApplyWeek from './ApplyWeek.tsx';
 import DayEditor from './DayEditor.tsx';
@@ -35,7 +35,7 @@ export default function TemplatesPage() {
   const weeks = weekTemplates(planner).filter(isActive);
   const archived = planner.templates.filter((template) => !isActive(template));
   const cards = (templates: Template[]) => (
-    <ul className="templates">
+    <ul className="tile-grid">
       {templates.map((template) => (
         <TemplateCard
           key={template.id}
@@ -111,10 +111,12 @@ export default function TemplatesPage() {
         {cards(weeks)}
       </section>
       {archived.length > 0 && (
-        <details className="templates-archive">
-          <summary>Archive, {counted(archived.length, 'template')}</summary>
-          {cards(archived)}
-        </details>
+        <Fold
+          title={`Archive, ${counted(archived.length, 'template')}`}
+          className="tile-archive"
+        >
+          {() => cards(archived)}
+        </Fold>
       )}
 
       {open?.kind === 'day' && (

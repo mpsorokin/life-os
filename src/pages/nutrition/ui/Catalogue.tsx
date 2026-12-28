@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { counted } from '@/shared/lib/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
+import { Icon, IconButton } from '@/shared/ui/index.ts';
 import type { FoodKind } from '../model/pictures.ts';
 import FoodPicture from './FoodPicture.tsx';
 
@@ -49,15 +49,12 @@ export default function Catalogue<T extends { id: string; name: string }>(
               <span key={line}>{line}</span>
             ))}
           </p>
-          <button
-            type="button"
-            className="icon-button"
+          <IconButton
+            icon={onAdd ? 'plus' : 'pencil'}
+            label={`${onAdd ? 'Add' : 'Edit'} the ${one} ${item.name}`}
             title={onAdd ? 'Add to the day' : 'Edit'}
-            aria-label={`${onAdd ? 'Add' : 'Edit'} the ${one} ${item.name}`}
             onClick={() => (onAdd ?? onEdit)(item)}
-          >
-            <Icon name={onAdd ? 'plus' : 'pencil'} />
-          </button>
+          />
         </li>
       ))}
     </ul>

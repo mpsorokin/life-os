@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { momentLabel } from '@/app/backup/momentLabel.ts';
 import '@/app/backup/backup.css';
-import Check from '@/app/settings/Check.tsx';
 import {
   importLabel,
   leftOf,
@@ -9,7 +8,7 @@ import {
   type Planner,
 } from '@/entities/planner/index.ts';
 import { fullDate } from '@/shared/lib/index.ts';
-import { Dialog } from '@/shared/ui/index.ts';
+import { Check, Dialog } from '@/shared/ui/index.ts';
 import { takeBack } from './importing.ts';
 
 interface Props {

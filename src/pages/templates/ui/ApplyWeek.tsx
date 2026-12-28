@@ -19,7 +19,7 @@ import {
   useStoredValue,
   weekLabel,
 } from '@/shared/lib/index.ts';
-import { Dialog, Icon } from '@/shared/ui/index.ts';
+import { Check, Dialog, Icon } from '@/shared/ui/index.ts';
 
 interface Props {
   template: WeekTemplate;
@@ -121,14 +121,10 @@ export default function ApplyWeek({ template, day, today, onClose }: Props) {
           {draft.days.map(
             ({ day: date, template: own, plan, draft: part, other }) => (
               <li key={date}>
-                <label className="form-check">
-                  <input
-                    type="checkbox"
-                    checked={isOn(date, !other)}
-                    onChange={(event) =>
-                      setSwitched({ ...switched, [date]: event.target.checked })
-                    }
-                  />
+                <Check
+                  checked={isOn(date, !other)}
+                  onChange={(on) => setSwitched({ ...switched, [date]: on })}
+                >
                   <span>
                     {longDate(date)}: {own.name}
                     <small>
@@ -145,7 +141,7 @@ export default function ApplyWeek({ template, day, today, onClose }: Props) {
                         .join('. ')}
                     </small>
                   </span>
-                </label>
+                </Check>
                 {isOn(date, !other) && (
                   <button
                     type="button"
@@ -176,22 +172,18 @@ export default function ApplyWeek({ template, day, today, onClose }: Props) {
           )}
           {draft.results.map(({ id, title, there }) => (
             <li key={id}>
-              <label className="form-check">
-                <input
-                  type="checkbox"
-                  disabled={there}
-                  checked={there || isOn(id, true)}
-                  onChange={(event) =>
-                    setSwitched({ ...switched, [id]: event.target.checked })
-                  }
-                />
+              <Check
+                checked={there || isOn(id, true)}
+                disabled={there}
+                onChange={(on) => setSwitched({ ...switched, [id]: on })}
+              >
                 <span>
                   {title}
                   <small>
                     {there ? 'there already' : 'for the week, without a day'}
                   </small>
                 </span>
-              </label>
+              </Check>
             </li>
           ))}
         </ul>

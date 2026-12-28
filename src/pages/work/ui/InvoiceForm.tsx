@@ -1,6 +1,6 @@
 import type { Invoice, InvoiceLine } from '@/entities/planner/index.ts';
 import { uid } from '@/shared/lib/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
+import { Check, Icon, IconButton } from '@/shared/ui/index.ts';
 import CurrencySelect from './CurrencySelect.tsx';
 import DecimalInput from './DecimalInput.tsx';
 
@@ -29,14 +29,9 @@ export default function InvoiceForm(props: Props) {
       aria-label="Invoice details"
       data-noprint
     >
-      <label className="form-check">
-        <input
-          type="checkbox"
-          checked={invoice.paid}
-          onChange={(event) => onChange({ paid: event.target.checked })}
-        />
+      <Check checked={invoice.paid} onChange={(on) => onChange({ paid: on })}>
         Paid
-      </label>
+      </Check>
       <div className="form-pair">
         <label>
           Number
@@ -136,14 +131,11 @@ export default function InvoiceForm(props: Props) {
                     patchLine(line.id, { price: price ?? 0 })
                   }
                 />
-                <button
-                  type="button"
-                  className="icon-button"
-                  aria-label={`Delete line ${i + 1}`}
+                <IconButton
+                  icon="x"
+                  label={`Delete line ${i + 1}`}
                   onClick={() => onRemoveLine(line)}
-                >
-                  <Icon name="x" />
-                </button>
+                />
               </div>
             </li>
           ))}

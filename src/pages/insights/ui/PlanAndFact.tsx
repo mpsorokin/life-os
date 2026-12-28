@@ -41,7 +41,7 @@ export default function PlanAndFact(props: Props) {
     <section className="card" aria-label="Planned and actual time">
       <h2>Planned and actual time</h2>
       {time.clashes.length > 0 && (
-        <div className="clashes" role="note">
+        <div className="box strong clashes" role="note">
           <p>
             <b>Some time is counted twice.</b> These entries overlap. Until you
             correct them the total is {minutesLabel(time.total - time.net)} too
@@ -81,7 +81,7 @@ export default function PlanAndFact(props: Props) {
             aria-label="Planned and actual time, table"
             tabIndex={0}
           >
-            <table className="plan-table">
+            <table className="number-table plan-table">
               <thead>
                 <tr>
                   <th scope="col">Area</th>

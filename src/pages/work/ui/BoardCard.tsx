@@ -55,8 +55,8 @@ export default function BoardCard(props: Props) {
         onClick={() => editTask({ ...task, onBoard: true })}
         onKeyDown={props.onKeyDown}
       >
-        <b>{task.title}</b>
-        <span>
+        <b className="row-title">{task.title}</b>
+        <span className="row-note">
           <i className="dot" />
           {findProject(planner, task.project)?.name ??
             DIRECTIONS[task.dir].name}

@@ -18,7 +18,7 @@ import {
   useFocusNext,
   useSecond,
 } from '@/shared/lib/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
+import { IconButton } from '@/shared/ui/index.ts';
 import { stopwatchLabel } from '../model/labels.ts';
 
 interface Props {
@@ -50,10 +50,10 @@ export default function SessionBar(props: Props) {
           <b role="timer">{stopwatchLabel(elapsedOf(clock, now))}</b>
           <small>{isPaused ? 'Paused' : `From ${start}`}</small>
         </div>
-        <button
-          type="button"
-          className="icon-button session-pause"
-          aria-label={isPaused ? 'Go on with the workout' : 'Pause the workout'}
+        <IconButton
+          icon={isPaused ? 'play' : 'pause'}
+          label={isPaused ? 'Go on with the workout' : 'Pause the workout'}
+          className="session-pause"
           onClick={() =>
             onChange((w) =>
               isPaused
@@ -61,9 +61,7 @@ export default function SessionBar(props: Props) {
                 : pauseWorkout(w, Date.now()),
             )
           }
-        >
-          <Icon name={isPaused ? 'play' : 'pause'} />
-        </button>
+        />
         {next && (
           <button
             type="button"
@@ -134,22 +132,19 @@ export default function SessionBar(props: Props) {
                 {seconds} s
               </button>
             ))}
-            <button
-              type="button"
-              className="icon-button"
-              aria-label="No rest"
+            <IconButton
+              icon="x"
+              label="No rest"
               onClick={() => {
                 focusNext('.session-next', '.session-pause');
                 props.onNoRest();
               }}
-            >
-              <Icon name="x" />
-            </button>
+            />
           </div>
         )
       )}
       {/* Read out once, when the text appears. The clocks are never read out. */}
-      <p className="session-said" aria-live="polite">
+      <p className="sr-only" aria-live="polite">
         {isOver && 'Rest is over'}
       </p>
     </section>

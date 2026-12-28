@@ -75,7 +75,7 @@ function StepButton(props: StepProps & { part: GoalPart }) {
       {!isThere ? (
         <button
           type="button"
-          className="review-button"
+          className="pill"
           aria-label={`Plan for next week: ${part.text}`}
           onClick={() =>
             changePlanner((p) =>
@@ -93,7 +93,7 @@ function StepButton(props: StepProps & { part: GoalPart }) {
         (plan ?? isChosen) && (
           <button
             type="button"
-            className="review-button"
+            className="pill"
             aria-label={`Take back: ${part.text}`}
             onClick={() =>
               changePlanner((p) =>

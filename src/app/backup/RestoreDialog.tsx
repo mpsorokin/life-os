@@ -128,7 +128,7 @@ export default function RestoreDialog(props: Props) {
           {backup.version}.
           {backup.example && ' It has made-up data of the example in it.'}
         </p>
-        <table>
+        <table className="number-table">
           <thead>
             <tr>
               <td />

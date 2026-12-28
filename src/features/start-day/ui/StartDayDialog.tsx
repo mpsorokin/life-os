@@ -22,7 +22,7 @@ import {
   useMedia,
   useStoredValue,
 } from '@/shared/lib/index.ts';
-import { Dialog, Icon } from '@/shared/ui/index.ts';
+import { Dialog, Fold, Icon } from '@/shared/ui/index.ts';
 import {
   changesOf,
   hoursOn,
@@ -239,26 +239,32 @@ export default function StartDayDialog(props: Props) {
               />
             </div>
             {/* On a phone the list does it all, and the hours can be opened. */}
-            <details key={String(isPhone)} open={!isPhone}>
-              <summary>By the hour</summary>
-              <DraftLine
-                key={day}
-                plan={plan}
-                today={today}
-                now={new Date(now)}
-                step={calendar.step}
-                draftWith={(item, edit) =>
-                  item && edit
-                    ? draftFor({ ...plan, edits: { ...edits, [item]: edit } })
-                    : draft
-                }
-                onEdit={setEdit}
-              />
-              <p className="muted">
-                Drag what is new, or move it with arrows. Shift with arrows
-                changes the length.
-              </p>
-            </details>
+            <Fold key={String(isPhone)} open={!isPhone} title="By the hour">
+              {() => (
+                <>
+                  <DraftLine
+                    key={day}
+                    plan={plan}
+                    today={today}
+                    now={new Date(now)}
+                    step={calendar.step}
+                    draftWith={(item, edit) =>
+                      item && edit
+                        ? draftFor({
+                            ...plan,
+                            edits: { ...edits, [item]: edit },
+                          })
+                        : draft
+                    }
+                    onEdit={setEdit}
+                  />
+                  <p className="muted">
+                    Drag what is new, or move it with arrows. Shift with arrows
+                    changes the length.
+                  </p>
+                </>
+              )}
+            </Fold>
           </div>
         )}
         <div className="start-bar">

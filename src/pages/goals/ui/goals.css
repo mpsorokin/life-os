@@ -5,17 +5,6 @@
   gap: calc(16px * var(--space));
 }
 
-.goals-empty {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  color: var(--soft);
-}
-
-.goals-empty .icon {
-  font-size: calc(24px * var(--text));
-}
-
 .goal {
   background: linear-gradient(var(--c-wash), var(--card) 170px);
 }
@@ -35,16 +24,12 @@
   align-items: center;
   gap: 12px;
   margin: 12px 0 6px;
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
   font-weight: 600;
 }
 
-.goal-share i {
+.goal-share .share-bar {
   flex: 1;
-  height: 7px;
-  border-radius: 99px;
-  background: linear-gradient(var(--c-ink) 0 0) no-repeat 0 / var(--p) 100%
-    var(--c-fill);
 }
 
 .goal-steps li {
@@ -67,7 +52,7 @@
   display: block;
   margin-top: 2px;
   color: var(--soft);
-  font-size: calc(13.5px * var(--text));
+  font-size: var(--size-s);
 }
 
 .goal-steps [data-done] .goal-step span {
@@ -83,7 +68,7 @@
   background: var(--c-wash);
   color: var(--ink);
   font: inherit;
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
 }
 
 .goal-steps li .icon-button {
@@ -136,7 +121,7 @@
 .goal-due,
 .goal-result {
   color: var(--soft);
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
   overflow-wrap: anywhere;
 }
 
@@ -174,13 +159,12 @@ p.goal-next {
 
 .goal-next small {
   color: var(--soft);
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
 }
 
 .goal-page p a,
 .milestone p a,
-.goals p a,
-.goals-empty a {
+.goals p a {
   color: var(--ink);
   text-underline-offset: 3px;
 }
@@ -202,9 +186,6 @@ p.goal-next {
 
 .goal-notice {
   margin-top: 14px;
-  padding: 11px 14px;
-  border-radius: calc(14px * var(--round));
-  background: var(--tint);
 }
 
 .goal-filter {
@@ -216,7 +197,7 @@ p.goal-next {
   background: var(--tint);
   color: var(--ink);
   font: inherit;
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
 }
 
 /* The page of a goal */
@@ -249,7 +230,7 @@ p.goal-next {
   padding: 0 8px;
   border-radius: 99px;
   color: var(--soft);
-  font-size: calc(13.5px * var(--text));
+  font-size: var(--size-s);
 }
 
 .goal-optional:hover {
@@ -291,7 +272,7 @@ p.goal-next {
 .goal-steps summary span {
   flex: none;
   color: var(--soft);
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
 }
 
 .goal-steps details li {
@@ -308,10 +289,7 @@ p.goal-next {
   align-items: center;
   gap: 4px 9px;
   margin: 6px 0;
-  padding: 11px 14px;
-  border-radius: calc(14px * var(--round));
-  background: var(--tint);
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
 }
 
 .goal-now p b {
@@ -323,7 +301,7 @@ p.goal-next {
 
 .goal-now p span {
   color: var(--soft);
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
 }
 
 .goal-now .plan-buttons {
@@ -359,7 +337,7 @@ p.goal-next {
 
 .goal-rows span {
   color: var(--soft);
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
 }
 
 .goal-rows a {
@@ -389,11 +367,8 @@ p.goal-next {
   margin-top: calc(16px * var(--space));
 }
 
-.goal-now {
-  padding: 11px 14px;
-  border-radius: calc(14px * var(--round));
-  background: var(--tint);
-  font-size: calc(15px * var(--text));
+.goal-result-now {
+  font-size: var(--size-m);
 }
 
 .countdown-row {
@@ -411,7 +386,7 @@ p.goal-next {
 
 .countdown-row span {
   color: var(--soft);
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
 }
 
 .goal-page .milestones {
@@ -445,7 +420,7 @@ p.goal-next {
 
 .milestone p {
   color: var(--soft);
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
   overflow-wrap: anywhere;
 }
 
@@ -477,8 +452,8 @@ p.goal-next {
 }
 
 /* In the dialog of a goal */
-.dialog-body label > span {
-  font-size: calc(14px * var(--text));
+.goal-about {
+  font-size: var(--size-s);
 }
 
 .goal-links {
@@ -491,21 +466,8 @@ p.goal-next {
   padding-bottom: 12px;
 }
 
-.goal-links summary {
-  display: flex;
-  align-items: center;
-  min-height: 48px;
-  cursor: pointer;
-}
-
-.goal-links summary::before {
-  margin-right: 10px;
-  color: var(--soft);
-  content: '+';
-}
-
-.goal-links[open] summary::before {
-  content: '–';
+.goal-links > summary {
+  width: auto; /* the whole line of the box can be pressed */
 }
 
 .goal-links fieldset {
@@ -515,11 +477,7 @@ p.goal-next {
 .goal-links .form-check small {
   display: block;
   color: var(--soft);
-  font-size: calc(13.5px * var(--text));
-}
-
-.goal-links .form-check > span {
-  font-size: inherit;
+  font-size: var(--size-s);
 }
 
 .goal-warning {
@@ -528,10 +486,7 @@ p.goal-next {
   align-items: center;
   gap: 8px 10px;
   margin-top: 10px;
-  padding: 11px 14px;
-  border-radius: calc(14px * var(--round));
-  background: var(--tint);
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
 }
 
 div.goal-warning p {

@@ -18,7 +18,7 @@
 .weight-now h3 {
   margin-top: calc(20px * var(--space));
   color: var(--soft);
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
   font-weight: 500;
 }
 
@@ -34,7 +34,7 @@
 .weight-hint {
   margin-top: 6px;
   color: var(--accent-ink);
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
 }
 
 .weight-last {
@@ -84,7 +84,7 @@
 
 .weight-goals li > p {
   color: var(--soft);
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
 }
 
 .weight-goals .weight-share {
@@ -94,31 +94,17 @@
   margin-bottom: 6px;
 }
 
-.weight-share i {
+.weight-share .share-bar {
   flex: 1;
-  height: 7px;
-  border-radius: 99px;
-  background: linear-gradient(var(--c-ink) 0 0) no-repeat 0 / var(--p) 100%
-    var(--c-fill);
 }
 
 .weight :is(th, td) {
-  padding: 2px 0 2px 14px;
-  border-bottom: 1px solid var(--line);
-  font-weight: 450;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
-.weight :is(th, td):first-child {
-  padding-left: 0;
-  text-align: left;
+  padding-block: 2px;
+  vertical-align: middle;
 }
 
 .weight thead th {
   padding-block: calc(8px * var(--space));
-  color: var(--soft);
-  font-size: calc(15px * var(--text));
 }
 
 .weight td:nth-child(2) {
@@ -145,7 +131,7 @@
   .weight .segment button {
     flex: 1 0 auto;
     padding: 0 4px;
-    font-size: calc(14px * var(--text));
+    font-size: var(--size-s);
   }
 
   /* Compact rows: the headings may take two lines, so Edit stays in sight. */
@@ -156,11 +142,11 @@
 
   .weight :is(th, td) {
     padding-left: 8px;
-    font-size: calc(15px * var(--text));
+    font-size: var(--size-m);
     line-height: 1.25;
   }
 
   .weight thead th {
-    font-size: calc(14px * var(--text));
+    font-size: var(--size-s);
   }
 }

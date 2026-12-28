@@ -17,8 +17,6 @@
 .weight-form .field-hint {
   flex-basis: 100%;
   order: 1;
-  color: var(--accent-ink);
-  font-size: calc(14.5px * var(--text));
 }
 
 .weight-form .add {

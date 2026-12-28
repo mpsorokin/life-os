@@ -15,7 +15,7 @@ import { cardColor } from '../model/cardColor.ts';
 import { useCardDrag, type DraggedCard } from '../model/useCardDrag.ts';
 import BoardLane from './BoardLane.tsx';
 import ColumnsEditor from './ColumnsEditor.tsx';
-import WorkTabs from './WorkTabs.tsx';
+import { WorkTabs } from '@/widgets/section-tabs/index.ts';
 import './board.css';
 
 const ALL = 'all';

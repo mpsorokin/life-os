@@ -13,7 +13,7 @@ import {
   RepsInput,
   setLabel,
 } from '@/features/pick-exercise/index.ts';
-import { CheckButton, Icon } from '@/shared/ui/index.ts';
+import { CheckButton, IconButton } from '@/shared/ui/index.ts';
 
 interface Props {
   exercise: string;
@@ -58,7 +58,7 @@ export default function SetRow(props: Props) {
           {props.onUseLast && (
             <button
               type="button"
-              className="set-use"
+              className="link-button set-use"
               aria-label={`${name}: use last time`}
               onClick={props.onUseLast}
             >
@@ -98,14 +98,12 @@ export default function SetRow(props: Props) {
           props.onMark(completed);
         }}
       />
-      <button
-        type="button"
-        className="icon-button set-remove"
-        aria-label={`Remove: ${name}`}
+      <IconButton
+        icon="x"
+        label={`Remove: ${name}`}
+        className="set-remove"
         onClick={props.onRemove}
-      >
-        <Icon name="x" />
-      </button>
+      />
     </li>
   );
 }

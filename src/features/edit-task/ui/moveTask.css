@@ -9,13 +9,6 @@
   margin-top: 6px;
 }
 
-.move-task > p:first-child span {
-  display: block;
-  margin-top: 2px;
-  color: var(--soft);
-  font-size: calc(14.5px * var(--text));
-}
-
 .move-task b {
   overflow-wrap: anywhere;
   font-weight: 560;
@@ -23,12 +16,12 @@
 
 .move-task h3 {
   margin: 0;
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
   font-weight: 600;
 }
 
 .move-task :is([role='alert'], [role='status']) {
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
 }
 
 .move-task [role='alert'] {
@@ -75,7 +68,7 @@
 
 .move-options span {
   color: var(--menu-ink);
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
   font-variant-numeric: tabular-nums;
 }
 
@@ -85,7 +78,7 @@
 
 .move-options em {
   color: var(--accent-ink);
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
   font-style: normal;
   font-weight: 600;
 }

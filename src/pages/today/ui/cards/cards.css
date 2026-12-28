@@ -11,7 +11,7 @@
   align-items: center;
   margin: 0 -10px 0 auto;
   color: var(--soft);
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
   font-variant-numeric: tabular-nums;
 }
 
@@ -51,14 +51,7 @@
   font-weight: 560;
 }
 
-:is(.card-bar, .card-goals) i {
-  height: 6px;
-  border-radius: 99px;
-  background: linear-gradient(var(--c-ink, var(--accent-ink)) 0 0) no-repeat 0 /
-    var(--p) 100% var(--tint);
-}
-
-.card-bar i {
+.card-bar .share-bar {
   grid-column: 1 / -1;
 }
 
@@ -87,7 +80,7 @@
 
 .coming-day h3 {
   margin: 8px 0 0;
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
   font-weight: 560;
 }
 
@@ -106,7 +99,7 @@
 .coming-day h4 {
   margin: 8px 0 0;
   color: var(--soft);
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
   font-weight: 500;
 }
 
@@ -129,7 +122,7 @@
   min-height: 1.4em;
   margin-top: 6px;
   color: var(--soft);
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
 }
 
 .note-state[data-unsaved] {
@@ -170,10 +163,10 @@
 
 .card-goals span {
   color: var(--soft);
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
 }
 
-.card-goals i {
+.card-goals .share-bar {
   margin-top: 3px;
 }
 
@@ -193,7 +186,7 @@
   border-radius: calc(12px * var(--round));
   background: var(--empty);
   color: var(--soft);
-  font-size: calc(13px * var(--text));
+  font-size: var(--size-xs);
 }
 
 .card-days [data-on] {
@@ -223,7 +216,7 @@
 
 .mini-days small {
   color: var(--soft);
-  font-size: calc(13px * var(--text));
+  font-size: var(--size-xs);
 }
 
 .mini-days button {
@@ -288,7 +281,7 @@
 
 .activity span {
   color: var(--soft);
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
 }
 
 /* Free time: windows, and in the dialog what fits into one */
@@ -322,7 +315,7 @@
 
 .free-slots span {
   color: var(--menu-ink);
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
 }
 
 .free-tasks li {
@@ -342,29 +335,12 @@
 .free-tasks span {
   grid-row: 2;
   color: var(--soft);
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
 }
 
 .free-tasks div {
-  display: flex;
-  flex-wrap: wrap;
   grid-row: 1 / 3;
   grid-column: 2;
-  gap: 6px;
-}
-
-.free-tasks button {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 14px;
-  border-radius: 99px;
-  background: var(--tint);
-  font-size: calc(14.5px * var(--text));
-  font-weight: 500;
-}
-
-.free-tasks button:hover {
-  box-shadow: inset 0 0 0 1.5px var(--accent-ink);
 }
 
 @media (max-width: 640px) {

@@ -80,7 +80,7 @@ export default function UpNext({
           )}
         </div>
       ) : (
-        <p className="gym-no-plan">
+        <p className="sr-only">
           No workout is planned for the next four weeks.
         </p>
       )}

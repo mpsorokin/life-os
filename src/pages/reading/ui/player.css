@@ -16,7 +16,7 @@
 .player p {
   margin: 6px 0 0;
   color: var(--accent-ink);
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
 }
 .player input {
   --track: linear-gradient(
@@ -114,7 +114,7 @@
 .player-speed select {
   padding: 0 34px 0 14px;
   font: inherit;
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
   appearance: none;
   cursor: pointer;
 }

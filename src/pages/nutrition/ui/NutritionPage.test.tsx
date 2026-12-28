@@ -363,9 +363,14 @@ it('works the targets out from the body and stores only them', () => {
   changePlanner((p) => ({ ...p, weights: { [yesterday]: 80 } }));
   open();
   press('Set targets');
+  const fold = screen
+    .getByText('Work them out from the body')
+    .closest('details');
+  if (!fold) throw new Error('No details');
+  fold.open = true;
+  fireEvent(fold, new Event('toggle'));
   const fill = screen.getByRole<HTMLButtonElement>('button', {
     name: 'Fill in the targets',
-    hidden: true,
   });
   expect(fill.disabled).toBe(true);
   type('Sex, for the formula', 'male');

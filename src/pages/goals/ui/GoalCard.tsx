@@ -9,7 +9,7 @@ import {
 import { PlanButtons } from '@/features/edit-task/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
 import { fullDate } from '@/shared/lib/index.ts';
-import { color, Icon } from '@/shared/ui/index.ts';
+import { color, IconButton } from '@/shared/ui/index.ts';
 import GoalBar from './GoalBar.tsx';
 
 interface Props {
@@ -27,20 +27,17 @@ export default function GoalCard({ goal, planner, today, onEdit }: Props) {
     <section
       className="card goal tinted"
       aria-label={goal.title}
-      style={color(goal.color, share)}
+      style={color(goal.color)}
     >
       <div className="card-top">
         <h2>
           <Link to={pathTo.goal(goal.id)}>{goal.title}</Link>
         </h2>
-        <button
-          type="button"
-          className="icon-button"
-          aria-label={`Edit: ${goal.title}`}
+        <IconButton
+          icon="pencil"
+          label={`Edit: ${goal.title}`}
           onClick={onEdit}
-        >
-          <Icon name="pencil" />
-        </button>
+        />
       </div>
       {goal.why && <p className="hand">{goal.why}</p>}
       <GoalBar planner={planner} goal={goal} />

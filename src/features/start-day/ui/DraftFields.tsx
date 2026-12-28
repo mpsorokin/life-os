@@ -48,7 +48,7 @@ export default function DraftFields({ row, part, start, edit, onEdit }: Props) {
           onChange={(minutes) => change({ minutes })}
         />
       )}
-      <div className="draft-buttons">
+      <div className="pills draft-buttons">
         {item.kind === 'task' && (
           <>
             <button

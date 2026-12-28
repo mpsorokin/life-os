@@ -94,7 +94,7 @@ export default function GoalHead({ goal, planner, today, onEdit }: Props) {
         <p className="goal-result">{goal.completed.result}</p>
       )}
       {notice && (
-        <p className="goal-notice" role="note">
+        <p className="box goal-notice" role="note">
           {notice}
         </p>
       )}

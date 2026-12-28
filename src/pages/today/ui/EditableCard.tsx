@@ -5,7 +5,7 @@ import {
   type CardSize,
   type TodayCard,
 } from '@/entities/account/index.ts';
-import { Icon, Segment } from '@/shared/ui/index.ts';
+import { Icon, IconButton, Segment } from '@/shared/ui/index.ts';
 import { fitRows } from '../model/fitRows.ts';
 import type { DraggedCard } from '../model/useCardDrag.ts';
 import type { LayoutDraft } from '../model/useLayoutDraft.ts';
@@ -65,46 +65,34 @@ export default function EditableCard(props: Props) {
           <Icon name="grip-vertical" />
           <b>{name}</b>
         </span>
-        <button
-          type="button"
-          className="icon-button"
+        <IconButton
+          icon="chevron-up"
+          label={`Move up: ${name}`}
           data-action="up"
-          aria-label={`Move up: ${name}`}
           disabled={index === 0}
           onClick={() => draft.step(key, -1)}
-        >
-          <Icon name="chevron-up" />
-        </button>
-        <button
-          type="button"
-          className="icon-button"
+        />
+        <IconButton
+          icon="chevron-down"
+          label={`Move down: ${name}`}
           data-action="down"
-          aria-label={`Move down: ${name}`}
           disabled={index === draft.cards.length - 1}
           onClick={() => draft.step(key, 1)}
-        >
-          <Icon name="chevron-down" />
-        </button>
+        />
         {WITH_SETTINGS.includes(key) && (
-          <button
-            type="button"
-            className="icon-button"
-            aria-label={`Settings: ${name}`}
+          <IconButton
+            icon="sliders"
+            label={`Settings: ${name}`}
             aria-expanded={opened}
             onClick={() => props.onOpen(opened ? null : key)}
-          >
-            <Icon name="sliders" />
-          </button>
+          />
         )}
-        <button
-          type="button"
-          className="icon-button"
+        <IconButton
+          icon="x"
+          label={`Hide: ${name}`}
           data-action="hide"
-          aria-label={`Hide: ${name}`}
           onClick={() => draft.hide(key)}
-        >
-          <Icon name="x" />
-        </button>
+        />
       </div>
       {opened && (
         <div className="edit-settings form">

@@ -37,7 +37,7 @@ export default function GoalSkills(props: { goal: Goal; planner: Planner }) {
               </span>
             </summary>
             {waits.length > 0 && (
-              <p className="goal-lock">
+              <p className="box goal-lock">
                 Opens after:{' '}
                 {waits.map((other, i) => (
                   <span key={other.id}>

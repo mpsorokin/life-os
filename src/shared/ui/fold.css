@@ -1,4 +1,4 @@
-.as-table summary {
+.fold > summary {
   display: flex;
   align-items: center;
   width: fit-content;
@@ -8,11 +8,18 @@
   cursor: pointer;
 }
 
-.as-table summary::before {
+.fold > summary::before {
   content: '+';
+  flex: none;
   width: 18px;
 }
 
-.as-table[open] summary::before {
+.fold[open] > summary::before {
   content: '−';
+}
+
+@media print {
+  .fold:not([open]) {
+    display: none;
+  }
 }

@@ -9,7 +9,14 @@ import {
   type Tree,
 } from '@/entities/planner/index.ts';
 import { uid } from '@/shared/lib/index.ts';
-import { Dialog, FormActions, Icon, SKILL_ICONS } from '@/shared/ui/index.ts';
+import {
+  Check,
+  Dialog,
+  FormActions,
+  Icon,
+  IconButton,
+  SKILL_ICONS,
+} from '@/shared/ui/index.ts';
 
 interface Props {
   tree: Tree;
@@ -99,18 +106,15 @@ export default function SkillEditor(props: Props) {
                     })
                   }
                 />
-                <button
-                  type="button"
-                  className="icon-button"
-                  aria-label={`Remove step ${i + 1}`}
+                <IconButton
+                  icon="x"
+                  label={`Remove step ${i + 1}`}
                   onClick={() =>
                     patch({
                       steps: skill.steps.filter((s) => s.id !== step.id),
                     })
                   }
-                >
-                  <Icon name="x" />
-                </button>
+                />
               </li>
             ))}
           </ul>
@@ -128,20 +132,19 @@ export default function SkillEditor(props: Props) {
             <legend>Opens after</legend>
             <div className="skill-parents">
               {parents.map((s) => (
-                <label key={s.id} className="form-check">
-                  <input
-                    type="checkbox"
-                    checked={skill.requires.includes(s.id)}
-                    onChange={(event) =>
-                      patch({
-                        requires: event.target.checked
-                          ? [...skill.requires, s.id]
-                          : skill.requires.filter((id) => id !== s.id),
-                      })
-                    }
-                  />
+                <Check
+                  key={s.id}
+                  checked={skill.requires.includes(s.id)}
+                  onChange={(on) =>
+                    patch({
+                      requires: on
+                        ? [...skill.requires, s.id]
+                        : skill.requires.filter((id) => id !== s.id),
+                    })
+                  }
+                >
                   {s.name}
-                </label>
+                </Check>
               ))}
             </div>
           </fieldset>

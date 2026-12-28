@@ -9,7 +9,7 @@ import {
   newCountdown,
 } from '@/features/edit-countdown/index.ts';
 import { fullDate } from '@/shared/lib/index.ts';
-import { Icon, Segment } from '@/shared/ui/index.ts';
+import { Check, Icon, IconButton, Segment } from '@/shared/ui/index.ts';
 
 const PERIOD_NAMES = PERIODS.map((days) => [days, `${days} days`] as const);
 
@@ -31,14 +31,12 @@ export default function CardSettings(props: Props) {
   const { card, planner, today, onChange } = props;
   if (card.key === 'dayline')
     return (
-      <label className="form-check">
-        <input
-          type="checkbox"
-          checked={card.next !== false}
-          onChange={(event) => onChange({ next: event.target.checked })}
-        />
+      <Check
+        checked={card.next !== false}
+        onChange={(on) => onChange({ next: on })}
+      >
         Name the next task next to the heading
-      </label>
+      </Check>
     );
   if (card.key === 'countdown')
     return (
@@ -93,30 +91,25 @@ export default function CardSettings(props: Props) {
           ...open.filter(({ id }) => !pinned.includes(id)),
         ].map(({ id, title }) => (
           <div className="goal-pin" key={id}>
-            <label className="form-check">
-              <input
-                type="checkbox"
-                checked={pinned.includes(id)}
-                disabled={!pinned.includes(id) && pinned.length >= MAX_GOALS}
-                onChange={(event) =>
-                  onChange({
-                    goals: event.target.checked
-                      ? [...pinned, id]
-                      : pinned.filter((other) => other !== id),
-                  })
-                }
-              />
+            <Check
+              checked={pinned.includes(id)}
+              disabled={!pinned.includes(id) && pinned.length >= MAX_GOALS}
+              onChange={(on) =>
+                onChange({
+                  goals: on
+                    ? [...pinned, id]
+                    : pinned.filter((other) => other !== id),
+                })
+              }
+            >
               {title}
-            </label>
+            </Check>
             {pinned.indexOf(id) > 0 && (
-              <button
-                type="button"
-                className="icon-button"
-                aria-label={`Move up: ${title}`}
+              <IconButton
+                icon="chevron-up"
+                label={`Move up: ${title}`}
                 onClick={() => onChange({ goals: raised(pinned, id) })}
-              >
-                <Icon name="chevron-up" />
-              </button>
+              />
             )}
           </div>
         ))}

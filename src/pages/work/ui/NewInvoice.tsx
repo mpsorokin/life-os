@@ -16,7 +16,7 @@ import {
 } from '@/entities/planner/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
 import { counted, dayAndMonth, toDay, useNow } from '@/shared/lib/index.ts';
-import { Dialog } from '@/shared/ui/index.ts';
+import { Check, Dialog, Fold } from '@/shared/ui/index.ts';
 import { billTime } from '../model/addInvoice.ts';
 import './invoices.css';
 
@@ -63,7 +63,7 @@ export default function NewInvoice({ planner, project, onClose }: Props) {
               .join(', ')}
             . The time below will be marked as billed.
           </p>
-          <table className="invoice-preview">
+          <table className="number-table invoice-preview">
             <thead>
               <tr>
                 <th scope="col">Work</th>
@@ -97,38 +97,37 @@ export default function NewInvoice({ planner, project, onClose }: Props) {
         </p>
       )}
       {entries.length > 0 && (
-        <details className="invoice-time">
-          <summary>
-            Choose the time: {chosen.length} of{' '}
-            {counted(entries.length, 'entry', 'entries')}
-          </summary>
-          <ul>
-            {entries.map((entry) => (
-              <li key={entry.id}>
-                <label className="form-check">
-                  <input
-                    type="checkbox"
+        <Fold
+          title={`Choose the time: ${chosen.length} of ${counted(entries.length, 'entry', 'entries')}`}
+          className="invoice-time"
+        >
+          {() => (
+            <ul>
+              {entries.map((entry) => (
+                <li key={entry.id}>
+                  <Check
                     checked={!out.includes(entry.id)}
-                    onChange={(event) =>
+                    onChange={(on) =>
                       setOut(
-                        event.target.checked
+                        on
                           ? out.filter((id) => id !== entry.id)
                           : [...out, entry.id],
                       )
                     }
-                  />
-                  <span>
-                    {entry.note.trim() || project.name}
-                    <small>
-                      {dayAndMonth(entry.date)},{' '}
-                      {lengthLabel(entryMinutes(entry))}
-                    </small>
-                  </span>
-                </label>
-              </li>
-            ))}
-          </ul>
-        </details>
+                  >
+                    <span>
+                      {entry.note.trim() || project.name}
+                      <small>
+                        {dayAndMonth(entry.date)},{' '}
+                        {lengthLabel(entryMinutes(entry))}
+                      </small>
+                    </span>
+                  </Check>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Fold>
       )}
       {error && <p role="alert">{error}</p>}
       <div className="form-actions">

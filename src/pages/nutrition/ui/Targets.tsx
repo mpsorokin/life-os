@@ -14,7 +14,12 @@ import {
   type Planner,
 } from '@/entities/planner/index.ts';
 import { addDays, fullDate, isDay } from '@/shared/lib/index.ts';
-import { Dialog, hasWrongField, Icon, NumberInput } from '@/shared/ui/index.ts';
+import {
+  Dialog,
+  hasWrongField,
+  IconButton,
+  NumberInput,
+} from '@/shared/ui/index.ts';
 import { parseAmount } from '../model/amounts.ts';
 import BodyNeeds from './BodyNeeds.tsx';
 
@@ -173,17 +178,14 @@ export default function Targets({ planner, day, onClose }: Props) {
                   <b>From {fullDate(start)}</b>
                   <span>{targetsLabel(targets)}</span>
                 </p>
-                <button
-                  type="button"
-                  className="icon-button"
-                  aria-label={`Edit the targets from ${fullDate(start)}`}
+                <IconButton
+                  icon="pencil"
+                  label={`Edit the targets from ${fullDate(start)}`}
                   onClick={() => {
                     if (isTouched) setAsked(start);
                     else edit(start);
                   }}
-                >
-                  <Icon name="pencil" />
-                </button>
+                />
                 {asked === start && (
                   <div className="food-asked" role="alert">
                     <p>What you typed above is not saved.</p>

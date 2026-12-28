@@ -3,8 +3,7 @@ import type { Accent } from '@/app/accent.ts';
 import AccentPicker from '@/app/AccentPicker.tsx';
 import type { Look } from '@/app/look.ts';
 import { isSame } from '@/shared/lib/index.ts';
-import { Icon, Segment } from '@/shared/ui/index.ts';
-import Check from './Check.tsx';
+import { Check, Icon, Segment } from '@/shared/ui/index.ts';
 import { DEFAULT_APPEARANCE, type SectionProps } from './draft.ts';
 import LookPreview from './LookPreview.tsx';
 

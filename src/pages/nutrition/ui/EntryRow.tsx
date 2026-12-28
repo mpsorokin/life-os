@@ -9,7 +9,7 @@ import {
   type FoodLog,
 } from '@/entities/planner/index.ts';
 import { counted, timeLabel } from '@/shared/lib/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
+import { Icon, IconButton } from '@/shared/ui/index.ts';
 import FoodPicture from './FoodPicture.tsx';
 
 interface Props {
@@ -42,25 +42,19 @@ export default function EntryRow({ log, ...props }: Props) {
       </p>
       <strong>{kcal} kcal</strong>
       {props.onRepeat && (
-        <button
-          type="button"
-          className="icon-button"
+        <IconButton
+          icon="repeat"
+          label={`Repeat today: ${what}`}
           title="Repeat today"
-          aria-label={`Repeat today: ${what}`}
           onClick={props.onRepeat}
-        >
-          <Icon name="repeat" />
-        </button>
+        />
       )}
-      <button
-        type="button"
-        className="icon-button"
+      <IconButton
+        icon="pencil"
+        label={`${edit} ${what}`}
         title={log.kind === 'meal' ? 'Edit this entry' : 'Edit'}
-        aria-label={`${edit} ${what}`}
         onClick={props.onEdit}
-      >
-        <Icon name="pencil" />
-      </button>
+      />
       {props.hasMacros && (
         <div className="food-macros">
           <span>Protein {protein}</span> <span>Fat {fat}</span>{' '}

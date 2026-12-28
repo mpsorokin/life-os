@@ -30,8 +30,8 @@ export function EventItem({ planner, event, day }: Props) {
         className="task-title"
         onClick={() => editEvent(event)}
       >
-        <b>{event.title}</b>
-        <span>
+        <b className="row-title">{event.title}</b>
+        <span className="row-note">
           {[
             eventLabel(event, day),
             findProject(planner, event.project)?.name ??

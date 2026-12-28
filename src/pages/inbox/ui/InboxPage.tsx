@@ -11,7 +11,7 @@ import {
 } from '@/entities/planner/index.ts';
 import { moveTask, newTask } from '@/features/edit-task/index.ts';
 import { counted, planDay, useFocusNext, useNow } from '@/shared/lib/index.ts';
-import { Icon, PageHead } from '@/shared/ui/index.ts';
+import { Check, Icon, PageHead } from '@/shared/ui/index.ts';
 import { PlannerTabs } from '@/widgets/section-tabs/index.ts';
 import InboxList from './InboxList.tsx';
 import InboxTools from './InboxTools.tsx';
@@ -105,20 +105,19 @@ export default function InboxPage() {
           <ul>
             {tasks.map((task) => (
               <li key={task.id}>
-                <label className="form-check inbox-pick">
-                  <input
-                    type="checkbox"
-                    checked={chosen.includes(task.id)}
-                    onChange={(event) =>
-                      setChosen(
-                        event.target.checked
-                          ? [...chosen, task.id]
-                          : chosen.filter((id) => id !== task.id),
-                      )
-                    }
-                  />
+                <Check
+                  className="inbox-pick"
+                  checked={chosen.includes(task.id)}
+                  onChange={(on) =>
+                    setChosen(
+                      on
+                        ? [...chosen, task.id]
+                        : chosen.filter((id) => id !== task.id),
+                    )
+                  }
+                >
                   {task.title}
-                </label>
+                </Check>
               </li>
             ))}
           </ul>
@@ -126,7 +125,7 @@ export default function InboxPage() {
           listOf(tasks)
         )}
         {chosen ? (
-          <div className="form-actions inbox-bar">
+          <div className="float-bar">
             <button
               type="button"
               className="btn"

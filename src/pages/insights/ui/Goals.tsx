@@ -8,7 +8,7 @@ import {
 } from '@/entities/planner/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
 import { counted, fullDate, monthName } from '@/shared/lib/index.ts';
-import { color, Icon, DataTable } from '@/shared/ui/index.ts';
+import { color, DataTable, Icon, ShareBar } from '@/shared/ui/index.ts';
 import { minutesLabel, oneDigit, signed, type Fact } from '../model/facts.ts';
 import { goalReports, type GoalReport } from '../model/goals.ts';
 import Facts from './Facts.tsx';
@@ -144,16 +144,12 @@ export default function Goals(props: GroupProps) {
             const { goal, nearest } = report;
             const share = goalShare(planner, goal);
             return (
-              <li
-                key={goal.id}
-                className="tinted"
-                style={color(goal.color, share)}
-              >
+              <li key={goal.id} className="tinted" style={color(goal.color)}>
                 <h3>
                   <Link to={pathTo.goal(goal.id)}>{goal.title}</Link>
                   <span>{percentOf(share)}%</span>
                 </h3>
-                <i />
+                <ShareBar share={share} />
                 <p>In this period: {periodLabel(report, units)}</p>
                 <p>
                   {nearest

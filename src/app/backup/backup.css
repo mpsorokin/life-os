@@ -29,23 +29,10 @@
   font-weight: 500;
 }
 
-.restore table {
-  width: 100%;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-}
-
 .restore :is(td, th) {
-  padding: 7px 0 7px 12px;
-  border-bottom: 1px solid var(--line);
-  font-size: calc(15px * var(--text));
-  text-align: right;
+  font-size: var(--size-m);
   vertical-align: top;
-}
-
-.restore :is(td, th):first-child {
-  padding-left: 0;
-  text-align: left;
+  padding-block: 7px;
 }
 
 .restore th {

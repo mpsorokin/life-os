@@ -35,7 +35,7 @@
 .habits li > div > span {
   display: block;
   color: color-mix(in oklab, var(--ink) 78%, var(--card));
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
 }
 
 /* Any days of the week: a group of its own under the habits of the day */
@@ -45,13 +45,13 @@
   justify-content: space-between;
   gap: 10px;
   margin-top: 14px;
-  font-size: calc(15.5px * var(--text));
+  font-size: var(--size-m);
   font-weight: 600;
 }
 
 .habits-week h3 span {
   color: var(--soft);
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
   font-weight: 450;
 }
 
@@ -69,7 +69,7 @@
 
 .habits .habit-ask {
   color: var(--accent-ink);
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

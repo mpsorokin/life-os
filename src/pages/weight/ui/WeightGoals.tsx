@@ -12,7 +12,7 @@ import {
 } from '@/entities/planner/index.ts';
 import { PATHS, pathTo } from '@/shared/config/index.ts';
 import { fullDate } from '@/shared/lib/index.ts';
-import { color, Icon } from '@/shared/ui/index.ts';
+import { color, Icon, ShareBar } from '@/shared/ui/index.ts';
 
 interface Props {
   planner: Planner;
@@ -25,10 +25,10 @@ function WeightGoal({ planner, units, goal }: Props & { goal: Goal }) {
   const share = goalShare(planner, goal);
   const kilos = (kg: number) => weightLabel(kg, units);
   return (
-    <li className="tinted" style={color(goal.color, share)}>
+    <li className="tinted" style={color(goal.color)}>
       <Link to={pathTo.goal(goal.id)}>{goal.title}</Link>
       <p className="weight-share">
-        <i />
+        <ShareBar share={share} />
         <b>{percentOf(share)}%</b>
       </p>
       <p>

@@ -94,7 +94,7 @@ export default function TemplateCard(props: Props) {
   const { planner, template, onUse, onEdit } = props;
   const { id, name, archived } = template;
   return (
-    <li className="card template">
+    <li className="card tile">
       <div className="template-top">
         <div>
           <h3>{name}</h3>
@@ -116,7 +116,7 @@ export default function TemplateCard(props: Props) {
       ) : (
         <WeekItems planner={planner} template={template} />
       )}
-      <div className="template-actions">
+      <div className="form-actions tile-foot">
         <TemplateActions
           id={id}
           name={name}

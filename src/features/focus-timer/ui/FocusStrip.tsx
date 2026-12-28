@@ -1,4 +1,4 @@
-import { Icon, shareStyle } from '@/shared/ui/index.ts';
+import { IconButton, shareStyle } from '@/shared/ui/index.ts';
 import { finishTimer } from '../model.ts';
 import { useTimer } from '../useTimer.ts';
 import './focusCard.css';
@@ -17,22 +17,16 @@ export function FocusStrip() {
       <b role="timer" aria-label={`${clock} left`}>
         {clock}
       </b>
-      <button
-        type="button"
-        className="icon-button"
-        aria-label={labels.playLabel}
+      <IconButton
+        icon={running ? 'pause' : 'play'}
+        label={labels.playLabel}
         onClick={labels.play}
-      >
-        <Icon name={running ? 'pause' : 'play'} />
-      </button>
-      <button
-        type="button"
-        className="icon-button"
-        aria-label={labels.finishLabel}
+      />
+      <IconButton
+        icon="check"
+        label={labels.finishLabel}
         onClick={finishTimer}
-      >
-        <Icon name="check" />
-      </button>
+      />
     </section>
   );
 }

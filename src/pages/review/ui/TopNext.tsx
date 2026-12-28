@@ -10,7 +10,7 @@ import {
   type Candidate,
 } from '@/entities/planner/index.ts';
 import { uid, weekLabel } from '@/shared/lib/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
+import { Icon, IconButton } from '@/shared/ui/index.ts';
 import { PriorityPicker } from '@/widgets/top-three/index.ts';
 import DaySelect from './DaySelect.tsx';
 import type { StepProps } from './props.ts';
@@ -66,10 +66,9 @@ export default function TopNext(props: StepProps) {
             <b>{task.title}</b>
             <DaySelect {...props} task={task} />
             {i > 0 && (
-              <button
-                type="button"
-                className="icon-button"
-                aria-label={`More important: ${task.title}`}
+              <IconButton
+                icon="chevron-up"
+                label={`More important: ${task.title}`}
                 onClick={() =>
                   setTop([
                     ...ids.slice(0, i - 1),
@@ -77,14 +76,11 @@ export default function TopNext(props: StepProps) {
                     ...ids.filter((id, at) => at >= i - 1 && id !== task.id),
                   ])
                 }
-              >
-                <Icon name="chevron-up" />
-              </button>
+              />
             )}
-            <button
-              type="button"
-              className="icon-button"
-              aria-label={`Remove from the top three: ${task.title}`}
+            <IconButton
+              icon="x"
+              label={`Remove from the top three: ${task.title}`}
               onClick={() =>
                 changePlanner((p) =>
                   unplanNext(
@@ -96,9 +92,7 @@ export default function TopNext(props: StepProps) {
                   ),
                 )
               }
-            >
-              <Icon name="x" />
-            </button>
+            />
           </li>
         ))}
       </ol>

@@ -11,7 +11,7 @@ a.milestone-mark {
   border-radius: calc(9px * var(--round));
   background: var(--card);
   color: var(--ink);
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
   font-weight: 560;
   text-decoration: none;
 }

@@ -15,7 +15,7 @@ import {
 } from '@/entities/reading/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
 import { isSame, useNow, useStoredValue } from '@/shared/lib/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
+import { Icon, IconButton } from '@/shared/ui/index.ts';
 import {
   isFiltered,
   placeOf,
@@ -166,14 +166,12 @@ export default function Library({ docs }: { docs: DocumentInfo[] }) {
               </span>
             )}
             {shelf && (
-              <button
-                className="icon-button"
-                aria-label="Edit shelf"
+              <IconButton
+                icon="ellipsis"
+                label="Edit shelf"
                 title="Edit shelf"
                 onClick={() => setDialog('edit')}
-              >
-                <Icon name="ellipsis" />
-              </button>
+              />
             )}
           </div>
           <div className="library-tools">

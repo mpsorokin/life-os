@@ -47,7 +47,7 @@
 
 .timer-bar span {
   color: var(--soft);
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
 }
 
 .timer-bar time {
@@ -89,7 +89,7 @@
   }
 
   .timer-bar span {
-    font-size: calc(13.5px * var(--text));
+    font-size: var(--size-s);
   }
 }
 

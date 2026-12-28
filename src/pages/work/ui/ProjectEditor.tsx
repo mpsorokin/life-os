@@ -6,7 +6,7 @@ import {
   type Draft,
   type Project,
 } from '@/entities/planner/index.ts';
-import { Dialog, FormActions } from '@/shared/ui/index.ts';
+import { Check, Dialog, FormActions } from '@/shared/ui/index.ts';
 import CurrencySelect from './CurrencySelect.tsx';
 import DecimalInput from './DecimalInput.tsx';
 
@@ -74,14 +74,12 @@ export default function ProjectEditor({ draft, onClose }: Props) {
           onChange={(color) => patch({ color })}
         />
         {project.id && (
-          <label className="form-check">
-            <input
-              type="checkbox"
-              checked={project.archived}
-              onChange={(event) => patch({ archived: event.target.checked })}
-            />
+          <Check
+            checked={project.archived}
+            onChange={(on) => patch({ archived: on })}
+          >
             Archived
-          </label>
+          </Check>
         )}
         <FormActions ready={editor.ready} onRemove={editor.remove} />
       </form>

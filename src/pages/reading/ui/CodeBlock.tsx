@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { copyText } from '@/shared/lib/index.ts';
-import { Icon, showToast } from '@/shared/ui/index.ts';
+import { IconButton, showToast } from '@/shared/ui/index.ts';
 
 const SHOWN = 2000; // ms
 
@@ -24,16 +24,13 @@ export function CodeBlock({ children }: { children?: ReactNode }) {
   return (
     <div className="reader-code">
       <pre ref={block}>{children}</pre>
-      <button
-        type="button"
-        className="icon-button"
+      <IconButton
+        icon={copies > 0 ? 'check' : 'copy'}
+        label={label}
         title={label}
-        aria-label={label}
         data-copied={copies > 0 || undefined}
         onClick={() => void copy()}
-      >
-        <Icon name={copies > 0 ? 'check' : 'copy'} />
-      </button>
+      />
     </div>
   );
 }

@@ -30,7 +30,7 @@ import {
   mondayOf,
   weekLabel,
 } from '@/shared/lib/index.ts';
-import { color, Icon, Segment } from '@/shared/ui/index.ts';
+import { color, Icon, IconButton, Segment } from '@/shared/ui/index.ts';
 import PeriodWeeks from './PeriodWeeks.tsx';
 
 interface Props {
@@ -86,14 +86,11 @@ export default function HabitCard(props: Props) {
         <h2>
           <i className="dot" /> {habit.name}
         </h2>
-        <button
-          type="button"
-          className="icon-button"
-          aria-label={`Edit: ${habit.name}`}
+        <IconButton
+          icon="pencil"
+          label={`Edit: ${habit.name}`}
           onClick={() => editHabit(habit)}
-        >
-          <Icon name="pencil" />
-        </button>
+        />
       </div>
       {rule && (
         <p className="muted">
@@ -128,7 +125,7 @@ export default function HabitCard(props: Props) {
       <p className="muted">{periodWords(period)}</p>
 
       {week?.offer != null && (
-        <div className="habit-ask">
+        <div className="box strong habit-offer">
           <p>
             The week of {weekLabel(week.monday)} has{' '}
             {counted(week.offer, 'day')} for it, and the goal is {week.usual}.
@@ -152,7 +149,7 @@ export default function HabitCard(props: Props) {
         </div>
       )}
       {habit.suggest && !isArchived(habit, today) && (
-        <div className="habit-ask">
+        <div className="box strong habit-offer">
           <p>Workouts do not mark this habit until you set it up.</p>
           <button
             type="button"

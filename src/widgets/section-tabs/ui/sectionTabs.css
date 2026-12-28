@@ -1,0 +1,31 @@
+/* On a phone the names take one line, and with large text they scroll. */
+@media (max-width: 640px) {
+  .head-actions:has(.section-tabs) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .section-tabs {
+    position: relative; /* the tabs are measured from it */
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .section-tabs[data-many] {
+    width: 100%;
+  }
+
+  .section-tabs[data-many] a {
+    flex: 1 0 auto;
+    padding: 0 6px;
+    font-size: var(--size-s);
+  }
+}
+
+@media (max-width: 430px) {
+  .section-tabs:not([data-many]) a {
+    flex: none;
+    padding: 0 9px;
+  }
+}

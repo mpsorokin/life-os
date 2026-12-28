@@ -17,7 +17,7 @@ import {
 } from '@/entities/planner/index.ts';
 import { TaskItem, whenLabel } from '@/features/edit-task/index.ts';
 import { mondayOf, uid, weekLabel } from '@/shared/lib/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
+import { Icon, IconButton } from '@/shared/ui/index.ts';
 import { PriorityPicker } from './PriorityPicker.tsx';
 import './topThree.css';
 
@@ -100,25 +100,19 @@ export function TopThree({ planner, day, today, now }: Props) {
               !past && (
                 <>
                   {i > 0 && (
-                    <button
-                      type="button"
-                      className="icon-button"
-                      aria-label={`More important: ${task.title}`}
+                    <IconButton
+                      icon="chevron-up"
+                      label={`More important: ${task.title}`}
                       onClick={() =>
                         changePlanner((p) => raisePriority(p, monday, task.id))
                       }
-                    >
-                      <Icon name="chevron-up" />
-                    </button>
+                    />
                   )}
-                  <button
-                    type="button"
-                    className="icon-button"
-                    aria-label={`Remove from the top three: ${task.title}`}
+                  <IconButton
+                    icon="x"
+                    label={`Remove from the top three: ${task.title}`}
                     onClick={() => unpin(task)}
-                  >
-                    <Icon name="x" />
-                  </button>
+                  />
                 </>
               )
             }

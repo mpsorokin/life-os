@@ -63,7 +63,7 @@
   margin-block: -7px;
   padding: 0 13px;
   border-radius: 99px;
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
   font-weight: 550;
 }
 
@@ -100,7 +100,7 @@
 
 .hero-main span {
   color: #ffffffd9;
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
 }
 
 .hero-main b {
@@ -117,7 +117,7 @@
 
 .hero-main p {
   margin-top: 3px;
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
 }
 
 .hero-main button {
@@ -126,7 +126,7 @@
   border-radius: 99px;
   background: #fff;
   color: #2b211d;
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
   font-weight: 600;
 }
 
@@ -165,12 +165,12 @@
 
 .hero-next span {
   color: #ffffffd9;
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
 }
 
 .hero-next b {
   overflow: hidden;
-  font-size: calc(15.5px * var(--text));
+  font-size: var(--size-m);
   font-weight: 560;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -183,7 +183,7 @@
   padding: 10px 0 9px;
   border-radius: calc(15px * var(--round));
   background: #ffffff24;
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
 }
 
 .hero-day:hover {
@@ -252,7 +252,7 @@
   }
 
   .hero-text p {
-    font-size: calc(15px * var(--text));
+    font-size: var(--size-m);
   }
 
   .hero-text h1 {
@@ -280,7 +280,7 @@
 
   .hero-main b {
     margin: 2px 0 0;
-    font-size: calc(15.5px * var(--text));
+    font-size: var(--size-m);
   }
 
   .hero-week {
@@ -306,13 +306,13 @@
     grid-column: 2 / 7;
     align-self: center;
     color: #ffffffd9;
-    font-size: calc(14px * var(--text));
+    font-size: var(--size-s);
     text-align: center;
   }
 
   .hero-day {
     border-radius: calc(13px * var(--round));
-    font-size: calc(13px * var(--text));
+    font-size: var(--size-xs);
   }
 
   .hero-day b {

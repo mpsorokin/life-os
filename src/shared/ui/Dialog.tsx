@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
-import { Icon } from './Icon.tsx';
+import { IconButton } from './IconButton.tsx';
 
 interface Props {
   title: string;
@@ -33,14 +33,7 @@ export function Dialog({ title, onClose, children }: Props) {
       <div className="dialog-body">
         <div className="card-top">
           <h2 id={titleId}>{title}</h2>
-          <button
-            type="button"
-            className="icon-button"
-            aria-label="Close"
-            onClick={onClose}
-          >
-            <Icon name="x" />
-          </button>
+          <IconButton icon="x" label="Close" onClick={onClose} />
         </div>
         {children}
       </div>

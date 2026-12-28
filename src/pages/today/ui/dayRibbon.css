@@ -37,7 +37,7 @@
   border: 1px solid #ffffff3d;
   border-radius: 99px;
   background: #ffffff1f;
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -65,7 +65,7 @@
   bottom: 0;
   padding-top: 12px;
   color: #ffffffc7;
-  font-size: calc(13px * var(--text));
+  font-size: var(--size-xs);
   font-variant-numeric: tabular-nums;
   pointer-events: none;
   translate: -50% 0;
@@ -115,7 +115,7 @@
   min-width: 44px;
   height: 52px;
   color: #fff;
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
   line-height: 1.2;
   text-align: left;
   transition:
@@ -168,7 +168,7 @@
 }
 
 .ribbon-text small {
-  font-size: calc(13px * var(--text));
+  font-size: var(--size-xs);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   opacity: 0.88;
@@ -301,7 +301,7 @@
   border-radius: 99px;
   background: var(--warn);
   color: #3a2600;
-  font-size: calc(13px * var(--text));
+  font-size: var(--size-xs);
   font-weight: 650;
   white-space: nowrap;
   translate: -50% 0;
@@ -316,7 +316,7 @@
   padding: 4px;
   border: 1.5px dashed transparent;
   border-radius: calc(16px * var(--round));
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
 }
 
 .ribbon-tray[data-over] {
@@ -332,7 +332,7 @@
 .ribbon-tray p {
   flex: 1;
   min-width: 260px;
-  font-size: calc(13.5px * var(--text));
+  font-size: var(--size-s);
   text-align: right;
 }
 
@@ -371,7 +371,7 @@
   border-radius: calc(16px * var(--round));
   background: #6b3d0a;
   color: #ffe9b8;
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
 }
 
 .ribbon-alert p {

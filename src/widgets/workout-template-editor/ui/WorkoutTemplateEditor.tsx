@@ -177,7 +177,7 @@ export function WorkoutTemplateEditor(props: Props) {
             />
           ))}
         </ul>
-        <p className="program-said" aria-live="polite">
+        <p className="sr-only" aria-live="polite">
           {said}
         </p>
         <div className="program-add">

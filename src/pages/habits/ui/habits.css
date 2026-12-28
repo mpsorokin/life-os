@@ -8,7 +8,7 @@
 .habit-week .habit-week-head {
   min-height: 30px;
   color: var(--soft);
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
   font-weight: 500;
 }
 
@@ -30,7 +30,7 @@
 .habit-week [role='rowheader'] small {
   display: block;
   color: var(--soft);
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
   font-weight: 450;
 }
 
@@ -50,7 +50,7 @@
     color-mix(in oklab, var(--c-ink) 55%, var(--card)) var(--p),
     var(--empty) 0
   );
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
   font-weight: 600;
 }
 
@@ -124,7 +124,7 @@
   text-align: left;
 }
 
-.habit-ask,
+.habit-offer,
 .habit-actions {
   display: flex;
   flex-wrap: wrap;
@@ -132,14 +132,11 @@
   gap: 4px 8px;
 }
 
-.habit-ask {
+.habit-offer {
   margin-top: 10px;
-  padding: 10px 12px;
-  border: 1.5px solid var(--accent-ink);
-  border-radius: calc(16px * var(--round));
 }
 
-.habit-ask p {
+.habit-offer p {
   flex-basis: 100%;
 }
 

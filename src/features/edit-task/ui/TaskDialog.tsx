@@ -18,7 +18,13 @@ import {
   useStoredValue,
   useToday,
 } from '@/shared/lib/index.ts';
-import { Dialog, FormActions, Icon, Segment } from '@/shared/ui/index.ts';
+import {
+  Check,
+  Dialog,
+  FormActions,
+  Icon,
+  Segment,
+} from '@/shared/ui/index.ts';
 import {
   askToMove,
   editedEvent,
@@ -198,15 +204,13 @@ function TaskFields({ draft, extra, onValue }: FieldsProps) {
         </label>
       )}
       {kind === 'day' && (
-        <label className="form-check">
-          <input
-            type="checkbox"
-            checked={task.main ?? false}
-            disabled={!task.date}
-            onChange={(event) => patch({ main: event.target.checked })}
-          />
+        <Check
+          checked={task.main ?? false}
+          disabled={!task.date}
+          onChange={(on) => patch({ main: on })}
+        >
           Main task of the day
-        </label>
+        </Check>
       )}
       {draft.id && extra?.({ ...draft, id: draft.id })}
       <FormActions ready={form.ready} onRemove={form.remove} />

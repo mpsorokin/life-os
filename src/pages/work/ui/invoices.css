@@ -27,48 +27,21 @@
 }
 
 .invoice-preview {
-  width: 100%;
   margin: calc(16px * var(--space)) 0;
-  border-collapse: collapse;
-}
-
-.invoice-preview :is(th, td) {
-  padding: 10px 0 10px 12px;
-  border-top: 1px solid var(--line);
-  font-weight: 400;
-  text-align: right;
 }
 
 .invoice-preview :is(th, td):first-child {
-  padding-left: 0;
-  text-align: left;
   overflow-wrap: anywhere;
-}
-
-.invoice-preview thead th {
-  border: 0;
-  color: var(--soft);
-  font-size: calc(14.5px * var(--text));
 }
 
 .invoice-preview td {
   white-space: nowrap;
 }
 
-.invoice-preview tfoot :is(th, td) {
-  font-weight: 600;
-}
-
-.invoice-time summary {
-  min-height: 44px;
-  align-content: center;
-  cursor: pointer;
-}
-
 .invoice-time small {
   display: block;
   color: var(--soft);
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
 }
 
 .invoice-time li {
@@ -97,7 +70,7 @@
 
 .invoices a > span {
   color: var(--soft);
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
 }
 
 .invoices a > span b {
@@ -120,7 +93,7 @@
   padding: 4px 12px;
   border-radius: 99px;
   background: var(--tint);
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
   font-style: normal;
 }
 
@@ -213,7 +186,7 @@
 .sheet h3 {
   margin: 0 0 4px;
   color: var(--soft);
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
   font-weight: 500;
 }
 
@@ -247,7 +220,7 @@
 
 .sheet th {
   color: var(--soft);
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
   font-weight: 500;
 }
 
@@ -255,7 +228,7 @@
   break-inside: avoid;
 }
 
-.sheet-total {
+.invoice-total {
   display: flex;
   align-items: baseline;
   justify-content: flex-end;
@@ -264,7 +237,7 @@
   break-inside: avoid;
 }
 
-.sheet-total b {
+.invoice-total b {
   font-size: calc(26px * var(--text));
   font-weight: 560;
 }
@@ -295,7 +268,7 @@
   }
 
   .sheet {
-    font-size: calc(14px * var(--text));
+    font-size: var(--size-s);
   }
 
   .sheet header p {
@@ -316,6 +289,6 @@
     position: static;
     min-height: 0;
     padding: 0;
-    font-size: calc(14px * var(--text));
+    font-size: var(--size-s);
   }
 }

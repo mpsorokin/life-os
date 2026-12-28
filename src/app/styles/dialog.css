@@ -33,7 +33,7 @@ dialog::backdrop {
 :is(.dialog-body, .form) label,
 :is(.dialog-body, .form) legend {
   color: var(--soft);
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
 }
 
 :is(.dialog-body, .form) legend {
@@ -118,7 +118,7 @@ dialog::backdrop {
   height: 44px;
   border-radius: calc(12px * var(--round));
   background: var(--empty);
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
 }
 
 .weekday-picker [aria-pressed='true'] {
@@ -145,7 +145,7 @@ dialog:has(.search) {
 .search h3 {
   margin: 16px 0 4px;
   color: var(--soft);
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
   font-weight: 600;
 }
 
@@ -168,20 +168,6 @@ dialog:has(.search) {
 
 .found[aria-selected='true'] {
   box-shadow: inset 0 0 0 2px var(--accent-ink);
-}
-
-.found b {
-  display: block;
-  overflow-wrap: anywhere;
-  font-weight: 540;
-  line-height: 1.25;
-}
-
-.found span {
-  display: block;
-  margin-top: 2px;
-  color: var(--soft);
-  font-size: calc(14.5px * var(--text));
 }
 
 .found .dot {

@@ -5,8 +5,7 @@ import {
   type FocusSettings,
 } from '@/features/focus-timer/index.ts';
 import { useStoredValue } from '@/shared/lib/index.ts';
-import { Icon, Segment } from '@/shared/ui/index.ts';
-import Check from './Check.tsx';
+import { Check, Icon, Segment } from '@/shared/ui/index.ts';
 import type { SectionProps } from './draft.ts';
 
 const BREAKS = RESTS.map(

@@ -9,6 +9,7 @@ import '@/app/styles/palettes.css';
 import '@/app/styles/layout.css';
 import '@/app/styles/controls.css';
 import '@/app/styles/dialog.css';
+import '@/app/styles/patterns.css';
 import '@/app/styles/print.css';
 import {
   checkForUpdates,

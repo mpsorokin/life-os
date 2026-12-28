@@ -61,7 +61,7 @@ export default function Results(props: { review: Review; planner: Planner }) {
       {isEmptyWeek(result) && (
         <p className="muted">Nothing was planned for this week.</p>
       )}
-      <table className="review-table">
+      <table className="number-table review-table">
         <thead>
           <tr>
             <td />

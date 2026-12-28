@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { workoutTitle, type Workout } from '@/entities/planner/index.ts';
 import { shortDate } from '@/shared/lib/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
+import { IconButton } from '@/shared/ui/index.ts';
 import { sizeLabel } from '../model/journal.ts';
 
 interface Props {
@@ -32,14 +32,11 @@ export default function Drafts({ drafts, isMain, linkTo, onDelete }: Props) {
               >
                 Resume
               </Link>
-              <button
-                type="button"
-                className="icon-button"
-                aria-label={`Delete: ${name}`}
+              <IconButton
+                icon="x"
+                label={`Delete: ${name}`}
                 onClick={() => onDelete(workout)}
-              >
-                <Icon name="x" />
-              </button>
+              />
             </li>
           );
         })}

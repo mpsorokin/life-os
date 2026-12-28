@@ -18,7 +18,7 @@ export default function Unplaced({ draft, edits, onEdit }: Props) {
   const rows = draft.rows.filter(isOut);
   if (rows.length === 0) return null;
   return (
-    <section className="unplaced" aria-label="Without a place">
+    <section className="box strong unplaced" aria-label="Without a place">
       <h3 tabIndex={-1}>Without a place</h3>
       <ul>
         {rows.map(({ item, missing, state, rest, parts, minutes }) => {
@@ -37,7 +37,7 @@ export default function Unplaced({ draft, edits, onEdit }: Props) {
           ] as const;
           return (
             <li key={id}>
-              <b>{title}</b>
+              <b className="row-title">{title}</b>
               <small>
                 {off
                   ? 'left out'
@@ -48,7 +48,11 @@ export default function Unplaced({ draft, edits, onEdit }: Props) {
                       : `${lengthLabel(missing)} did not fit`}
                 {!off && !rest && ', stays out of the plan'}
               </small>
-              <div className="draft-buttons" role="group" aria-label={title}>
+              <div
+                className="pills draft-buttons"
+                role="group"
+                aria-label={title}
+              >
                 {item.kind === 'task' &&
                   targets.map(([to, name]) => (
                     <button

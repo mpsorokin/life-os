@@ -8,8 +8,7 @@ import {
 } from '@/entities/account/index.ts';
 import { lengthLabel } from '@/entities/planner/index.ts';
 import { DAY, DAY_ENDS, hourLabel } from '@/shared/lib/index.ts';
-import { Segment, WeekdayPicker } from '@/shared/ui/index.ts';
-import Check from './Check.tsx';
+import { Check, Segment, WeekdayPicker } from '@/shared/ui/index.ts';
 import type { SectionProps } from './draft.ts';
 import { MinutesSelect, TimeField } from './Fields.tsx';
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Icon } from '@/shared/ui/index.ts';
+import { Check, Icon } from '@/shared/ui/index.ts';
 
 // Several values of one rule, behind a button of the catalogue
 export function CheckMenu({
@@ -53,14 +53,13 @@ export function CheckMenu({
       {open && (
         <div className="library-options" role="group" aria-label={label}>
           {options.map(([value, name]) => (
-            <label key={value} className="form-check">
-              <input
-                type="checkbox"
-                checked={chosen.includes(value)}
-                onChange={() => onToggle(value)}
-              />
+            <Check
+              key={value}
+              checked={chosen.includes(value)}
+              onChange={() => onToggle(value)}
+            >
               {name}
-            </label>
+            </Check>
           ))}
         </div>
       )}

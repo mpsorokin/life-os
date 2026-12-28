@@ -38,21 +38,10 @@
 :is(.library-progress, .reader-progress) progress::-webkit-progress-value {
   background: var(--accent-ink);
 }
-.reader-focus {
-  border: 0;
-  min-height: 44px;
-  padding: 0 15px;
-  border-radius: 99px;
-  background: var(--tint);
-  color: var(--ink);
-  font: inherit;
-  font-size: calc(15px * var(--text));
-  cursor: pointer;
-}
 .reading-meta {
   color: var(--soft);
   font:
-    450 calc(14px * var(--text))/1.45 'Onest Variable',
+    450 var(--size-s)/1.45 'Onest Variable',
     sans-serif;
 }
 .reading-star[aria-pressed='true'] {

@@ -7,6 +7,7 @@ import {
   type RuleList,
   type Rules,
 } from '@/entities/reading/index.ts';
+import { Check } from '@/shared/ui/index.ts';
 import { flagNames, lengthNames } from '../model/chips.ts';
 import type { Option, Options } from '../model/options.ts';
 import { category, language, topicName } from '../model/labels.ts';
@@ -133,16 +134,13 @@ export function RuleFields({
       <fieldset>
         <legend>More</legend>
         {FLAGS.map((flag) => (
-          <label key={flag} className="form-check">
-            <input
-              type="checkbox"
-              checked={rules[flag]}
-              onChange={(event) =>
-                onChange({ ...rules, [flag]: event.target.checked })
-              }
-            />
+          <Check
+            key={flag}
+            checked={rules[flag]}
+            onChange={(on) => onChange({ ...rules, [flag]: on })}
+          >
             {flagNames[flag]}
-          </label>
+          </Check>
         ))}
       </fieldset>
     </>

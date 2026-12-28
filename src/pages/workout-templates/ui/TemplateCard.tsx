@@ -47,7 +47,7 @@ export default function TemplateCard(props: Props) {
   ];
 
   return (
-    <li className="card program">
+    <li className="card tile">
       <div>
         <h3>{name}</h3>
         <p className="muted">{about.filter(Boolean).join('. ')}</p>
@@ -67,7 +67,7 @@ export default function TemplateCard(props: Props) {
           <li className="muted">and {items.length - SHOWN} more</li>
         )}
       </ul>
-      <div className="form-actions">
+      <div className="form-actions tile-foot">
         <TemplateActions
           id={id}
           name={name}

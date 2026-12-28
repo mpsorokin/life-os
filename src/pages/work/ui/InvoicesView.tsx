@@ -14,10 +14,10 @@ import {
 } from '@/entities/planner/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
 import { dayAndMonth, toDay, useToday } from '@/shared/lib/index.ts';
-import { color, Icon, PageHead } from '@/shared/ui/index.ts';
+import { color, EmptyCard, Icon, PageHead } from '@/shared/ui/index.ts';
 import { addInvoice } from '../model/addInvoice.ts';
 import NewInvoice from './NewInvoice.tsx';
-import WorkTabs from './WorkTabs.tsx';
+import { WorkTabs } from '@/widgets/section-tabs/index.ts';
 import './invoices.css';
 
 export default function InvoicesView() {
@@ -77,11 +77,10 @@ export default function InvoicesView() {
         </section>
       )}
       {planner.invoices.length === 0 ? (
-        <p className="card work-empty">
-          <Icon name="file-text" />
+        <EmptyCard icon="file-text">
           No invoices yet. Track time on a project with a rate or create a blank
           invoice.
-        </p>
+        </EmptyCard>
       ) : (
         <ul className="card invoices">
           {[...planner.invoices].reverse().map((invoice) => {

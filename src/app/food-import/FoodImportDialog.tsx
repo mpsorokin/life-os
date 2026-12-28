@@ -53,7 +53,7 @@ export default function FoodImportDialog(props: Props) {
           </div>
         ) : (
           <>
-            <table>
+            <table className="number-table">
               <thead>
                 <tr>
                   <td />

@@ -11,7 +11,7 @@ import {
 } from '@/entities/planner/index.ts';
 import { editTask, newTask, whenLabel } from '@/features/edit-task/index.ts';
 import { MONTH_NAMES, uid } from '@/shared/lib/index.ts';
-import { CheckButton, Icon } from '@/shared/ui/index.ts';
+import { CheckButton, Icon, IconButton } from '@/shared/ui/index.ts';
 
 interface Props {
   goal: Goal;
@@ -106,11 +106,10 @@ export default function GoalSteps({ goal, planner, today }: Props) {
                 {step.optional ? 'Optional' : 'Required'}
               </button>
               {!step.done && (
-                <button
-                  type="button"
-                  className="icon-button"
+                <IconButton
+                  icon="calendar-days"
+                  label={`${planned ? 'Open the task' : 'Plan'}: ${step.text}`}
                   title={planned ? 'Open the task' : 'Plan'}
-                  aria-label={`${planned ? 'Open the task' : 'Plan'}: ${step.text}`}
                   onClick={() =>
                     planned
                       ? editTask(planned)
@@ -119,14 +118,11 @@ export default function GoalSteps({ goal, planner, today }: Props) {
                           goal: { goal: goal.id, step: step.id },
                         })
                   }
-                >
-                  <Icon name="calendar-days" />
-                </button>
+                />
               )}
-              <button
-                type="button"
-                className="icon-button"
-                aria-label={`Delete the step: ${step.text}`}
+              <IconButton
+                icon="x"
+                label={`Delete the step: ${step.text}`}
                 onClick={() =>
                   changeWithUndo(
                     changeSteps((steps) =>
@@ -135,9 +131,7 @@ export default function GoalSteps({ goal, planner, today }: Props) {
                     `Step “${step.text}” deleted`,
                   )
                 }
-              >
-                <Icon name="x" />
-              </button>
+              />
             </li>
           );
         })}

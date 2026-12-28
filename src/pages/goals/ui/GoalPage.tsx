@@ -4,7 +4,6 @@ import {
   byTime,
   findProject,
   goalEntries,
-  goalShare,
   goalTasksInWeek,
   isGoalActive,
   lengthLabel,
@@ -24,7 +23,7 @@ import {
   useReveal,
   useToday,
 } from '@/shared/lib/index.ts';
-import { color, Icon, PageHead } from '@/shared/ui/index.ts';
+import { color, EmptyCard, Icon, PageHead } from '@/shared/ui/index.ts';
 import GoalEditor from './GoalEditor.tsx';
 import GoalHead from './GoalHead.tsx';
 import GoalHistory from './GoalHistory.tsx';
@@ -52,7 +51,7 @@ function NextStep({ goal, planner, today }: SectionProps) {
         {next.of && <span>{next.of}</span>}
       </p>
       {next.waits.length > 0 ? (
-        <p className="goal-lock">
+        <p className="box goal-lock">
           <Icon name="lock" />
           Not yet. To be learned first: {next.waits.join(', ')}
         </p>
@@ -137,13 +136,10 @@ export default function GoalPage({ id }: { id: string }) {
     return (
       <>
         <PageHead title="No such goal" />
-        <div className="card goals-empty">
-          <Icon name="target" />
-          <p>
-            It was deleted, or the link is wrong.{' '}
-            <Link to={PATHS.goals}>Go to all goals</Link>
-          </p>
-        </div>
+        <EmptyCard icon="target">
+          It was deleted, or the link is wrong.{' '}
+          <Link to={PATHS.goals}>Go to all goals</Link>
+        </EmptyCard>
       </>
     );
 
@@ -154,10 +150,7 @@ export default function GoalPage({ id }: { id: string }) {
   );
   const props = { goal, planner, today };
   return (
-    <div
-      className="goal-page tinted"
-      style={color(goal.color, goalShare(planner, goal))}
-    >
+    <div className="goal-page tinted" style={color(goal.color)}>
       <GoalHead {...props} onEdit={() => setEditing(true)} />
       <div>
         <GoalSteps {...props} />

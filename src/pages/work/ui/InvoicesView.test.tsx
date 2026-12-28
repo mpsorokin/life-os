@@ -33,9 +33,11 @@ it('shows what an invoice has in it before it is created', async () => {
   expect(currentPlanner()).toEqual(before);
 
   press(/^Invoice for/);
-  const boxes = screen.getAllByRole<HTMLInputElement>('checkbox', {
-    hidden: true, // folded
-  });
+  const fold = screen.getByText(/^Choose the time/).closest('details');
+  if (!fold) throw new Error('No details');
+  fold.open = true;
+  fireEvent(fold, new Event('toggle'));
+  const boxes = screen.getAllByRole<HTMLInputElement>('checkbox');
   const [first] = boxes;
   if (!first) throw new Error('There is no time to choose from');
   fireEvent.click(first);

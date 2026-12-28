@@ -13,8 +13,7 @@ import {
 } from '@/entities/account/index.ts';
 import { lengthLabel } from '@/entities/planner/index.ts';
 import { DAY } from '@/shared/lib/index.ts';
-import { Icon, Segment } from '@/shared/ui/index.ts';
-import Check from './Check.tsx';
+import { Check, Icon, Segment } from '@/shared/ui/index.ts';
 import type { SectionProps } from './draft.ts';
 import { MinutesSelect, TimeField } from './Fields.tsx';
 
@@ -71,7 +70,7 @@ function ThisDevice() {
     }
   };
   return (
-    <section className="settings-device" aria-label="This device">
+    <section className="box settings-device" aria-label="This device">
       <h4>Notifications of the system</h4>
       <p className="muted">{STATUS[status]}</p>
       {status === 'default' && (

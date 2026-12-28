@@ -48,7 +48,7 @@ dialog:has(.program-form) {
 .program-top span,
 .program-set > span {
   color: var(--soft);
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
 }
 
 .program-items ol {
@@ -100,8 +100,6 @@ dialog:has(.program-form) {
 
 .program-set > .field-hint {
   grid-column: 2 / -1;
-  color: var(--accent-ink, var(--accent));
-  font-size: calc(14.5px * var(--text));
 }
 
 .program-items .icon-button:disabled {
@@ -133,14 +131,4 @@ dialog:has(.program-form) {
 
 .program-add .exercise-picker {
   margin: 0;
-}
-
-/* For a screen reader only: the eyes see where the exercise went */
-.program-said {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
 }

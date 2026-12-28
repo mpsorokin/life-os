@@ -12,7 +12,7 @@ import {
 import { SkillSteps } from '@/features/check-step/index.ts';
 import { newTask, whenLabel } from '@/features/edit-task/index.ts';
 import { uid } from '@/shared/lib/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
+import { Icon, IconButton } from '@/shared/ui/index.ts';
 
 interface Props {
   planner: Planner;
@@ -65,23 +65,25 @@ export default function SkillPanel(props: Props) {
     <section id={skill.id} tabIndex={-1} className="card skill">
       <div className="card-top">
         <h2>{skill.name}</h2>
-        <button
-          type="button"
-          className="icon-button"
-          aria-label={`Edit the skill: ${skill.name}`}
+        <IconButton
+          icon="pencil"
+          label={`Edit the skill: ${skill.name}`}
           onClick={onEdit}
-        >
-          <Icon name="pencil" />
-        </button>
+        />
       </div>
       {skill.note && <p className="muted">{skill.note}</p>}
       {locked && (
-        <p className="skill-lock">
+        <p className="box skill-lock">
           <Icon name="lock" />
           <span>
             First:
             {missingFor(skill, tree.skills).map(({ id, name }) => (
-              <button type="button" key={id} onClick={() => props.onSelect(id)}>
+              <button
+                type="button"
+                key={id}
+                className="link-button"
+                onClick={() => props.onSelect(id)}
+              >
                 {name}
               </button>
             ))}
@@ -107,14 +109,12 @@ export default function SkillPanel(props: Props) {
           value={text}
           onChange={(event) => setText(event.target.value)}
         />
-        <button
+        <IconButton
+          icon="plus"
+          label="Add a step"
           type="submit"
-          className="icon-button"
-          aria-label="Add a step"
           disabled={!text.trim()}
-        >
-          <Icon name="plus" />
-        </button>
+        />
       </form>
     </section>
   );

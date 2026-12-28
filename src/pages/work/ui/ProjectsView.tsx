@@ -22,10 +22,16 @@ import {
 } from '@/features/track-time/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
 import { counted, useStoredValue, useToday } from '@/shared/lib/index.ts';
-import { color, Icon, PageHead } from '@/shared/ui/index.ts';
+import {
+  color,
+  EmptyCard,
+  Icon,
+  IconButton,
+  PageHead,
+} from '@/shared/ui/index.ts';
 import NewInvoice from './NewInvoice.tsx';
 import ProjectEditor, { type ProjectDraft } from './ProjectEditor.tsx';
-import WorkTabs from './WorkTabs.tsx';
+import { WorkTabs } from '@/widgets/section-tabs/index.ts';
 import './projects.css';
 
 const aboutOf = ({ archived, client, rate, currency }: Project) =>
@@ -89,10 +95,9 @@ export default function ProjectsView() {
         </button>
       </PageHead>
       {projects.length === 0 && (
-        <p className="card work-empty">
-          <Icon name="briefcase" />
+        <EmptyCard icon="briefcase">
           No projects yet. Add the first one to link tasks and time to it.
-        </p>
+        </EmptyCard>
       )}
       <div className="projects">
         {projects.map((project) => {
@@ -110,14 +115,11 @@ export default function ProjectsView() {
             >
               <div className="card-top">
                 <h2>{project.name}</h2>
-                <button
-                  type="button"
-                  className="icon-button"
-                  aria-label={`Edit: ${project.name}`}
+                <IconButton
+                  icon="pencil"
+                  label={`Edit: ${project.name}`}
                   onClick={() => setEdited(project)}
-                >
-                  <Icon name="pencil" />
-                </button>
+                />
               </div>
               <p className="muted">{aboutOf(project)}</p>
               <dl>

@@ -12,7 +12,7 @@ import {
 } from '@/entities/planner/index.ts';
 import { profileStore } from '@/entities/account/index.ts';
 import { isDay, useStoredValue, useToday } from '@/shared/lib/index.ts';
-import { Dialog, FormActions } from '@/shared/ui/index.ts';
+import { Check, Dialog, Fold, FormActions } from '@/shared/ui/index.ts';
 import { countsLabel, progressLabel } from '../model/labels.ts';
 import { isProgressReady, tidied } from '../model/progressDraft.ts';
 import ProgressFields from './ProgressFields.tsx';
@@ -87,7 +87,7 @@ export default function GoalEditor({ draft, onClose, onSaved }: Props) {
           today={today}
           onChange={(progress) => patch({ progress })}
         />
-        <p className="goal-now" role="status">
+        <p className="box goal-result-now" role="status">
           {asked ? (
             <>
               <b>
@@ -107,25 +107,28 @@ export default function GoalEditor({ draft, onClose, onSaved }: Props) {
           onChange={(skills) => patch({ skills })}
         />
         {projects.length > 0 && (
-          <details className="goal-links">
-            <summary>Related projects: {chosen.length || 'none'}</summary>
-            {projects.map(({ id, name }) => (
-              <label key={id} className="form-check">
-                <input
-                  type="checkbox"
+          <Fold
+            title={`Related projects: ${chosen.length || 'none'}`}
+            className="goal-links"
+          >
+            {() =>
+              projects.map(({ id, name }) => (
+                <Check
+                  key={id}
                   checked={chosen.includes(id)}
-                  onChange={({ target }) =>
+                  onChange={(on) =>
                     patch({
-                      projects: target.checked
+                      projects: on
                         ? [...chosen, id]
                         : chosen.filter((other) => other !== id),
                     })
                   }
-                />
-                {name}
-              </label>
-            ))}
-          </details>
+                >
+                  {name}
+                </Check>
+              ))
+            }
+          </Fold>
         )}
         <ColorPicker
           value={goal.color}

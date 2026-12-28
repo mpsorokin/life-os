@@ -108,7 +108,7 @@ export default function ExerciseEditor(props: Props) {
           </p>
         )}
         {taken && (
-          <div className="exercise-taken" id={takenId} role="alert">
+          <div className="box strong exercise-taken" id={takenId} role="alert">
             <p>
               “{taken.name}” is there already
               {nameKey(taken.exercise.name) !== nameKey(taken.name) &&

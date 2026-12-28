@@ -12,7 +12,7 @@ import {
   newCountdown,
 } from '@/features/edit-countdown/index.ts';
 import { addDays, fullDate, useToday } from '@/shared/lib/index.ts';
-import { Icon, PageHead } from '@/shared/ui/index.ts';
+import { EmptyCard, Icon, PageHead } from '@/shared/ui/index.ts';
 import { GoalsTabs } from '@/widgets/section-tabs/index.ts';
 import { newMilestone, type MilestoneDraft } from '../model/milestoneDraft.ts';
 import MilestoneEditor from './MilestoneEditor.tsx';
@@ -71,14 +71,11 @@ export default function Milestones() {
         )}
       </PageHead>
       {shown.length === 0 && (
-        <div className="card goals-empty">
-          <Icon name="flag" />
-          <p>
-            {first
-              ? 'No milestones yet. One or two a goal show in time whether it goes as planned.'
-              : 'A milestone belongs to a goal. Add an active goal first.'}
-          </p>
-        </div>
+        <EmptyCard icon="flag">
+          {first
+            ? 'No milestones yet. One or two a goal show in time whether it goes as planned.'
+            : 'A milestone belongs to a goal. Add an active goal first.'}
+        </EmptyCard>
       )}
       {ORDER.map((status) => {
         const items = shown.filter(

@@ -22,7 +22,7 @@ import {
   uid,
   useToday,
 } from '@/shared/lib/index.ts';
-import { PageHead, showToast } from '@/shared/ui/index.ts';
+import { Fold, PageHead, showToast } from '@/shared/ui/index.ts';
 import { GymTabs } from '@/widgets/section-tabs/index.ts';
 import { WorkoutTemplateEditor } from '@/widgets/workout-template-editor/index.ts';
 import ReadyPrograms from './ReadyPrograms.tsx';
@@ -81,7 +81,7 @@ export default function WorkoutTemplatesPage() {
     </button>
   );
   const cards = (templates: WorkoutTemplate[]) => (
-    <ul className="programs">
+    <ul className="tile-grid">
       {templates.map((template) => (
         <TemplateCard
           key={template.id}
@@ -151,10 +151,12 @@ export default function WorkoutTemplatesPage() {
         </section>
       )}
       {archived.length > 0 && (
-        <details className="programs-archive">
-          <summary>Archive, {counted(archived.length, 'template')}</summary>
-          {cards(archived)}
-        </details>
+        <Fold
+          title={`Archive, ${counted(archived.length, 'template')}`}
+          className="tile-archive"
+        >
+          {() => cards(archived)}
+        </Fold>
       )}
       <ReadyPrograms planner={planner} />
       {editing && (

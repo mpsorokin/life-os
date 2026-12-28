@@ -6,7 +6,7 @@ import {
   type Planner,
 } from '@/entities/planner/index.ts';
 import { useStoredValue } from '@/shared/lib/index.ts';
-import { Icon, Segment, shareStyle } from '@/shared/ui/index.ts';
+import { Icon, Segment, ShareBar } from '@/shared/ui/index.ts';
 import {
   chooseFocusTask,
   finishTimer,
@@ -34,7 +34,7 @@ export function FocusCard({
   const choices =
     task && !tasks.some(({ id }) => id === task.id) ? [task, ...tasks] : tasks;
   return (
-    <section className="card focus" style={shareStyle(share)}>
+    <section className="card focus">
       <div className="card-top">
         <h2>{timer.rest ? 'Break' : 'Focus'}</h2>
         <span>
@@ -54,7 +54,7 @@ export function FocusCard({
           <Icon name={running ? 'pause' : 'play'} />
         </button>
       </div>
-      <i className="focus-bar" />
+      <ShareBar share={share} />
       {timer.id && !timer.rest && task && (
         <p className="muted focus-task">{task.title}</p>
       )}

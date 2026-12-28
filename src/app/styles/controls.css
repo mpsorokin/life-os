@@ -2,7 +2,7 @@
   max-width: 62ch;
   margin-top: 6px;
   color: var(--soft);
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
 }
 
 .card-top {
@@ -20,7 +20,7 @@
 .card-top > span {
   overflow: hidden;
   color: var(--soft);
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -43,7 +43,7 @@
   border: 2px solid var(--ring);
   border-radius: 50%;
   color: var(--on-mark);
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
 }
 
 .check:hover span {
@@ -107,13 +107,6 @@ input[type='date'] {
   padding: calc(10px * var(--space)) 0;
 }
 
-.task-title b {
-  display: block;
-  overflow-wrap: anywhere;
-  font-weight: 540;
-  line-height: 1.25;
-}
-
 .task-title:hover b {
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -121,13 +114,6 @@ input[type='date'] {
 
 .task-title .dot {
   margin-right: 7px;
-}
-
-.task-title span {
-  display: block;
-  margin-top: 2px;
-  color: var(--soft);
-  font-size: calc(14.5px * var(--text));
 }
 
 /* An event among tasks: its icon stands where the checkbox would */
@@ -165,29 +151,12 @@ input[type='date'] {
 }
 
 .task-below {
-  display: flex;
   flex-basis: 100%;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
   margin: -6px 0 10px;
   padding-left: 41px;
   color: var(--soft);
-  font-size: calc(14.5px * var(--text));
-}
-
-.task-below button {
-  min-height: 44px;
-  padding: 0 14px;
-  border-radius: 99px;
-  background: var(--tint);
-  color: var(--ink);
-  font-size: calc(14.5px * var(--text));
-  font-weight: 500;
-}
-
-.task-below button:hover {
-  background: var(--c-fill);
+  font-size: var(--size-s);
 }
 
 .task[data-done] b {
@@ -258,7 +227,7 @@ input[type='date'] {
   padding: 0 15px;
   border-radius: 99px;
   color: var(--ink);
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
   font-weight: 500;
   text-decoration: none;
 }
@@ -288,7 +257,7 @@ input[type='date'] {
   border: 1.5px solid var(--line);
   border-radius: 99px;
   background: var(--card);
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
   font-weight: 500;
 }
 
@@ -344,6 +313,6 @@ input[type='date'] {
   display: block;
   margin-top: 2px;
   color: var(--ink);
-  font-size: calc(13.5px * var(--text));
+  font-size: var(--size-s);
   font-weight: 450;
 }

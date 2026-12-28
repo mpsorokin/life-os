@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { changeWithUndo, type Planner } from '@/entities/planner/index.ts';
 import { uid } from '@/shared/lib/index.ts';
-import { Icon, type IconName } from '@/shared/ui/index.ts';
+import { IconButton, type IconName } from '@/shared/ui/index.ts';
 
 interface Props {
   id: string;
@@ -28,15 +28,12 @@ export function TemplateActions(props: Props) {
     </button>
   );
   const icon = (label: string, picture: IconName, onClick: () => void) => (
-    <button
-      type="button"
-      className="icon-button"
+    <IconButton
+      icon={picture}
+      label={`${label}: ${name}`}
       title={label}
-      aria-label={`${label}: ${name}`}
       onClick={onClick}
-    >
-      <Icon name={picture} />
-    </button>
+    />
   );
   if (archived)
     return (

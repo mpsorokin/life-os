@@ -8,7 +8,7 @@ import {
   type WeekTemplate,
 } from '@/entities/planner/index.ts';
 import { uid, WEEKDAY_LABELS } from '@/shared/lib/index.ts';
-import { Dialog, FormActions, Icon } from '@/shared/ui/index.ts';
+import { Dialog, FormActions, Icon, IconButton } from '@/shared/ui/index.ts';
 
 interface Props {
   template: WeekTemplate | null;
@@ -122,16 +122,13 @@ export default function WeekEditor({ template, today, onClose }: Props) {
                     })
                   }
                 />
-                <button
-                  type="button"
-                  className="icon-button"
-                  aria-label={`Remove: ${title || `result ${i + 1}`}`}
+                <IconButton
+                  icon="x"
+                  label={`Remove: ${title || `result ${i + 1}`}`}
                   onClick={() =>
                     patch({ results: results.filter((r) => r.id !== id) })
                   }
-                >
-                  <Icon name="x" />
-                </button>
+                />
               </li>
             ))}
           </ul>

@@ -32,8 +32,8 @@ export default function Deadlines(props: StepProps & { tasks: Task[] }) {
                 className="task-title"
                 onClick={() => editTask(task)}
               >
-                <b>{task.title}</b>
-                <span>
+                <b className="row-title">{task.title}</b>
+                <span className="row-note">
                   {whenLabel(then)}
                   <TaskMarks planner={planner} task={task} now={now} />
                 </span>
@@ -41,7 +41,7 @@ export default function Deadlines(props: StepProps & { tasks: Task[] }) {
               {isPlanned ? (
                 <button
                   type="button"
-                  className="review-button"
+                  className="pill"
                   aria-label={`Take back: ${task.title}`}
                   onClick={() =>
                     changePlanner((p) => unplanNext(p, review.id, task.id))
@@ -53,7 +53,7 @@ export default function Deadlines(props: StepProps & { tasks: Task[] }) {
                 weekOfTask(then) !== next && (
                   <button
                     type="button"
-                    className="review-button"
+                    className="pill"
                     aria-label={`Plan for next week: ${task.title}`}
                     onClick={() =>
                       changePlanner((p) =>

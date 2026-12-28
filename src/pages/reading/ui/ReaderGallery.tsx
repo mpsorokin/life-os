@@ -9,7 +9,7 @@ import {
   type Preferences,
   type Preset,
 } from '@/entities/reading/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
+import { IconButton } from '@/shared/ui/index.ts';
 import {
   fontFamily,
   sampleText,
@@ -297,25 +297,21 @@ export function StyleGallery({
             </>
           ) : (
             <>
-              <button
-                className="icon-button"
+              <IconButton
+                icon="pencil"
+                label={'Rename ' + style.name}
                 disabled={editing !== null}
-                aria-label={'Rename ' + style.name}
                 onClick={() => {
                   setDeleting(null);
                   setEditing(i);
                 }}
-              >
-                <Icon name="pencil" />
-              </button>
-              <button
-                className="icon-button"
+              />
+              <IconButton
+                icon="trash-2"
+                label={'Delete ' + style.name}
                 disabled={editing !== null}
-                aria-label={'Delete ' + style.name}
                 onClick={() => setDeleting(i)}
-              >
-                <Icon name="trash-2" />
-              </button>
+              />
             </>
           )}
         </div>

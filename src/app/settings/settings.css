@@ -95,7 +95,7 @@ dialog:has(.settings) {
 
 .settings [role='alert'] {
   color: var(--accent-ink);
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
   font-weight: 500;
 }
 
@@ -110,7 +110,7 @@ dialog:has(.settings) {
 }
 
 .settings-example {
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
   line-height: 1.4;
 }
 
@@ -161,13 +161,6 @@ dialog:has(.settings) {
   display: grid;
   justify-items: start;
   gap: 8px;
-  padding: 14px 18px;
-  border-radius: calc(18px * var(--round));
-  background: var(--tint);
-}
-
-.settings-device .btn.soft {
-  background: var(--card);
 }
 
 .settings-device [role='status']:empty {
@@ -189,7 +182,7 @@ dialog:has(.settings) {
   padding: 0 12px;
   border: 1.5px solid var(--line);
   border-radius: calc(14px * var(--round));
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
   font-weight: 500;
 }
 
@@ -284,12 +277,8 @@ dialog:has(.settings) {
   font-size: 13px;
 }
 
-.look-progress {
+.look-preview .share-bar {
   width: 100%;
-  height: 6px;
-  border-radius: 99px;
-  background: linear-gradient(var(--accent-ink) 0 0) no-repeat 0 / 62% 100%
-    var(--tint);
 }
 
 .look-button {
@@ -297,7 +286,7 @@ dialog:has(.settings) {
   border-radius: 99px;
   background: var(--accent);
   color: #fff;
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
   font-weight: 600;
 }
 
@@ -317,7 +306,7 @@ dialog:has(.settings) {
 
 .settings-facts dt {
   color: var(--soft);
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
 }
 
 .settings-facts dd {
@@ -358,7 +347,7 @@ dialog:has(.settings) {
   border: 1px solid var(--field);
   border-radius: 8px;
   font: inherit;
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
   text-align: center;
 }
 

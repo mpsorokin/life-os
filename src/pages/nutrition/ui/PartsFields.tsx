@@ -1,4 +1,4 @@
-import { Icon, NumberInput } from '@/shared/ui/index.ts';
+import { Icon, IconButton, NumberInput } from '@/shared/ui/index.ts';
 import { formatPortion, parsePortion } from '../model/amounts.ts';
 
 export interface PartRow {
@@ -29,7 +29,7 @@ export default function PartsFields(props: Props) {
           {rows.map(({ id, name, grams, note }) => (
             <li key={id}>
               <p>
-                <b>{name}</b>
+                <b className="row-title">{name}</b>
                 {note && <span>{note}</span>}
               </p>
               <div>
@@ -46,10 +46,9 @@ export default function PartsFields(props: Props) {
                   onChange={(value) => props.onGrams(id, value)}
                 />
               </div>
-              <button
-                type="button"
-                className="icon-button"
-                aria-label={`Take out ${name}`}
+              <IconButton
+                icon="x"
+                label={`Take out ${name}`}
                 onClick={(event) => {
                   // The button goes away with its row.
                   event.currentTarget
@@ -58,9 +57,7 @@ export default function PartsFields(props: Props) {
                     ?.focus();
                   props.onRemove(id);
                 }}
-              >
-                <Icon name="x" />
-              </button>
+              />
             </li>
           ))}
         </ul>

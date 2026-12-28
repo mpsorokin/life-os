@@ -17,7 +17,7 @@ import {
   toTime,
   uid,
 } from '@/shared/lib/index.ts';
-import { color, Dialog, Segment } from '@/shared/ui/index.ts';
+import { Check, color, Dialog, Segment } from '@/shared/ui/index.ts';
 import './startDay.css';
 
 interface Props {
@@ -120,12 +120,10 @@ export function SaveDay({ day: first, today, onClose }: Props) {
                 className="tinted"
                 style={color(DIRECTIONS[part.source.dir].color)}
               >
-                <label className="form-check">
-                  <input
-                    type="checkbox"
-                    checked={!out.includes(part.id)}
-                    onChange={() => setOut(toggle(out, part.id))}
-                  />
+                <Check
+                  checked={!out.includes(part.id)}
+                  onChange={() => setOut(toggle(out, part.id))}
+                >
                   <span>
                     {part.title}
                     <small>
@@ -139,16 +137,14 @@ export function SaveDay({ day: first, today, onClose }: Props) {
                         .join(', ')}
                     </small>
                   </span>
-                </label>
+                </Check>
                 {part.repeat && !out.includes(part.id) && (
-                  <label className="form-check">
-                    <input
-                      type="checkbox"
-                      checked={!copied.includes(part.id)}
-                      onChange={() => setCopied(toggle(copied, part.id))}
-                    />
+                  <Check
+                    checked={!copied.includes(part.id)}
+                    onChange={() => setCopied(toggle(copied, part.id))}
+                  >
                     Follow its series and make no copy
-                  </label>
+                  </Check>
                 )}
               </li>
             ))}

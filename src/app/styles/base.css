@@ -41,6 +41,15 @@
   --hand: 1;
 }
 
+/* The sizes of small text: captions, the second line of a row, text next to the main one.
+   They are worked out where `--text` is set, so the preview in the settings has its own. */
+:root,
+[data-text] {
+  --size-xs: calc(13px * var(--text));
+  --size-s: calc(14px * var(--text));
+  --size-m: calc(15px * var(--text));
+}
+
 [data-density='compact'] {
   --space: 0.7;
 }
@@ -256,6 +265,14 @@ button:disabled {
   background: var(--accent);
   color: #fff;
   font-weight: 600;
+}
+
+:where(a).btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
 }
 
 .btn:hover {

@@ -28,7 +28,7 @@
 .food-import section span {
   display: block;
   color: var(--soft);
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
 }
 
 .food-import section .food-import-gap {

@@ -10,7 +10,7 @@ import {
 } from '@/entities/planner/index.ts';
 import { newTask } from '@/features/edit-task/index.ts';
 import { useSavedText, weekLabel } from '@/shared/lib/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
+import { Icon, IconButton } from '@/shared/ui/index.ts';
 import DaySelect from './DaySelect.tsx';
 import GoalList from './GoalList.tsx';
 import type { StepProps } from './props.ts';
@@ -63,16 +63,13 @@ export default function NextWeek(props: StepProps) {
               <li key={plan.id}>
                 <b>{task.title}</b>
                 <DaySelect {...props} task={task} />
-                <button
-                  type="button"
-                  className="icon-button"
-                  aria-label={`Take back: ${task.title}`}
+                <IconButton
+                  icon="x"
+                  label={`Take back: ${task.title}`}
                   onClick={() =>
                     changePlanner((p) => unplanNext(p, review.id, plan.id))
                   }
-                >
-                  <Icon name="x" />
-                </button>
+                />
               </li>
             ))}
           </ul>

@@ -3,7 +3,7 @@ import {
   type DocumentInfo,
   type DocumentState,
 } from '@/entities/reading/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
+import { IconButton } from '@/shared/ui/index.ts';
 
 import { language } from '../model/labels.ts';
 export function Details({ doc }: { doc: DocumentInfo }) {
@@ -21,13 +21,12 @@ export function Favorite({
   record: DocumentState;
 }) {
   return (
-    <button
-      className="icon-button reading-star"
-      aria-label={'Favorite ' + doc.title}
+    <IconButton
+      icon="star"
+      label={'Favorite ' + doc.title}
+      className="reading-star"
       aria-pressed={record.favorite}
       onClick={() => changeDocument(doc.id, { favorite: !record.favorite })}
-    >
-      <Icon name="star" />
-    </button>
+    />
   );
 }

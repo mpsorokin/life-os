@@ -59,39 +59,13 @@
 
 /* Tables */
 .plan-table {
-  width: 100%;
   margin-top: 10px;
-  border-collapse: collapse;
-}
-
-.insights :is(th, td) {
-  padding: calc(10px * var(--space)) 0 calc(10px * var(--space)) 14px;
-  border-bottom: 1px solid var(--line);
-  font-weight: 450;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-  vertical-align: baseline;
-}
-
-.insights :is(th, td):first-child {
-  padding-left: 0;
-  text-align: left;
-}
-
-.insights thead th {
-  color: var(--soft);
-  font-size: calc(15px * var(--text));
 }
 
 .insights td small {
   display: block;
   color: var(--soft);
-  font-size: calc(13.5px * var(--text));
-}
-
-.insights tfoot :is(th, td) {
-  border: 0;
-  font-weight: 600;
+  font-size: var(--size-s);
 }
 
 /* Numbers stay whole, a narrow screen scrolls the table instead. */
@@ -149,7 +123,7 @@
 .day-tasks th button small {
   display: block;
   color: var(--soft);
-  font-size: calc(13.5px * var(--text));
+  font-size: var(--size-s);
 }
 
 .clashes {
@@ -158,9 +132,6 @@
   align-items: center;
   gap: 10px 18px;
   margin: 12px 0;
-  padding: 14px 18px;
-  border: 1.5px solid var(--accent-ink);
-  border-radius: calc(18px * var(--round));
 }
 
 .clashes p {
@@ -231,7 +202,7 @@
 .visits h3 {
   margin: 14px 0 0;
   color: var(--soft);
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
   font-weight: 600;
 }
 
@@ -281,7 +252,7 @@
 
 .visits-days small {
   color: var(--soft);
-  font-size: calc(13px * var(--text));
+  font-size: var(--size-xs);
   text-align: center;
 }
 
@@ -292,7 +263,7 @@
   height: 38px;
   border-radius: calc(12px * var(--round));
   color: var(--soft);
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
 }
 
 .visits-days[data-short] i:first-of-type {
@@ -346,20 +317,15 @@
   text-underline-offset: 3px;
 }
 
-.goal-reports i {
-  display: block;
-  height: 7px;
+.goal-reports .share-bar {
   margin-bottom: 8px;
-  border-radius: 99px;
-  background: linear-gradient(var(--c-ink) 0 0) no-repeat 0 / var(--p) 100%
-    var(--c-fill);
 }
 
 .goal-reports p {
   max-width: 72ch;
   margin-top: 3px;
   color: var(--soft);
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
 }
 
 .goal-reports .goal-idle {
@@ -377,7 +343,7 @@
 .records h3 {
   margin: 16px 0 2px;
   color: var(--soft);
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
   font-weight: 600;
 }
 
@@ -395,13 +361,6 @@
   text-decoration: none;
 }
 
-.records li b {
-  display: block;
-  overflow-wrap: anywhere;
-  font-weight: 540;
-  line-height: 1.25;
-}
-
 .records li :is(a, button):hover b {
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -409,12 +368,6 @@
 
 .records li :is(a, button):hover {
   color: var(--ink);
-}
-
-.records li span {
-  color: var(--soft);
-  font-size: calc(14.5px * var(--text));
-  overflow-wrap: anywhere;
 }
 
 .records li p {
@@ -441,7 +394,7 @@
   .insights .head-actions .segment button {
     flex: 1 0 auto;
     padding: 0 6px;
-    font-size: calc(14px * var(--text));
+    font-size: var(--size-s);
   }
 
   .insights-tools select {
@@ -461,7 +414,7 @@
 
   .insights :is(th, td) {
     padding-left: 8px;
-    font-size: calc(14px * var(--text));
+    font-size: var(--size-s);
   }
 
   .plan-table :is(th, td) {

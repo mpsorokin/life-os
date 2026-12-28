@@ -1,5 +1,5 @@
 import { useStoredValue } from '@/shared/lib/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
+import { Icon, IconButton } from '@/shared/ui/index.ts';
 import {
   dismissedStore,
   isInstalled,
@@ -36,15 +36,12 @@ export function InstallCard() {
           Install
         </button>
       )}
-      <button
-        type="button"
-        className="icon-button"
-        aria-label="Do not offer to install"
+      <IconButton
+        icon="x"
+        label="Do not offer to install"
         title="Do not offer"
         onClick={() => dismissedStore.set(true)}
-      >
-        <Icon name="x" />
-      </button>
+      />
     </section>
   );
 }

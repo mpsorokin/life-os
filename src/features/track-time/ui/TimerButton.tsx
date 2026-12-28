@@ -3,7 +3,7 @@ import {
   type Planner,
   type Task,
 } from '@/entities/planner/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
+import { IconButton } from '@/shared/ui/index.ts';
 import { runningName, startTracking, stopTracking } from '../model.ts';
 
 interface Props {
@@ -22,11 +22,11 @@ export function TimerButton({ planner, task }: Props) {
       ? 'Start the timer'
       : 'Switch the timer';
   return (
-    <button
-      type="button"
-      className="icon-button timer-button"
+    <IconButton
+      icon={running ? 'square' : 'play'}
+      label={`${action}: ${task.title}${other === null ? '' : `, “${other}” stops`}`}
+      className="timer-button"
       title={other === null ? action : `${action}, “${other}” stops`}
-      aria-label={`${action}: ${task.title}${other === null ? '' : `, “${other}” stops`}`}
       data-running={running || undefined}
       onClick={() =>
         running
@@ -37,8 +37,6 @@ export function TimerButton({ planner, task }: Props) {
               task: task.id,
             })
       }
-    >
-      <Icon name={running ? 'square' : 'play'} />
-    </button>
+    />
   );
 }

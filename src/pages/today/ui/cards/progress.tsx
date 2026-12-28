@@ -34,7 +34,7 @@ import {
   weekLabel,
   weekOf,
 } from '@/shared/lib/index.ts';
-import { color, Icon, shareStyle } from '@/shared/ui/index.ts';
+import { color, Icon, IconButton, ShareBar } from '@/shared/ui/index.ts';
 import { activeGoals, weekProgress, yearProgress } from '../../model/cards.ts';
 import type { CardProps } from './props.ts';
 
@@ -43,10 +43,10 @@ const weekName = (day: string, today: string) =>
 
 function Bar(props: { name: string; share: number; children: ReactNode }) {
   return (
-    <div className="card-bar" style={shareStyle(props.share)}>
+    <div className="card-bar">
       <span>{props.name}</span>
       <b>{props.children}</b>
-      <i />
+      <ShareBar share={props.share} />
     </div>
   );
 }
@@ -94,11 +94,7 @@ export function Goals({ planner, day, today, card }: CardProps) {
       {goals.length === 0 && <p className="muted">No open goals.</p>}
       <ul className="card-goals">
         {goals.map(({ goal, step, planned }) => (
-          <li
-            key={goal.id}
-            className="tinted"
-            style={color(goal.color, goalShare(planner, goal))}
-          >
+          <li key={goal.id} className="tinted" style={color(goal.color)}>
             <Link to={pathTo.goal(goal.id)}>
               <b>{goal.title}</b>
               <span>
@@ -108,14 +104,13 @@ export function Goals({ planner, day, today, card }: CardProps) {
                   `, first ${step.waits.join(', ')}`}
                 {planned && ` (${whenLabel({ ...planned, time: null })})`}
               </span>
-              <i />
+              <ShareBar share={goalShare(planner, goal)} />
             </Link>
             {step && !planned && step.waits.length === 0 && (
-              <button
-                type="button"
-                className="icon-button"
+              <IconButton
+                icon="calendar-days"
+                label={`Plan: ${step.text}`}
                 title="Plan"
-                aria-label={`Plan: ${step.text}`}
                 onClick={() =>
                   newTask(day < today ? today : day, {
                     title: step.text,
@@ -123,9 +118,7 @@ export function Goals({ planner, day, today, card }: CardProps) {
                     ...linksTo(step.link),
                   })
                 }
-              >
-                <Icon name="calendar-days" />
-              </button>
+              />
             )}
           </li>
         ))}

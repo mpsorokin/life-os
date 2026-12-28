@@ -10,7 +10,7 @@
   display: grid;
   gap: 6px;
   color: var(--soft);
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
 }
 
 .inbox-tools select {
@@ -47,17 +47,6 @@
   gap: 0 24px;
 }
 
-/* In sight while a long list is scrolled */
-.inbox-bar {
-  position: sticky;
-  bottom: 12px;
-  margin-top: 12px;
-  padding: 8px;
-  border-radius: calc(26px * var(--round));
-  background: var(--card);
-  box-shadow: 0 10px 30px #0002;
-}
-
 .inbox-someday {
   margin-top: calc(16px * var(--space));
 }
@@ -75,7 +64,7 @@
 .move-list span {
   display: block;
   color: var(--soft);
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
 }
 
 .move-list [data-late] {
@@ -103,12 +92,5 @@
   .inbox-list .inbox-age {
     order: -1;
     margin: 0 8px 0 0;
-  }
-}
-
-/* The menu of the phone covers the bottom. */
-@media (max-width: 1000px) {
-  .inbox-bar {
-    bottom: calc(84px + max(12px, env(safe-area-inset-bottom)));
   }
 }

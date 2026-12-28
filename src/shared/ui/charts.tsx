@@ -20,7 +20,7 @@ interface TableProps {
 export function DataTable({ label, head, rows }: TableProps) {
   return (
     <div className="data-table" role="region" aria-label={label} tabIndex={0}>
-      <table>
+      <table className="number-table">
         <thead>
           <tr>
             {head.map((name) => (

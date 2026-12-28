@@ -41,7 +41,7 @@
 .gantt-hours span {
   position: absolute;
   color: var(--soft);
-  font-size: calc(13px * var(--text));
+  font-size: var(--size-xs);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -57,17 +57,10 @@
   padding: calc(9px * var(--space)) 18px calc(9px * var(--space)) 0;
 }
 
-.gantt li b {
-  display: block;
-  font-weight: 540;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
-
 .gantt li small {
   display: block;
   color: var(--soft);
-  font-size: calc(13.5px * var(--text));
+  font-size: var(--size-s);
   font-variant-numeric: tabular-nums;
 }
 

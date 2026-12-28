@@ -23,12 +23,21 @@ A colour stands for an area and is the same everywhere: in tasks, on the day lin
 
 - Onest: the whole interface. Large numbers are weight 200, card headings are 620, 18px.
 - Caveat 600: short notes only. No more than two per screen.
-- Text from 15px, captions from 13px.
+- Text from 15px, captions from 13px. Small text has three sizes: `--size-xs` (13px) for captions and numbers of a chart, `--size-s` (14px) for the second line of a row, `--size-m` (15px) for text next to the main one. There are no half sizes. Larger ones are written as `calc(17px * var(--text))`.
 
 ## Shapes
 
 - Card: radius 24, padding 22–24, soft shadow. Header: radius 28. Menu and buttons: pill.
 - Sticky tape: only on the countdown note.
+
+## Shared parts
+
+Look here before writing a new style. The classes are in `src/app/styles`: they load before the pages, so a page only adds its place and its paddings.
+
+- Classes in `patterns.css`: `row-title` and `row-note` (the two lines of a row), `pills` and `pill` (small choices), `link-button` (a button that reads as a link), `box` and `box strong` (a note inside a card, the strong one with an outline), `number-table`, `tile-grid` with `tile`, `float-bar` (buttons for the chosen rows), `field-hint`, `sr-only`.
+- Components in `src/shared/ui`: `IconButton` (a picture alone, the name is required), `Check` (a checkbox with its text), `ShareBar` (a share of something, in the colour of a `tinted` parent), `Fold` (something long behind one line with `+` and `−`, drawn only once it is open), `EmptyCard` (instead of an empty list).
+- `SectionTabs` in `src/widgets/section-tabs`: the pages of a section next to its title. On a phone they take one line and scroll if they do not fit.
+- The name of a class is global. A page starts its own classes with its own word, `goal-`, `invoice-`, and does not restyle a shared class or a bare tag outside of itself.
 
 ## Widths
 

@@ -22,13 +22,6 @@
   color: var(--accent-ink);
 }
 
-.day-load i {
-  height: 6px;
-  border-radius: 99px;
-  background: linear-gradient(var(--accent-ink) 0 0) no-repeat 0 / var(--p) 100%
-    var(--tint);
-}
-
 /* In the head of a day */
 .load-mark {
   display: flex;
@@ -36,7 +29,7 @@
   gap: 0 8px;
   padding: 0 7px;
   color: var(--note-ink);
-  font-size: calc(13px * var(--text));
+  font-size: var(--size-xs);
   line-height: 1.35;
 }
 

@@ -1,15 +1,10 @@
-import { NavLink } from 'react-router';
 import { PATHS } from '@/shared/config/index.ts';
-import './gymTabs.css';
+import { SectionTabs } from './SectionTabs.tsx';
 
-export function GymTabs() {
-  return (
-    <nav className="segment gym-tabs" aria-label="Gym view">
-      <NavLink to={PATHS.gym} end>
-        Journal
-      </NavLink>
-      <NavLink to={PATHS.exercises}>Exercises</NavLink>
-      <NavLink to={PATHS.workoutTemplates}>Templates</NavLink>
-    </nav>
-  );
-}
+const TABS = [
+  [PATHS.gym, 'Journal'],
+  [PATHS.exercises, 'Exercises'],
+  [PATHS.workoutTemplates, 'Templates'],
+] as const;
+
+export const GymTabs = () => <SectionTabs label="Gym view" tabs={TABS} />;

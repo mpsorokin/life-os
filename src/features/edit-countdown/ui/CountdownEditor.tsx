@@ -7,7 +7,12 @@ import {
   type Countdown,
 } from '@/entities/planner/index.ts';
 import { isDay, useStoredValue, useToday } from '@/shared/lib/index.ts';
-import { Dialog, FormActions, WeekdayPicker } from '@/shared/ui/index.ts';
+import {
+  Check,
+  Dialog,
+  FormActions,
+  WeekdayPicker,
+} from '@/shared/ui/index.ts';
 import { editedCountdown, type CountdownDraft } from '../model.ts';
 
 const close = () => editedCountdown.set(null);
@@ -106,29 +111,25 @@ function CountdownForm({ draft }: { draft: CountdownDraft }) {
           />
         </fieldset>
       )}
-      <label className="form-check">
-        <input
-          type="checkbox"
-          checked={event.pinned ?? false}
-          disabled={event.done}
-          onChange={({ target }) => patch({ pinned: target.checked })}
-        />
+      <Check
+        checked={event.pinned ?? false}
+        disabled={event.done}
+        onChange={(on) => patch({ pinned: on })}
+      >
         Pin to Today in place of the nearest one
-      </label>
+      </Check>
       {draft.id && (
-        <label className="form-check">
-          <input
-            type="checkbox"
-            checked={event.done ?? false}
-            onChange={({ target }) =>
-              patch({
-                done: target.checked,
-                ...(target.checked && { pinned: false }),
-              })
-            }
-          />
+        <Check
+          checked={event.done ?? false}
+          onChange={(on) =>
+            patch({
+              done: on,
+              ...(on && { pinned: false }),
+            })
+          }
+        >
           Completed
-        </label>
+        </Check>
       )}
       <FormActions ready={editor.ready} onRemove={editor.remove} />
     </form>

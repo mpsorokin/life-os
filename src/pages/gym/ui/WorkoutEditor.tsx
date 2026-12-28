@@ -70,7 +70,7 @@ export default function WorkoutEditor({ planner, workout, onClose }: Props) {
           onChange={(minutes) => setValue({ ...value, minutes })}
         />
         {hasChanged && (
-          <div className="workout-conflict" role="alert">
+          <div className="box strong workout-conflict" role="alert">
             <p>
               {stored
                 ? `Another tab has changed this workout. There it is “${workoutTitle(stored)}”: ${sizeLabel(stored)}.`

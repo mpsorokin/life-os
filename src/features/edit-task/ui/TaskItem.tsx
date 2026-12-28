@@ -58,15 +58,15 @@ export function TaskItem(props: Props) {
         className="task-title"
         onClick={() => editTask(task)}
       >
-        <b>{task.title}</b>
-        <span>
+        <b className="row-title">{task.title}</b>
+        <span className="row-note">
           <i className="dot" />
           {[when, place].filter(Boolean).join(', ')}
           <TaskMarks planner={planner} task={task} now={now} />
         </span>
       </button>
       {props.action}
-      {props.below && <div className="task-below">{props.below}</div>}
+      {props.below && <div className="pills task-below">{props.below}</div>}
     </li>
   );
 }

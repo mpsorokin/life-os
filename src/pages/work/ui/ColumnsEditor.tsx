@@ -7,7 +7,7 @@ import {
   type Project,
 } from '@/entities/planner/index.ts';
 import { uid } from '@/shared/lib/index.ts';
-import { Dialog, Icon } from '@/shared/ui/index.ts';
+import { Dialog, Icon, IconButton } from '@/shared/ui/index.ts';
 
 interface Props {
   project: Project;
@@ -81,35 +81,26 @@ export default function ColumnsEditor({ project, onClose }: Props) {
                         <option value="doing">In progress</option>
                       </select>
                     </label>
-                    <button
-                      type="button"
-                      className="icon-button"
-                      aria-label={`Move up: ${label}`}
+                    <IconButton
+                      icon="chevron-up"
+                      label={`Move up: ${label}`}
                       disabled={at === 0}
                       onClick={() => swap(at, at - 1)}
-                    >
-                      <Icon name="chevron-up" />
-                    </button>
-                    <button
-                      type="button"
-                      className="icon-button"
-                      aria-label={`Move down: ${label}`}
+                    />
+                    <IconButton
+                      icon="chevron-down"
+                      label={`Move down: ${label}`}
                       disabled={at === open.length - 1}
                       onClick={() => swap(at, at + 1)}
-                    >
-                      <Icon name="chevron-down" />
-                    </button>
-                    <button
-                      type="button"
-                      className="icon-button"
-                      aria-label={`Remove: ${label}`}
+                    />
+                    <IconButton
+                      icon="x"
+                      label={`Remove: ${label}`}
                       disabled={open.length === 1}
                       onClick={() =>
                         setColumns(columns.filter((c) => c.id !== column.id))
                       }
-                    >
-                      <Icon name="x" />
-                    </button>
+                    />
                   </>
                 )}
               </li>

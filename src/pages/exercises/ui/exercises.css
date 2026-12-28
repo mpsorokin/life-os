@@ -4,7 +4,7 @@
   flex-wrap: wrap;
   gap: 8px 12px;
   margin-bottom: calc(18px * var(--space));
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
   color: var(--soft);
 }
 .exercise-filters label {
@@ -90,7 +90,7 @@
   display: block;
   margin-top: 3px;
   color: var(--soft);
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
 }
 .exercise-caption .icon {
   flex: none;
@@ -160,7 +160,7 @@
 .exercise-manage .btn {
   min-height: 44px;
   padding: 0 16px;
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
 }
 .exercise-card h3 {
   margin: 0;
@@ -190,7 +190,7 @@
   display: grid;
   text-decoration: none;
   color: var(--soft);
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
 }
 .exercise-best b {
   font-size: calc(30px * var(--text));
@@ -237,12 +237,12 @@
 }
 .exercise-comparison {
   margin-top: 10px;
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
   color: var(--soft);
 }
 
 .exercise-history .add {
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
   gap: 4px;
 }
 .exercise-history table {
@@ -250,7 +250,7 @@
   border-collapse: collapse;
   table-layout: fixed;
   text-align: left;
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
 }
 .exercise-history :is(th, td) {
   padding: 12px 6px;
@@ -271,7 +271,7 @@
 }
 .exercise-history thead {
   color: var(--soft);
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
 }
 .exercise-history tbody tr {
   border-top: 1px solid var(--line);
@@ -291,7 +291,7 @@
   display: block;
   color: var(--soft);
   font-weight: 400;
-  font-size: calc(13px * var(--text));
+  font-size: var(--size-xs);
   margin-top: 2px;
 }
 .exercise-history b {
@@ -307,30 +307,13 @@
   padding: 5px 8px;
   border-radius: calc(9px * var(--round));
   background: var(--page);
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
 }
 .max-estimator p {
   margin-top: 10px;
 }
-.max-estimator .field-hint {
-  color: var(--accent-ink);
-}
-.exercise-doubt {
-  padding: 12px 14px;
-  border-radius: calc(14px * var(--round));
-  background: var(--tint);
-}
 .exercise-doubt p {
   margin: 0 0 10px;
-}
-.exercise-doubt .btn {
-  background: var(--card);
-}
-.exercise-taken {
-  padding: 12px 14px;
-  border: 1.5px solid var(--accent);
-  border-radius: calc(14px * var(--round));
-  overflow-wrap: anywhere;
 }
 .exercise-taken .btn {
   margin-top: 10px;
@@ -364,9 +347,6 @@
   .exercise-profile h2 {
     font-size: calc(21px * var(--text));
   }
-  .exercise-manage .max-estimator summary {
-    min-height: 44px;
-  }
 }
 @media (max-width: 640px) {
   .exercise-grid {
@@ -383,7 +363,7 @@
     padding: 8px 6px;
   }
   .exercise-caption b {
-    font-size: calc(15px * var(--text));
+    font-size: var(--size-m);
   }
   .exercise-caption .icon {
     display: none;
@@ -403,7 +383,7 @@
   }
   .exercise-history table,
   .exercise-history thead {
-    font-size: calc(13px * var(--text));
+    font-size: var(--size-xs);
   }
   .exercise-history :is(th, td) {
     padding: 9px 3px;

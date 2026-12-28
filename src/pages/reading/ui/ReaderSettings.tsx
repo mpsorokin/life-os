@@ -10,7 +10,7 @@ import {
   type ReadingState,
 } from '@/entities/reading/index.ts';
 import { isSame } from '@/shared/lib/index.ts';
-import { Dialog, Icon, Segment } from '@/shared/ui/index.ts';
+import { Check, Dialog, IconButton, Segment } from '@/shared/ui/index.ts';
 import { fixedWeight, sampleText, sheetProps } from '../model/appearance.ts';
 import { Details } from './Details.tsx';
 import {
@@ -71,14 +71,12 @@ function Slider({
           onChange={(event) => change({ [field]: event.target.valueAsNumber })}
         />
       </label>
-      <button
-        className="icon-button"
-        aria-label={'Reset ' + label}
+      <IconButton
+        icon="rotate-ccw"
+        label={'Reset ' + label}
         disabled={value === initialPreferences[field]}
         onClick={() => change({ [field]: initialPreferences[field] })}
-      >
-        <Icon name="rotate-ccw" />
-      </button>
+      />
     </div>
   );
 }
@@ -115,14 +113,12 @@ function Typography({ prefs, change }: Controls) {
           onChange={(align) => change({ align })}
         />
       </fieldset>
-      <label className="form-check">
-        <input
-          type="checkbox"
-          checked={prefs.indent}
-          onChange={() => change({ indent: !prefs.indent })}
-        />
+      <Check
+        checked={prefs.indent}
+        onChange={() => change({ indent: !prefs.indent })}
+      >
         Indent first line
-      </label>
+      </Check>
     </>
   );
 }
@@ -161,14 +157,12 @@ function Layout({ prefs, change }: Controls) {
     field: 'ruling' | 'border' | 'shadow' | 'dropCap' | 'separators',
     label: string,
   ) => (
-    <label className="form-check">
-      <input
-        type="checkbox"
-        checked={prefs[field]}
-        onChange={() => change({ [field]: !prefs[field] })}
-      />
+    <Check
+      checked={prefs[field]}
+      onChange={() => change({ [field]: !prefs[field] })}
+    >
       {label}
-    </label>
+    </Check>
   );
   return (
     <>
@@ -281,10 +275,9 @@ export default function ReaderSettings({
           </div>
         </div>
         <div className="reader-actions">
-          <label className="form-check">
-            <input type="checkbox" checked={scoped} onChange={toggleScope} />
+          <Check checked={scoped} onChange={toggleScope}>
             Only this document
-          </label>
+          </Check>
           <button
             className="btn soft"
             onClick={() => change(initialPreferences)}

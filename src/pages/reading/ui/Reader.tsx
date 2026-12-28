@@ -12,7 +12,7 @@ import {
 } from '@/entities/reading/index.ts';
 import { PATHS } from '@/shared/config/index.ts';
 import { usePrintName, useStoredValue } from '@/shared/lib/index.ts';
-import { Dialog, Icon } from '@/shared/ui/index.ts';
+import { Dialog, Icon, IconButton } from '@/shared/ui/index.ts';
 import { contentUrl } from '../model/load.ts';
 import { sheetProps, webFont } from '../model/appearance.ts';
 import { highlightCode } from '../model/highlight.ts';
@@ -198,9 +198,10 @@ export default function Reader({
           {percent(read)}
         </div>
         {canSpeak && (
-          <button
-            className="icon-button reader-listen"
-            aria-label="Listen"
+          <IconButton
+            icon="headphones"
+            label="Listen"
+            className="reader-listen"
             title="Listen"
             aria-pressed={listening}
             onClick={() => {
@@ -210,47 +211,39 @@ export default function Reader({
                 speech.open(next, resumeAt(next, info.heard));
               }
             }}
-          >
-            <Icon name="headphones" />
-          </button>
+          />
         )}
         {!focus && (
           <>
-            <button
-              className="icon-button"
-              aria-label="Table of contents"
+            <IconButton
+              icon="layers"
+              label="Table of contents"
               title="Table of contents"
               onClick={() => {
                 setOutline(headings(article.current));
                 setPanel('contents');
               }}
-            >
-              <Icon name="layers" />
-            </button>
-            <button
-              className="icon-button"
-              aria-label="Bookmarks"
+            />
+            <IconButton
+              icon="flag"
+              label="Bookmarks"
               title="Bookmarks"
               onClick={() => setPanel('bookmarks')}
-            >
-              <Icon name="flag" />
-            </button>
+            />
             <Favorite doc={doc} record={info} />
-            <button
-              className="icon-button"
-              aria-label="Reader settings"
+            <IconButton
+              icon="type"
+              label="Reader settings"
               title="Reader settings"
               onClick={() => {
                 setSample(excerpt(article.current));
                 setPanel('settings');
               }}
-            >
-              <Icon name="type" />
-            </button>
+            />
           </>
         )}
         <button
-          className="reader-focus"
+          className="pill reader-focus"
           aria-pressed={focus}
           onClick={() => setFocus(!focus)}
         >
@@ -370,17 +363,15 @@ export default function Reader({
                 >
                   {percent(shareOf(mark.position))} · {mark.label}
                 </button>
-                <button
-                  className="icon-button"
-                  aria-label={'Remove bookmark ' + (i + 1)}
+                <IconButton
+                  icon="x"
+                  label={'Remove bookmark ' + (i + 1)}
                   onClick={() =>
                     changeDocument(id, {
                       bookmarks: info.bookmarks.filter((b) => b !== mark),
                     })
                   }
-                >
-                  <Icon name="x" />
-                </button>
+                />
               </div>
             ))}
           </div>

@@ -130,7 +130,7 @@ h1[tabindex='-1'] {
 
 .edit-more span {
   color: var(--soft);
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
 }
 
 @media (max-width: 640px) {

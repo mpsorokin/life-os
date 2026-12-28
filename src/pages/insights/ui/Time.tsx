@@ -230,7 +230,7 @@ export default function Time(props: GroupProps) {
       {focus.length > 0 && (
         <section className="card" aria-label="Length of focus">
           <h2>Length of focus</h2>
-          <table className="plan-table">
+          <table className="number-table plan-table">
             <thead>
               <tr>
                 <th scope="col">Session</th>

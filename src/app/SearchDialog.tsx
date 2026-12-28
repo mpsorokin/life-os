@@ -229,8 +229,8 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
                     style={color(colorOf(item))}
                     onClick={() => open(item)}
                   >
-                    <b>{item.title}</b>
-                    <span>
+                    <b className="row-title">{item.title}</b>
+                    <span className="row-note">
                       <i className="dot" />
                       {contextOf(item, planner, today)}
                       {item.done &&

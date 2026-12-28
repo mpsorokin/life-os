@@ -13,7 +13,7 @@
   border-radius: 99px;
   background: var(--tint);
   color: var(--ink);
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
   font-weight: 500;
   text-align: left;
 }

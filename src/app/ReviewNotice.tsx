@@ -40,17 +40,23 @@ export default function ReviewNotice() {
       {review
         ? `The review of ${weekLabel(monday)} is not finished.`
         : `Look back at ${weekLabel(monday)} and plan the next week, 3 to 5 minutes.`}
-      <button type="button" onClick={() => void start()}>
+      <button
+        type="button"
+        className="link-button"
+        onClick={() => void start()}
+      >
         {review ? 'Continue' : 'Start'}
       </button>
       <button
         type="button"
+        className="link-button"
         onClick={() => offerStore.set({ ...answer, later: today })}
       >
         Later
       </button>
       <button
         type="button"
+        className="link-button"
         onClick={() => offerStore.set({ ...answer, skipped: monday })}
       >
         Skip this week

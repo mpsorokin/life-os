@@ -330,7 +330,7 @@ function MoveForm({ task, onMoved }: MoveRequest & { task: Task }) {
     <div className="move-task">
       <p>
         <b>{task.title}</b>
-        <span>
+        <span className="row-note">
           {[whenLabel(task), task.due && dueLabel(task.due)]
             .filter(Boolean)
             .join(', ')}

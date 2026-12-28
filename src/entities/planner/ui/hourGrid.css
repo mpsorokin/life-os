@@ -43,7 +43,7 @@
   padding: 0 7px;
   border-radius: calc(12px * var(--round));
   color: var(--soft);
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
   text-decoration: none;
 }
 
@@ -79,7 +79,7 @@
   border: 1.5px dashed var(--c-ink);
   border-radius: calc(10px * var(--round));
   background: var(--c-wash);
-  font-size: calc(13.5px * var(--text));
+  font-size: var(--size-s);
   font-weight: 500;
   text-align: left;
   text-overflow: ellipsis;
@@ -117,7 +117,7 @@
   height: 62px;
   padding: 3px 9px 0 0;
   color: var(--soft);
-  font-size: calc(13px * var(--text));
+  font-size: var(--size-xs);
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -198,7 +198,7 @@
   border-radius: calc(13px * var(--round));
   background: var(--c-fill);
   box-shadow: 0 3px 14px color-mix(in oklab, var(--c) 24%, transparent);
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
   line-height: 1.2;
   text-align: left;
   transition:
@@ -324,7 +324,7 @@
   border-radius: 99px;
   background: #ffd166;
   color: #3a2600;
-  font-size: calc(13px * var(--text));
+  font-size: var(--size-xs);
   font-style: normal;
   font-weight: 650;
   white-space: nowrap;
@@ -360,7 +360,7 @@
   min-height: 44px;
   max-width: 100%;
   padding: 0 15px;
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
 }
 
 @media (max-width: 1000px) {

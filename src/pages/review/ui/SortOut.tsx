@@ -8,7 +8,7 @@ import {
   type ReviewTarget,
 } from '@/entities/planner/index.ts';
 import { addDays, counted, isDay } from '@/shared/lib/index.ts';
-import { Segment } from '@/shared/ui/index.ts';
+import { Check, Segment } from '@/shared/ui/index.ts';
 import { groupRows, type GroupOrder } from '../model/groups.ts';
 import { TARGETS } from '../model/labels.ts';
 import Deadlines from './Deadlines.tsx';
@@ -76,20 +76,14 @@ export default function SortOut(props: StepProps) {
                 onChange={setOrder}
               />
               {open.length > 1 && (
-                <label className="form-check">
-                  <input
-                    type="checkbox"
-                    checked={picked.length === open.length}
-                    onChange={(event) =>
-                      setChosen(
-                        event.target.checked
-                          ? open.map(({ was }) => was.id)
-                          : [],
-                      )
-                    }
-                  />
+                <Check
+                  checked={picked.length === open.length}
+                  onChange={(on) =>
+                    setChosen(on ? open.map(({ was }) => was.id) : [])
+                  }
+                >
                   Choose all
-                </label>
+                </Check>
               )}
             </div>
             {groupRows(planner, rows, order, now).map((group) => (
@@ -120,7 +114,7 @@ export default function SortOut(props: StepProps) {
             ))}
             {picked.length > 0 && (
               <form
-                className="review-bar"
+                className="float-bar review-bar"
                 aria-label="For the chosen tasks"
                 onSubmit={(event) => {
                   event.preventDefault();

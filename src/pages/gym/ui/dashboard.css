@@ -9,24 +9,12 @@
   grid-column: 1/-1;
   padding-block: calc(10px * var(--space));
 }
-.gym-dashboard a.btn {
-  display: inline-grid;
-  place-items: center;
-  text-decoration: none;
-}
 .gym-tools,
 .gym-schedule {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 4px 20px;
-}
-.gym-no-plan {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
 }
 .gym-dashboard .gym-schedule {
   border-top: 1px solid var(--line);
@@ -66,7 +54,7 @@
   gap: 0 8px;
 }
 .gym-dashboard .card-top .add {
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
   gap: 5px;
 }
 .gym-dashboard .add .icon {
@@ -82,7 +70,7 @@
 .gym-dashboard .gym-days span {
   max-width: none;
   min-width: 0;
-  font-size: clamp(11px, 3vw, calc(14px * var(--text)));
+  font-size: clamp(11px, 3vw, var(--size-s));
 }
 
 .gym-stats {
@@ -97,7 +85,7 @@
   border-radius: calc(14px * var(--round));
   text-align: left;
   color: var(--soft);
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
 }
 .gym-stats b {
   display: block;
@@ -135,42 +123,26 @@
   background: var(--accent-ink);
 }
 .gym-dashboard .columns-top {
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
 }
-.gym-dashboard .as-table summary {
-  font-size: calc(14px * var(--text));
+.gym-dashboard .fold summary {
+  font-size: var(--size-s);
 }
-.gym-dashboard .as-table {
+.gym-dashboard .fold {
   margin-bottom: -8px;
 }
 .gym-chart-links .add {
   float: right;
   gap: 4px;
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
 }
 .gym-chart-links .data-table {
   clear: both;
-  font-variant-numeric: tabular-nums;
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
 }
-.gym-chart-links :is(th, td) {
-  padding: 9px 5px;
-  text-align: right;
-  border-top: 1px solid var(--line);
-}
-.gym-chart-links th {
-  font-weight: 500;
+.gym-chart-links thead th {
   white-space: normal;
-}
-.gym-chart-links thead {
-  color: var(--soft);
-}
-.gym-chart-links th:first-child {
-  text-align: left;
-  padding-left: 0;
-}
-.gym-chart-links :is(td, th):last-child {
-  padding-right: 0;
+  font-size: inherit;
 }
 
 .gym-weight a,
@@ -218,7 +190,7 @@
 .gym-performance small {
   display: block;
   color: var(--soft);
-  font-size: calc(13px * var(--text));
+  font-size: var(--size-xs);
   font-weight: 400;
 }
 .gym-weight .line-low {
@@ -244,7 +216,7 @@
   padding: 6px 0;
   color: var(--soft);
   font-weight: 500;
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
 }
 .gym-performance tbody tr {
   border-top: 1px solid var(--line);
@@ -328,11 +300,11 @@
   }
   .gym-tools .btn {
     padding: 0 9px;
-    font-size: calc(13px * var(--text));
+    font-size: var(--size-xs);
     flex: auto;
   }
   .gym-tools .add {
-    font-size: calc(14px * var(--text));
+    font-size: var(--size-s);
   }
   .gym-stats {
     grid-template-columns: 1fr 1.35fr;
@@ -351,7 +323,7 @@
     padding: 0 10px;
   }
   .gym-performance table {
-    font-size: calc(14px * var(--text));
+    font-size: var(--size-s);
   }
   .gym-performance th:first-child {
     width: 39%;

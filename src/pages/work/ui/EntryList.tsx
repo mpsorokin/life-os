@@ -8,7 +8,7 @@ import {
 } from '@/entities/planner/index.ts';
 import { runningName, startTracking } from '@/features/track-time/index.ts';
 import { clockOf, groupBy, shortDate, timeLabel } from '@/shared/lib/index.ts';
-import { color, Icon } from '@/shared/ui/index.ts';
+import { color, Icon, IconButton } from '@/shared/ui/index.ts';
 
 interface Props {
   planner: Planner;
@@ -74,15 +74,12 @@ export default function EntryList(props: Props) {
                     {timeLabel(clockOf(entry.start))}–
                     {timeLabel(clockOf(entry.end ?? entry.start))}
                   </span>
-                  <button
-                    type="button"
-                    className="icon-button"
+                  <IconButton
+                    icon="play"
+                    label={`Continue: ${title}${stops}`}
                     title={`Continue${stops}`}
-                    aria-label={`Continue: ${title}${stops}`}
                     onClick={() => again(entry)}
-                  >
-                    <Icon name="play" />
-                  </button>
+                  />
                 </li>
               );
             })}

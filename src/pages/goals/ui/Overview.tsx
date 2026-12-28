@@ -9,7 +9,7 @@ import {
 } from '@/entities/planner/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
 import { useToday } from '@/shared/lib/index.ts';
-import { Icon, PageHead, Segment } from '@/shared/ui/index.ts';
+import { EmptyCard, PageHead, Segment } from '@/shared/ui/index.ts';
 import { GoalsTabs } from '@/widgets/section-tabs/index.ts';
 import GoalCard from './GoalCard.tsx';
 import GoalEditor, { type GoalDraft } from './GoalEditor.tsx';
@@ -100,10 +100,9 @@ export default function Overview() {
         </button>
       </PageHead>
       {active.length === 0 && (
-        <div className="card goals-empty">
-          <Icon name="target" />
-          <p>No active goals for {year}. Two or three are enough.</p>
-        </div>
+        <EmptyCard icon="target">
+          No active goals for {year}. Two or three are enough.
+        </EmptyCard>
       )}
       {cards(active)}
       {paused.length > 0 && (

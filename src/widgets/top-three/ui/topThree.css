@@ -44,7 +44,7 @@
 .pick h3 {
   margin: 14px 0 2px;
   color: var(--soft);
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
   font-weight: 600;
 }
 
@@ -75,5 +75,5 @@
 .pick span {
   margin-top: 2px;
   color: var(--soft);
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
 }

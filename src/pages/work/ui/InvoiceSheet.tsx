@@ -57,7 +57,7 @@ export default function InvoiceSheet({ invoice }: { invoice: Invoice }) {
           ))}
         </tbody>
       </table>
-      <p className="sheet-total">
+      <p className="invoice-total">
         Total <b>{sum(invoiceTotal(invoice))}</b>
       </p>
       {invoice.note && <p className="sheet-note">{invoice.note}</p>}

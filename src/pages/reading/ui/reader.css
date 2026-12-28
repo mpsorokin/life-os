@@ -24,7 +24,7 @@
   gap: 12px;
   margin: 0 24px;
   font-variant-numeric: tabular-nums;
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
 }
 .reader-focus {
   margin-left: 8px;

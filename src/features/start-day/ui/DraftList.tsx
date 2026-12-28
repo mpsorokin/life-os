@@ -8,7 +8,7 @@ import {
   type Planner,
 } from '@/entities/planner/index.ts';
 import { counted } from '@/shared/lib/index.ts';
-import { color, Icon } from '@/shared/ui/index.ts';
+import { color, IconButton } from '@/shared/ui/index.ts';
 import { linesOf, noteOf, QUIET } from '../model.ts';
 import DraftFields from './DraftFields.tsx';
 import './startDay.css';
@@ -46,19 +46,16 @@ export function DraftList(props: Props) {
             >
               <span className="draft-time">{when}</span>
               <div>
-                <b>{line.title}</b>
+                <b className="row-title">{line.title}</b>
                 <small>{noteOf(line, lines, planner, day, start)}</small>
               </div>
               {row && onEdit && (
-                <button
-                  type="button"
-                  className="icon-button"
-                  aria-label={`Change: ${line.title}, ${when}`}
+                <IconButton
+                  icon="pencil"
+                  label={`Change: ${line.title}, ${when}`}
                   aria-expanded={open === key}
                   onClick={() => setOpen(open === key ? null : key)}
-                >
-                  <Icon name="pencil" />
-                </button>
+                />
               )}
               {row && onEdit && open === key && (
                 <DraftFields

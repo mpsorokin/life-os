@@ -100,8 +100,8 @@ export function ExercisePicker({ planner, label, onPick }: Props) {
             className="found"
             onClick={() => pick(index)}
           >
-            <b>{item.exercise.name}</b>
-            <span>{aboutExercise(item)}</span>
+            <b className="row-title">{item.exercise.name}</b>
+            <span className="row-note">{aboutExercise(item)}</span>
           </div>
         ))}
         {found.length > SHOWN && (
@@ -115,8 +115,8 @@ export function ExercisePicker({ planner, label, onPick }: Props) {
             className="found"
             onClick={() => pick(shown.length)}
           >
-            <b>Create “{name}”</b>
-            <span>A new exercise of your own</span>
+            <b className="row-title">Create “{name}”</b>
+            <span className="row-note">A new exercise of your own</span>
           </div>
         )}
       </div>

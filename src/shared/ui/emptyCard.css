@@ -1,0 +1,15 @@
+.empty-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--soft);
+}
+
+.empty-card .icon {
+  font-size: calc(24px * var(--text));
+}
+
+.empty-card a {
+  color: var(--ink);
+  text-underline-offset: 3px;
+}

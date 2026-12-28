@@ -8,7 +8,7 @@ import {
   type Goal,
 } from '@/entities/planner/index.ts';
 import { dayAndMonth, isDay, uid } from '@/shared/lib/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
+import { IconButton } from '@/shared/ui/index.ts';
 import { plain } from '../model/labels.ts';
 
 const SHOWN = 6;
@@ -74,19 +74,16 @@ export default function GoalRecords(props: { goal: Goal; today: string }) {
           <li key={record.id}>
             <b>{[plain(record.value), progress.unit].join(' ').trim()}</b>
             <span>{dayAndMonth(record.date)}</span>
-            <button
-              type="button"
-              className="icon-button"
-              aria-label={`Delete the record: ${plain(record.value)}, ${dayAndMonth(record.date)}`}
+            <IconButton
+              icon="x"
+              label={`Delete the record: ${plain(record.value)}, ${dayAndMonth(record.date)}`}
               onClick={() =>
                 changeWithUndo(
                   (p) => removeRecord(p, goal.id, record.id),
                   'Record deleted',
                 )
               }
-            >
-              <Icon name="x" />
-            </button>
+            />
           </li>
         ))}
       </ul>

@@ -148,7 +148,7 @@
   align-items: center;
   gap: 8px;
   color: var(--soft);
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
 }
 
 .quick-hint .btn {
@@ -178,10 +178,7 @@
 }
 
 .toast button {
-  min-height: 44px;
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 
 .theme-button {
@@ -206,14 +203,11 @@
   gap: 0 18px;
   margin: -8px 4px 8px;
   color: var(--soft);
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
 }
 
-.notice button {
-  min-height: 44px;
+.notice .link-button {
   color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 
 /* Changes that were not stored. On a phone it would cover too much to follow. */
@@ -238,11 +232,6 @@
 .unsaved p {
   flex: 1 1 320px;
   margin: 0;
-}
-
-.unsaved .btn:not(.soft) {
-  color: #fff;
-  text-decoration: none;
 }
 
 .accents {

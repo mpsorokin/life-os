@@ -25,7 +25,7 @@ import {
 } from '@/entities/planner/index.ts';
 import { setsLabel } from '@/features/pick-exercise/index.ts';
 import { uid, useFocusNext } from '@/shared/lib/index.ts';
-import { color, Icon } from '@/shared/ui/index.ts';
+import { color, Icon, IconButton } from '@/shared/ui/index.ts';
 import type { ChangeItems } from './Exercises.tsx';
 import SetRow from './SetRow.tsx';
 
@@ -132,15 +132,13 @@ export default function ExerciseBlock(props: Props) {
         </div>
         {(!onChange || isFolded) && <p>{setsLabel(item, units, ' / ')}</p>}
         {canFold && (
-          <button
-            type="button"
-            className="icon-button exercise-fold"
+          <IconButton
+            icon={isOpen ? 'chevron-up' : 'chevron-down'}
+            label={`Sets: ${item.exercise}`}
+            className="exercise-fold"
             aria-expanded={isOpen}
-            aria-label={`Sets: ${item.exercise}`}
             onClick={() => setIsOpen(!isOpen)}
-          >
-            <Icon name={isOpen ? 'chevron-up' : 'chevron-down'} />
-          </button>
+          />
         )}
       </div>
       {onChange && !isFolded && (
@@ -275,14 +273,12 @@ export default function ExerciseBlock(props: Props) {
                 Superset
               </button>
             )}
-            <button
-              type="button"
-              className="icon-button exercise-remove"
-              aria-label={`Remove: ${item.exercise}`}
+            <IconButton
+              icon="trash-2"
+              label={`Remove: ${item.exercise}`}
+              className="exercise-remove"
               onClick={props.onRemove}
-            >
-              <Icon name="trash-2" />
-            </button>
+            />
           </div>
           {isLinking && partners.length === 0 && free.length > 0 && (
             <div

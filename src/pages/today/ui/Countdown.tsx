@@ -93,6 +93,7 @@ export default function Countdown({ planner, today }: Props) {
         {passed && (
           <button
             type="button"
+            className="link-button"
             onClick={() =>
               changeWithUndo(
                 (p) =>
@@ -107,10 +108,13 @@ export default function Countdown({ planner, today }: Props) {
           </button>
         )}
         {milestone && link ? (
-          <Link to={pathTo.goal(link.id, event.id)}>Open the milestone</Link>
+          <Link className="link-button" to={pathTo.goal(link.id, event.id)}>
+            Open the milestone
+          </Link>
         ) : (
           <button
             type="button"
+            className="link-button"
             aria-label={`${passed ? 'Move' : 'Change'}: ${event.title}`}
             onClick={() => editCountdown(event)}
           >
@@ -118,11 +122,14 @@ export default function Countdown({ planner, today }: Props) {
           </button>
         )}
         {ready && !milestone && (
-          <Link to={pathTo[ready.kind](ready.id)}>Open {ready.title}</Link>
+          <Link className="link-button" to={pathTo[ready.kind](ready.id)}>
+            Open {ready.title}
+          </Link>
         )}
         {passed && !milestone && (
           <button
             type="button"
+            className="link-button"
             onClick={() =>
               changeWithUndo(
                 (p) => removeCountdown(p, event.id),

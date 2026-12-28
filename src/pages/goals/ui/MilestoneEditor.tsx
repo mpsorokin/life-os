@@ -7,7 +7,7 @@ import {
   type Planner,
 } from '@/entities/planner/index.ts';
 import { isDay } from '@/shared/lib/index.ts';
-import { Dialog, FormActions } from '@/shared/ui/index.ts';
+import { Check, Dialog, FormActions } from '@/shared/ui/index.ts';
 import type { MilestoneDraft } from '../model/milestoneDraft.ts';
 
 interface Props {
@@ -87,20 +87,19 @@ export default function MilestoneEditor({ draft, planner, onClose }: Props) {
           <fieldset>
             <legend>Steps to finish by then, if any</legend>
             {parts.map(({ key, text, of }) => (
-              <label key={key} className="form-check">
-                <input
-                  type="checkbox"
-                  checked={milestone.steps.includes(key)}
-                  onChange={({ target }) =>
-                    patch({
-                      steps: target.checked
-                        ? [...milestone.steps, key]
-                        : milestone.steps.filter((other) => other !== key),
-                    })
-                  }
-                />
+              <Check
+                key={key}
+                checked={milestone.steps.includes(key)}
+                onChange={(on) =>
+                  patch({
+                    steps: on
+                      ? [...milestone.steps, key]
+                      : milestone.steps.filter((other) => other !== key),
+                  })
+                }
+              >
                 {of ? `${of}: ${text}` : text}
-              </label>
+              </Check>
             ))}
           </fieldset>
         )}

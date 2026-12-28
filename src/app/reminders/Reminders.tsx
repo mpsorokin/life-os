@@ -173,12 +173,13 @@ export default function Reminders() {
           <article key={id}>
             <Icon name={alert.kind === 'deadlines' ? 'flag' : 'bell'} />
             <p>
-              <b>{title}</b>
-              <span>{text}</span>
+              <b className="row-title">{title}</b>
+              <span className="row-note">{text}</span>
             </p>
             <div>
               <button
                 type="button"
+                className="link-button"
                 aria-label={`Open: ${title}`}
                 onClick={() => {
                   drop([id]);
@@ -191,6 +192,7 @@ export default function Reminders() {
               {opens?.kind === 'task' && (
                 <button
                   type="button"
+                  className="link-button"
                   aria-label={`Move: ${title}`}
                   onClick={() => {
                     drop([id]);
@@ -202,6 +204,7 @@ export default function Reminders() {
               )}
               <button
                 type="button"
+                className="link-button"
                 aria-label={`Dismiss: ${title}`}
                 onClick={() => drop([id])}
               >

@@ -5,7 +5,7 @@ import {
   toMinutes,
   weekLabel,
 } from '@/shared/lib/index.ts';
-import { Segment } from '@/shared/ui/index.ts';
+import { Check, Segment } from '@/shared/ui/index.ts';
 import type { TaskForm } from './useTaskForm.ts';
 
 // Until this hour a time may mean the night after the day
@@ -74,16 +74,12 @@ export default function WhenFields(props: { form: TaskForm; today: string }) {
         task.date &&
         task.time &&
         (task.night || toMinutes(task.time) < MORNING) && (
-          <label className="form-check">
-            <input
-              type="checkbox"
-              checked={task.night ?? false}
-              onChange={(event) =>
-                patch({ night: event.target.checked || undefined })
-              }
-            />
+          <Check
+            checked={task.night ?? false}
+            onChange={(on) => patch({ night: on || undefined })}
+          >
             After midnight, on {dayAndMonth(addDays(task.date, 1))}
-          </label>
+          </Check>
         )}
     </>
   );

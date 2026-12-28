@@ -26,32 +26,13 @@
 
 /* Two weeks side by side */
 .review-table {
-  width: 100%;
   max-width: 820px;
   margin: 10px 0 6px;
-  border-collapse: collapse;
-}
-
-.review-table :is(th, td) {
-  padding: calc(11px * var(--space)) 0 calc(11px * var(--space)) 14px;
-  border-bottom: 1px solid var(--line);
-  text-align: right;
-  vertical-align: baseline;
-}
-
-.review-table :is(th, td):first-child {
-  padding-left: 0;
-  text-align: left;
 }
 
 .review-table th {
   color: var(--soft);
-  font-size: calc(15px * var(--text));
-  font-weight: 450;
-}
-
-.review-table td {
-  font-variant-numeric: tabular-nums;
+  font-size: var(--size-m);
 }
 
 .review-table td:nth-child(2) {
@@ -72,7 +53,7 @@
 }
 
 .review-habits h3 {
-  font-size: calc(15.5px * var(--text));
+  font-size: var(--size-m);
   font-weight: 600;
 }
 
@@ -131,7 +112,7 @@
 .review :is(.review-group, .review-outcome) h3 {
   margin: 16px 0 2px;
   color: var(--soft);
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
   font-weight: 600;
 }
 
@@ -183,33 +164,16 @@
   grid-column: 2 / -1;
   margin: -4px 0 10px;
   color: var(--soft);
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
 }
 
 .review-news button {
-  min-height: 44px;
   color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 
 .review :is([role='alert'], .review-effects li) {
   color: var(--accent-ink);
   font-weight: 600;
-}
-
-/* In sight while a long list is scrolled */
-.review-bar {
-  position: sticky;
-  bottom: 12px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
-  padding: 8px;
-  border-radius: calc(26px * var(--round));
-  background: var(--card);
-  box-shadow: 0 10px 30px #0002;
 }
 
 .review-effects p,
@@ -249,15 +213,6 @@
 
 .review-three .task .icon-button {
   margin-right: 0;
-}
-
-.review-button {
-  min-height: 44px;
-  padding: 0 14px;
-  border-radius: 99px;
-  background: var(--tint);
-  font-size: calc(14.5px * var(--text));
-  font-weight: 500;
 }
 
 .review-columns {
@@ -336,7 +291,7 @@
 
 .review-outcome span {
   color: var(--soft);
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
 }
 
 .review-again {
@@ -356,7 +311,7 @@
 .review-said b {
   display: block;
   color: var(--soft);
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
   font-weight: 500;
 }
 
@@ -368,13 +323,6 @@
   }
 }
 
-/* The menu of the phone covers the bottom. */
-@media (max-width: 1000px) {
-  .review-bar {
-    bottom: calc(84px + max(12px, env(safe-area-inset-bottom)));
-  }
-}
-
 @media (max-width: 640px) {
   .review-steps {
     justify-self: stretch;
@@ -383,12 +331,12 @@
   .review-steps.segment button {
     flex: 1 0 auto;
     padding: 0 6px;
-    font-size: calc(14px * var(--text));
+    font-size: var(--size-s);
   }
 
   .review-table :is(th, td) {
     padding-left: 8px;
-    font-size: calc(14.5px * var(--text));
+    font-size: var(--size-s);
   }
 
   .review-bar select {

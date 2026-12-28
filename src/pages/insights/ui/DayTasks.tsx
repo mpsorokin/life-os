@@ -66,7 +66,7 @@ export default function DayTasks({ planner, report }: Props) {
           aria-label="Tasks in detail, table"
           tabIndex={0}
         >
-          <table className="plan-table">
+          <table className="number-table plan-table">
             <thead>
               <tr>
                 <th scope="col">Task</th>

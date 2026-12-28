@@ -1,0 +1,7 @@
+.share-bar {
+  display: block;
+  height: 7px;
+  border-radius: 99px;
+  background: linear-gradient(var(--c-ink, var(--accent-ink)) 0 0) no-repeat 0 /
+    var(--p) 100% var(--c-fill, var(--tint));
+}

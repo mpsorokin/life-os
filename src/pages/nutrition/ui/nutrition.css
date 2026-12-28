@@ -81,7 +81,7 @@
   padding: 0 16px;
   border-radius: 99px;
   background: var(--frost);
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
   font-weight: 500;
 }
 
@@ -105,7 +105,7 @@
 
 .nutrition .add {
   color: var(--ink);
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
 }
 
 .nutrition .add:hover {
@@ -117,7 +117,7 @@
   margin: auto;
   padding: calc(34px * var(--space)) 0;
   color: var(--soft);
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
   text-align: center;
 }
 
@@ -243,7 +243,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
   font-weight: 500;
 }
 
@@ -281,7 +281,7 @@
 .food-summary dd small {
   margin-left: 3px;
   color: var(--soft);
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
   font-weight: 450;
   letter-spacing: 0;
 }
@@ -294,7 +294,7 @@
   margin: auto;
   padding: calc(14px * var(--space)) 0;
   color: var(--soft);
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
   text-align: center;
 }
 
@@ -313,7 +313,7 @@
   gap: 12px;
   margin-top: 12px;
   color: var(--soft);
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
 }
 
 .food-foot .btn {
@@ -354,7 +354,7 @@
 
 .food-average {
   color: var(--soft);
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
 }
 
 .food-week > .segment {
@@ -421,7 +421,7 @@
   width: 100%;
   margin-top: 6px;
   border-collapse: collapse;
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
   text-align: right;
 }
 
@@ -468,7 +468,7 @@
   display: block;
   margin-top: 3px;
   color: var(--soft);
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
 }
 
 .food-rows > li strong {
@@ -576,7 +576,7 @@
   gap: 4px 16px;
   padding-bottom: 12px;
   color: var(--soft);
-  font-size: calc(13.5px * var(--text));
+  font-size: var(--size-s);
 }
 
 .food-inside {
@@ -591,7 +591,7 @@
   gap: 12px;
   padding: 4px 48px 4px 0;
   color: var(--soft);
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
 }
 
 .food-inside li span:first-child {
@@ -609,7 +609,7 @@
   gap: 7px;
   width: fit-content;
   min-height: 44px;
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
   font-weight: 500;
   list-style: none;
   cursor: pointer;
@@ -659,7 +659,7 @@ dialog:has(.food-steps) {
 .food-pick h3 {
   margin: 16px 0 4px;
   color: var(--soft);
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
   font-weight: 600;
 }
 
@@ -683,7 +683,7 @@ dialog:has(.food-steps) {
 
 .food-preview small {
   color: var(--soft);
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
   font-weight: 450;
 }
 
@@ -702,16 +702,9 @@ dialog:has(.food-steps) {
   border-bottom: 1px solid var(--line);
 }
 
-.food-parts li b {
-  display: block;
-  overflow-wrap: anywhere;
-  font-weight: 540;
-  line-height: 1.25;
-}
-
 .food-parts li span {
   color: var(--soft);
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
 }
 
 .food-parts .icon-button {
@@ -734,11 +727,6 @@ dialog:has(.food-steps) {
 .food-activity {
   display: grid;
   gap: 6px;
-}
-
-.food-needs .field-hint,
-.food-form .field-hint {
-  color: var(--accent-ink);
 }
 
 @media (max-width: 1000px) {
@@ -846,7 +834,7 @@ dialog:has(.food-steps) {
 
   .food-summary dt {
     gap: 5px;
-    font-size: calc(13px * var(--text));
+    font-size: var(--size-xs);
   }
 
   .food-summary dd {
@@ -867,7 +855,7 @@ dialog:has(.food-steps) {
   }
 
   .food-rows > li :is(b, strong) {
-    font-size: calc(15px * var(--text));
+    font-size: var(--size-m);
   }
 
   .food-rows > li > :is(details, .food-macros) {

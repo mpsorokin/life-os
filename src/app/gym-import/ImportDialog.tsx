@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 import { useExport } from '@/app/backup/useExport.ts';
 import '@/app/backup/backup.css';
-import Check from '@/app/settings/Check.tsx';
 import {
   compareGym,
   gymChoices,
@@ -13,7 +12,7 @@ import {
   type Planner,
 } from '@/entities/planner/index.ts';
 import { counted, fullDate } from '@/shared/lib/index.ts';
-import { Dialog } from '@/shared/ui/index.ts';
+import { Check, Dialog } from '@/shared/ui/index.ts';
 import ImportExercises from './ImportExercises.tsx';
 import { addGym } from './importing.ts';
 import SameDays from './SameDays.tsx';
@@ -117,7 +116,10 @@ export default function ImportDialog(props: Props) {
           .
         </p>
         {damaged.length > 0 && (
-          <section className="gym-damaged" aria-label="Files with errors">
+          <section
+            className="box strong gym-damaged"
+            aria-label="Files with errors"
+          >
             <p role="alert">
               {counted(damaged.length, 'file')} cannot be used. Correct{' '}
               {damaged.length === 1 ? 'it' : 'them'} and choose the files again,
@@ -145,7 +147,7 @@ export default function ImportDialog(props: Props) {
           </section>
         )}
         {!isEmpty && (
-          <section className="gym-todo" aria-label="Before the import">
+          <section className="box strong" aria-label="Before the import">
             {isChosen && isKg ? (
               <p>Everything that has to be chosen is chosen.</p>
             ) : (
@@ -156,6 +158,7 @@ export default function ImportDialog(props: Props) {
                     <li>
                       <button
                         type="button"
+                        className="link-button"
                         onClick={() => reveal('[data-undecided]')}
                       >
                         Which exercise it is, for {counted(unnamed, 'name')}
@@ -166,6 +169,7 @@ export default function ImportDialog(props: Props) {
                     <li>
                       <button
                         type="button"
+                        className="link-button"
                         onClick={() => reveal('[data-kg] input')}
                       >
                         Whether the weights are in kilograms
@@ -182,7 +186,7 @@ export default function ImportDialog(props: Props) {
             </p>
           </section>
         )}
-        <table>
+        <table className="number-table">
           <thead>
             <tr>
               <td />

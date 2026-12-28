@@ -17,7 +17,7 @@ import {
 } from '@/entities/planner/index.ts';
 import { DraftList, hoursOn } from '@/features/start-day/index.ts';
 import { addDays, isDay, uid, useStoredValue } from '@/shared/lib/index.ts';
-import { Dialog, FormActions, Icon } from '@/shared/ui/index.ts';
+import { Dialog, FormActions, Icon, IconButton } from '@/shared/ui/index.ts';
 import ItemFields from './ItemFields.tsx';
 
 interface Props {
@@ -135,7 +135,7 @@ export default function DayEditor({ template, today, onClose }: Props) {
                     aria-expanded={isOpen}
                     onClick={() => setOpen(isOpen ? null : id)}
                   >
-                    <b>{item.title || 'No name yet'}</b>
+                    <b className="row-title">{item.title || 'No name yet'}</b>
                     <small>
                       {[
                         whenOfItem(item),
@@ -147,34 +147,25 @@ export default function DayEditor({ template, today, onClose }: Props) {
                         .join(', ')}
                     </small>
                   </button>
-                  <button
-                    type="button"
-                    className="icon-button"
-                    aria-label={`Move up: ${name}`}
+                  <IconButton
+                    icon="chevron-up"
+                    label={`Move up: ${name}`}
                     disabled={at === 0}
                     onClick={() => move(at, at - 1)}
-                  >
-                    <Icon name="chevron-up" />
-                  </button>
-                  <button
-                    type="button"
-                    className="icon-button"
-                    aria-label={`Move down: ${name}`}
+                  />
+                  <IconButton
+                    icon="chevron-down"
+                    label={`Move down: ${name}`}
                     disabled={at === items.length - 1}
                     onClick={() => move(at, at + 1)}
-                  >
-                    <Icon name="chevron-down" />
-                  </button>
-                  <button
-                    type="button"
-                    className="icon-button"
-                    aria-label={`Remove: ${name}`}
+                  />
+                  <IconButton
+                    icon="x"
+                    label={`Remove: ${name}`}
                     onClick={() =>
                       setItems(items.filter((other) => other.id !== id))
                     }
-                  >
-                    <Icon name="x" />
-                  </button>
+                  />
                 </div>
                 {wrong.map((text) => (
                   <p key={text} className="item-wrong">
@@ -198,7 +189,7 @@ export default function DayEditor({ template, today, onClose }: Props) {
           Add an item
         </button>
         {items.length > 0 && (
-          <section className="template-example" aria-label="Example">
+          <section className="box template-example" aria-label="Example">
             <div className="card-top">
               <h3>How it looks on a day</h3>
               <input

@@ -34,7 +34,7 @@ import EntryList from './EntryList.tsx';
 import ProjectReport from './ProjectReport.tsx';
 import SlotsView from './SlotsView.tsx';
 import StartForm from './StartForm.tsx';
-import WorkTabs from './WorkTabs.tsx';
+import { WorkTabs } from '@/widgets/section-tabs/index.ts';
 import './time.css';
 
 const VIEWS = [

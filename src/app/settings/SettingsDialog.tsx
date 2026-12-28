@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { isSame, unsavedStore } from '@/shared/lib/index.ts';
-import { Dialog, Icon, showToast } from '@/shared/ui/index.ts';
+import { Dialog, Icon, IconButton, showToast } from '@/shared/ui/index.ts';
 import AboutSection from './AboutSection.tsx';
 import AppearanceSection from './AppearanceSection.tsx';
 import CalendarSection from './CalendarSection.tsx';
@@ -104,17 +104,14 @@ export default function SettingsDialog({ start, onClose }: Props) {
         </nav>
         <section aria-labelledby="settings-title" key={shown}>
           <div className="settings-title">
-            <button
-              type="button"
-              className="icon-button"
-              aria-label="Back"
+            <IconButton
+              icon="chevron-left"
+              label="Back"
               onClick={() => {
                 left.current = chosen;
                 setChosen(null);
               }}
-            >
-              <Icon name="chevron-left" />
-            </button>
+            />
             <h3 id="settings-title" ref={title} tabIndex={-1}>
               {SETTINGS[shown].label}
             </h3>

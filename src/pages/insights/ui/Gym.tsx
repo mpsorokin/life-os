@@ -140,7 +140,7 @@ export default function Gym(props: GroupProps) {
               aria-label="Best results of the two periods"
               tabIndex={0}
             >
-              <table>
+              <table className="number-table">
                 <thead>
                   <tr>
                     <th scope="col">Exercise</th>

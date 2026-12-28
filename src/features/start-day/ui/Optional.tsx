@@ -3,6 +3,7 @@ import type {
   DayTemplate,
   ItemEdit,
 } from '@/entities/planner/index.ts';
+import { Check } from '@/shared/ui/index.ts';
 
 interface Props {
   template: DayTemplate;
@@ -23,16 +24,13 @@ export default function Optional(props: Props) {
     <fieldset className="start-optional">
       <legend>If there is time</legend>
       {items.map(({ id, title }) => (
-        <label key={id} className="form-check">
-          <input
-            type="checkbox"
-            checked={!edits[id]?.off}
-            onChange={(event) =>
-              onEdit(id, event.target.checked ? null : { off: true })
-            }
-          />
+        <Check
+          key={id}
+          checked={!edits[id]?.off}
+          onChange={(on) => onEdit(id, on ? null : { off: true })}
+        >
           {title}
-        </label>
+        </Check>
       ))}
     </fieldset>
   );

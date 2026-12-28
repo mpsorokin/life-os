@@ -14,7 +14,7 @@ import {
   type Planner,
 } from '@/entities/planner/index.ts';
 import { counted, useStoredValue } from '@/shared/lib/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
+import { Icon, IconButton } from '@/shared/ui/index.ts';
 import { exerciseHistory } from '../model/history.ts';
 import ExerciseHistory from './ExerciseHistory.tsx';
 import ExerciseImage from './ExerciseImage.tsx';
@@ -88,14 +88,7 @@ export default function ExerciseCard(props: Props) {
               <p className="muted">Also found as {aliases.join(', ')}</p>
             )}
           </div>
-          <button
-            type="button"
-            className="icon-button"
-            aria-label="Edit"
-            onClick={props.onEdit}
-          >
-            <Icon name="pencil" />
-          </button>
+          <IconButton icon="pencil" label="Edit" onClick={props.onEdit} />
         </div>
         {history.sessions.length > 0 ? (
           <ExerciseProgress
@@ -137,7 +130,7 @@ export default function ExerciseCard(props: Props) {
         </div>
       </div>
       {unclear > 0 && (
-        <div className="exercise-doubt">
+        <div className="box exercise-doubt">
           <p>
             What the weights mean is not clear in{' '}
             {counted(unclear, 'imported workout')}: {doubt}. They are shown as

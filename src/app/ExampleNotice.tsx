@@ -13,7 +13,9 @@ export default function ExampleNotice() {
   return (
     <div className="notice">
       This is an example with made-up data.
-      <StartFresh planner={planner}>Start fresh</StartFresh>
+      <StartFresh planner={planner} className="link-button">
+        Start fresh
+      </StartFresh>
     </div>
   );
 }

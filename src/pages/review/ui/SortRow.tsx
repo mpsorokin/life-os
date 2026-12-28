@@ -71,8 +71,8 @@ export default function SortRow(props: Props) {
         title="Change the plan now"
         onClick={() => task && editTask(task)}
       >
-        <b>{task?.title ?? title}</b>
-        <span>
+        <b className="row-title">{task?.title ?? title}</b>
+        <span className="row-note">
           <i className="dot" />
           {[
             was.date ? shortDate(was.date) : 'for the week',
@@ -123,6 +123,7 @@ export default function SortRow(props: Props) {
               will be two.{' '}
               <button
                 type="button"
+                className="link-button"
                 aria-label={`Skip this repeat: ${title}`}
                 onClick={() => choose('skip')}
               >

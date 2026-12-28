@@ -20,7 +20,7 @@ import {
   RepsInput,
 } from '@/features/pick-exercise/index.ts';
 import { uid, useFocusNext } from '@/shared/lib/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
+import { Icon, IconButton } from '@/shared/ui/index.ts';
 
 interface Props {
   planner: Planner;
@@ -69,15 +69,13 @@ export default function TemplateExercise(props: Props) {
     .join('. ');
 
   const moveButton = (step: 1 | -1) => (
-    <button
-      type="button"
-      className={`icon-button ${step < 0 ? 'move-up' : 'move-down'}`}
-      aria-label={`Move ${step < 0 ? 'up' : 'down'}: ${name}`}
+    <IconButton
+      icon={step < 0 ? 'chevron-up' : 'chevron-down'}
+      label={`Move ${step < 0 ? 'up' : 'down'}: ${name}`}
+      className={step < 0 ? 'move-up' : 'move-down'}
       disabled={moveTemplateItem(items, id, step) === items}
       onClick={() => props.onMove(step)}
-    >
-      <Icon name={step < 0 ? 'chevron-up' : 'chevron-down'} />
-    </button>
+    />
   );
 
   return (
@@ -135,10 +133,9 @@ export default function TemplateExercise(props: Props) {
               value={set.loadKg}
               onChange={(loadKg) => aim(set.id, { loadKg })}
             />
-            <button
-              type="button"
-              className="icon-button"
-              aria-label={`Remove: ${name}, set ${i + 1}`}
+            <IconButton
+              icon="x"
+              label={`Remove: ${name}, set ${i + 1}`}
               disabled={sets.length === 1} // the exercise itself has a button
               onClick={() => {
                 focusNext(
@@ -147,9 +144,7 @@ export default function TemplateExercise(props: Props) {
                 );
                 change({ ...item, sets: sets.filter((one) => one !== set) });
               }}
-            >
-              <Icon name="x" />
-            </button>
+            />
           </li>
         ))}
       </ol>
@@ -188,24 +183,20 @@ export default function TemplateExercise(props: Props) {
             Superset
           </button>
         )}
-        <button
-          type="button"
-          className="icon-button program-copy"
+        <IconButton
+          icon="copy"
+          label={`Duplicate: ${name}`}
+          className="program-copy"
           title="Duplicate"
-          aria-label={`Duplicate: ${name}`}
           onClick={props.onCopy}
-        >
-          <Icon name="copy" />
-        </button>
-        <button
-          type="button"
-          className="icon-button program-remove"
+        />
+        <IconButton
+          icon="trash-2"
+          label={`Remove: ${name}`}
+          className="program-remove"
           title="Remove"
-          aria-label={`Remove: ${name}`}
           onClick={props.onRemove}
-        >
-          <Icon name="trash-2" />
-        </button>
+        />
       </div>
       {isLinking && canLink && (
         <div

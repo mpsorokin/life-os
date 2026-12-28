@@ -37,7 +37,7 @@
   background: var(--tint);
   color: var(--ink);
   font: inherit;
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
 }
 
 .time {
@@ -56,7 +56,7 @@
   justify-content: space-between;
   margin: 14px 0 2px;
   color: var(--soft);
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
   font-weight: 540;
 }
 
@@ -92,13 +92,13 @@
   align-items: center;
   gap: 7px;
   color: var(--soft);
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
 }
 
 .time-span {
   flex: none;
   color: var(--soft);
-  font-size: calc(14px * var(--text));
+  font-size: var(--size-s);
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -127,18 +127,14 @@
   overflow-wrap: anywhere;
 }
 
-.time-report i {
+.time-report .share-bar {
   grid-column: 1 / -1;
-  height: 7px;
-  border-radius: 99px;
-  background: linear-gradient(var(--c-ink) 0 0) no-repeat 0 / var(--p) 100%
-    var(--c-fill);
 }
 
 .time-report small {
   grid-column: 1 / -1;
   color: var(--soft);
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
 }
 
 .time[data-view='slots'] {
@@ -156,14 +152,14 @@
   min-height: 40px;
   padding: 0 7px;
   color: var(--soft);
-  font-size: calc(15px * var(--text));
+  font-size: var(--size-m);
 }
 
 .slots-head small {
   min-height: 20px;
   padding: 0 7px;
   color: var(--soft);
-  font-size: calc(13.5px * var(--text));
+  font-size: var(--size-s);
   font-variant-numeric: tabular-nums;
 }
 

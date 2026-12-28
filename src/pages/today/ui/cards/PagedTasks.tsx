@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import type { Planner, Task } from '@/entities/planner/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
+import { IconButton } from '@/shared/ui/index.ts';
 import TaskList from './TaskList.tsx';
 
 const PAGE = 5;
@@ -30,30 +30,24 @@ export default function PagedTasks({ planner, tasks, now, children }: Props) {
           {children}
           {last > 0 && (
             <div className="pages" role="group" aria-label="Pages of the list">
-              <button
-                type="button"
-                className="icon-button"
-                aria-label="Previous page"
+              <IconButton
+                icon="chevron-left"
+                label="Previous page"
                 disabled={page === 0}
                 onClick={() => setChosen(page - 1)}
-              >
-                <Icon name="chevron-left" />
-              </button>
+              />
               <span
                 role="status"
                 aria-label={`Page ${page + 1} of ${last + 1}`}
               >
                 {page + 1} / {last + 1}
               </span>
-              <button
-                type="button"
-                className="icon-button"
-                aria-label="Next page"
+              <IconButton
+                icon="chevron-right"
+                label="Next page"
                 disabled={page === last}
                 onClick={() => setChosen(page + 1)}
-              >
-                <Icon name="chevron-right" />
-              </button>
+              />
             </div>
           )}
         </div>

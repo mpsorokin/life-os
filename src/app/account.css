@@ -39,7 +39,7 @@ dialog:has(.account-menu) {
 
 .account-who p span {
   color: var(--soft);
-  font-size: calc(14.5px * var(--text));
+  font-size: var(--size-s);
 }
 
 .account-menu .theme-button {

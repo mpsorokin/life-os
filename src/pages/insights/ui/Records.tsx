@@ -11,8 +11,8 @@ function Entry({ row }: { row: Row }) {
   const { task } = row;
   const text = (
     <>
-      <b>{row.title}</b>
-      <span>{row.note}</span>
+      <b className="row-title">{row.title}</b>
+      <span className="row-note">{row.note}</span>
     </>
   );
   if (task)

@@ -111,7 +111,9 @@ export default function DayGantt({
                   style={color(lookOf(row).color)}
                 >
                   <p>
-                    <b>{row.item?.task.title ?? 'Time without a task'}</b>
+                    <b className="row-title">
+                      {row.item?.task.title ?? 'Time without a task'}
+                    </b>
                     <small>{rowLabel(row)}</small>
                   </p>
                   <div className="gantt-row" aria-hidden="true">

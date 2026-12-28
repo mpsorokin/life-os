@@ -8,7 +8,7 @@ import {
   type TemplateWhen,
 } from '@/entities/planner/index.ts';
 import { MinutesField } from '@/features/start-day/index.ts';
-import { Segment } from '@/shared/ui/index.ts';
+import { Check, Fold, Segment } from '@/shared/ui/index.ts';
 
 interface Props {
   planner: Planner;
@@ -123,71 +123,63 @@ export default function ItemFields({ planner, item, onChange }: Props) {
           />
         )}
       </div>
-      <label className="form-check">
-        <input
-          type="checkbox"
-          checked={item.optional ?? false}
-          onChange={(event) =>
-            onChange({ optional: event.target.checked || undefined })
-          }
-        />
+      <Check
+        checked={item.optional ?? false}
+        onChange={(on) => onChange({ optional: on || undefined })}
+      >
         Only if there is time
-      </label>
+      </Check>
       {kind !== 'reminder' && (
-        <label className="form-check">
-          <input
-            type="checkbox"
-            checked={item.split ?? false}
-            onChange={(event) =>
-              onChange({ split: event.target.checked || undefined })
-            }
-          />
+        <Check
+          checked={item.split ?? false}
+          onChange={(on) => onChange({ split: on || undefined })}
+        >
           May be done in parts, around what is in the way
-        </label>
+        </Check>
       )}
       {kind === 'task' && (
-        <label className="form-check">
-          <input
-            type="checkbox"
-            checked={item.main ?? false}
-            onChange={(event) =>
-              onChange({ main: event.target.checked || undefined })
-            }
-          />
+        <Check
+          checked={item.main ?? false}
+          onChange={(on) => onChange({ main: on || undefined })}
+        >
           Main task of the day, if there is none yet
-        </label>
+        </Check>
       )}
-      <details open={Boolean(item.from ?? item.to ?? item.pause)}>
-        <summary>Allowed hours and a pause</summary>
-        <div className="form-pair">
-          <label>
-            Not before
-            <input
-              type="time"
-              value={item.from ?? ''}
-              onChange={(event) =>
-                onChange({ from: event.target.value || undefined })
-              }
+      <Fold
+        open={Boolean(item.from ?? item.to ?? item.pause)}
+        title="Allowed hours and a pause"
+      >
+        {() => (
+          <div className="form-pair">
+            <label>
+              Not before
+              <input
+                type="time"
+                value={item.from ?? ''}
+                onChange={(event) =>
+                  onChange({ from: event.target.value || undefined })
+                }
+              />
+            </label>
+            <label>
+              Over by
+              <input
+                type="time"
+                value={item.to ?? ''}
+                onChange={(event) =>
+                  onChange({ to: event.target.value || undefined })
+                }
+              />
+            </label>
+            <MinutesField
+              label="Pause before it, minutes"
+              min={0}
+              value={item.pause ?? 0}
+              onChange={(pause) => onChange({ pause: pause || undefined })}
             />
-          </label>
-          <label>
-            Over by
-            <input
-              type="time"
-              value={item.to ?? ''}
-              onChange={(event) =>
-                onChange({ to: event.target.value || undefined })
-              }
-            />
-          </label>
-          <MinutesField
-            label="Pause before it, minutes"
-            min={0}
-            value={item.pause ?? 0}
-            onChange={(pause) => onChange({ pause: pause || undefined })}
-          />
-        </div>
-      </details>
+          </div>
+        )}
+      </Fold>
       <DirectionPicker value={item.dir} onChange={(dir) => onChange({ dir })} />
       {projects.length > 0 && (
         <label>

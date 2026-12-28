@@ -11,7 +11,7 @@ import {
 import { PlanButtons } from '@/features/edit-task/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
 import { counted, daysBetween, fullDate } from '@/shared/lib/index.ts';
-import { CheckButton, color, Icon } from '@/shared/ui/index.ts';
+import { CheckButton, color, IconButton } from '@/shared/ui/index.ts';
 import { STATUS } from '../model/labels.ts';
 
 const distance = (today: string, date: string) => {
@@ -90,14 +90,11 @@ export default function MilestoneItem(props: Props) {
           />
         )}
       </div>
-      <button
-        type="button"
-        className="icon-button"
-        aria-label={`Edit: ${milestone.title}`}
+      <IconButton
+        icon="pencil"
+        label={`Edit: ${milestone.title}`}
         onClick={onEdit}
-      >
-        <Icon name="pencil" />
-      </button>
+      />
     </li>
   );
 }

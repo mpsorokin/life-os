@@ -28,13 +28,8 @@
   background: var(--deep);
 }
 
-.focus-bar {
-  display: block;
-  height: 6px;
+.focus .share-bar {
   margin: 8px 0 14px;
-  border-radius: 99px;
-  background: linear-gradient(var(--accent-ink) 0 0) no-repeat 0 / var(--p) 100%
-    var(--tint);
 }
 
 .focus .segment {
