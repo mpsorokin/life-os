@@ -79,8 +79,13 @@ test('seven sections fit 360px and leave the end of the page free', async ({
     expect(await noSideScroll(page), path).toBe(true);
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     const menu = await sections(page).boundingBox();
-    const last = await page.locator('main > :last-child').boundingBox();
-    expect((last?.y ?? 0) + (last?.height ?? 0), path).toBeLessThanOrEqual(
+    const last = page.locator('main > :last-child');
+    const box = await last.boundingBox();
+    // The reading library paints down to the menu; its padding keeps the content free.
+    const pad = await last.evaluate(
+      (el) => parseFloat(getComputedStyle(el).paddingBottom) || 0,
+    );
+    expect((box?.y ?? 0) + (box?.height ?? 0) - pad, path).toBeLessThanOrEqual(
       menu?.y ?? 0,
     );
   }

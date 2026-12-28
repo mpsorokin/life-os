@@ -9,6 +9,7 @@ import {
   openSettings,
   rows,
   storedPlan,
+  taskCheckbox,
   test,
   type Page,
 } from './fixtures.ts';
@@ -66,7 +67,7 @@ test('a backup restores everything in an empty browser', async ({
   await page.goto('/');
   await add(page, 'Stand-up every mon 10:00');
   await add(page, 'Dentist today 16:00');
-  await page.getByRole('checkbox', { name: 'Dentist' }).click();
+  await (await taskCheckbox(page, 'Dentist')).click();
   await openSettings(page, 'My profile');
   await page.getByLabel('Name', { exact: true }).fill('Alex');
   await button(page, 'Save').click();
@@ -93,7 +94,7 @@ test('a backup restores everything in an empty browser', async ({
   await button(other, 'Replace the planner').click();
   await expect(other.getByRole('dialog')).toHaveCount(0);
   await expect(heading(other, 'Good afternoon, Alex')).toBeVisible();
-  await expect(other.getByRole('checkbox', { name: 'Dentist' })).toBeChecked();
+  await expect(await taskCheckbox(other, 'Dentist')).toBeChecked();
 
   const after = await values(other);
   expect(after['planner:profile']).toBe(before['planner:profile']);
@@ -187,7 +188,7 @@ test('a restore cut short is finished at the next start', async ({ page }) => {
     plan.replace('Dentist', 'Restored'),
   );
   await page.reload();
-  await expect(page.getByRole('checkbox', { name: 'Restored' })).toBeVisible();
+  await expect(await taskCheckbox(page, 'Restored')).toBeVisible();
   expect(await stored(page, 'accent')).toBe('"ocean"');
   expect(await stored(page, 'restoring')).toBeUndefined();
   expect(await history(page)).toEqual([]);
@@ -219,12 +220,11 @@ test('the history: done twice is one result, an undo is known', async ({
 }) => {
   await page.goto('/');
   await add(page, 'Dentist today 16:00');
-  const check = page.getByRole('checkbox', { name: 'Dentist' });
-  await check.click();
-  await check.click();
+  await (await taskCheckbox(page, 'Dentist')).click();
+  await (await taskCheckbox(page, 'Dentist')).click();
   await page.clock.setFixedTime(new Date(NOW.getTime() + 20 * 60_000));
-  await check.click();
-  await expect(check).toBeChecked();
+  await (await taskCheckbox(page, 'Dentist')).click();
+  await expect(await taskCheckbox(page, 'Dentist')).toBeChecked();
   await openSettings(page, DATA);
   const { name, text } = await download(page, 'Tasks');
   expect(name).toBe('life-os-tasks-2026-12-24-1430.csv');
@@ -281,8 +281,8 @@ test('a change in another tab does not push out what was not stored', async ({
   await add(other, 'Task B today');
   await expect(notice).toContainText('two versions');
   expect(await noSideScroll(page)).toBe(true);
-  await expect(page.getByRole('checkbox', { name: 'Task A' })).toBeVisible();
-  await expect(other.getByRole('checkbox', { name: 'Task B' })).toBeVisible();
+  await expect(await taskCheckbox(page, 'Task A')).toBeVisible();
+  await expect(await taskCheckbox(other, 'Task B')).toBeVisible();
 
   const mine = await download(page, 'Export this tab');
   expect(mine.text).toContain('Task A');
@@ -304,7 +304,7 @@ test('a change in another tab does not push out what was not stored', async ({
   expect(data).toContain('Task A');
   expect(data).toContain('Task C');
   expect(data).not.toContain('Task B');
-  await expect(other.getByRole('checkbox', { name: 'Task A' })).toBeVisible();
+  await expect(await taskCheckbox(other, 'Task A')).toBeVisible();
 });
 
 test('a copy with a damaged part replaces nothing', async ({ page }) => {

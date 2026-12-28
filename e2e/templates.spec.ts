@@ -22,7 +22,7 @@ const line = (page: Page, text: string | RegExp) =>
     .filter({ has: page.locator('b', { hasText: text }) });
 const card = (page: Page, name: string) =>
   page
-    .locator('.template')
+    .locator('.card.tile')
     .filter({ has: page.getByRole('heading', { name, exact: true }) });
 
 interface Stored {

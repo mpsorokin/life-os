@@ -84,7 +84,7 @@ const dialog = (page: Page) => page.getByRole('dialog');
 const names = (page: Page) => dialog(page).locator('.program-top b');
 // Ready programs use the same cards, with Add instead of Edit or Delete.
 const programs = (page: Page) =>
-  page.locator('.program').filter({
+  page.locator('.card.tile').filter({
     has: page.getByRole('button', { name: /^(Edit|Delete|Bring back): / }),
   });
 

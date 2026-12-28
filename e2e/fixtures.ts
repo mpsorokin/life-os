@@ -30,6 +30,29 @@ export const heading = (page: Page, name: string) =>
 export const noSideScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
+// The Tasks card shows five rows a page. A done task moves to the end, so the
+// checkbox of a day task may sit on a later page.
+const tasksCard = (page: Page) =>
+  page.locator('section.card').filter({
+    has: page.getByRole('heading', { level: 2, name: 'Tasks', exact: true }),
+  });
+
+export async function taskCheckbox(page: Page, name: string) {
+  const card = tasksCard(page);
+  await expect(card.getByRole('heading', { name: 'Tasks' })).toBeVisible();
+  const box = card.getByRole('checkbox', { name, exact: true });
+  const previous = card.getByRole('button', { name: 'Previous page' });
+  while ((await previous.count()) > 0 && (await previous.isEnabled()))
+    await previous.click();
+  for (let step = 0; step < 20; step++) {
+    if ((await box.count()) > 0) return box;
+    const next = card.getByRole('button', { name: 'Next page' });
+    if ((await next.count()) === 0 || !(await next.isEnabled())) break;
+    await next.click();
+  }
+  return box;
+}
+
 // Customize Today names the screens it stores: Save Computer, Save Phone, or both.
 export const saveToday = (page: Page) =>
   region(page, 'Changes')

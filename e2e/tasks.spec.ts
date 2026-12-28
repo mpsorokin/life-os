@@ -4,6 +4,7 @@ import {
   noSideScroll,
   NOW,
   region,
+  taskCheckbox,
   test,
   type Page,
 } from './fixtures.ts';
@@ -85,10 +86,10 @@ test('repeat: one is done, the later ones changed and cancelled', async ({
     page.getByText('Goes to: Thu, 24 December, 09:00, every day'),
   ).toBeVisible();
   await page.keyboard.press('Enter');
-  await box(page, 'Stand-up').click();
-  await expect(box(page, 'Stand-up')).toBeChecked();
+  await (await taskCheckbox(page, 'Stand-up')).click();
+  await expect(await taskCheckbox(page, 'Stand-up')).toBeChecked();
   await page.goto('/?day=2026-12-25');
-  await expect(box(page, 'Stand-up')).not.toBeChecked();
+  await expect(await taskCheckbox(page, 'Stand-up')).not.toBeChecked();
 
   // From the 26th on it has another name, the 25th keeps the old one.
   await page.goto('/?day=2026-12-26');
@@ -103,23 +104,23 @@ test('repeat: one is done, the later ones changed and cancelled', async ({
   await expect(page.getByText('Team call')).toHaveCount(4);
   await expect(page.getByText('Stand-up')).toHaveCount(0);
   await page.goto('/?day=2026-12-25');
-  await expect(box(page, 'Stand-up')).toBeVisible();
+  await expect(await taskCheckbox(page, 'Stand-up')).toBeVisible();
 
   // One is removed, then all from some day on.
   await page.goto('/?day=2026-12-28');
   const call = page.getByRole('button', { name: /^Team call\s*09:00/ });
   await call.click();
   await button(page, 'Delete').click();
-  await expect(box(page, 'Team call')).toHaveCount(0);
+  await expect(await taskCheckbox(page, 'Team call')).toHaveCount(0);
   await page.goto('/?day=2026-12-30');
   await call.click();
   await button(page, 'This and later').click();
   await button(page, 'Delete').click();
-  await expect(box(page, 'Team call')).toHaveCount(0);
+  await expect(await taskCheckbox(page, 'Team call')).toHaveCount(0);
   await page.goto('/?day=2027-01-01');
-  await expect(box(page, 'Team call')).toHaveCount(0);
+  await expect(await taskCheckbox(page, 'Team call')).toHaveCount(0);
   await page.goto('/?day=2026-12-26');
-  await expect(box(page, 'Team call')).toBeVisible();
+  await expect(await taskCheckbox(page, 'Team call')).toBeVisible();
 });
 
 test('repeat by weekdays in the task dialog', async ({ page }) => {

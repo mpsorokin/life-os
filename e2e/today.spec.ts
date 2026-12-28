@@ -38,7 +38,7 @@ test('the order is kept for this screen only', async ({ page, isMobile }) => {
   await customize(page);
   await expect(button(page, 'Save')).toBeDisabled();
   await button(page, 'Move up: Habits').click();
-  await expect(status(page)).toHaveText('Habits: place 2 of 7');
+  await expect(status(page)).toHaveText('Habits: place 2 of 6');
   await expect(button(page, 'Move up: Habits')).toBeFocused();
   await button(page, 'Move up: Habits').click();
   // The first card cannot go up, so the focus is on the other arrow.
@@ -216,8 +216,8 @@ test('every card can be added and works', async ({ page }) => {
   await button(page, 'My account').click();
   await page.getByRole('link', { name: 'Customize Today' }).click();
   const add = page.getByRole('button', { name: /^Add: / });
-  await expect(add).toHaveCount(16);
-  for (let left = 16; left > 0; left--) await add.first().click();
+  await expect(add).toHaveCount(17);
+  for (let left = 17; left > 0; left--) await add.first().click();
   await expect(add).toHaveCount(0);
   await button(page, 'Settings: Coming up').click();
   await button(page, '3 days').click();

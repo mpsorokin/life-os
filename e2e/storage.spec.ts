@@ -9,6 +9,7 @@ import {
   putPlan,
   rows,
   storedPlan,
+  taskCheckbox,
   test,
   type Page,
 } from './fixtures.ts';
@@ -24,7 +25,7 @@ const add = async (page: Page, text: string) => {
   await page.keyboard.press('Enter');
   await expect(page.getByLabel('Quick add a task')).toHaveValue('');
 };
-const box = (page: Page, name: string) => page.getByRole('checkbox', { name });
+const box = (page: Page, name: string) => taskCheckbox(page, name);
 const old = (page: Page) => page.evaluate((k) => localStorage.getItem(k), KEY);
 
 interface Entry {
@@ -38,7 +39,7 @@ const queue = async (page: Page) => (await rows(page, 'queue')) as Entry[];
 async function oldVersion(page: Page): Promise<string> {
   await page.goto('/');
   await add(page, 'Dentist today 16:00');
-  await box(page, 'Dentist').click();
+  await (await box(page, 'Dentist')).click();
   await expect.poll(() => storedPlan(page)).toContain('"done":true');
   const text = (await storedPlan(page)) ?? '';
   await page.goto('/icon.svg'); // a page of the same site without the app
@@ -61,7 +62,7 @@ test('the plan moves into the database, the old copy stays for a day', async ({
 }) => {
   const text = await oldVersion(page);
   await page.goto('/');
-  await expect(box(page, 'Dentist')).toBeChecked();
+  await expect(await box(page, 'Dentist')).toBeChecked();
   expect(await storedPlan(page)).toBe(text);
   expect(await old(page)).toBe(text);
   expect(await queue(page)).toEqual([]); // a move is no change
@@ -89,8 +90,8 @@ test('what an older version adds after the move is not lost', async ({
   ] as const);
   for (let i = 0; i < 2; i++) {
     await page.reload();
-    await expect(box(page, 'Dentist and X-ray')).toBeChecked();
-    await expect(box(page, 'Bread')).toBeVisible();
+    await expect(await box(page, 'Dentist and X-ray')).toBeChecked();
+    await expect(await box(page, 'Bread')).toBeVisible();
   }
 });
 
@@ -137,7 +138,7 @@ test('without a database the plan works as before', async ({ page }) => {
   await page.goto('/');
   await add(page, 'Dentist today 16:00');
   await page.reload();
-  await expect(box(page, 'Dentist')).toBeVisible();
+  await expect(await box(page, 'Dentist')).toBeVisible();
   expect(await old(page)).toContain('Dentist');
 
   // The plan was moved before, so it is not gone and must not look like that.
@@ -172,7 +173,7 @@ test('an answer that comes late still opens the plan', async ({ page }) => {
     timeout: 10_000,
   });
   await page.evaluate(() => (window as unknown as { wake: () => void }).wake());
-  await expect(box(page, 'Dentist')).toBeVisible();
+  await expect(await box(page, 'Dentist')).toBeVisible();
 });
 
 test('a change and its place in the queue are stored together', async ({
@@ -180,7 +181,7 @@ test('a change and its place in the queue are stored together', async ({
 }) => {
   await page.goto('/');
   await add(page, 'Dentist today 16:00');
-  await box(page, 'Dentist').click();
+  await (await box(page, 'Dentist')).click();
   await expect.poll(() => storedPlan(page)).toContain('"done":true');
   const entries = await queue(page);
   expect(entries).toHaveLength(1); // two changes of one row
@@ -240,11 +241,11 @@ test('two tabs keep the changes of both', async ({ page, context }) => {
   await other.clock.setFixedTime(NOW);
   await other.goto('/');
   await add(page, 'Task A today');
-  await expect(box(other, 'Task A')).toBeVisible();
+  await expect(await box(other, 'Task A')).toBeVisible();
   await Promise.all([add(page, 'Task B today'), add(other, 'Task C today')]);
   for (const tab of [page, other])
     for (const name of ['Task A', 'Task B', 'Task C'])
-      await expect(box(tab, name)).toBeVisible();
+      await expect(await box(tab, name)).toBeVisible();
   const text = await storedPlan(page);
   for (const name of ['Task A', 'Task B', 'Task C'])
     expect(text).toContain(name);
@@ -254,7 +255,7 @@ test('a change made just before a reload is there', async ({ page }) => {
   await page.goto('/');
   await add(page, 'Dentist today 16:00');
   await page.reload(); // at once, without waiting for the database
-  await expect(box(page, 'Dentist')).toBeVisible();
+  await expect(await box(page, 'Dentist')).toBeVisible();
   await expect.poll(async () => (await rows(page, 'history')).length).toBe(1); // and what the history says of it
   // A plan of a newer shape is not written over by the last page either.
   await putPlan(page, '{"plan":[]}');

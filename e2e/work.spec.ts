@@ -112,7 +112,7 @@ test('an invoice from tracked time: editing, printing, removal', async ({
   await button(page, 'Print or PDF').click();
   await expect(page.locator('html')).toHaveAttribute(
     'data-printed',
-    'Invoice 2026-002',
+    'Invoice 2026-002, Morning Ltd',
   );
   expect(await page.title()).toBe(title);
 
