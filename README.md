@@ -123,7 +123,7 @@ If a task was changed after the choice, on another device or in another tab, it 
 
 Every number opens the entries it is made of and says how it is counted. "Not enough data" is not a zero: it means there is nothing to count from yet. Moves, moments of completion and earlier plans are known only since the history of changes began.
 
-**Planned and actual time.** The plan is what stood there when each week began, or right after a weekly review finished on that Monday. Tasks added later stand apart. Without a history it is named Current plan. The actual time is tracked time and workouts with a length. Focus inside tracked time shows how concentrated it was and adds no minutes. Each entry belongs to one area: its project, else the direction of its task, else Unassigned. Entries that overlap are named, so that they can be corrected in Work, Time.
+**Planned and actual time.** The plan is what stood there when each week began, or right after a weekly review finished on that Monday. Tasks added later are not counted in it, only marked in the entries of their area. Without a history it is named Current plan. The actual time is tracked time and workouts with a length. Focus inside tracked time shows how concentrated it was and adds no minutes. Each entry belongs to one area: its project, else the direction of its task, else Unassigned. Entries that overlap are named, so that they can be corrected in Work, Time.
 
 ## Habits
 

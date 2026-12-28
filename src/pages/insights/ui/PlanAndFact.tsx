@@ -28,12 +28,7 @@ export default function PlanAndFact(props: Props) {
     const isUnknown = row.actual === 0 && row.unknown > 0;
     return (
       <>
-        <td>
-          {minutesLabel(row.plan)}
-          {row.later > 0 && (
-            <small>+{minutesLabel(row.later)} added later</small>
-          )}
-        </td>
+        <td>{minutesLabel(row.plan)}</td>
         <td>
           {isUnknown ? 'Not measured' : minutesLabel(row.actual)}
           {row.focus >= 1 && <small>{minutesLabel(row.focus)} of focus</small>}
@@ -122,7 +117,7 @@ export default function PlanAndFact(props: Props) {
             {list([
               plan.source === 'none'
                 ? 'The history does not reach the start of this period, so this is the plan as it is now.'
-                : 'The plan is what stood there when each week began, or right after a weekly review on its Monday. What was added later stands apart and is not in the difference.',
+                : 'The plan is what stood there when each week began, or right after a weekly review on its Monday. What was added later is not counted in it, only marked in the entries of its area.',
               plan.source === 'part' &&
                 since !== null &&
                 `Weeks that began before ${fullDate(since)} have only their current plan.`,
