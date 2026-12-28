@@ -34,5 +34,6 @@ supabase/.branches/
 /lifeos-guide/
 /lifeos-guide.zip
 
-# Things waiting to be implemented, local only
-/_to_implement/
+# Things waiting to be implemented, local only except for the instructions
+/_to_implement/*
+!/_to_implement/AGENTS.md
