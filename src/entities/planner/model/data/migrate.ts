@@ -4,6 +4,7 @@ import { EXAMPLE_TREES } from './exampleTrees.ts';
 import { examplePlanner } from './example.ts';
 import { withCurrentTexts } from './legacyTexts.ts';
 import { nameKey, withExercises } from '../growth/catalogue.ts';
+import { BY_DAY, BY_HABIT, LISTS } from './rows.ts';
 import { STARTER_TEMPLATES } from '../templates/starters.ts';
 import { CURRENCY_IDS, DEFAULT_CURRENCY } from '../work/projects.ts';
 import type {
@@ -50,35 +51,25 @@ function fromV1({ steps, tasks, ...rest }: PlannerV1): Planner {
   };
 }
 
-// These parts were added later, so they may be missing. If they are there, they
-// have to be right: an empty list in place of a damaged one would delete it.
-const LATER_LISTS = [
-  'countdowns',
-  'events',
-  'repeats',
-  'goals',
-  'focus',
-  'projects',
-  'time',
-  'invoices',
-  'reviews',
-  'templates',
-  'workoutTemplates',
-  'exercises',
-  'imports',
-  'ingredients',
-  'foodLogs',
-  'meals',
+// These parts have been there from the start. All the others were added later, so they
+// may be missing. If they are there, they have to be right: an empty list in place of a
+// damaged one would delete it.
+const FIRST = [
+  'example',
+  'workoutGoal',
+  'tasks',
+  'habits',
+  'workouts',
+  'trees',
+  'marks',
+  'weights',
 ] as const;
-const LATER_RECORDS = [
-  'priorities',
-  'notes',
-  'dayStarts',
-  'foodTargets',
-  'habitDays',
-] as const;
-type Later = (typeof LATER_LISTS)[number] | (typeof LATER_RECORDS)[number];
-type OldPlanner = Omit<Planner, Later> & Partial<Pick<Planner, Later>>;
+type First = (typeof FIRST)[number];
+const isLater = (part: keyof Planner): part is Exclude<keyof Planner, First> =>
+  !FIRST.some((first) => first === part);
+const LATER_LISTS = LISTS.filter(isLater);
+const LATER_RECORDS = [...BY_DAY, ...BY_HABIT].filter(isLater);
+type OldPlanner = Pick<Planner, First> & Partial<Omit<Planner, First>>;
 
 // Until 0.13 there was one date, that of the interview. Its countdown always gets
 // the same id: old data is converted anew until the first change is stored.
@@ -253,8 +244,8 @@ const FIRST_RULES = 6;
 export const planText = (plan: Planner) =>
   JSON.stringify({ format: PLAN_FORMAT, plan });
 
-const LISTS = ['tasks', 'habits', 'workouts'];
-const RECORDS = ['marks', 'weights'];
+const FIRST_LISTS = ['tasks', 'habits', 'workouts'];
+const FIRST_RECORDS = ['marks', 'weights'];
 
 // Takes what planText makes, or a plan alone, as it was stored before format 3.
 export function readPlanner(raw: unknown): Planner | null {
@@ -299,9 +290,9 @@ const withCurrentParts = (planner: Planner, old = false) =>
 
 function readPlan(raw: unknown): Planner | null {
   if (damagedPart(raw)) return null;
-  if (hasShape(raw, [...LISTS, 'trees'], RECORDS))
+  if (hasShape(raw, [...FIRST_LISTS, 'trees'], FIRST_RECORDS))
     return withCurrentParts(raw as Planner);
-  if (hasShape(raw, LISTS, [...RECORDS, 'steps']))
+  if (hasShape(raw, FIRST_LISTS, [...FIRST_RECORDS, 'steps']))
     return withCurrentParts(fromV1(raw as PlannerV1), true);
   return null;
 }

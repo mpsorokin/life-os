@@ -4,48 +4,64 @@
 import { isSame } from '@/shared/lib/index.ts';
 import type { Planner } from '../types.ts';
 
-// Lists of things with an id
-const LISTS = [
-  'tasks',
-  'events',
-  'repeats',
-  'habits',
-  'workouts',
-  'exercises',
-  'trees',
-  'goals',
-  'focus',
-  'projects',
-  'time',
-  'invoices',
-  'countdowns',
-  'reviews',
-  'templates',
-  'workoutTemplates',
-  'imports',
-  'ingredients',
-  'foodLogs',
-  'meals',
-] as const;
-// One value for a day or, for the top three, for a week
-const BY_DAY = [
-  'weights',
-  'notes',
-  'priorities',
-  'dayStarts',
-  'foodTargets',
-] as const;
-// One value for a habit on a day
-const BY_HABIT = ['marks', 'habitDays'] as const;
+// What each part of the plan is made of. A new part does not compile until it is here:
+// without it changes of the part would be lost when two tabs meet.
+//   list: things with an id
+//   day: one value for a day or, for the top three, for a week
+//   habit: one value for a habit on a day
+//   setting: one value for the whole plan
+const PARTS = {
+  tasks: 'list',
+  events: 'list',
+  repeats: 'list',
+  habits: 'list',
+  workouts: 'list',
+  exercises: 'list',
+  trees: 'list',
+  goals: 'list',
+  focus: 'list',
+  projects: 'list',
+  time: 'list',
+  invoices: 'list',
+  countdowns: 'list',
+  reviews: 'list',
+  templates: 'list',
+  workoutTemplates: 'list',
+  imports: 'list',
+  ingredients: 'list',
+  foodLogs: 'list',
+  meals: 'list',
+  weights: 'day',
+  notes: 'day',
+  priorities: 'day',
+  dayStarts: 'day',
+  foodTargets: 'day',
+  marks: 'habit',
+  habitDays: 'habit',
+  workoutGoal: 'setting',
+  example: 'setting',
+} as const satisfies Record<
+  keyof Planner,
+  'list' | 'day' | 'habit' | 'setting'
+>;
 
-type List = (typeof LISTS)[number];
+type Parts = typeof PARTS;
+type PartOf<Kind> = {
+  [Part in keyof Parts]: Parts[Part] extends Kind ? Part : never;
+}[keyof Parts];
+const partsOf = <Kind extends Parts[keyof Parts]>(kind: Kind) =>
+  (Object.keys(PARTS) as (keyof Parts)[]).filter(
+    (part): part is PartOf<Kind> => PARTS[part] === kind,
+  );
+
+type List = PartOf<'list'>;
+export const LISTS = partsOf('list');
+export const BY_DAY = partsOf('day');
+export const BY_HABIT = partsOf('habit');
+const SETTINGS = partsOf('setting');
 
 export interface RowKey {
-  table:
-    | List
-    | (typeof BY_DAY)[number]
-    | (typeof BY_HABIT)[number]
-    | 'settings';
+  table: List | PartOf<'day'> | PartOf<'habit'> | 'settings';
   key: string[]; // an id, a day, a day and a habit
 }
 export interface Row extends RowKey {
@@ -119,8 +135,8 @@ export function rowsBetween(before: Planner, after: Planner): RowChanges {
         compare(table, valuesOf(old), valuesOf(now), (habit) => [day, habit]);
     }
   }
-  const settingsOf = ({ workoutGoal, example }: Planner) =>
-    valuesOf({ workoutGoal, example });
+  const settingsOf = (planner: Planner): Values =>
+    new Map(SETTINGS.map((name) => [name, planner[name]]));
   compare('settings', settingsOf(before), settingsOf(after));
   return changes;
 }
