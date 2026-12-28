@@ -5,6 +5,7 @@ import babel from '@rolldown/plugin-babel';
 import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { minimal2023Preset } from '@vite-pwa/assets-generator/config';
+import { contentPolicy } from './scripts/contentPolicy.ts';
 
 // Shown in the settings, About; the post-commit hook bumps it.
 const { version } = JSON.parse(readFileSync('package.json', 'utf8')) as {
@@ -44,8 +45,11 @@ const screenshot = (
 export default defineConfig({
   plugins: [
     react(),
-    // React Compiler caches components: no manual memo or useCallback.
+    // React Compiler caches components: no manual memo or useCallback. It passes over what
+    // it cannot compile without a word, so `npm run lint:compiler` looks for that. It needs
+    // Babel 7: with 8 it gives up on default values in destructuring.
     babel({ presets: [reactCompilerPreset()] }),
+    contentPolicy(),
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: false, // registered in src/app/main.tsx
@@ -108,15 +112,17 @@ export default defineConfig({
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   build: {
-    rollupOptions: {
+    rolldownOptions: {
       output: {
         // React rarely changes: in its own chunk it is not downloaded again with every version.
-        manualChunks: (id) =>
-          /[\\/]node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/.test(
-            id,
-          )
-            ? 'vendor'
-            : undefined,
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vendor',
+              test: /[\\/]node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/,
+            },
+          ],
+        },
       },
     },
   },
