@@ -91,6 +91,13 @@ test('an invoice from tracked time: editing, printing, removal', async ({
     name: 'Invoice for “Café website”',
   });
   await expect(preview).toContainText('$220');
+  await button(page, 'Cancel').click();
+  await expect(preview).toHaveCount(0);
+  await expect(heading(page, 'Invoices')).toBeVisible();
+  await expect(button(page, /Invoice for “Café website”/)).toBeVisible();
+  await expect(page.getByRole('link', { name: /2026-002/ })).toHaveCount(0);
+  await button(page, /Invoice for “Café website”/).click();
+  await expect(preview).toContainText('$220');
   await button(page, 'Create the invoice').click();
   await expect(heading(page, 'Invoice 2026-002')).toBeVisible();
   const sheet = page.getByRole('article');
@@ -124,21 +131,6 @@ test('an invoice from tracked time: editing, printing, removal', async ({
   await expect(button(page, /Invoice for/)).toBeVisible();
   await button(page, 'Undo').click();
   await expect(page.getByRole('link', { name: /2026-002/ })).toBeVisible();
-});
-
-test('closing the invoice preview bills nothing', async ({ page }) => {
-  await page.clock.setFixedTime(NOW);
-  await page.goto('/work/invoices');
-  await button(page, /Invoice for “Café website”/).click();
-  const preview = page.getByRole('dialog', {
-    name: 'Invoice for “Café website”',
-  });
-  await expect(preview).toContainText('$220');
-  await button(page, 'Cancel').click();
-  await expect(preview).toHaveCount(0);
-  await expect(heading(page, 'Invoices')).toBeVisible();
-  await expect(button(page, /Invoice for “Café website”/)).toBeVisible();
-  await expect(page.getByRole('link', { name: /2026-002/ })).toHaveCount(0);
 });
 
 test('print is always light, even from the dark theme', async ({ page }) => {

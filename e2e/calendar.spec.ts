@@ -5,6 +5,7 @@ import {
   NOW,
   openSettings,
   region,
+  saveToday,
   storedPlan,
   test,
   type Page,
@@ -60,7 +61,7 @@ async function addEvent(page: Page, { kind, title, from, to }: NewEvent) {
 async function addFreeTime(page: Page) {
   await button(page, 'Customize Today').click();
   await button(page, 'Add: Free time').click();
-  await button(page, 'Save').click();
+  await saveToday(page);
 }
 
 // `minutes` as the value of the field

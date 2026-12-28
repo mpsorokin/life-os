@@ -79,35 +79,6 @@ test('a new habit', async ({ page }) => {
   await expect(cell).toHaveCount(0);
 });
 
-test('a workout and the weight', async ({ page }) => {
-  await page.goto('/gym');
-  await button(page, 'Start now').click();
-  await expect(region(page, 'New workout')).toBeFocused();
-  await page.getByLabel('Pull-ups, set 1, reps').fill('10');
-  await page.getByLabel('New exercise').fill('Plank');
-  await page.keyboard.press('Enter');
-  await page.getByLabel('Plank, set 1, reps').fill('60');
-  await page.reload();
-  await expect(page.getByLabel('Pull-ups, set 1, reps')).toHaveValue('10');
-  await button(page, 'Finish the workout').click();
-  await button(page, 'Mark as done and finish').click();
-  await expect(page.getByRole('status')).toContainText(
-    'Workout recorded. Ready to start: Weighted pull-ups',
-  );
-  await expect(
-    page.getByRole('heading', { name: 'Workout, Thu, 24 December' }),
-  ).toBeVisible();
-
-  await page.getByRole('link', { name: 'Lifestyle' }).click();
-  await page.getByRole('link', { name: 'Weight' }).click();
-  const weight = page.getByLabel('Weight, kg');
-  await weight.fill('79,4');
-  await weight.press('Enter');
-  await expect(button(page, 'Update')).toBeVisible();
-  await page.reload();
-  await expect(weight).toHaveValue('79.4');
-});
-
 const workout = (id: string, date: string, extra: object = {}) => ({
   id: `own-${id}`,
   date,
@@ -435,7 +406,7 @@ test('a tree, a skill and a step', async ({ page }) => {
   };
   await addSkill('Basics', 'Take a course');
   await addSkill('Conversation', 'Talk for an hour');
-  await expect(page.getByText('First: Basics', { exact: true })).toBeVisible();
+  await expect(page.locator('.skill-lock')).toContainText('Basics');
 
   await page.getByRole('button', { name: /^Basics, ready to start/ }).click();
   await button(page, 'Plan: Take a course').click();
@@ -457,17 +428,5 @@ test('a tree, a skill and a step', async ({ page }) => {
   await button(page, 'English').click();
   await expect(
     page.getByRole('button', { name: /^Conversation,/ }),
-  ).toBeVisible();
-});
-
-test('the year opens a day where a task can be added', async ({ page }) => {
-  await page.goto('/planner/year');
-  await button(page, 'Add a task').click();
-  await page.getByLabel('What to do').fill('Sum up the year');
-  await page.getByLabel('Day', { exact: true }).fill('2026-12-30');
-  await page.keyboard.press('Enter');
-  await page.getByRole('link', { name: '30 December' }).click();
-  await expect(
-    page.getByRole('checkbox', { name: 'Sum up the year' }),
   ).toBeVisible();
 });

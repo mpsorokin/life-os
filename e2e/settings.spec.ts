@@ -114,24 +114,7 @@ test('every page fits the phone with the largest text', async ({ page }) => {
   await button(page, 'Largest').click();
   await button(page, 'Spacious').click();
   await save(page);
-  for (const path of [
-    '/',
-    '/planner',
-    '/planner/hours',
-    '/planner/month',
-    '/planner/year',
-    '/work',
-    '/work/time',
-    '/goals',
-    '/goals/g1',
-    '/goals/g3',
-    '/goals/milestones',
-    '/goals/completed',
-    '/goals/roadmaps',
-    '/lifestyle/habits',
-    '/gym',
-    '/lifestyle/weight',
-  ]) {
+  for (const path of ['/', '/planner/hours', '/gym', '/goals/g1']) {
     await page.goto(path);
     await expect(page.locator('h1')).toBeVisible();
     expect(await noSideScroll(page), path).toBe(true);

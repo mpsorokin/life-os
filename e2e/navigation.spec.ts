@@ -6,6 +6,7 @@ import {
   NOW,
   putPlan,
   region,
+  saveToday,
   storedPlan,
   test,
   type Page,
@@ -49,6 +50,8 @@ test('the selected day goes from the week to the month and the year', async ({
   expect(await noSideScroll(page)).toBe(true);
   await page.goto('/planner/nonsense');
   await expect(page).toHaveURL(/\/planner$/);
+  await page.goto('/no-such-page');
+  await expect(heading(page, 'Good afternoon')).toBeVisible();
 });
 
 test('seven sections fit 360px and leave the end of the page free', async ({
@@ -166,9 +169,7 @@ test('Back from a workout keeps the filters and the place in the journal', async
   await expect(names).toHaveCount(6);
   await expect(field).toBeFocused();
   expect(await noSideScroll(page)).toBe(true);
-});
 
-test('a link to a workout that is gone says so', async ({ page }) => {
   await page.goto('/gym?workout=gone');
   await expect(region(page, 'Workout not found')).toBeFocused();
   await expect(region(page, 'Workout')).toHaveCount(0);
@@ -199,9 +200,7 @@ test('search: the keyboard opens a task on its day', async ({ page }) => {
   ).toBeVisible();
 });
 
-test('search: Escape returns the focus, nothing found offers a task', async ({
-  page,
-}) => {
+test('search: goals, notes, exercises and Insights', async ({ page }) => {
   await page.goto('/');
   await button(page, 'Search').click();
   await page.keyboard.press('Escape');
@@ -217,11 +216,13 @@ test('search: Escape returns the focus, nothing found offers a task', async ({
   await expect(
     region(page, 'Inbox').getByText('Fix the bicycle'),
   ).toBeVisible();
-});
 
-test('search: a goal of another year, a skill and a completed step', async ({
-  page,
-}) => {
+  await page.goto('/');
+  await button(page, 'Search').click();
+  await search(page).fill('insig');
+  await page.getByRole('option', { name: /Insights/ }).click();
+  await expect(heading(page, 'Insights')).toBeVisible();
+
   await page.goto('/goals');
   await button(page, 'Add goal').click();
   await page.getByLabel('What I want').fill('Learn Spanish');
@@ -234,7 +235,6 @@ test('search: a goal of another year, a skill and a completed step', async ({
   await search(page).fill('spanish');
   await page.keyboard.press('Enter');
   await expect(heading(page, 'Learn Spanish')).toBeVisible();
-  // A step leads to the page of its goal and gets the focus there.
   await button(page, 'Search').click();
   await search(page).fill('five interviews');
   await page.keyboard.press('Enter');
@@ -265,21 +265,17 @@ test('search: a goal of another year, a skill and a completed step', async ({
   await expect(
     page.getByRole('checkbox', { name: 'Bake a sourdough' }),
   ).toBeVisible();
-});
 
-test('search: a note opens on its day, even without its card', async ({
-  page,
-}) => {
   await page.goto('/?customize');
   await button(page, 'Add: Quick notes').click();
-  await button(page, 'Save').click();
+  await saveToday(page);
   await expect(button(page, 'Customize Today')).toBeFocused();
   await button(page, 'Wednesday, 23 December').click();
   const note = page.getByRole('textbox', { name: /^Note for/ });
   await note.fill('The plumber left his ladder');
   await button(page, 'Customize Today').click();
   await button(page, 'Hide: Quick notes').click();
-  await button(page, 'Save').click();
+  await saveToday(page);
   await expect(note).toHaveCount(0);
 
   await page.goto('/goals');
@@ -292,8 +288,43 @@ test('search: a note opens on its day, even without its card', async ({
   await expect(note).toHaveValue('The plumber left his ladder');
   await expect(region(page, 'Quick notes')).toBeFocused();
   expect(await noSideScroll(page)).toBe(true);
-  // Only for this visit: the cards stay as they were chosen.
   await button(page, 'Thursday, 24 December, today').click();
   await expect(heading(page, 'Good afternoon')).toBeVisible();
   await expect(note).toHaveCount(0);
+
+  await page.goto('/gym');
+  await button(page, 'Start now').click();
+  await expect(region(page, 'New workout')).toBeVisible();
+  await expect.poll(() => storedPlan(page)).toBeTruthy();
+  const plan = JSON.parse((await storedPlan(page)) ?? '{}') as object;
+  await putPlan(
+    page,
+    JSON.stringify({
+      ...plan,
+      workouts: [
+        {
+          id: 'own-Legs',
+          date: '2026-12-10',
+          name: 'Legs',
+          done: true,
+          items: [{ exercise: 'Dips', sets: [8, 7] }],
+        },
+      ],
+    }),
+  );
+  await page.goto('/gym');
+  const find = async (query: string) => {
+    await button(page, 'Search').click();
+    await search(page).fill(query);
+    await page
+      .getByRole('group', { name: 'Exercises' })
+      .getByRole('option')
+      .first()
+      .click();
+  };
+  await find('dips');
+  await expect(page).toHaveURL('/gym?workout=own-Legs');
+  await find('leg press');
+  await expect(page).toHaveURL('/gym/exercises?exercise=leg-press');
+  await expect(region(page, 'Exercise')).toBeFocused();
 });

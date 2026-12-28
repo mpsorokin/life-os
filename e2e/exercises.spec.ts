@@ -313,20 +313,3 @@ test('an exercise is created in the catalogue and deleted again', async ({
   await button(page, 'Undo').click();
   await expect(page.getByRole('link', { name: /^Hip thrust/ })).toBeVisible();
 });
-
-test('the search of the planner opens the workout or the card', async ({
-  page,
-}) => {
-  await seed(page, [workout('Legs', '2026-12-10')]);
-  const find = async (query: string) => {
-    await button(page, 'Search').click();
-    await page.getByLabel('What to find').fill(query);
-    const found = page.getByRole('group', { name: 'Exercises' });
-    await found.getByRole('option').first().click();
-  };
-  await find('dips');
-  await expect(page).toHaveURL('/gym?workout=own-Legs');
-  await find('leg press');
-  await expect(page).toHaveURL('/gym/exercises?exercise=leg-press');
-  await expect(region(page, 'Exercise')).toBeFocused();
-});

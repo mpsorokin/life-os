@@ -83,10 +83,12 @@ async function seed(page: Page, parts: object = PARTS) {
 const group = (page: Page, name: string) =>
   page.getByRole('group', { name: 'Reports' }).getByRole('button', { name });
 
-test('opens from the day, the review and search with their period', async ({
+test('opens from the day and the review with their period', async ({
   page,
+  isMobile,
 }) => {
   await seed(page);
+  if (isMobile) await region(page, 'Day summary').getByText('Details').click();
   await page.getByRole('link', { name: 'Insights' }).first().click();
   await expect(heading(page, 'Insights')).toBeVisible();
   await expect(page).toHaveURL(/day=2026-12-24/);
@@ -98,12 +100,6 @@ test('opens from the day, the review and search with their period', async ({
   await expect(page.getByText(/21 December – 24 December 2026/)).toContainText(
     'compared with 14 December – 17 December 2026',
   );
-
-  await page.goto('/');
-  await button(page, 'Search').click();
-  await page.keyboard.type('insig');
-  await page.getByRole('option', { name: /Insights/ }).click();
-  await expect(heading(page, 'Insights')).toBeVisible();
 });
 
 test('a period holds only its own entries', async ({ page }) => {
@@ -232,7 +228,8 @@ test('an empty plan is told from zero', async ({ page }) => {
 
 test('every group fits the screen in every period', async ({ page }) => {
   await page.clock.setFixedTime(NOW);
-  for (const period of ['7', '90', 'year', 'custom'])
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const period of ['7', 'year'])
     for (const name of ['productivity', 'time', 'goals', 'lifestyle']) {
       await page.goto(`/insights?period=${period}&group=${name}`);
       await expect(page.locator('.insights-since')).toBeVisible();

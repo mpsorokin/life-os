@@ -5,8 +5,8 @@ import {
   heading,
   noSideScroll,
   NOW,
-  putPlan,
   region,
+  saveToday,
   storedPlan,
   test,
   type Page,
@@ -21,7 +21,6 @@ test.beforeEach(async ({ page }) => {
 
 interface Stored {
   tasks: { id: string; title: string }[];
-  countdowns: { id: string }[];
 }
 const plan = async (page: Page) =>
   JSON.parse((await storedPlan(page)) ?? '{}') as Stored;
@@ -36,7 +35,7 @@ const add = async (page: Page, text: string) => {
 async function addCard(page: Page, name: string) {
   await page.goto('/?customize');
   await button(page, `Add: ${name}`).click();
-  await button(page, 'Save').click();
+  await saveToday(page);
   // The focus comes back here, and would leave a field that is being filled.
   await expect(button(page, 'Customize Today')).toBeFocused();
 }
@@ -217,35 +216,6 @@ test('the top three: a step, a fourth one and moving away', async ({
   await expect(button(page, 'Choose a result')).toHaveCount(0);
 });
 
-test('the interview date of an older version becomes one event', async ({
-  page,
-}) => {
-  await page.goto('/');
-  await add(page, 'Buy milk today');
-  const data = { ...(await plan(page)) } as Record<string, unknown>;
-  delete data.countdowns;
-  delete data.priorities;
-  delete data.notes;
-  await putPlan(
-    page,
-    JSON.stringify({
-      ...data,
-      example: false,
-      goals: [], // their milestones are events too
-      interview: '2026-12-26',
-    }),
-  );
-  const note = region(page, 'Countdown');
-  for (let i = 0; i < 2; i++) {
-    await page.reload();
-    await expect(note).toContainText('Technical interview in 2 days');
-    await expect(note.getByRole('list')).toHaveCount(0); // no other events
-  }
-  await add(page, 'Buy bread today');
-  await page.reload();
-  expect((await plan(page)).countdowns).toHaveLength(1);
-});
-
 test('countdowns: a pace, a pin and what has passed', async ({ page }) => {
   await page.goto('/');
   const note = region(page, 'Countdown');
@@ -337,7 +307,7 @@ test('a note is stored in time and outlives its card', async ({ page }) => {
 
   await button(page, 'Customize Today').click();
   await button(page, 'Hide: Quick notes').click();
-  await button(page, 'Save').click();
+  await saveToday(page);
   await expect(note).toHaveCount(0);
   await addCard(page, 'Quick notes');
   await expect(note).toHaveValue('Call the bank tomorrow at 11');

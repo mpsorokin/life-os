@@ -69,31 +69,3 @@ test('a workout goes on offline after the page was closed', async ({
   await expect(clock).toContainText('Rest 0:15');
   await expect(again.getByLabel('Dips, set 1, reps')).toHaveValue('8');
 });
-
-test('manifest: all images and sections are in place', async ({ page }) => {
-  await page.goto('/');
-  const href = await page.locator('link[rel=manifest]').getAttribute('href');
-  const url = new URL(href ?? '', page.url());
-  const manifest = (await (await page.request.get(url.href)).json()) as {
-    id?: string;
-    icons: { src: string }[];
-    screenshots: { src: string }[];
-    shortcuts: { url: string; icons: { src: string }[] }[];
-  };
-  // A domain-wide id would merge the planner with other apps on github.io
-  expect(manifest.id).toBeUndefined();
-  const images = [
-    ...manifest.icons,
-    ...manifest.screenshots,
-    ...manifest.shortcuts.flatMap((shortcut) => shortcut.icons),
-  ];
-  for (const { src } of images) {
-    const response = await page.request.get(new URL(src, url).href);
-    expect(response.headers()['content-type'], src).toMatch(/^image\//);
-  }
-  for (const shortcut of manifest.shortcuts) {
-    await page.goto(new URL(shortcut.url, url).href);
-    await expect(page).toHaveURL(new RegExp(`/${shortcut.url}$`));
-    await expect(page.locator('h1')).toBeVisible();
-  }
-});

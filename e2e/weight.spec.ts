@@ -6,6 +6,7 @@ import {
   openSettings,
   putPlan,
   region,
+  saveToday,
   storedPlan,
   test,
   type Page,
@@ -69,7 +70,7 @@ test('an old entry is found, corrected, deleted and brought back', async ({
   await field(page).fill('84');
   await field(page).press('Enter');
   await expect(average(page)).toHaveText('82.0 kg');
-  await expect(page.getByRole('status')).toContainText(
+  await expect(page.locator('.toast')).toContainText(
     'Weight for 20 December 2026 changed',
   );
 
@@ -169,7 +170,7 @@ test('the periods, and the entries before them', async ({ page }) => {
 test('Today takes the weight and says how it changes', async ({ page }) => {
   await seed(page, { weights: { '2026-12-16': 80 } }, '/?customize');
   await button(page, 'Add: Weight trend').click();
-  await button(page, 'Save').click();
+  await saveToday(page);
   const card = region(page, 'Weight trend');
   await expect(card).toContainText('No measurements');
   await field(page).fill('80');

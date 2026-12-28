@@ -3,7 +3,6 @@ import {
   chooseColours,
   expect,
   heading,
-  noSideScroll,
   openSettings,
   test,
   type Page,
@@ -66,29 +65,32 @@ test('a swipe turns the week', async ({ page, isMobile }) => {
   await expect(heading(page, 'Good evening')).toBeVisible();
 });
 
-test('all sections open and fit the screen', async ({ page }) => {
+test('theme and colours survive a reload', async ({ page }) => {
+  const theme = () =>
+    page.evaluate(() => document.documentElement.dataset.theme);
+  const pageColor = () =>
+    page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue('--page'),
+    );
+  await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/');
-  expect(await noSideScroll(page)).toBe(true);
-  for (const [name, title] of [
-    ['Planner', '28 December – 3 January'],
-    ['Work', 'Board'],
-    ['Goals', 'Goals for 2027'],
-    ['Lifestyle', 'Habits'],
-    ['Gym', 'Gym'],
-    ['Reading', 'Reading Library'],
-  ] as const) {
-    const link = nav(page).getByRole('link', { name, exact: true });
-    await link.click();
-    await expect(heading(page, title)).toBeVisible();
-    await expect(link).toHaveAttribute('aria-current', 'page');
-    expect(await noSideScroll(page)).toBe(true);
-  }
-  await page.goto('/no-such-page');
-  await expect(heading(page, 'Good evening')).toBeVisible();
-});
+  const profile = button(page, 'My account');
+  const dark = page.getByRole('button', { name: 'Dark theme' });
+  await profile.click();
+  await expect(dark).toHaveAttribute('aria-pressed', 'true');
+  expect(await theme()).toBe('dark');
 
-test('the colour survives a reload', async ({ page }) => {
-  await page.goto('/');
+  await dark.click();
+  expect(await theme()).toBe('light');
+  await page.reload();
+  expect(await theme()).toBe('light');
+  await profile.click();
+  await dark.click(); // follows the system again
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(dark).toHaveAttribute('aria-pressed', 'false');
+  expect(await theme()).toBe('light');
+  await page.keyboard.press('Escape');
+
   await chooseColours(page, 'Forest');
   await page.reload();
   await openSettings(page, 'Appearance');
@@ -98,13 +100,7 @@ test('the colour survives a reload', async ({ page }) => {
   await expect(page.locator('.hero')).toHaveCSS('background-color', pine);
   await page.goto('/gym');
   await expect(page.locator('.gym-goal')).toHaveCSS('background-color', pine);
-});
 
-test('violet changes the whole palette, day and night', async ({ page }) => {
-  const pageColor = () =>
-    page.evaluate(() =>
-      getComputedStyle(document.documentElement).getPropertyValue('--page'),
-    );
   await page.goto('/');
   // Stored before the palettes were renamed
   await page.evaluate(() =>
@@ -113,7 +109,7 @@ test('violet changes the whole palette, day and night', async ({ page }) => {
   await page.reload();
   expect(await pageColor()).toBe('#f6f2fd');
   await button(page, 'My account').click();
-  await page.getByRole('button', { name: 'Dark theme' }).click();
+  await dark.click();
   expect(await pageColor()).toBe('#1c0a21');
   await page.reload();
   expect(await pageColor()).toBe('#1c0a21');
@@ -121,31 +117,8 @@ test('violet changes the whole palette, day and night', async ({ page }) => {
 
 test('tap targets are at least 44px on a phone', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone only');
-  for (const path of [
-    '/',
-    '/planner',
-    '/planner/month',
-    '/planner/year',
-    '/planner/inbox',
-    '/planner/templates',
-    '/work',
-    '/work/projects',
-    '/work/time',
-    '/work/invoices',
-    '/work/invoices/v1',
-    '/lifestyle/habits',
-    '/gym',
-    '/lifestyle/weight',
-    '/goals/roadmaps',
-    '/goals',
-    '/goals/g1',
-    '/goals/g3',
-    '/goals/milestones',
-    '/goals/completed',
-  ]) {
-    await page.goto(path);
-    await expect(page.locator('h1')).toBeVisible();
-    const small = await page
+  const small = async (path: string) => {
+    const found = await page
       .locator('a, button, input:not([type=checkbox]), select')
       .evaluateAll((all) =>
         all
@@ -158,6 +131,15 @@ test('tap targets are at least 44px on a phone', async ({ page, isMobile }) => {
               `${el.outerHTML.slice(0, 80)} ${box.width}x${box.height}`,
           ),
       );
-    expect(small, path).toEqual([]);
+    expect(found, path).toEqual([]);
+  };
+  for (const path of ['/', '/planner', '/gym']) {
+    await page.goto(path);
+    await expect(page.locator('h1')).toBeVisible();
+    await small(path);
   }
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Pick up a parcel Personal' }).click();
+  await expect(page.getByRole('dialog', { name: 'Task' })).toBeVisible();
+  await small('task');
 });

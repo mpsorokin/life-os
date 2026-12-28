@@ -5,6 +5,7 @@ import {
   noSideScroll,
   NOW,
   region,
+  saveToday,
   storedPlan,
   test,
   type Page,
@@ -26,32 +27,15 @@ const tasksCalled = async (page: Page, title: string) => {
   return data.tasks.filter((task) => task.title === title).length;
 };
 
-test('all four tabs and a goal fit the screen', async ({ page }) => {
-  await page.goto('/goals');
-  const tabs = page.getByRole('navigation', { name: 'Goals view' });
-  for (const [tab, title] of [
-    ['Roadmaps', 'Roadmaps'],
-    ['Milestones', 'Milestones'],
-    ['Completed', 'Completed goals'],
-    ['Overview', 'Goals for 2027'],
-  ] as const) {
-    await tabs.getByRole('link', { name: tab }).click();
-    await expect(heading(page, title)).toBeVisible();
-    expect(await noSideScroll(page)).toBe(true);
-  }
-  await page.getByRole('link', { name: 'A frontend job' }).click();
-  await expect(heading(page, 'A frontend job')).toBeVisible();
-  expect(await noSideScroll(page)).toBe(true);
+test('a roadmap goal: a step is planned once and closed on Today', async ({
+  page,
+}) => {
   await page.goto('/goals?goal=g2'); // an address of an older version
   await expect(heading(page, 'Run 10 km')).toBeVisible();
   await page.goto('/goals/nothing');
   await page.getByRole('link', { name: 'Go to all goals' }).click();
   await expect(heading(page, 'Goals for 2027')).toBeVisible();
-});
 
-test('a roadmap goal: a step is planned once and closed on Today', async ({
-  page,
-}) => {
   await page.goto('/');
   await button(page, 'Start fresh').click(); // made-up steps leave no history
   await addGoal(page, 'Senior Fullstack Developer');
@@ -187,7 +171,7 @@ test('up to three goals are pinned to Today, in a chosen order', async ({
   await button(page, 'Customize Today').click();
   await button(page, 'Settings: Active goals').click();
   await button(page, 'Move up: A frontend job').click();
-  await button(page, 'Save').click();
+  await saveToday(page);
   await expect(titles).toHaveText(['A frontend job', 'Read 24 books']);
 
   await page.goto('/goals/g1');

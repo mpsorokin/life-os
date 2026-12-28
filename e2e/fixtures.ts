@@ -30,6 +30,14 @@ export const heading = (page: Page, name: string) =>
 export const noSideScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
+// Customize Today names the screens it stores: Save Computer, Save Phone, or both.
+export const saveToday = (page: Page) =>
+  region(page, 'Changes')
+    .getByRole('button', {
+      name: /^Save(?: Computer| Phone| Computer and Phone)?$/,
+    })
+    .click();
+
 // Opens a section of the settings from any page
 export async function openSettings(page: Page, section: string) {
   await button(page, 'My account').click();

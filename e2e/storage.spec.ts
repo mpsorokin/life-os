@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import {
   button,
   expect,
@@ -93,7 +94,9 @@ test('what an older version adds after the move is not lost', async ({
   }
 });
 
-test('a plan that cannot be read does not move', async ({ page }) => {
+test('a plan that cannot be read is kept, in either store', async ({
+  page,
+}) => {
   await oldVersion(page);
   await page.evaluate((key) => localStorage.setItem(key, '{"tasks":['), KEY);
   await page.goto('/');
@@ -104,6 +107,25 @@ test('a plan that cannot be read does not move', async ({ page }) => {
   await button(page, 'Delete it and start over').click();
   await expect(page.getByText('This is an example')).toBeVisible();
   expect(await old(page)).toBeNull();
+
+  for (const damaged of ['{"tasks":[', '{"plan":[]}']) {
+    await page.goto('/');
+    await putPlan(page, damaged);
+    await page.reload();
+    await expect(heading(page, 'The planner cannot be read')).toBeVisible();
+    await expect(page.getByLabel('Quick add a task')).toHaveCount(0);
+    const started = page.waitForEvent('download');
+    await button(page, 'Download the data as it is').click();
+    const file = await started;
+    const text = await readFile(await file.path(), 'utf8');
+    expect((JSON.parse(text) as { data: string }).data).toBe(damaged);
+    expect(await storedPlan(page)).toBe(damaged);
+    expect(await noSideScroll(page)).toBe(true);
+    await button(page, 'Start over without it').click();
+    await button(page, 'Delete it and start over').click();
+    await expect(page.getByText('This is an example')).toBeVisible();
+    expect(await storedPlan(page)).toBeUndefined();
+  }
 });
 
 test('without a database the plan works as before', async ({ page }) => {

@@ -7,7 +7,6 @@ import {
   noSideScroll,
   NOW,
   openSettings,
-  putPlan,
   rows,
   storedPlan,
   test,
@@ -160,24 +159,6 @@ test('changes that do not fit are announced until they do', async ({
   await expect(notice).toHaveCount(0);
   expect(await storedPlan(page)).toContain('Dentist');
   expect(await storedPlan(page)).toContain('Parcel');
-});
-
-test('data that cannot be read is not written over', async ({ page }) => {
-  for (const damaged of ['{"tasks":[', '{"plan":[]}']) {
-    await page.goto('/');
-    await putPlan(page, damaged);
-    await page.reload();
-    await expect(heading(page, 'The planner cannot be read')).toBeVisible();
-    await expect(page.getByLabel('Quick add a task')).toHaveCount(0);
-    const { text } = await download(page, 'Download the data as it is');
-    expect((JSON.parse(text) as { data: string }).data).toBe(damaged);
-    expect(await storedPlan(page)).toBe(damaged);
-    expect(await noSideScroll(page)).toBe(true);
-    await button(page, 'Start over without it').click();
-    await button(page, 'Delete it and start over').click();
-    await expect(page.getByText('This is an example')).toBeVisible();
-    expect(await storedPlan(page)).toBeUndefined();
-  }
 });
 
 test('a restore cut short is finished at the next start', async ({ page }) => {

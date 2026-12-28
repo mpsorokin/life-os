@@ -221,7 +221,7 @@ test('saves a planned day and plans a week', async ({ page }) => {
   await expect(dialog(page)).toContainText('Friday, 25 December');
   await expect(dialog(page)).not.toContainText('Saturday');
   await dialog(page)
-    .getByLabel(/Thursday, 24 December/)
+    .getByRole('checkbox', { name: /Thursday, 24 December/ })
     .uncheck();
   await inDialog(page, 'Plan the week').click();
   await expect(dialog(page)).toHaveCount(0);
