@@ -81,7 +81,8 @@ test('the dashboard opens the archive, links to results and filters both charts'
     '/gym/exercises?exercise=bench-press&metric=volume',
   );
   await page.goBack();
-  await page.getByLabel('Dashboard period').selectOption('30');
+  await page.getByLabel('Dashboard period').selectOption('custom');
+  await page.getByLabel('From').fill('2026-12-01');
   await expect(
     overview.getByRole('button', { name: /Workouts/ }),
   ).toContainText('2');

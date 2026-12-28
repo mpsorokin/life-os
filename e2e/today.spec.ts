@@ -5,6 +5,7 @@ import {
   noSideScroll,
   NOW,
   region,
+  storedPlan,
   test,
   type Page,
 } from './fixtures.ts';
@@ -105,12 +106,14 @@ test('focus goes on on other pages and after a reload', async ({ page }) => {
   await expect(page.getByText('25 min today')).toBeVisible();
   await button(page, 'Start focus').click();
   await page.clock.fastForward('05:00');
-  await expect(page.getByRole('timer')).toHaveText('20:00');
+  // The clock is drawn by whole seconds, so the first reading can be 20:01.
+  await expect(page.getByRole('timer')).toHaveText(/^20:0[01]$/);
 
   await button(page, 'Pause').click();
+  const paused = await page.getByRole('timer').textContent();
   await page.clock.fastForward('10:00');
   await page.reload();
-  await expect(page.getByRole('timer')).toHaveText('20:00');
+  await expect(page.getByRole('timer')).toHaveText(paused ?? '');
 
   await button(page, 'Start focus').click();
   await page.getByRole('link', { name: 'Lifestyle' }).click();
@@ -121,6 +124,38 @@ test('focus goes on on other pages and after a reload', async ({ page }) => {
   await page.getByRole('link', { name: 'Today' }).click();
   await expect(page.getByText('50 min today')).toBeVisible();
   await expect(page.getByRole('timer')).toHaveText('25:00');
+});
+
+test('No task stays chosen while a task is being tracked', async ({ page }) => {
+  await page.clock.install({ time: NOW });
+  await page.goto('/');
+  await button(page, 'Start the timer: Pick up a parcel').click();
+  const chosen = page.getByLabel('Task to focus on');
+  await expect(chosen).not.toHaveValue('');
+  await chosen.selectOption('');
+  await expect(chosen).toHaveValue('');
+  await page
+    .getByRole('group', { name: 'How many minutes' })
+    .getByText('50 min')
+    .click();
+  await expect(chosen).toHaveValue('');
+  await button(page, 'Start focus').click();
+  await expect(chosen).toHaveCount(0);
+  await expect(page.getByText('Pick up a parcel').first()).toBeVisible();
+  await page.clock.fastForward('01:00');
+  await button(page, 'Finish and record').click();
+  await expect
+    .poll(async () => {
+      const plan = JSON.parse((await storedPlan(page)) ?? '{}') as {
+        focus?: { task?: string }[];
+      };
+      return plan.focus?.at(-1);
+    })
+    .toEqual(expect.objectContaining({ minutes: 1 }));
+  const last = JSON.parse((await storedPlan(page)) ?? '{}') as {
+    focus?: { task?: string }[];
+  };
+  expect(last.focus?.at(-1)?.task).toBeUndefined();
 });
 
 test('the gym follows the chosen week, relative time does not', async ({
