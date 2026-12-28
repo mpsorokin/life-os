@@ -24,7 +24,7 @@ updatedAt: 2026-12-25
 ---
 ```
 
-4. Write the requested content using standard Markdown. Use H2 for sections. Include vocabulary, grammar explanations, translations and exercises when requested. Check the requested language, level, length and any source requirements. Do not embed binary data, Base64 assets, raw HTML or private information.
+4. Write the requested content using standard Markdown. Use H2 for sections. Include vocabulary, grammar explanations and translations when requested. Do not add reading comprehension questions, discussion or writing prompts, exercises or answer keys unless the user explicitly asks for them. Check the requested language, level, length and any source requirements. Do not embed binary data, Base64 assets, raw HTML or private information.
 5. After the last edit, run these commands from the repository root in order. Replace the example path with the exact path of each new or edited document, separated by spaces. Always scope formatting to your own files.
 
    ```sh
