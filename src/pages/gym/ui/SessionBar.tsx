@@ -12,10 +12,14 @@ import {
   type Workout,
   type WorkoutClock,
 } from '@/entities/planner/index.ts';
-import { clockOf, timeLabel, useFocusNext } from '@/shared/lib/index.ts';
+import {
+  clockOf,
+  timeLabel,
+  useFocusNext,
+  useSecond,
+} from '@/shared/lib/index.ts';
 import { Icon } from '@/shared/ui/index.ts';
 import { stopwatchLabel } from '../model/labels.ts';
-import { useSecond } from '../model/useSecond.ts';
 
 interface Props {
   workout: Workout;

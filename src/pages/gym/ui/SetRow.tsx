@@ -1,20 +1,19 @@
 import { useRef } from 'react';
-import {
-  formatLoad,
-  parseLoad,
-  type WeightUnit,
-} from '@/entities/account/index.ts';
+import type { WeightUnit } from '@/entities/account/index.ts';
 import {
   doneSets,
   editSet,
   isAhead,
   isFilled,
-  parseReps,
   type WorkoutItem,
   type WorkoutSet,
 } from '@/entities/planner/index.ts';
-import { setLabel } from '@/features/pick-exercise/index.ts';
-import { CheckButton, Icon, NumberInput } from '@/shared/ui/index.ts';
+import {
+  LoadInput,
+  RepsInput,
+  setLabel,
+} from '@/features/pick-exercise/index.ts';
+import { CheckButton, Icon } from '@/shared/ui/index.ts';
 
 interface Props {
   exercise: string;
@@ -68,16 +67,11 @@ export default function SetRow(props: Props) {
           )}
         </span>
       )}
-      <NumberInput
+      <RepsInput
         className="field set-reps"
         label={`${name}, reps`}
-        inputMode="numeric"
-        hint="Reps are a whole number from 1 to 999."
-        placeholder="–"
         value={set.reps}
         isAhead={isAhead(set, previous)}
-        parse={parseReps}
-        format={String}
         onFocus={() => {
           wasDone.current = set.completed;
         }}
@@ -86,15 +80,11 @@ export default function SetRow(props: Props) {
           onChange((now) => editSet(now, { reps, completed }));
         }}
       />
-      <NumberInput
+      <LoadInput
         className="field set-load"
-        label={`${name}, weight, ${units}`}
-        inputMode="decimal"
-        hint={`A weight is a number like 42.5, up to ${formatLoad(1000, units)} ${units}.`}
-        placeholder="–"
+        label={`${name}, weight`}
+        units={units}
         value={set.loadKg}
-        parse={(text) => parseLoad(text, units)}
-        format={(kg) => formatLoad(kg, units)}
         onChange={(loadKg) => onChange((now) => editSet(now, { loadKg }))}
       />
       <CheckButton

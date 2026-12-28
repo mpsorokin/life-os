@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { pad2, useStoredValue } from '@/shared/lib/index.ts';
+import { pad2, useSecond, useStoredValue } from '@/shared/lib/index.ts';
 import { leftOf, pauseTimer, startTimer, timerStore } from './model.ts';
 
 const clockLabel = (ms: number) => {
@@ -10,13 +9,8 @@ const clockLabel = (ms: number) => {
 // The timer as it is on the screen, ticking while it runs
 export function useTimer() {
   const timer = useStoredValue(timerStore);
-  const [now, setNow] = useState(() => Date.now());
   const running = timer.endsAt !== null;
-  useEffect(() => {
-    if (!running) return;
-    const tick = setInterval(() => setNow(Date.now()), 500);
-    return () => clearInterval(tick);
-  }, [running]);
+  const now = useSecond(running);
 
   const total = timer.length * 60_000;
   const left = Math.min(total, leftOf(timer, now));
@@ -31,10 +25,6 @@ export function useTimer() {
         ? 'Go on with the break'
         : 'Start focus',
     finishLabel: timer.rest ? 'End the break' : 'Finish and record',
-    play: () => {
-      setNow(Date.now());
-      if (running) pauseTimer();
-      else startTimer();
-    },
+    play: () => (running ? pauseTimer() : startTimer()),
   };
 }

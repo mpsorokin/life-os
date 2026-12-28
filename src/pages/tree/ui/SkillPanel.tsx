@@ -3,16 +3,16 @@ import {
   changePlanner,
   missingFor,
   saveSkill,
-  setStep,
   statusOf,
   type Planner,
   type Skill,
   type Step,
   type Tree,
 } from '@/entities/planner/index.ts';
+import { SkillSteps } from '@/features/check-step/index.ts';
 import { newTask, whenLabel } from '@/features/edit-task/index.ts';
 import { uid } from '@/shared/lib/index.ts';
-import { CheckButton, Icon } from '@/shared/ui/index.ts';
+import { Icon } from '@/shared/ui/index.ts';
 
 interface Props {
   planner: Planner;
@@ -83,23 +83,14 @@ export default function SkillPanel(props: Props) {
             .join(', ')}
         </p>
       )}
-      <ul>
-        {skill.steps.map((step) => (
-          <li key={step.id} data-done={step.done || undefined}>
-            <CheckButton
-              checked={step.done}
-              label={step.text}
-              onToggle={() =>
-                changePlanner((p) => setStep(p, skill.id, step.id, !step.done))
-              }
-            />
-            <div>
-              <b>{step.text}</b>
-              {!step.done && plan(step)}
-            </div>
-          </li>
-        ))}
-      </ul>
+      <SkillSteps skill={skill}>
+        {(step) => (
+          <div>
+            <b>{step.text}</b>
+            {!step.done && plan(step)}
+          </div>
+        )}
+      </SkillSteps>
       <form className="step-new" onSubmit={addStep}>
         <input
           className="field"

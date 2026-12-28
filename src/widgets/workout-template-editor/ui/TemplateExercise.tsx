@@ -1,9 +1,5 @@
 import { useRef, useState } from 'react';
-import {
-  formatLoad,
-  parseLoad,
-  type WeightUnit,
-} from '@/entities/account/index.ts';
+import type { WeightUnit } from '@/entities/account/index.ts';
 import {
   addTemplateSet,
   exerciseName,
@@ -11,7 +7,6 @@ import {
   groupOf,
   linkItems,
   moveTemplateItem,
-  parseReps,
   replaceExercise,
   unlinkItems,
   type NamedExercise,
@@ -19,9 +14,13 @@ import {
   type SetTarget,
   type WorkoutTemplateItem,
 } from '@/entities/planner/index.ts';
-import { ExercisePicker } from '@/features/pick-exercise/index.ts';
+import {
+  ExercisePicker,
+  LoadInput,
+  RepsInput,
+} from '@/features/pick-exercise/index.ts';
 import { uid, useFocusNext } from '@/shared/lib/index.ts';
-import { Icon, NumberInput } from '@/shared/ui/index.ts';
+import { Icon } from '@/shared/ui/index.ts';
 
 interface Props {
   planner: Planner;
@@ -123,26 +122,17 @@ export default function TemplateExercise(props: Props) {
         {sets.map((set, i) => (
           <li key={set.id} className="program-set">
             <span>{i + 1}</span>
-            <NumberInput
+            <RepsInput
               className="program-reps"
               label={`${name}, set ${i + 1}, target reps`}
-              inputMode="numeric"
-              hint="Reps are a whole number from 1 to 999."
-              placeholder="–"
               value={set.reps}
-              parse={parseReps}
-              format={String}
               onChange={(reps) => aim(set.id, { reps })}
             />
-            <NumberInput
+            <LoadInput
               className="program-load"
-              label={`${name}, set ${i + 1}, target weight, ${units}`}
-              inputMode="decimal"
-              hint={`A weight is a number like 42.5, up to ${formatLoad(1000, units)} ${units}.`}
-              placeholder="–"
+              label={`${name}, set ${i + 1}, target weight`}
+              units={units}
               value={set.loadKg}
-              parse={(text) => parseLoad(text, units)}
-              format={(kg) => formatLoad(kg, units)}
               onChange={(loadKg) => aim(set.id, { loadKg })}
             />
             <button

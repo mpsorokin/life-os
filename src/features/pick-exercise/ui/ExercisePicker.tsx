@@ -1,11 +1,11 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import {
   findExercises,
   tidyName,
   type NamedExercise,
   type Planner,
 } from '@/entities/planner/index.ts';
-import { uid } from '@/shared/lib/index.ts';
+import { uid, useCombobox } from '@/shared/lib/index.ts';
 import { aboutExercise } from '../model.ts';
 import './exercisePicker.css';
 
@@ -21,11 +21,9 @@ interface Props {
 // A field with the exercises of the catalogue under it. The focus stays in the field,
 // arrows choose, Enter takes, Escape closes the list and not the dialog around it.
 export function ExercisePicker({ planner, label, onPick }: Props) {
-  const listId = useId();
   const list = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
   const [isOpen, setOpen] = useState(false);
-  const [chosen, setChosen] = useState(-1);
 
   const name = tidyName(query);
   // An archived one is offered only to those who know its name.
@@ -37,70 +35,51 @@ export function ExercisePicker({ planner, label, onPick }: Props) {
   const shown = found.slice(0, SHOWN);
   const canCreate = name !== '' && isOpen && !shown.some((e) => e.isExact);
   const count = shown.length + Number(canCreate);
-  // Nothing typed, nothing chosen: Enter in an empty field adds no exercise.
-  const active = Math.min(name ? Math.max(chosen, 0) : chosen, count - 1);
-  const optionId = (index: number) => `${listId}-${index}`;
-  const activeId = active < 0 ? undefined : optionId(active);
-
   useEffect(() => {
     if (isOpen) list.current?.scrollIntoView({ block: 'nearest' });
   }, [isOpen]);
-  useEffect(() => {
-    if (activeId)
-      document.getElementById(activeId)?.scrollIntoView({ block: 'nearest' });
-  }, [activeId]);
 
   const pick = (index: number) => {
     const exercise =
       shown[index]?.exercise ?? (canCreate ? { id: uid(), name } : undefined);
     if (!exercise) return;
     setQuery('');
-    setChosen(-1);
+    choose(-1);
     setOpen(false);
     onPick({ id: exercise.id, name: exercise.name });
   };
 
+  const { listId, choose, fieldProps, optionProps } = useCombobox({
+    count,
+    // Nothing typed, nothing chosen: Enter in an empty field adds no exercise.
+    isFirstChosen: name !== '',
+    onEnter: pick,
+  });
+  // A closed list opens first, and Escape closes it and not the dialog.
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === 'Escape' && isOpen) {
+    const opens =
+      ['ArrowDown', 'ArrowUp'].includes(event.key) ||
+      (event.key === 'Enter' && !event.nativeEvent.isComposing);
+    if (isOpen && event.key !== 'Escape') fieldProps.onKeyDown(event);
+    else if (isOpen || opens) {
       event.preventDefault();
-      setOpen(false);
-      return;
+      setOpen(!isOpen);
     }
-    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
-    if (step) {
-      event.preventDefault();
-      if (!isOpen) setOpen(true);
-      else if (count > 0)
-        setChosen(
-          active < 0 && step < 0 ? count - 1 : (active + step + count) % count,
-        );
-    }
-    // Enter also ends a word in some input methods.
-    if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
-    event.preventDefault();
-    if (isOpen) pick(active);
-    else setOpen(true);
   };
 
   return (
     <div className="exercise-picker" onBlur={() => setOpen(false)}>
       <input
+        {...fieldProps}
         className="field"
-        type="text"
-        role="combobox"
         aria-label={label ?? 'New exercise'}
-        aria-expanded={isOpen && count > 0}
-        aria-controls={listId}
-        aria-activedescendant={activeId}
-        aria-autocomplete="list"
-        autoComplete="off"
         enterKeyHint="done"
         placeholder={label ?? 'Add an exercise'}
         value={query}
         onClick={() => setOpen(true)}
         onChange={(event) => {
           setQuery(event.target.value);
-          setChosen(-1);
+          choose(-1);
           setOpen(true);
         }}
         onKeyDown={onKeyDown}
@@ -116,11 +95,9 @@ export function ExercisePicker({ planner, label, onPick }: Props) {
       >
         {shown.map((item, index) => (
           <div
+            {...optionProps(index)}
             key={item.exercise.id}
-            id={optionId(index)}
-            role="option"
             className="found"
-            aria-selected={index === active}
             onClick={() => pick(index)}
           >
             <b>{item.exercise.name}</b>
@@ -134,10 +111,8 @@ export function ExercisePicker({ planner, label, onPick }: Props) {
         )}
         {canCreate && (
           <div
-            id={optionId(shown.length)}
-            role="option"
+            {...optionProps(shown.length)}
             className="found"
-            aria-selected={active === shown.length}
             onClick={() => pick(shown.length)}
           >
             <b>Create “{name}”</b>

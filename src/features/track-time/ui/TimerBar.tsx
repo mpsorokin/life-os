@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import {
   findProject,
@@ -7,7 +6,7 @@ import {
   type TimeEntry,
 } from '@/entities/planner/index.ts';
 import { PATHS } from '@/shared/config/index.ts';
-import { pad2, useToday } from '@/shared/lib/index.ts';
+import { pad2, useSecond, useToday } from '@/shared/lib/index.ts';
 import { color, Icon } from '@/shared/ui/index.ts';
 import { stopTracking } from '../model.ts';
 import './timerBar.css';
@@ -18,11 +17,7 @@ const clock = (ms: number) => {
 };
 
 function Clock({ entry }: { entry: TimeEntry }) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const tick = setInterval(() => setNow(Date.now()), 500);
-    return () => clearInterval(tick);
-  }, []);
+  const now = useSecond(true);
   return <time role="timer">{clock(now - entry.start)}</time>;
 }
 

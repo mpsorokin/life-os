@@ -3,7 +3,6 @@ import { examplePlanner } from '../data/example.ts';
 import {
   changeDraft,
   correctWorkout,
-  currentWorkout,
   draftsOf,
   finishWorkout,
   journalOf,
@@ -71,23 +70,6 @@ it('a task with a goal stays open without the result', () => {
     items: [itemOf('Pull-ups', 'Pull-ups', [6])],
   });
   expect(next.tasks.find((t) => t.id === 'd')?.done).toBe(false);
-});
-
-it('goes on with an unfinished workout, whatever the order of the list', () => {
-  const draft = workout('draft', '2026-12-20', { done: false });
-  const morning = workout('morning', TODAY);
-  const evening = workout('evening', TODAY);
-  for (const list of [
-    [draft, morning, evening],
-    [morning, evening, draft],
-  ])
-    expect(currentWorkout(withWorkouts(...list), TODAY)?.id).toBe('draft');
-  expect(currentWorkout(withWorkouts(morning, evening), TODAY)?.id).toBe(
-    'evening',
-  );
-  expect(
-    currentWorkout(withWorkouts(workout('old', '2026-12-23')), TODAY),
-  ).toBeUndefined();
 });
 
 it('does not start a second workout beside an unfinished one', () => {

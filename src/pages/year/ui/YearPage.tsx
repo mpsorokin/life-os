@@ -6,7 +6,12 @@ import {
   usePlanner,
 } from '@/entities/planner/index.ts';
 import { newTask } from '@/features/edit-task/index.ts';
-import { dateInMonth, fromDay, useDayParam } from '@/shared/lib/index.ts';
+import {
+  dateInMonth,
+  fromDay,
+  PHONE,
+  useDayParam,
+} from '@/shared/lib/index.ts';
 import { color, Icon, PageHead, Segment } from '@/shared/ui/index.ts';
 import { PlannerTabs } from '@/widgets/section-tabs/index.ts';
 import MonthCard from './MonthCard.tsx';
@@ -54,7 +59,7 @@ export default function YearPage() {
 
   // On a phone the months are stacked: scroll to the selected one.
   useEffect(() => {
-    if (window.matchMedia('(max-width: 640px)').matches)
+    if (window.matchMedia(PHONE).matches)
       months.current
         ?.querySelector('[data-current]')
         ?.scrollIntoView({ block: 'center' });

@@ -1,14 +1,13 @@
 import { Link } from 'react-router';
 import {
-  changePlanner,
   linkedSkills,
-  setStep,
   type Goal,
   type Planner,
 } from '@/entities/planner/index.ts';
+import { SkillSteps } from '@/features/check-step/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
 import { counted } from '@/shared/lib/index.ts';
-import { CheckButton, Icon } from '@/shared/ui/index.ts';
+import { Icon } from '@/shared/ui/index.ts';
 
 // The skills a goal needs. They belong to the roadmaps, so a step done here is done
 // there and in every other goal with this skill.
@@ -48,24 +47,13 @@ export default function GoalSkills(props: { goal: Goal; planner: Planner }) {
                 ))}
               </p>
             )}
-            <ul>
-              {skill.steps.map((step) => (
-                <li key={step.id} data-done={step.done || undefined}>
-                  <CheckButton
-                    checked={step.done}
-                    label={step.text}
-                    onToggle={() =>
-                      changePlanner((p) =>
-                        setStep(p, skill.id, step.id, !step.done),
-                      )
-                    }
-                  />
-                  <div className="goal-step">
-                    <span>{step.text}</span>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <SkillSteps skill={skill}>
+              {({ text }) => (
+                <div className="goal-step">
+                  <span>{text}</span>
+                </div>
+              )}
+            </SkillSteps>
             <Link className="add" to={pathTo.skill(skill.id)}>
               <Icon name="network" />
               Open in the roadmap

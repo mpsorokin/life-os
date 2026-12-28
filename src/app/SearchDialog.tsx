@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type KeyboardEvent } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import {
   DIRECTIONS,
@@ -18,7 +18,12 @@ import {
   whenLabel,
 } from '@/features/edit-task/index.ts';
 import { PATHS, pathTo } from '@/shared/config/index.ts';
-import { fullDate, MONTH_NAMES, useToday } from '@/shared/lib/index.ts';
+import {
+  fullDate,
+  MONTH_NAMES,
+  useCombobox,
+  useToday,
+} from '@/shared/lib/index.ts';
 import { color, Dialog, Icon } from '@/shared/ui/index.ts';
 
 // A page that has no place in the menu
@@ -155,10 +160,8 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
   const today = useToday();
   const planner = usePlanner(today);
   const navigate = useNavigate();
-  const listId = useId();
   const [query, setQuery] = useState('');
   const [withDone, setWithDone] = useState(false);
-  const [chosen, setChosen] = useState(0);
 
   const title = query.trim();
   const found: Item[] = [
@@ -173,14 +176,6 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
     return { name, items: all.slice(0, SHOWN), hidden: all.length - SHOWN };
   }).filter(({ items }) => items.length > 0);
   const items = groups.flatMap((group) => group.items);
-  const active = Math.min(chosen, items.length - 1);
-  const optionId = (index: number) => `${listId}-${index}`;
-  const activeId = active < 0 ? undefined : optionId(active);
-
-  useEffect(() => {
-    if (activeId)
-      document.getElementById(activeId)?.scrollIntoView({ block: 'nearest' });
-  }, [activeId]);
 
   const open = (item: Item) => {
     onClose();
@@ -193,57 +188,43 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
     newTask(null, { title });
   };
 
-  const onKeyDown = (event: KeyboardEvent) => {
-    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
-    if (step && items.length > 0) {
-      event.preventDefault();
-      setChosen((active + step + items.length) % items.length);
-    }
-    // Enter also ends a word in some input methods.
-    if (event.key !== 'Enter' || event.nativeEvent.isComposing || !title)
-      return;
-    event.preventDefault();
-    const item = items[active];
-    if (item) open(item);
-    else if (done > 0) setWithDone(true);
-    else create();
-  };
+  const { listId, choose, fieldProps, optionProps } = useCombobox({
+    count: items.length,
+    isFirstChosen: true,
+    onEnter: (active) => {
+      if (!title) return;
+      const item = items[active];
+      if (item) open(item);
+      else if (done > 0) setWithDone(true);
+      else create();
+    },
+  });
 
   return (
     <Dialog title="Search" onClose={onClose}>
       <div className="search">
         <input
-          type="text"
-          role="combobox"
+          {...fieldProps}
           aria-label="What to find"
-          aria-expanded={items.length > 0}
-          aria-controls={listId}
-          aria-activedescendant={activeId}
-          aria-autocomplete="list"
-          autoComplete="off"
           enterKeyHint="search"
           placeholder="Task, project, goal, step or note"
           data-autofocus=""
           value={query}
           onChange={(event) => {
             setQuery(event.target.value);
-            setChosen(0);
+            choose(-1);
           }}
-          onKeyDown={onKeyDown}
         />
         <div id={listId} role="listbox" aria-label="Found">
           {groups.map(({ name, items: shown, hidden }) => (
             <div key={name} role="group" aria-label={name}>
               <h3 aria-hidden="true">{name}</h3>
               {shown.map((item) => {
-                const index = items.indexOf(item);
                 return (
                   <div
+                    {...optionProps(items.indexOf(item))}
                     key={`${item.kind}/${item.id}`}
-                    id={optionId(index)}
-                    role="option"
                     className="found tinted"
-                    aria-selected={index === active}
                     data-done={item.done || undefined}
                     style={color(colorOf(item))}
                     onClick={() => open(item)}

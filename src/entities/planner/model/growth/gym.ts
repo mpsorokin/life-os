@@ -30,10 +30,6 @@ export const pastWorkouts = (planner: Planner) =>
 export const draftsOf = (planner: Planner) =>
   newestFirst(planner.workouts.filter((w) => !w.done));
 
-// The workout to go on with: an unfinished one, else the last one of today
-export const currentWorkout = (planner: Planner, today: string) =>
-  draftsOf(planner)[0] ?? pastWorkouts(planner).find((w) => w.date === today);
-
 export const workoutTitle = ({ name }: Workout) => name.trim() || 'Workout';
 
 /* The journal */
