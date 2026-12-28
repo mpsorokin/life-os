@@ -33,3 +33,6 @@ supabase/.branches/
 # Generated LifeOS tutorial and its archive, local only
 /lifeos-guide/
 /lifeos-guide.zip
+
+# Things waiting to be implemented, local only
+/_to_implement/
