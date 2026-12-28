@@ -1,3 +1,31 @@
+/* Pages of a long list, in one row with the button under it */
+.paged-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pages {
+  display: flex;
+  align-items: center;
+  margin: 0 -10px 0 auto;
+  color: var(--soft);
+  font-size: calc(15px * var(--text));
+  font-variant-numeric: tabular-nums;
+}
+
+.pages span {
+  min-width: 2.6em;
+  text-align: center;
+}
+
+.pages .icon-button:disabled {
+  background: none;
+  color: var(--soft);
+  opacity: 0.35;
+}
+
 /* Cards that can be added to Today */
 .card-number {
   color: var(--soft);

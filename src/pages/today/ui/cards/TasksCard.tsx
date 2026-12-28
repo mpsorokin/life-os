@@ -4,7 +4,7 @@ import { Icon } from '@/shared/ui/index.ts';
 import { dayLists } from '../../model/cards.ts';
 import { weekFolded } from '../../model/weekFolded.ts';
 import type { CardProps } from './props.ts';
-import TaskList from './TaskList.tsx';
+import PagedTasks from './PagedTasks.tsx';
 
 export default function TasksCard({ planner, day, today, now }: CardProps) {
   const folded = useStoredValue(weekFolded);
@@ -18,18 +18,20 @@ export default function TasksCard({ planner, day, today, now }: CardProps) {
           {tasks.filter((t) => t.done).length} of {tasks.length}
         </span>
       </div>
-      <TaskList planner={planner} tasks={tasks} now={now} />
-      <button type="button" className="add" onClick={() => newTask(day)}>
-        <Icon name="plus" />
-        Add a task
-      </button>
+      {/* Another day begins from its first page. */}
+      <PagedTasks key={day} planner={planner} tasks={tasks} now={now}>
+        <button type="button" className="add" onClick={() => newTask(day)}>
+          <Icon name="plus" />
+          Add a task
+        </button>
+      </PagedTasks>
       {deadlines.length > 0 && (
         <section className="today-group" aria-label="Deadlines">
           <h3>
             <Icon name="flag" />
             Deadlines
           </h3>
-          <TaskList planner={planner} tasks={deadlines} now={now} />
+          <PagedTasks key={day} planner={planner} tasks={deadlines} now={now} />
         </section>
       )}
       <section className="today-group" aria-label="For the week">
@@ -46,8 +48,12 @@ export default function TasksCard({ planner, day, today, now }: CardProps) {
           </button>
         </h3>
         {!folded && (
-          <>
-            <TaskList planner={planner} tasks={ofWeek} now={now} />
+          <PagedTasks
+            key={mondayOf(day)}
+            planner={planner}
+            tasks={ofWeek}
+            now={now}
+          >
             <button
               type="button"
               className="add"
@@ -56,7 +62,7 @@ export default function TasksCard({ planner, day, today, now }: CardProps) {
               <Icon name="plus" />
               Add for the week
             </button>
-          </>
+          </PagedTasks>
         )}
       </section>
     </section>

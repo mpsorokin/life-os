@@ -146,6 +146,8 @@ A roadmap is a map on a wide screen and a list of stages on a phone, with the ch
 
 Three columns on a wide screen, two from 1240px down, one on a phone. A small card takes one column, a medium one two, a large one the whole width. Each card goes to the first free place after the previous one, so a short card leaves no hole below it. A new card has a heading, at most one large thin number and one link at the bottom. A list of what is ahead counts from today, and on another day its caption says so. The time left to the next task is only on the page of today. The rest follows the chosen day.
 
+The lists of the Tasks card show five tasks at a time. The pages are two quiet arrows with "1 / 2" between them, on the right in the row of the add button, and only when there is more than one. The order stays: open tasks first, done ones on the last pages.
+
 The top three is the same block on Today and above the days of the week, where the three stand side by side. Its thin accent numbers are the order. The countdown is the only handwritten card: the event and the days, then plain text. The note of the day is an ordinary field, not handwritten.
 
 In the editor every card has a dashed frame with its controls. Under them is the top of the card itself, faded and not reacting. Save and Cancel stay in sight in a bar at the top. Save names the screens it stores, a changed one says so in the switch, and leaving with changes asks first.
