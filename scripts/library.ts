@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { load } from 'js-yaml';
 import {
@@ -46,6 +46,8 @@ const manifest = readManifest(
         minutes: Math.ceil(han / 300 + rest / 200),
       };
       checkDocument(doc);
+      if (doc.audio && !existsSync(join(root, doc.audio)))
+        throw new Error('No such recording: ' + doc.audio);
       return doc;
     } catch (error) {
       throw new Error(path + ': ' + String(error), { cause: error });

@@ -1,4 +1,5 @@
 import {
+  isBoolean,
   isRecord,
   oneOf,
   readFields,
@@ -11,9 +12,9 @@ import {
   type Preferences,
   type Preset,
 } from './appearance.ts';
+import { statuses, type Status } from './rules.ts';
+import { readShelves, type Shelf } from './shelves.ts';
 
-export const statuses = ['Unread', 'Reading', 'Completed'] as const;
-export type Status = (typeof statuses)[number];
 export type DocumentState = {
   status: Status;
   position: number; // the place in the whole document
@@ -24,6 +25,7 @@ export type DocumentState = {
   favorite: boolean;
   bookmarks: { position: number; label: string }[];
   openedAt: number;
+  completedAt?: number; // only while it is completed
   updatedAt: number;
 };
 // How fast a text is read aloud
@@ -36,6 +38,8 @@ export type ReadingState = {
   preferences: Preferences;
   overrides: Record<string, Preferences>;
   styles: Preset[];
+  shelves: Shelf[];
+  shelfFolded: boolean; // the shelf of started books
   updatedAt: number;
 };
 const unread: DocumentState = {
@@ -83,6 +87,8 @@ export function readReading(raw: unknown): ReadingState {
       preferences: initialPreferences,
       overrides: {},
       styles: [],
+      shelves: readShelves(undefined),
+      shelfFolded: false,
       updatedAt: 0,
     };
   if (
@@ -97,15 +103,19 @@ export function readReading(raw: unknown): ReadingState {
     !Array.isArray(raw.styles ?? [])
   )
     throw new Error('The reading data is damaged.');
-  // Before `read` the progress counted the vocabulary too.
+  // Before `read` the progress counted the vocabulary too. Before `completedAt` only the
+  // last change was known: the text was completed then or earlier.
   const documents = Object.fromEntries(
     Object.entries(raw.documents as ReadingState['documents']).map(
-      ([id, { heard, ...doc }]) => [
+      ([id, { heard, completedAt, ...doc }]) => [
         id,
         {
           ...doc,
           read: doc.read ?? doc.position,
           ...(isHeard(heard) && { heard }),
+          ...(doc.status === 'Completed' && {
+            completedAt: time(completedAt) ? completedAt : doc.updatedAt,
+          }),
         },
       ],
     ),
@@ -129,13 +139,18 @@ export function readReading(raw: unknown): ReadingState {
       })
     : [];
   return {
-    ...readFields(raw, { speed: 1 }, { speed: oneOf(...speeds) }),
+    ...readFields(
+      raw,
+      { speed: 1, shelfFolded: false },
+      { speed: oneOf(...speeds), shelfFolded: isBoolean },
+    ),
     documents,
     lastId: raw.lastId,
     updatedAt: raw.updatedAt as number,
     preferences: readPreferences(raw.preferences),
     overrides,
     styles,
+    shelves: readShelves(raw.shelves),
   };
 }
 
@@ -147,7 +162,9 @@ export const stateOf = (state: ReadingState, id: string): DocumentState =>
 export function changeDocument(id: string, patch: Partial<DocumentState>) {
   const state = readingStore.get();
   const now = Date.now();
-  const record = { ...stateOf(state, id), ...patch, updatedAt: now };
+  const { completedAt = now, ...before } = stateOf(state, id);
+  const record: DocumentState = { ...before, ...patch, updatedAt: now };
+  if (record.status === 'Completed') record.completedAt = completedAt;
   readingStore.set({
     ...state,
     documents: { ...state.documents, [id]: record },
@@ -163,7 +180,15 @@ export function openDocument(id: string) {
 }
 export function updateAppearance(
   patch: Partial<
-    Pick<ReadingState, 'preferences' | 'styles' | 'overrides' | 'speed'>
+    Pick<
+      ReadingState,
+      | 'preferences'
+      | 'styles'
+      | 'overrides'
+      | 'speed'
+      | 'shelves'
+      | 'shelfFolded'
+    >
   >,
 ) {
   readingStore.set({
@@ -183,6 +208,8 @@ export function readingRows(userId: string, state: ReadingState) {
         styles: state.styles,
         overrides: state.overrides,
         speed: state.speed,
+        shelves: state.shelves,
+        shelfFolded: state.shelfFolded,
       },
       updated_at: new Date(state.updatedAt).toISOString(),
     },
@@ -196,6 +223,10 @@ export function readingRows(userId: string, state: ReadingState) {
       favorite: d.favorite,
       bookmarks: d.bookmarks,
       opened_at: d.openedAt ? new Date(d.openedAt).toISOString() : null,
+      completed_at:
+        d.completedAt === undefined
+          ? null
+          : new Date(d.completedAt).toISOString(),
       updated_at: new Date(d.updatedAt).toISOString(),
     })),
   };
@@ -212,13 +243,16 @@ export function readingFromRows(
     rows.reading_documents.some((row) => row.user_id !== userId)
   )
     throw new Error('Reading data belongs to another account.');
-  const { styles, overrides, speed, ...preferences } = profile.preferences;
+  const { styles, overrides, speed, shelves, shelfFolded, ...preferences } =
+    profile.preferences;
   return readReading({
     lastId: profile.last_document_id,
     preferences,
     styles,
     overrides,
     speed,
+    shelves,
+    shelfFolded,
     updatedAt: Date.parse(profile.updated_at),
     documents: Object.fromEntries(
       rows.reading_documents.map((row) => [
@@ -231,6 +265,10 @@ export function readingFromRows(
           favorite: row.favorite,
           bookmarks: row.bookmarks,
           openedAt: row.opened_at === null ? 0 : Date.parse(row.opened_at),
+          completedAt:
+            row.completed_at === null
+              ? undefined
+              : Date.parse(row.completed_at),
           updatedAt: Date.parse(row.updated_at),
         },
       ]),

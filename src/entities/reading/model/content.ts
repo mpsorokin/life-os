@@ -12,11 +12,15 @@ export type DocumentInfo = {
   path: string;
   words: number;
   minutes: number;
+  audio?: string; // a recording, its path from the library
 };
 
 const name = '[a-z0-9]+(?:-[a-z0-9]+)*';
 const slug = new RegExp('^' + name + '$');
 const file = new RegExp('^(?:' + name + '/)+' + name + '\\.md$');
+const recording = new RegExp(
+  '^(?:' + name + '/)+' + name + '\\.(?:mp3|m4a|ogg)$',
+);
 const text = (value: unknown): value is string =>
   typeof value === 'string' && value.trim().length > 0;
 const date = (value: unknown) =>
@@ -47,6 +51,9 @@ export function checkDocument(raw: unknown): asserts raw is DocumentInfo {
     path: text(item.path) && file.test(item.path),
     words: Number.isSafeInteger(item.words) && Number(item.words) > 0,
     minutes: Number.isSafeInteger(item.minutes) && Number(item.minutes) > 0,
+    audio:
+      item.audio === undefined ||
+      (text(item.audio) && recording.test(item.audio)),
   };
   for (const [key, ok] of Object.entries(checks))
     if (!ok) throw new Error('Missing or invalid ' + key);

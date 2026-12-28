@@ -39,9 +39,11 @@ updatedAt: 2026-12-25
 
 ## Content contract
 
-- All nine fields are required. Use a short language tag such as `fr`, `zh` or `en`, a lowercase kebab-case category and a descriptive difficulty such as `HSK 2` or `Advanced`. Tags are an array of nonempty strings, possibly empty. Dates use YYYY-MM-DD. Keep the creation date and advance the update date when editing.
+- The nine fields of the example are required. Use a short language tag such as `fr`, `zh` or `en`, a lowercase kebab-case category and a descriptive difficulty such as `HSK 2` or `Advanced`. Tags are an array of nonempty strings, possibly empty. Dates use YYYY-MM-DD. Keep the creation date and advance the update date when editing.
 - Use letters a–z and digits separated by single hyphens in paths and IDs. Reserve `constructor`. The indexer skips only the root README.md and AGENTS.md. It rejects symlinks, duplicate IDs, invalid paths or fields, invalid UTF-8 and missing content.
 - The reader supplies the page title. Start sections at H2. GitHub-flavored Markdown supports tables, lists, quotations, links, fenced code and images. Give images alternative text. Relative image paths resolve beside the document. Raw HTML is disabled. Avoid binary and Base64 content.
+- `audio` is optional: the path of a recording from this directory, such as `french/stories/phuket.mp3` (mp3, m4a or ogg). The indexer checks that the file is there. The voice of the device needs no field.
+- A document needs no picture. Its cover is drawn from `language`, `category`, `tags`, `title` and `id`, see `src/pages/reading/model/cover.ts`. A three-digit end of a newspaper ID is its issue number.
 - The generated JSON array is sorted by path. Each record adds `path`, `words` and `minutes`. Estimates count each Han character as one unit and other words as one unit, at 300 characters or 200 words per minute. Counts include section headings. Never edit the index manually.
 - The catalog searches titles, descriptions and tags. It downloads only the index until you open a document. Markdown stays outside JavaScript and PostgreSQL.
 
@@ -49,6 +51,6 @@ updatedAt: 2026-12-25
 
 Open the production app online first so the service worker can install. The app saves the latest valid catalog and each opened Markdown file in IndexedDB. A network failure can show a saved copy with a warning. A new document needs a first online visit. Remote images may be unavailable offline. Browser storage limits and eviction apply.
 
-The local reading store holds only personal state. Progress is how much of the text before its vocabulary has been scrolled. The place to come back to is kept apart, as a fraction of the whole document. Opening a document starts reading. Use **Mark as completed** at the end, including for short documents. **Read again** restarts at the top. **Mark as unread** keeps favorites and bookmarks. The LifeOS backup contains this state and reader preferences. Restoring an older backup without a reading section preserves current reading data. Cached texts are excluded from backups.
+The local reading store holds only personal state: progress, favorites, bookmarks, the day a document was completed and the saved shelves. Progress is how much of the text before its vocabulary has been scrolled. The place to come back to is kept apart, as a fraction of the whole document. Opening a document starts reading. Use **Mark as completed** at the end, including for short documents. **Read again** restarts at the top. **Mark as unread** keeps favorites and bookmarks. The LifeOS backup contains this state and reader preferences. Restoring an older backup without a reading section preserves current reading data. Cached texts are excluded from backups.
 
 There is no Supabase connection or automatic cross-device sync yet. The future adapter can use `readingRows(userId, state)` from `src/entities/reading` for per-user upserts. Use one preferences row per user and one document row per user and document ID. Require owner-only RLS before enabling sync. Keep the public catalog in Git.

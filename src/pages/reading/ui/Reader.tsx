@@ -259,6 +259,15 @@ export default function Reader({
         <header>
           <Details doc={doc} />
           <h1>{doc.title}</h1>
+          {doc.audio && (
+            <audio
+              className="reader-recording"
+              aria-label="Recording"
+              controls
+              preload="none"
+              src={contentUrl(doc.audio)}
+            />
+          )}
         </header>
         <MarkdownBody doc={doc} body={body} />
       </article>

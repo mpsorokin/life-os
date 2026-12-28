@@ -194,3 +194,8 @@
     flex-basis: 100%;
   }
 }
+.reader-recording {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+}

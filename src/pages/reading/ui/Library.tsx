@@ -1,314 +1,421 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import {
+  hasRules,
+  indexOf,
+  lengths,
+  noRules,
   readingStore,
-  stateOf,
-  statuses,
+  toggled,
+  updateAppearance,
+  withLength,
   type DocumentInfo,
+  type Rules,
+  type Shelf,
 } from '@/entities/reading/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
-import { useStoredValue } from '@/shared/lib/index.ts';
-import { Icon, Segment } from '@/shared/ui/index.ts';
-import { Details, Favorite } from './Details.tsx';
-import { category, language, percent } from '../model/labels.ts';
+import { isSame, useNow, useStoredValue } from '@/shared/lib/index.ts';
+import { Icon } from '@/shared/ui/index.ts';
+import {
+  isFiltered,
+  placeOf,
+  rulesIn,
+  withRules,
+  withValue,
+} from '../model/address.ts';
+import { chipsOf, lengthNames } from '../model/chips.ts';
+import { countOf, found, sortIn, sorts, startedBooks } from '../model/found.ts';
+import { inWords } from '../model/labels.ts';
+import { optionsOf } from '../model/options.ts';
+import { CheckMenu } from './CheckMenu.tsx';
+import { ContinueShelf } from './ContinueShelf.tsx';
+import { DocumentList } from './DocumentList.tsx';
+import { FiltersDialog } from './FiltersDialog.tsx';
+import { LibraryNav, LibraryTabs, ShelfLinks } from './LibraryNav.tsx';
+import { ShelfDialog } from './ShelfDialog.tsx';
+import './library.css';
 
-const asItIs = (value: string) => value;
+const isMac = /mac|iphone|ipad/i.test(navigator.userAgent);
+
+// Nothing to show, and why
+function Nothing({ params, rules }: { params: URLSearchParams; rules: Rules }) {
+  const only = (part: Partial<Rules>) =>
+    !params.get('q') && isSame(rules, { ...noRules, ...part });
+  const [title, text] = only({ favorites: true })
+    ? ['No favorites yet', 'The star next to a title puts it here.']
+    : only({ status: ['Reading'] })
+      ? ['Nothing is started', 'A text you open and do not finish waits here.']
+      : only({ status: ['Completed'] })
+        ? ['Nothing is completed yet', 'Mark as completed is under each text.']
+        : params.has('shelf') && !params.get('q')
+          ? [
+              'Nothing on this shelf now',
+              'A text that fits its rules appears here by itself.',
+            ]
+          : [
+              'No matching documents',
+              'Try another search or clear the filters.',
+            ];
+  return (
+    <div className="library-nothing">
+      <h3>{title}</h3>
+      <p className="muted">{text}</p>
+    </div>
+  );
+}
 
 export default function Library({ docs }: { docs: DocumentInfo[] }) {
   const state = useStoredValue(readingStore);
   const [params, setParams] = useSearchParams();
-  const [expanded, setExpanded] = useState(false);
-  const get = (key: string) => params.get(key) ?? '';
-  function update(key: string, value: string) {
-    const next = new URLSearchParams(params);
-    if (value) next.set(key, value);
-    else next.delete(key);
+  const [dialog, setDialog] = useState<'filters' | 'new' | 'edit' | null>(null);
+  const field = useRef<HTMLInputElement>(null);
+  const now = useNow().getTime();
+
+  const index = indexOf(docs);
+  const options = optionsOf(index);
+  const rules = rulesIn(params);
+  const text = params.get('q') ?? '';
+  const sort = sortIn(params);
+  const grid = params.get('view') === 'grid';
+  const search = params.toString();
+  const items = found(index, state, { rules, text, sort, now });
+  const count = (some: Rules) => countOf(index, state, some, now);
+  const shelf = state.shelves.find(({ id }) => id === params.get('shelf'));
+  const isChanged = !!shelf && !isSame(shelf.rules, rules);
+  const inShelves = params.get('tab') === 'shelves' && !shelf;
+  const active = isFiltered(params);
+  const books = startedBooks(index, state);
+
+  // The same place, looked at in another way: no new step in the history.
+  const show = (next: URLSearchParams) =>
     setParams(next, {
       replace: true,
       preventScrollReset: true,
       flushSync: true,
     });
-  }
-  const record = (d: DocumentInfo) => stateOf(state, d.id);
-  const recent = (a: DocumentInfo, b: DocumentInfo) =>
-    record(b).openedAt - record(a).openedAt;
-  const reading = docs
-    .filter((d) => record(d).status === 'Reading')
-    .sort(recent);
-  const completed = docs.filter((d) => record(d).status === 'Completed').length;
-  const last = docs.find((d) => d.id === state.lastId);
-  const unique = (field: 'language' | 'level' | 'category') =>
-    [...new Set(docs.map((d) => d[field]))].sort();
-  const q = get('q').trim().toLowerCase();
-  const favorites = !!get('favorites');
-  const list = get('view') === 'list';
-  const filtered = docs
-    .filter(
-      (d) =>
-        (!q ||
-          [d.title, d.description, ...d.tags]
-            .join(' ')
-            .toLowerCase()
-            .includes(q)) &&
-        (!favorites || record(d).favorite) &&
-        (!get('status') || get('status') === record(d).status) &&
-        (['category', 'language', 'level'] as const).every(
-          (k) => !get(k) || get(k) === d[k],
-        ),
-    )
-    .sort((a, b) => {
-      switch (get('sort')) {
-        case 'title':
-          return a.title.localeCompare(b.title);
-        case 'short':
-          return a.minutes - b.minutes;
-        case 'recent':
-          return recent(a, b);
-        default:
-          return b.createdAt.localeCompare(a.createdAt);
-      }
-    });
-  const active = !!(
-    q ||
-    favorites ||
-    get('status') ||
-    get('category') ||
-    get('language') ||
-    get('level')
-  );
-  const reset = () => {
-    const next = new URLSearchParams(params);
-    for (const field of [
-      'q',
-      'favorites',
-      'status',
-      'category',
-      'language',
-      'level',
-    ])
-      next.delete(field);
-    setParams(next, {
-      replace: true,
-      preventScrollReset: true,
-      flushSync: true,
-    });
-  };
+  const change = (next: Rules) => show(withRules(params, next));
+  const go = (place: { rules?: Rules; shelf?: Shelf }) =>
+    setParams(placeOf(params, place));
   const target = (doc: DocumentInfo) => ({
     pathname: pathTo.document(doc.id),
-    search: params.toString(),
+    search,
   });
-  function filter(
-    key: string,
-    title: string,
-    values: readonly string[],
-    label = asItIs,
-  ) {
+  const close = () => setDialog(null);
+
+  // Here Ctrl+K is for the library. It is caught before the quick entry of the app.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (
+        !(event.ctrlKey || event.metaKey) ||
+        event.shiftKey ||
+        event.altKey ||
+        event.code !== 'KeyK' ||
+        !field.current ||
+        document.querySelector('dialog[open]')
+      )
+        return;
+      event.preventDefault();
+      event.stopPropagation();
+      field.current.focus();
+      field.current.select();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, []);
+
+  if (!docs.length)
     return (
-      <select
-        aria-label={title}
-        value={get(key)}
-        onChange={(e) => update(key, e.target.value)}
-      >
-        <option value="">All {title.toLowerCase()}</option>
-        {values.map((v) => (
-          <option value={v} key={v}>
-            {label(v)}
-          </option>
-        ))}
-      </select>
+      <div className="library">
+        <div className="library-main">
+          <h1>Reading Library</h1>
+          <div className="library-nothing">
+            <h2>Your library is empty</h2>
+            <p className="muted">
+              Add a Markdown document to public/library and rebuild the index.
+            </p>
+          </div>
+        </div>
+      </div>
     );
-  }
+  const nav = {
+    params,
+    shelves: state.shelves,
+    count,
+    onNewShelf: () => setDialog('new'),
+  };
   return (
     <div className="library">
-      <header className="card library-head">
-        <div>
-          <h1>Reading Library</h1>
-          {last && (active || record(last).status !== 'Reading') && (
-            <Link to={target(last)}>
-              Last opened · {last.title} <Icon name="arrow-right" />
-            </Link>
-          )}
-        </div>
-        <div className="library-counts">
-          {(
-            [
-              ['Total documents', docs.length],
-              ['Reading', reading.length],
-              ['Completed', completed],
-            ] as const
-          )
-            .filter(([, n], i) => i === 0 || n > 0)
-            .map(([label, n]) => (
-              <div key={label}>
-                <strong>{n}</strong>
-                {label}
-              </div>
-            ))}
-        </div>
-      </header>
-      {!docs.length ? (
-        <section className="card">
-          <h2>Your library is empty</h2>
-          <p className="muted">
-            Add a Markdown document to public/library and rebuild the index.
-          </p>
-        </section>
-      ) : (
-        <>
-          {reading.length > 0 && !active && (
-            <section className="library-section" aria-label="Continue reading">
-              <h2>Continue reading</h2>
-              <div className="library-grid">
-                {reading.slice(0, 3).map((doc) => (
-                  <Link
-                    className="card library-resume"
-                    key={doc.id}
-                    to={target(doc)}
-                  >
-                    <b lang={doc.language}>{doc.title}</b>
-                    <Details doc={doc} />
-                    <span>
-                      <progress max={1} value={record(doc).read} />
-                      {percent(record(doc).read)}
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </section>
-          )}
-          <section className="library-section" aria-label="Collections">
-            <div className="reading-row library-collections">
-              <h2>Collections</h2>
-              {['', ...unique('category')].map((key) => (
-                <button
-                  key={key}
-                  aria-pressed={key === get('category')}
-                  onClick={() =>
-                    update('category', key === get('category') ? '' : key)
-                  }
-                >
-                  {key ? category(key) : 'All documents'}{' '}
-                  <span>
-                    {key
-                      ? docs.filter((d) => d.category === key).length
-                      : docs.length}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </section>
-          <section
-            className="card library-tools form"
-            aria-label="Library filters"
-            data-expanded={expanded}
-          >
+      <LibraryNav {...nav} languages={options.language} />
+      <div className="library-main">
+        <LibraryTabs params={params} />
+        <header className="library-head">
+          <div className="library-title">
+            {shelf && (
+              <Link
+                className="reading-link library-back"
+                to={{ search: placeOf(params, { tab: 'shelves' }).toString() }}
+              >
+                <Icon name="chevron-left" />
+                Shelves
+              </Link>
+            )}
+            <h1>{shelf?.name ?? 'Reading Library'}</h1>
+            {shelf && (
+              <span className="library-saved" data-changed={isChanged}>
+                <Icon name="bookmark" />
+              </span>
+            )}
+            {shelf && (
+              <button
+                className="icon-button"
+                aria-label="Edit shelf"
+                title="Edit shelf"
+                onClick={() => setDialog('edit')}
+              >
+                <Icon name="ellipsis" />
+              </button>
+            )}
+          </div>
+          <div className="library-tools">
             <div className="library-query">
               <Icon name="search" />
               <input
+                ref={field}
                 type="search"
-                aria-label="Search your library"
-                placeholder="Search your library…"
-                value={get('q')}
-                onChange={(e) => update('q', e.target.value)}
+                className="field"
+                aria-label={shelf ? 'Search this shelf' : 'Search your library'}
+                aria-keyshortcuts="Control+K Meta+K"
+                placeholder={
+                  shelf ? 'Search this shelf' : 'Search titles, topics, tags'
+                }
+                value={text}
+                onChange={(event) =>
+                  show(
+                    withValue(
+                      withValue(params, 'q', event.target.value),
+                      'tab',
+                      '',
+                    ),
+                  )
+                }
               />
+              {!text && (
+                <kbd aria-hidden="true">{isMac ? '⌘ K' : 'Ctrl K'}</kbd>
+              )}
             </div>
             <button
-              className="icon-button library-expand"
+              className="library-button library-filters"
               aria-label="Filters"
-              aria-expanded={expanded}
-              onClick={() => setExpanded(!expanded)}
+              title="Filters"
+              data-chosen={hasRules(rules)}
+              onClick={() => setDialog('filters')}
             >
               <Icon name="sliders" />
             </button>
-            {filter('language', 'Languages', unique('language'), language)}
-            {filter('level', 'Levels', unique('level'))}
-            {filter('status', 'Statuses', statuses)}
-            <button
-              className="library-favorites"
-              aria-pressed={favorites}
-              onClick={() => update('favorites', favorites ? '' : '1')}
-            >
-              <Icon name="star" /> Favorites
-            </button>
+          </div>
+        </header>
+        {inShelves ? (
+          <section className="library-shelves" aria-label="Saved shelves">
+            <ShelfLinks {...nav} />
           </section>
-          <section className="library-section" aria-label="Documents">
-            <div className="reading-row library-order">
-              <h2 aria-live="polite">
-                {filtered.length}{' '}
-                {filtered.length === 1 ? 'document' : 'documents'}
-              </h2>
-              {active && (
-                <button className="reading-link" onClick={reset}>
-                  Clear filters
-                </button>
-              )}
-              <select
-                aria-label="Sort documents"
-                value={get('sort')}
-                onChange={(e) => update('sort', e.target.value)}
-              >
-                <option value="">Newest first</option>
-                <option value="recent">Recently opened</option>
-                <option value="title">Title A–Z</option>
-                <option value="short">Shortest first</option>
-              </select>
-              <Segment
-                label="Library view"
-                options={[
-                  ['grid', 'Grid'],
-                  ['list', 'List'],
-                ]}
-                value={list ? 'list' : 'grid'}
-                onChange={(v) => update('view', v === 'grid' ? '' : v)}
+        ) : (
+          <>
+            {!active && books.length > 0 && (
+              <ContinueShelf
+                books={books}
+                folded={state.shelfFolded}
+                target={target}
               />
-            </div>
-            {!filtered.length ? (
-              <div className="card">
-                <h2>No matching documents</h2>
-                <p className="muted">
-                  Try another search or clear the filters.
-                </p>
-              </div>
-            ) : (
-              <div className={list ? 'library-list' : 'library-grid'}>
-                {filtered.map((doc) => {
-                  const info = record(doc);
-                  return (
-                    <article className="card library-item" key={doc.id}>
-                      <Link to={target(doc)}>
-                        <span className="library-kind">
-                          <Icon
-                            name={
-                              doc.category === 'engineering'
-                                ? 'code-xml'
-                                : doc.category === 'newspapers'
-                                  ? 'file-text'
-                                  : 'book-open'
-                            }
-                          />
-                          {category(doc.category)}
-                        </span>
-                        <h3 lang={doc.language}>{doc.title}</h3>
-                        {!list && <p className="muted">{doc.description}</p>}
-                        <Details doc={doc} />
-                        <span
-                          className="library-status"
-                          data-status={info.status}
-                        >
-                          {info.status}
-                          {info.status === 'Reading'
-                            ? ' · ' + percent(info.read)
-                            : ''}
-                        </span>
-                      </Link>
-                      <Favorite doc={doc} record={info} />
-                    </article>
-                  );
-                })}
-              </div>
             )}
-          </section>
-        </>
+            <section className="library-section" aria-label="Documents">
+              <div className="reading-row library-order">
+                <h2>{active ? 'Results' : 'Catalog'}</h2>
+                <span role="status">{inWords(items.length)}</span>
+                <div className="library-menus">
+                  <CheckMenu
+                    label="Type"
+                    options={options.category}
+                    chosen={rules.category}
+                    onToggle={(value) =>
+                      change(toggled(rules, 'category', value))
+                    }
+                  />
+                  <CheckMenu
+                    label="Level"
+                    options={options.level}
+                    chosen={rules.level}
+                    onToggle={(value) => change(toggled(rules, 'level', value))}
+                  />
+                  <CheckMenu
+                    label="Time"
+                    options={lengths.map((length) => [
+                      length,
+                      lengthNames[length],
+                    ])}
+                    chosen={rules.length ? [rules.length] : []}
+                    onToggle={(value) => change(withLength(rules, value))}
+                  />
+                </div>
+                <select
+                  className="library-button"
+                  aria-label="Sort documents"
+                  value={sort}
+                  onChange={({ target: { value } }) =>
+                    show(
+                      withValue(
+                        params,
+                        'sort',
+                        value === 'newest' ? '' : value,
+                      ),
+                    )
+                  }
+                >
+                  {Object.entries(sorts).map(([key, name]) => (
+                    <option key={key} value={key}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+                <div
+                  className="library-view"
+                  role="group"
+                  aria-label="Library view"
+                >
+                  {(
+                    [
+                      ['list', 'List', 'list'],
+                      ['grid', 'Grid', 'layout-grid'],
+                    ] as const
+                  ).map(([view, name, icon]) => (
+                    <button
+                      key={view}
+                      aria-label={name}
+                      title={name}
+                      aria-pressed={grid === (view === 'grid')}
+                      onClick={() =>
+                        show(
+                          withValue(
+                            params,
+                            'view',
+                            view === 'grid' ? view : '',
+                          ),
+                        )
+                      }
+                    >
+                      <Icon name={icon} />
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {active && (
+                <div className="reading-row library-chips">
+                  {chipsOf(rules).map(({ label, without }) => (
+                    <button
+                      key={label}
+                      aria-label={`Remove ${label}`}
+                      onClick={() => change(without)}
+                    >
+                      <span>
+                        {label}
+                        <Icon name="x" />
+                      </span>
+                    </button>
+                  ))}
+                  {isChanged && (
+                    <>
+                      <button
+                        className="reading-link"
+                        onClick={() =>
+                          updateAppearance({
+                            shelves: state.shelves.map((other) =>
+                              other === shelf ? { ...shelf, rules } : other,
+                            ),
+                          })
+                        }
+                        disabled={!hasRules(rules)}
+                      >
+                        Save to the shelf
+                      </button>
+                      <button
+                        className="reading-link"
+                        onClick={() => change(shelf.rules)}
+                      >
+                        Back to its rules
+                      </button>
+                    </>
+                  )}
+                  {!shelf && hasRules(rules) && (
+                    <button
+                      className="reading-link"
+                      onClick={() => setDialog('new')}
+                    >
+                      <Icon name="bookmark" />
+                      Save as shelf
+                    </button>
+                  )}
+                  <button className="reading-link" onClick={() => go({})}>
+                    Clear filters
+                  </button>
+                </div>
+              )}
+              {!items.length ? (
+                <Nothing params={params} rules={rules} />
+              ) : (
+                <div
+                  className="library-table"
+                  data-one-language={rules.language.length === 1}
+                  data-one-level={rules.level.length > 0}
+                >
+                  {!grid && (
+                    <div className="library-columns" aria-hidden="true">
+                      <span>Title</span>
+                      <span>Language</span>
+                      <span>Level</span>
+                      <span>Time</span>
+                      <span>Status</span>
+                    </div>
+                  )}
+                  <DocumentList
+                    key={grid ? 'grid' : 'list'}
+                    items={items}
+                    state={state}
+                    grid={grid}
+                    search={search}
+                    target={target}
+                  />
+                </div>
+              )}
+            </section>
+          </>
+        )}
+      </div>
+      {dialog === 'filters' && (
+        <FiltersDialog
+          rules={rules}
+          options={options}
+          count={items.length}
+          onChange={(next) =>
+            show(withValue(withRules(params, next), 'tab', ''))
+          }
+          onClose={close}
+        />
+      )}
+      {(dialog === 'new' || (dialog === 'edit' && shelf)) && (
+        <ShelfDialog
+          shelf={dialog === 'edit' ? shelf : undefined}
+          start={dialog === 'edit' && shelf ? shelf.rules : rules}
+          options={options}
+          count={count}
+          onSaved={(saved) => {
+            close();
+            go({ shelf: saved });
+          }}
+          onDeleted={() => {
+            close();
+            go({});
+          }}
+          onClose={close}
+        />
       )}
     </div>
   );

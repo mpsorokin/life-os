@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { initialPreferences, readPreferences } from './appearance.ts';
 import {
   changeDocument,
@@ -92,4 +92,35 @@ it('drops a sentence that cannot be there and keeps the rest', () => {
   const doc = stateOf(readReading(readingStore.get()), 'story');
   expect(doc.position).toBe(0.4);
   expect(doc.heard).toBeUndefined();
+});
+
+it('knows the day a text was completed, whatever is changed later', () => {
+  vi.useFakeTimers({ now: 1000 });
+  changeDocument('essay', { status: 'Completed' });
+  vi.setSystemTime(2000);
+  changeDocument('essay', { favorite: true, openedAt: 2000 });
+  expect(stateOf(readingStore.get(), 'essay')).toMatchObject({
+    completedAt: 1000,
+    updatedAt: 2000,
+  });
+  const rows = readingRows('owner', readingStore.get());
+  expect(stateOf(readingFromRows('owner', rows), 'essay').completedAt).toBe(
+    1000,
+  );
+  changeDocument('essay', { status: 'Reading' });
+  expect(stateOf(readingStore.get(), 'essay').completedAt).toBeUndefined();
+  vi.setSystemTime(3000);
+  changeDocument('essay', { status: 'Completed' });
+  expect(stateOf(readingStore.get(), 'essay').completedAt).toBe(3000);
+  vi.useRealTimers();
+});
+
+it('takes the last change for the completion of older data', () => {
+  const old = {
+    ...stateOf(readingStore.get(), 'old'),
+    status: 'Completed',
+    updatedAt: 500,
+  };
+  const state = readReading({ ...readingStore.get(), documents: { old } });
+  expect(stateOf(state, 'old').completedAt).toBe(500);
 });

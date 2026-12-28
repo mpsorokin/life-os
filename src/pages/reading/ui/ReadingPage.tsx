@@ -2,8 +2,8 @@ import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router';
 import { PATHS } from '@/shared/config/index.ts';
 import { catalog, loadContent, markdown, type Content } from '../model/load.ts';
+import './reading.css'; // before the styles of the library, which build on it
 import Library from './Library.tsx';
-import './reading.css';
 
 const Reader = lazy(() => import('./Reader.tsx'));
 const loading = (

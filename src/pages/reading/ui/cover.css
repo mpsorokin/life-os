@@ -1,0 +1,230 @@
+/* A book seen from the front. Its sizes are parts of its own width (cqi), so one drawing
+   serves the shelf and the grid. */
+.cover {
+  --gold: #dfc08a;
+  --cream: #f4e8d2;
+  container-type: inline-size;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  justify-items: center;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 3px 5px 5px 3px;
+  background:
+    linear-gradient(
+      90deg,
+      #0006,
+      #ffffff24 2.5%,
+      #0000 5%,
+      #0005 7.5%,
+      #ffffff1c 9%,
+      #0000 12%
+    ),
+    repeating-linear-gradient(0deg, #ffffff0a 0 1px, #0000 1px 3px),
+    repeating-linear-gradient(90deg, #0000001c 0 1px, #0000 1px 3px),
+    var(--cover);
+  box-shadow:
+    inset 0 0 0 1px #ffffff1a,
+    inset 0 -8px 20px #0003,
+    3px 4px 10px #0007;
+  color: var(--gold);
+  font-family: var(--book);
+  text-align: center;
+}
+
+.cover > * {
+  position: relative;
+  max-width: 100%;
+}
+
+.cover-code {
+  padding-top: 11cqi;
+  padding-left: 7cqi;
+  font-size: 8cqi;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+}
+
+.cover-kind {
+  padding-left: 7cqi;
+  font-size: 7cqi;
+  line-height: 1.4;
+}
+
+.cover-title {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  width: 100%;
+  padding: 3cqi 11cqi 3cqi 18cqi;
+  color: var(--cream);
+  font-size: calc(var(--title) * 1cqi);
+  font-weight: 600;
+  line-height: 1.22;
+}
+
+.cover-title > span {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+}
+
+.cover-emblem {
+  width: 17cqi;
+  height: 17cqi;
+  margin: 0 0 15cqi 7cqi;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cover-monogram {
+  display: flex;
+  align-items: center;
+  gap: 5cqi;
+  margin: 0 0 10cqi 7cqi;
+  font-size: 23cqi;
+  line-height: 1.1;
+}
+
+.cover-monogram::before,
+.cover-monogram::after {
+  content: '';
+  width: 10cqi;
+  height: 1px;
+  background: currentColor;
+}
+
+.cover-note {
+  display: grid;
+  gap: 1cqi;
+  min-height: 27cqi;
+  align-content: start;
+  padding: 5cqi 4cqi 8cqi 11cqi;
+  font-size: 6.6cqi;
+  line-height: 1.3;
+}
+
+/* Stories: a double frame, its corners depend on the text */
+.cover[data-kind='stories']::before,
+.cover[data-size='small']::before {
+  content: '';
+  position: absolute;
+  inset: 5cqi 5cqi 5cqi 12cqi;
+  border: 3px double var(--gold);
+  opacity: 0.85;
+}
+
+.cover[data-kind='stories'][data-frame='1']::before {
+  border-radius: 6cqi;
+}
+
+.cover[data-kind='stories'][data-frame='2']::before {
+  border-width: 1px;
+  border-style: solid;
+  outline: 1px solid var(--gold);
+  outline-offset: 1.6cqi;
+  inset: 7cqi 7cqi 7cqi 14cqi;
+}
+
+/* Newspapers: a strip of paper with two thin lines */
+.cover[data-kind='newspapers'][data-size='full'] .cover-title {
+  align-self: center;
+  min-height: 36cqi;
+  padding-block: 5cqi;
+  margin-top: 4cqi;
+  background:
+    linear-gradient(#26231f, #26231f) 0 2cqi / 100% 1px no-repeat,
+    linear-gradient(#26231f, #26231f) 0 calc(100% - 2cqi) / 100% 1px no-repeat,
+    linear-gradient(90deg, #0004, #0000 12%) #eadfc8;
+  color: #26231f;
+}
+
+/* Grammar: a page of a notebook with a label */
+.cover[data-kind='grammar'][data-size='full']::before,
+.cover[data-kind='engineering'][data-size='full']::before {
+  content: '';
+  position: absolute;
+  inset: 31cqi 5cqi 5cqi 13cqi;
+  border: 1px solid #dfc08a80;
+  background:
+    repeating-linear-gradient(0deg, #dfc08a59 0 1px, #0000 1px 10cqi),
+    repeating-linear-gradient(90deg, #dfc08a59 0 1px, #0000 1px 10cqi);
+}
+
+.cover[data-kind='grammar'][data-size='full'] .cover-title {
+  align-self: center;
+  width: auto;
+  margin: 3cqi 8cqi 3cqi 16cqi;
+  padding: 5cqi 6cqi;
+  border-radius: 3cqi;
+  outline: 1px solid #7a5f35;
+  outline-offset: -2cqi;
+  background: #eadfc8;
+  color: #26231f;
+  font-size: calc(var(--title) * 0.88cqi);
+}
+
+/* Engineering: a drawing sheet */
+.cover[data-kind='engineering'][data-size='full']::before {
+  inset: 5cqi 5cqi 5cqi 12cqi;
+  background:
+    repeating-linear-gradient(0deg, #dfc08a26 0 1px, #0000 1px 5cqi),
+    repeating-linear-gradient(90deg, #dfc08a26 0 1px, #0000 1px 5cqi);
+}
+
+.cover[data-kind='engineering'] :is(.cover-title, .cover-kind, .cover-code) {
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.cover[data-kind='engineering'] .cover-title {
+  font-size: calc(var(--title) * 0.86cqi);
+}
+
+/* Tutorials: a band across the foot */
+.cover[data-kind='tutorials'][data-size='full']::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 9cqi;
+  height: 40cqi;
+  background: linear-gradient(#0000, #0002), var(--gold);
+}
+
+.cover[data-kind='tutorials'][data-size='full']
+  :is(.cover-emblem, .cover-monogram) {
+  color: #26231f;
+}
+
+/* In a row there is room for the code and the emblem only */
+.cover[data-size='small'] {
+  grid-template-rows: auto 1fr;
+  box-shadow:
+    inset 0 0 0 1px #ffffff1a,
+    1px 2px 4px #0006;
+}
+
+.cover[data-size='small'] .cover-code {
+  padding-top: 13cqi;
+  font-size: 19cqi;
+}
+
+.cover[data-size='small'] .cover-emblem {
+  align-self: center;
+  width: 38cqi;
+  height: 38cqi;
+  margin-bottom: 8cqi;
+  stroke-width: 1.6;
+}
+
+.cover[data-size='small']::before {
+  border-width: 1px;
+  border-style: solid;
+}

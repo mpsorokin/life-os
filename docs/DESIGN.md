@@ -114,6 +114,18 @@ Adding is one dialog at the top of the screen with three steps: find, make a new
 
 In the targets the numbers from the body are folded above the form, with the result in words and a pale button that fills in the fields. Under the numbers it says from which day to which they hold. End targets is a button of its own, so empty fields end nothing. Edit of an older row asks first if something typed is not saved.
 
+## Reading library
+
+A dark room of its own in both themes: graphite `#171816`, surfaces `#212320`, cream text, a mint accent `#9ed9b9`. The values are in `src/pages/reading/ui/library.css`, and the dialogs opened from it take them too. Titles are set in a book serif, `--book`, everything that is pressed in Onest. The reader keeps the colours of the planner.
+
+On the left are the places with their numbers: all books, reading, favorites, completed, the languages, the saved shelves. From 1000px down they are four tabs at the top, because the bottom belongs to the menu of the app. The search and the filters stay in sight above a long list.
+
+Started books stand on one wooden board with their covers to the reader, at most six, the last opened first. The board is gone while something is looked for. The catalogue is a list with a small cover, or a grid. Where the list itself has less than 760px a row is a cover, a title of up to three lines and one line about it.
+
+A cover is drawn from the metadata, never a picture: the colour is the language, the frame is the type, the emblem is the topic. The colour is always doubled by the code on the cover and the name of the language in words.
+
+What is chosen stands above the list as labels that can be taken away. A shelf is opened with its rules in the same labels: they can be changed for a while, and Save to the shelf appears only then. On a phone the filters come up from the bottom.
+
 ## Reading aloud
 
 The headphones in the bar of the reader open the player and start it, and close it again. The player is a white card that stays in sight at the bottom, above the menu on a phone: the slider across the whole width, then start again on the left, back, play and forward in the middle, the speed on the right. Play is the only filled button. A text that was left goes on from the same sentence, and Start again is the way to its beginning. The position is shown by the slider alone, without a count in words. A missing voice is said in words above the slider.
