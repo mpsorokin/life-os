@@ -54,7 +54,7 @@
 .reader-sheet p,
 .reader-sheet ul,
 .reader-sheet ol,
-.reader-sheet pre,
+.reader-code,
 .reader-table {
   margin: var(--paragraph) 0;
 }

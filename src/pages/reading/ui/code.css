@@ -1,6 +1,29 @@
 /* The words of a code block, see model/highlight.ts. The first colour is for light
    paper and the second for dark: the sheet sets its own color-scheme. Each has
    a contrast of at least 4.5 on every paper. */
+.reader-code {
+  position: relative;
+}
+/* The end of a long line can be scrolled out from under the button. */
+.reader-code pre {
+  margin: 0;
+  padding-right: 56px;
+}
+.reader-code .icon-button {
+  position: absolute;
+  /* The middle of the first line: the padding and half of the line of the block */
+  top: calc(1.725em - 22px);
+  right: 0;
+  border-radius: calc(12px * var(--round));
+  font-size: inherit;
+  background: color-mix(in srgb, var(--ink) 6%, var(--card));
+}
+.reader-code .icon-button:hover {
+  background: color-mix(in srgb, var(--ink) 14%, var(--card));
+}
+.reader-code .icon-button[data-copied] {
+  color: var(--accent-ink);
+}
 .reader-sheet pre {
   tab-size: 4;
   letter-spacing: normal;

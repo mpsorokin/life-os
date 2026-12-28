@@ -118,7 +118,7 @@ In the targets the numbers from the body are folded above the form, with the res
 
 ## Reading library
 
-A dark room of its own in both themes: graphite `#171816`, surfaces `#212320`, cream text, a mint accent `#9ed9b9`. The values are in `src/pages/reading/ui/library.css`, and the dialogs opened from it take them too. Titles are set in a book serif, `--book`, everything that is pressed in Onest. The reader keeps the colours of the planner.
+A dark room of its own in both themes: graphite `#171816`, surfaces `#212320`, cream text, a mint accent `#9ed9b9`. The values are in `src/pages/reading/ui/library.css`, and the dialogs opened from it take them too. Titles are set in a book serif, `--book`, everything that is pressed in Onest. The reader keeps the colours of the planner. A block of code has a quiet copy button in its top right corner, which turns into a tick for two seconds and stays in place while a long line is scrolled.
 
 On the left are the places with their numbers: all books, reading, favorites, completed, the languages, the saved shelves. From 1000px down they are four tabs at the top, because the bottom belongs to the menu of the app. The search and the filters stay in sight above a long list.
 

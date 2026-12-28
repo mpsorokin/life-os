@@ -19,6 +19,7 @@ import { highlightCode } from '../model/highlight.ts';
 import { anchorOf, resumeAt, spokenParts } from '../model/speech.ts';
 import { usePosition } from '../model/usePosition.ts';
 import { canSpeak, useSpeech } from '../model/useSpeech.ts';
+import { CodeBlock } from './CodeBlock.tsx';
 import { Details, Favorite } from './Details.tsx';
 import { percent } from '../model/labels.ts';
 import { Player } from './Player.tsx';
@@ -108,6 +109,7 @@ function MarkdownBody({ doc, body }: { doc: DocumentInfo; body: string }) {
             />
           ) : null;
         },
+        pre: CodeBlock,
         table: ({ children }) => (
           <div className="reader-table">
             <table>{children}</table>
