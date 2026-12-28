@@ -195,7 +195,7 @@ The colour of a column shows its stage, not its position: not started is peach, 
 
 ## Printing
 
-Always the light theme, without the menu and buttons (`src/app/styles/print.css`). Days and the month print in landscape; hours, the time report, Insights and an invoice in portrait. A long list of tasks goes on to the next page between its rows. The report for one day is printed without the day before. The invoice sheet is white on screen in the dark theme too.
+Always the light theme, without the menu and buttons (`src/app/styles/print.css`). Days and the month print in landscape; hours, the time report, Insights and an invoice in portrait. A long list of tasks goes on to the next page between its rows. Of the report for one day only the table is printed, without the main numbers and the day before. The invoice sheet is white on screen in the dark theme too.
 
 ## Invoices
 

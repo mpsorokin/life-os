@@ -484,7 +484,7 @@
     text-decoration: none;
   }
 
-  .insights[data-day] :is(.versus, .insights-since) {
+  .insights[data-day] :is(.versus, .facts, .insights-since) {
     display: none;
   }
 

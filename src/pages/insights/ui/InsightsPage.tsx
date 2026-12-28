@@ -74,7 +74,7 @@ export default function InsightsPage() {
     query.dir && `Direction: ${DIRECTIONS[query.dir].name}`,
   ].filter(Boolean);
 
-  // The tasks of one day are printed alone, without the day before.
+  // The tasks of one day are printed alone, without the main numbers and the day before.
   const isDayReport = query.group === 'productivity' && isOneDay(period);
 
   return (
