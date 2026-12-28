@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  countedLabel,
   countedLabels,
   foodWeek,
   nutrientLabel,
@@ -17,13 +16,7 @@ import {
   weekdayShort,
   weekLabel,
 } from '@/shared/lib/index.ts';
-import {
-  AsTable,
-  Columns,
-  Legend,
-  Segment,
-  WeekSwitch,
-} from '@/shared/ui/index.ts';
+import { Columns, Icon, Legend, Segment } from '@/shared/ui/index.ts';
 
 interface Props {
   planner: Planner;
@@ -37,16 +30,14 @@ interface Props {
 export default function FoodWeek(props: Props) {
   const { planner, day, today, onWeek } = props;
   const [metric, setMetric] = useState<keyof Nutrients>('kcal');
-  const { days, total, average, recorded, empty } = foodWeek(
-    planner,
-    day,
-    today,
-  );
-  const ahead = days.length - recorded - empty;
+  const [isTable, setTable] = useState(false);
+  const { days, total, average, recorded } = foodWeek(planner, day, today);
   const isNow = mondayOf(day) === mondayOf(today);
   const hasTarget = days.some(({ targets }) => targets[metric] !== null);
   const next = addDays(day, 7);
   const show = (value: number) => nutrientLabel(metric, value);
+  const numberOf = (value: number) => show(value).split(' ')[0];
+  const unit = metric === 'kcal' ? 'kcal' : 'g';
 
   const textOf = ({ day: date, total: value, targets }: FoodDay) => {
     if (!value) return date > today ? 'Ahead' : 'No entries';
@@ -56,89 +47,114 @@ export default function FoodWeek(props: Props) {
       : `${show(value[metric])} of ${show(target)}`;
   };
   return (
-    <section className="card food-week" aria-label="Week">
+    <section
+      className="card food-week"
+      aria-label="Week"
+      data-table={isTable || undefined}
+      data-target={hasTarget || undefined}
+    >
       <div className="card-top">
-        <h2>Week</h2>
-        <WeekSwitch
-          label={isNow ? 'This week' : weekLabel(day)}
-          onPrevious={() => onWeek(addDays(day, -7))}
-          onReset={() => onWeek(today)}
-          onNext={() => onWeek(next < today ? next : today)}
-          nextDisabled={isNow}
-        />
+        <h2>{isNow ? 'This week' : weekLabel(day)}</h2>
+        <div className="food-arrows">
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Previous week"
+            onClick={() => onWeek(addDays(day, -7))}
+          >
+            <Icon name="chevron-left" />
+          </button>
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Next week"
+            disabled={isNow}
+            onClick={() => onWeek(next < today ? next : today)}
+          >
+            <Icon name="chevron-right" />
+          </button>
+        </div>
       </div>
       {average ? (
         <>
-          <dl>
-            <div>
-              <dt>Sum of the entries, {counted(recorded, 'day')}</dt>
-              <dd>{countedLabel(total)}</dd>
-            </div>
-            <div>
-              <dt>
-                Average over{' '}
-                {recorded === 1
-                  ? 'the 1 day with entries'
-                  : `the ${recorded} days with entries`}
-              </dt>
-              <dd>{countedLabel(average)}</dd>
-            </div>
-          </dl>
-          <p className="muted">
-            {[
-              empty > 0 &&
-                `${counted(empty, 'day')} without entries, not counted.`,
-              ahead > 0 && `${counted(ahead, 'day')} still ahead.`,
-            ]
-              .filter(Boolean)
-              .join(' ')}
+          <p className="food-kcal">
+            <b>{numberOf(total[metric])}</b> {unit}
           </p>
-          <Segment
-            label="What the chart shows"
-            options={NUTRIENTS}
-            value={metric}
-            onChange={setMetric}
-          />
-          <Columns
-            key={`${mondayOf(day)}:${metric}`}
-            label="Days of the week"
-            scale={show}
-            columns={days.map((one) => ({
-              id: one.day,
-              name: weekdayShort(one.day),
-              title: fullDate(one.day),
-              value: one.total && one.total[metric],
-              plan: one.targets[metric] ?? undefined,
-              text: textOf(one),
-              isCurrent: one.day === day,
-              isOff: one.day > today,
-            }))}
-            onOpen={({ id }) => id && props.onDay(id)}
+          <p className="food-average">
+            {counted(recorded, 'day')} logged
+            {/* Of one day it would be the same number again. */}
+            {recorded > 1 && ` · ${show(average[metric])} daily average`}
+          </p>
+          {isTable ? (
+            <table>
+              <thead>
+                <tr>
+                  {['Day', 'kcal', 'Protein', 'Fat', 'Carbs'].map((name) => (
+                    <th scope="col" key={name}>
+                      {name}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {days.map(({ day: date, total: value }) => (
+                  <tr key={date}>
+                    <th scope="row" aria-label={fullDate(date)}>
+                      {weekdayShort(date)}
+                    </th>
+                    {value ? (
+                      Object.entries(countedLabels(value)).map(
+                        ([name, label]) => <td key={name}>{label}</td>,
+                      )
+                    ) : (
+                      <td colSpan={4}>
+                        {date > today ? 'Ahead' : 'No entries'}
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <>
+              <Segment
+                label="What the chart shows"
+                options={NUTRIENTS}
+                value={metric}
+                onChange={setMetric}
+              />
+              <Columns
+                key={`${mondayOf(day)}:${metric}`}
+                label="Days of the week"
+                columns={days.map((one) => ({
+                  id: one.day,
+                  name: weekdayShort(one.day),
+                  title: fullDate(one.day),
+                  value: one.total && one.total[metric],
+                  plan: one.targets[metric] ?? undefined,
+                  text: textOf(one),
+                  mark: one.total ? numberOf(one.total[metric]) : undefined,
+                  isCurrent: one.day === day,
+                  isOff: one.day > today,
+                }))}
+                onOpen={({ id }) => id && props.onDay(id)}
+              >
+                {hasTarget && <Legend names={['Target', 'Written down']} />}
+              </Columns>
+            </>
+          )}
+          <button
+            type="button"
+            className="add"
+            onClick={() => setTable(!isTable)}
           >
-            {hasTarget ? (
-              <Legend names={['Target', 'Written down']} />
-            ) : (
-              <p>Choose a column to open its day.</p>
-            )}
-          </Columns>
-          <AsTable
-            label="The week by days"
-            head={['Day', 'Calories', 'Protein', 'Fat', 'Carbs']}
-            rows={days.map(({ day: date, total: value }) => {
-              const labels = value && countedLabels(value);
-              return [
-                fullDate(date),
-                labels ? labels.kcal : date > today ? 'Ahead' : 'No entries',
-                labels?.protein ?? '',
-                labels?.fat ?? '',
-                labels?.carbs ?? '',
-              ];
-            })}
-          />
+            <Icon name="calendar-days" />
+            {isTable ? 'Show chart' : 'Show as a table'}
+          </button>
         </>
       ) : (
-        <p className="muted">
-          The days appear here once something is written down.
+        <p className="food-empty">
+          Your weekly chart will appear after your first entry.
         </p>
       )}
     </section>

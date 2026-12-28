@@ -28,6 +28,10 @@ const nutrients = (
 
 export const countedLabels = (value: Nutrients) => nutrients(value, rounded);
 
+// As they were typed from a label
+export const exactLabels = (value: Nutrients) =>
+  nutrients(value, (exact) => exact);
+
 const inWords = (labels: ReturnType<typeof countedLabels>) =>
   `${labels.kcal} kcal, protein ${labels.protein}, fat ${labels.fat}, carbs ${labels.carbs}`;
 
@@ -36,7 +40,7 @@ export const countedLabel = (value: Nutrients) => inWords(countedLabels(value));
 
 // What was typed from a label, without rounding
 export const per100Label = (value: Nutrients) =>
-  `Per 100 g: ${inWords(nutrients(value, (exact) => exact))}`;
+  `Per 100 g: ${inWords(exactLabels(value))}`;
 
 // A third of 100 g is “33.3 g”
 export const gramsLabel = (grams: number) => `${rounded(grams, 1)} g`;

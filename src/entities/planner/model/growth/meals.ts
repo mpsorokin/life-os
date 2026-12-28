@@ -1,6 +1,7 @@
 // Meals: recipes of a few products, and their portions in the journal. A recipe keeps the
 // mass of the whole, a portion the mass in one serving, both without rounding.
 import { upsert } from '@/shared/lib/index.ts';
+import { allIngredients, allMeals, BASE_MEALS, standIn } from './baseFood.ts';
 import { tidyName } from './catalogue.ts';
 import {
   byName,
@@ -12,13 +13,13 @@ import {
 import type { FoodPart, Ingredient, Meal, MealLog, Planner } from '../types.ts';
 
 export const findMeal = (planner: Planner, id: string | undefined) =>
-  planner.meals.find((meal) => meal.id === id);
+  standIn(allMeals(planner), BASE_MEALS, id);
 
 export const mealNamed = (planner: Planner, name: string, id?: string) =>
-  sameNamed(planner.meals, name, id);
+  sameNamed(allMeals(planner), name, id);
 
 export const mealsOf = (planner: Planner, archived = false) =>
-  byName(planner.meals, archived);
+  byName(allMeals(planner), archived);
 
 // A product or a meal in one list. The id says which, so it is not that of the product.
 export type FoodChoice = { id: string; name: string; archived?: boolean } & (
@@ -30,11 +31,11 @@ export type FoodChoice = { id: string; name: string; archived?: boolean } & (
 export const findFood = (planner: Planner, query = '') =>
   findNamed(
     [
-      ...planner.meals.map((meal): FoodChoice => {
+      ...allMeals(planner).map((meal): FoodChoice => {
         const { id, name, archived } = meal;
         return { id: `meal:${id}`, name, archived, kind: 'meal', meal };
       }),
-      ...planner.ingredients.map((ingredient): FoodChoice => {
+      ...allIngredients(planner).map((ingredient): FoodChoice => {
         const { id, name, archived } = ingredient;
         return {
           ...{ id: `ingredient:${id}`, name, archived },

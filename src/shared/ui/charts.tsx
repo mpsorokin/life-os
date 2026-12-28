@@ -68,6 +68,7 @@ export interface Column {
   value: number | null; // null: nothing is known, a dash in place of the column
   plan?: number; // a pale column behind
   text: string; // “2 of 5”
+  mark?: string; // a short number over the column
   isCurrent?: boolean;
   isOff?: boolean; // cannot be opened
 }
@@ -75,7 +76,7 @@ export interface Column {
 interface ColumnsProps {
   label: string;
   columns: Column[];
-  scale: (most: number) => string; // the number at the top line
+  scale?: (most: number) => string; // the number at the top line, unless there are marks
   allNames?: boolean; // short ones: where they do not fit in a row they stand upright
   onOpen?: (column: Column) => void; // the columns are buttons
   children?: ReactNode; // the legend
@@ -117,9 +118,9 @@ export function Columns(props: ColumnsProps) {
         aria-label={label}
         onPointerLeave={() => setAt(null)}
       >
-        <span className="columns-most">{scale(most)}</span>
+        {scale && <span className="columns-most">{scale(most)}</span>}
         {columns.map((column, i) => {
-          const { id, title, name, value, plan } = column;
+          const { id, title, name, value, plan, mark } = column;
           const shared = {
             'data-at': i === at || undefined,
             onPointerEnter: () => setAt(i),
@@ -129,6 +130,9 @@ export function Columns(props: ColumnsProps) {
             <>
               {plan !== undefined && <i data-plan="" style={height(plan)} />}
               {value === null ? <u>–</u> : <i style={height(value)} />}
+              {mark && (
+                <b style={height(Math.max(value ?? 0, plan ?? 0))}>{mark}</b>
+              )}
               {i % step === 0 && <small>{name}</small>}
             </>
           );

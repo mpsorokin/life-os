@@ -577,7 +577,7 @@ export interface Nutrients {
   carbs: number;
 }
 
-// A product of the user's own catalogue
+// A product of the catalogue
 export interface Ingredient {
   id: string;
   name: string;
@@ -660,8 +660,8 @@ export interface Planner {
   workoutTemplates: WorkoutTemplate[];
   dayStarts: Record<string, DayStart>;
   imports: GymImport[];
-  ingredients: Ingredient[]; // products
-  meals: Meal[];
+  ingredients: Ingredient[]; // products: the user's own, and changes of the base ones
+  meals: Meal[]; // the same
   foodLogs: FoodLog[]; // the last one written down goes last
   foodTargets: Record<string, FoodTargets>; // by the first day they hold on
 }

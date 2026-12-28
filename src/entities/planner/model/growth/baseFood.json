@@ -1,0 +1,98 @@
+{
+  "products": [
+    {
+      "id": "eggs",
+      "name": "eggs (яйца)",
+      "kcal": 157,
+      "protein": 12.71,
+      "fat": 11.5,
+      "carbs": 0.71
+    },
+    {
+      "id": "cottage-cheese",
+      "name": "творог",
+      "kcal": 81.8,
+      "protein": 12,
+      "fat": 2.97,
+      "carbs": 1.7
+    },
+    {
+      "id": "flour",
+      "name": "muka (мука)",
+      "kcal": 352,
+      "protein": 10,
+      "fat": 0.9,
+      "carbs": 76
+    },
+    {
+      "id": "milk",
+      "name": "moloko (молоко)",
+      "kcal": 33.3,
+      "protein": 2.33,
+      "fat": 2,
+      "carbs": 3.33
+    },
+    {
+      "id": "protein-powder",
+      "name": "протеин",
+      "kcal": 372,
+      "protein": 84,
+      "fat": 1.2,
+      "carbs": 5.2
+    },
+    {
+      "id": "oats",
+      "name": "овсянка",
+      "kcal": 364.4,
+      "protein": 11.5,
+      "fat": 4.62,
+      "carbs": 70
+    },
+    {
+      "id": "pasta",
+      "name": "pasta (макароны)",
+      "kcal": 357.3,
+      "protein": 12.94,
+      "fat": 2,
+      "carbs": 70.67
+    },
+    {
+      "id": "chicken-breast",
+      "name": "грудинка",
+      "kcal": 113,
+      "protein": 23.6,
+      "fat": 1.91,
+      "carbs": 0.4
+    },
+    {
+      "id": "peanuts",
+      "name": "арахис",
+      "kcal": 605,
+      "protein": 14,
+      "fat": 50,
+      "carbs": 12
+    }
+  ],
+  "meals": [
+    {
+      "id": "pancakes",
+      "name": "панкейки",
+      "servings": 1,
+      "products": [
+        { "name": "творог", "grams": 160 },
+        { "name": "muka (мука)", "grams": 65 },
+        { "name": "eggs (яйца)", "grams": 150 },
+        { "name": "moloko (молоко)", "grams": 35 }
+      ]
+    },
+    {
+      "id": "oatmeal",
+      "name": "овсянка",
+      "servings": 1,
+      "products": [
+        { "name": "овсянка", "grams": 140 },
+        { "name": "протеин", "grams": 35 }
+      ]
+    }
+  ]
+}

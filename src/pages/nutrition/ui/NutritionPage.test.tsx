@@ -40,9 +40,9 @@ const type = (label: string, value: string) =>
 const total = () =>
   screen.getByRole('region', { name: 'Total of the day' }).textContent;
 const journal = () =>
-  within(screen.getByRole('region', { name: 'Journal' })).queryAllByRole(
-    'listitem',
-  );
+  screen
+    .getByRole('region', { name: 'Journal' })
+    .querySelectorAll<HTMLElement>('.food-rows > li');
 
 function addNew(name: string, grams: string) {
   press('Add food');
@@ -59,7 +59,7 @@ function addNew(name: string, grams: string) {
 
 it('takes a new product to the total of the day', () => {
   open();
-  expect(total()).toBe('TotalSet targets');
+  expect(total()).toContain('No entries');
   press('Add food');
   type('Find food', 'Bar');
   press('Create the product “Bar”');
@@ -99,7 +99,7 @@ it('writes to the day in the address, and keeps it', () => {
   ]);
   press('Next day');
   expect(router.state.location.search).toBe('');
-  expect(total()).toBe('TotalSet targets');
+  expect(total()).toContain('No entries');
   press('Previous day');
   expect(router.state.location.search).toBe(`?day=${yesterday}`);
   expect(total()).toContain('300 kcal');
@@ -124,7 +124,7 @@ it('corrects a portion, removes it and takes that back', () => {
 
   press('Edit Bar, 50 g');
   press('Delete');
-  expect(total()).toBe('TotalSet targets');
+  expect(total()).toContain('No entries');
   expect(document.activeElement?.textContent).toBe('Add food');
   press('Undo');
   expect(total()).toContain('100 kcal');
@@ -133,6 +133,7 @@ it('corrects a portion, removes it and takes that back', () => {
 it('a changed label and the archive leave the past as it was', () => {
   open(`?day=${yesterday}`);
   addNew('Bar', '150');
+  press('Products');
   press('Edit the product Bar');
   type('Calories, kcal', '400');
   press('Save');
@@ -140,8 +141,11 @@ it('a changed label and the archive leave the past as it was', () => {
   press('Edit the product Bar');
   press('Archive');
   expect(total()).toContain('300 kcal');
+  expect(document.activeElement?.textContent).toBe('Archive, 1 product');
 
+  press('Meals'); // the products have an Add food of their own
   press('Add food');
+  type('Find food', 'Bar');
   expect(screen.queryAllByRole('option')).toHaveLength(0);
   expect(screen.getByRole('dialog').textContent).toContain(
     `For ${fullDate(yesterday)}`,
@@ -260,8 +264,10 @@ it('repeats an earlier meal today as it was eaten', () => {
 it('warns about an archived product in a recipe', () => {
   withBreakfast();
   open();
+  press('Products');
   press('Edit the product Milk');
   press('Archive');
+  press('Meals'); // the products have an Add food of their own
   press('Add food');
   fireEvent.click(screen.getByRole('option', { name: /^Breakfast/ }));
   expect(dialog()).toContain('In the archive: “Milk”.');
@@ -295,16 +301,14 @@ it('sums the week over the days with entries and opens a day', () => {
   addBreakfast('3');
   const week = screen.getByRole('region', { name: 'Week' });
   expect(week.textContent).toContain('1000 kcal');
-  expect(week.textContent).toContain('Average over the 2 days with entries');
-  expect(week.textContent).toContain('500 kcal');
-  expect(week.textContent).toContain('5 days without entries, not counted.');
+  expect(week.textContent).toContain('2 days logged · 500 kcal daily average');
   press(`${fullDate(addDays(monday, 2))}: No entries`);
-  expect(total()).toBe('TotalSet targets');
+  expect(total()).toContain('No entries');
   press(`${fullDate(monday)}: 400 kcal`);
   expect(total()).toContain('400 kcal');
-  expect(document.activeElement?.textContent).toBe(fullDate(monday));
+  expect(document.activeElement?.textContent).toBe('Journal');
   press('Next week');
-  expect(week.textContent).toContain('once something is written down');
+  expect(week.textContent).toContain('after your first entry');
 });
 
 it('finds products and meals in one list', () => {
@@ -313,7 +317,9 @@ it('finds products and meals in one list', () => {
   press('Add food');
   const names = () =>
     screen.getAllByRole('option').map((o) => o.querySelector('b')?.textContent);
-  expect(names()).toEqual(['Breakfast', 'Milk', 'Oats']);
+  expect(names()).toEqual(
+    expect.arrayContaining(['Breakfast', 'Milk', 'Oats', 'творог', 'панкейки']),
+  );
   type('Find food', 'oat');
   expect(names()).toEqual(['Oats']);
   // The name is free for a meal, but not for a product.
@@ -335,7 +341,7 @@ it('knows when food of today was eaten, and lets it be corrected', () => {
   type('Time, if you know it', '07:05');
   press('Save');
   expect(times()[1]).toBe('07:05');
-  expect(journal()[0]?.textContent).toContain('07:05, 1 serving');
+  expect(journal()[0]?.textContent).toContain('1 serving · 07:05');
 });
 
 it('says what is left for today only', () => {
@@ -374,4 +380,75 @@ it('works the targets out from the body and stores only them', () => {
   expect(currentPlanner().foodTargets).toEqual({
     [today]: { kcal: 2500, protein: 192, fat: 64, carbs: 354 },
   });
+});
+
+/* The catalogue and the journal */
+
+it('adds base food from the catalogue only after its amount is said', () => {
+  open();
+  press('Products');
+  press('Add the product творог');
+  expect(currentPlanner().foodLogs).toEqual([]);
+  expect(
+    screen.getByRole<HTMLButtonElement>('button', { name: 'Add' }).disabled,
+  ).toBe(true);
+  type('Mass, g', '100');
+  press('Add');
+  expect(currentPlanner().foodLogs).toMatchObject([
+    { kind: 'ingredient', ingredientId: 'cottage-cheese', grams: 100 },
+  ]);
+  // Nothing of the base is copied into the plan.
+  expect(currentPlanner()).toMatchObject({ ingredients: [], meals: [] });
+});
+
+it('rounds the sum of the day, not the entries', () => {
+  const yogurt = { kcal: 73, protein: 10, fat: 2, carbs: 3.8 };
+  const banana = { kcal: 89, protein: 1.1, fat: 0.3, carbs: 22.8 };
+  const part = (id: string, name: string, per100: typeof yogurt) => ({
+    ...{ ingredientId: id, name, per100 },
+  });
+  const [y, b] = [
+    part('y', 'Greek yogurt', yogurt),
+    part('b', 'Banana', banana),
+  ];
+  changePlanner((p) => ({
+    ...p,
+    foodLogs: [
+      { id: '1', kind: 'ingredient', day: today, grams: 200, ...y },
+      { id: '2', kind: 'ingredient', day: today, grams: 120, ...b },
+      {
+        ...{ id: '3', kind: 'meal', day: today, servings: 1 },
+        name: 'Banana yogurt bowl',
+        parts: [
+          { ...y, grams: 150 },
+          { ...b, grams: 100 },
+        ],
+      },
+    ],
+  }));
+  open();
+  expect(total()).toContain('451 kcal');
+  expect(total()).toContain('3 entries');
+  expect(screen.queryByText('Protein 20 g')).toBeNull();
+  const [, , bowl] = journal();
+  const inside = bowl?.querySelector('details');
+  if (inside) inside.open = true;
+  press('Show macros');
+  expect(screen.getByText('Protein 20 g')).toBeTruthy();
+  expect(inside?.isConnected && inside.open).toBe(true);
+  expect(journal()).toHaveLength(3);
+});
+
+it('keeps the chosen number while the week is a table', () => {
+  withBreakfast();
+  open();
+  addBreakfast('1');
+  press('Protein');
+  press('Show as a table');
+  expect(screen.getByRole('table').textContent).toContain('200');
+  expect(screen.queryByRole('button', { name: 'Protein' })).toBeNull();
+  press('Show chart');
+  expect(
+    screen.getByRole('button', { name: 'Protein', pressed: true }),
+  ).toBeTruthy();
 });

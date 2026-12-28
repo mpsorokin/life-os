@@ -7,36 +7,33 @@ import {
   type Ingredient,
   type Meal,
 } from '@/entities/planner/index.ts';
-import {
-  addDays,
-  shortDate,
-  useDayParam,
-  useFocusNext,
-} from '@/shared/lib/index.ts';
-import { PageHead, WeekSwitch } from '@/shared/ui/index.ts';
+import { useDayParam, useFocusNext } from '@/shared/lib/index.ts';
+import { PageHead } from '@/shared/ui/index.ts';
 import { LifestyleTabs } from '@/widgets/section-tabs/index.ts';
-import AddFood from './AddFood.tsx';
+import AddFood, { type Step } from './AddFood.tsx';
+import DaySwitch from './DaySwitch.tsx';
 import DaySummary from './DaySummary.tsx';
 import EditEntry from './EditEntry.tsx';
 import EditMeal from './EditMeal.tsx';
 import EditMealEntry from './EditMealEntry.tsx';
 import EditProduct from './EditProduct.tsx';
+import FoodShelf from './FoodShelf.tsx';
 import FoodWeek from './FoodWeek.tsx';
 import Journal from './Journal.tsx';
-import Meals from './Meals.tsx';
-import Products from './Products.tsx';
 import Targets from './Targets.tsx';
 import './nutrition.css';
 
 // One dialog at a time
 type Open =
-  | { kind: 'add'; day: string }
+  | { kind: 'add'; day: string; start?: Step }
   | { kind: 'entry'; log: FoodLog }
   | { kind: 'product'; product: Ingredient }
   | { kind: 'meal'; meal: Meal | null }
   | { kind: 'targets' };
 
-const ADD = '.food-tools .btn';
+const ADD = '.food-summary .btn';
+const ARCHIVE = '.food-shelf details summary';
+const SHELF = ".food-shelf [aria-pressed='true']";
 
 export default function NutritionPage() {
   const { today, day: asked, openDay } = useDayParam();
@@ -52,30 +49,22 @@ export default function NutritionPage() {
     <>
       <PageHead title="Nutrition">
         <LifestyleTabs />
-        <WeekSwitch
-          label={day === today ? 'Today' : shortDate(day)}
-          names={['Previous day', 'Next day']}
-          onPrevious={() => openDay(addDays(day, -1))}
-          onReset={() => openDay(today)}
-          onNext={() => openDay(addDays(day, 1))}
-          nextDisabled={day >= today}
-        />
+        <DaySwitch day={day} today={today} onDay={openDay} />
       </PageHead>
       <div className="nutrition" ref={root}>
         <DaySummary
           logs={logs}
           targets={targetsOn(planner, day)}
+          day={day}
           isToday={day === today}
+          onAdd={() => setOpen({ kind: 'add', day })}
           onTargets={() => setOpen({ kind: 'targets' })}
         />
         <Journal
-          key={day}
           planner={planner}
           logs={logs}
           day={day}
           today={today}
-          onDay={openDay}
-          onAdd={() => setOpen({ kind: 'add', day })}
           onEdit={(log) => setOpen({ kind: 'entry', log })}
           onRecipe={(meal) => setOpen({ kind: 'meal', meal })}
         />
@@ -89,19 +78,20 @@ export default function NutritionPage() {
             openDay(next);
           }}
         />
-        <div className="food-side">
-          <Meals
-            planner={planner}
-            onEdit={(meal) => setOpen({ kind: 'meal', meal })}
-          />
-          <Products
-            planner={planner}
-            onEdit={(product) => setOpen({ kind: 'product', product })}
-          />
-        </div>
+        <FoodShelf
+          planner={planner}
+          onAdd={(start) => setOpen({ kind: 'add', day, start })}
+          onMeal={(meal) => setOpen({ kind: 'meal', meal })}
+          onProduct={(product) => setOpen({ kind: 'product', product })}
+        />
       </div>
       {open?.kind === 'add' && (
-        <AddFood planner={planner} day={open.day} onClose={close} />
+        <AddFood
+          planner={planner}
+          day={open.day}
+          start={open.start}
+          onClose={close}
+        />
       )}
       {open?.kind === 'entry' &&
         (open.log.kind === 'meal' ? (
@@ -122,7 +112,7 @@ export default function NutritionPage() {
         <EditMeal
           planner={planner}
           meal={open.meal}
-          onMoved={() => focusNext('.food-meals summary', ADD)}
+          onMoved={() => focusNext(ARCHIVE, SHELF)}
           onClose={close}
         />
       )}
@@ -133,7 +123,7 @@ export default function NutritionPage() {
         <EditProduct
           planner={planner}
           product={open.product}
-          onMoved={() => focusNext('.food-products summary', ADD)}
+          onMoved={() => focusNext(ARCHIVE, SHELF)}
           onClose={close}
         />
       )}

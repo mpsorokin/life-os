@@ -9,6 +9,7 @@ import {
   mondayOf,
   oneOf,
 } from '@/shared/lib/index.ts';
+import { BASE_MEALS, BASE_PRODUCTS } from '../growth/baseFood.ts';
 import { lostSources } from '../growth/goalParts.ts';
 import { MUSCLE_IDS } from '../growth/catalogue.ts';
 import { isFilled } from '../growth/sets.ts';
@@ -746,8 +747,8 @@ export function lostLinks(planner: Planner): number {
   const templates = ids(planner.templates);
   const repeats = ids(planner.repeats);
   const programs = ids(planner.workoutTemplates);
-  const ingredients = ids(planner.ingredients);
-  const meals = ids(planner.meals);
+  const ingredients = ids([...planner.ingredients, ...BASE_PRODUCTS]);
+  const meals = ids([...planner.meals, ...BASE_MEALS]);
   const milestones = ids(
     planner.goals.flatMap((goal) => goal.milestones ?? []),
   );

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cleanStart, examplePlanner } from '../data/example.ts';
 import type { Ingredient, Meal, Planner } from '../types.ts';
+import { BASE_MEALS, BASE_PRODUCTS } from './baseFood.ts';
 import {
   archiveIngredient,
   foodOn,
@@ -164,7 +165,15 @@ describe('a recipe', () => {
     const used = add(saveMeal(planner, lunch), 'x', TODAY, 1);
     const idsOf = (query?: string) => {
       const { recent, others } = findFood(used, query);
-      return [recent, others].map((list) => list.map(({ id }) => id));
+      return [recent, others].map((list) =>
+        list
+          .filter((food) =>
+            food.kind === 'meal'
+              ? !BASE_MEALS.includes(food.meal)
+              : !BASE_PRODUCTS.includes(food.ingredient),
+          )
+          .map(({ id }) => id),
+      );
     };
     expect(idsOf()).toEqual([
       ['meal:m'],
@@ -179,9 +188,11 @@ describe('a recipe', () => {
   it('counts an archived product, but not one that is not there', () => {
     const archived = archiveIngredient(planner, 'milk', true);
     expect(kcalOn(add(archived, 'x', TODAY, 1), TODAY)).toBe(200);
-    const lost = { ...planner, ingredients: [oats] };
-    expect(servingOf(lost, breakfast)).toBeNull();
-    expect(add(lost, 'x', TODAY, 1)).toBe(lost);
+    const items = [{ ingredientId: 'gone', grams: 100 }];
+    const lost = { ...breakfast, items };
+    const without = { ...planner, meals: [lost] };
+    expect(servingOf(without, lost)).toBeNull();
+    expect(add(without, 'x', TODAY, 1)).toBe(without);
   });
 
   it('stays when the example goes', () => {

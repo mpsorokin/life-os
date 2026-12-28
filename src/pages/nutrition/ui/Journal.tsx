@@ -7,7 +7,7 @@ import {
   type Meal,
   type Planner,
 } from '@/entities/planner/index.ts';
-import { clockOf, counted, fullDate, isDay, uid } from '@/shared/lib/index.ts';
+import { clockOf, uid } from '@/shared/lib/index.ts';
 import EntryRow from './EntryRow.tsx';
 
 interface Props {
@@ -15,8 +15,6 @@ interface Props {
   logs: readonly FoodLog[];
   day: string;
   today: string;
-  onDay: (day: string) => void;
-  onAdd: () => void;
   onEdit: (log: FoodLog) => void;
   onRecipe: (meal: Meal) => void;
 }
@@ -24,8 +22,7 @@ interface Props {
 // The entries of the chosen day in the order they were written down
 export default function Journal(props: Props) {
   const { logs, day, today } = props;
-  // A date that is not finished or is ahead stays in its field until it is left.
-  const [typed, setTyped] = useState<string | null>(null);
+  const [hasMacros, setMacros] = useState(false);
   const repeat = ({ id, name }: FoodLog) => {
     const copy = { id: uid(), day: today, time: clockOf(Date.now()) };
     changeWithUndo((p) => repeatFood(p, id, copy), `${name} added to today`);
@@ -33,27 +30,16 @@ export default function Journal(props: Props) {
   return (
     <section className="card food-journal" aria-label="Journal">
       <div className="card-top">
-        <h2 tabIndex={-1}>{day === today ? 'Today' : fullDate(day)}</h2>
+        <h2 tabIndex={-1}>Journal</h2>
         {logs.length > 0 && (
-          <span>{counted(logs.length, 'entry', 'entries')}</span>
+          <button
+            type="button"
+            className="food-pill"
+            onClick={() => setMacros(!hasMacros)}
+          >
+            {hasMacros ? 'Hide macros' : 'Show macros'}
+          </button>
         )}
-      </div>
-      <div className="food-tools">
-        <button type="button" className="btn" onClick={props.onAdd}>
-          Add food
-        </button>
-        <input
-          type="date"
-          aria-label="Day of the journal"
-          max={today}
-          value={typed ?? day}
-          onChange={({ target: { value } }) => {
-            const isTaken = isDay(value) && value <= today;
-            setTyped(isTaken ? null : value);
-            if (isTaken) props.onDay(value);
-          }}
-          onBlur={() => setTyped(null)}
-        />
       </div>
       {logs.length > 0 ? (
         <ul className="food-rows">
@@ -64,6 +50,7 @@ export default function Journal(props: Props) {
               <EntryRow
                 key={log.id}
                 log={log}
+                hasMacros={hasMacros}
                 onEdit={() => props.onEdit(log)}
                 onRepeat={day < today ? () => repeat(log) : undefined}
                 onRecipe={meal ? () => props.onRecipe(meal) : undefined}
@@ -72,9 +59,7 @@ export default function Journal(props: Props) {
           })}
         </ul>
       ) : (
-        <p className="muted">
-          No entries. It only means that nothing was written down for this day.
-        </p>
+        <p className="food-empty">Nothing logged for this day.</p>
       )}
     </section>
   );

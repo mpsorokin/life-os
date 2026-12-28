@@ -1,7 +1,8 @@
-// The journal of food: the user's own products, and what was written down for a day. An
+// The journal of food: products, the user's own and those of the app, and what was written down for a day. An
 // entry keeps the names and the labels as they were then, so a corrected product changes
 // only what comes after it. Meals made of products are in meals.ts.
 import { indexBy, upsert } from '@/shared/lib/index.ts';
+import { allIngredients, BASE_PRODUCTS, standIn } from './baseFood.ts';
 import { nameKey, tidyName } from './catalogue.ts';
 import type {
   FoodLog,
@@ -115,16 +116,16 @@ export function findNamed<T extends Named>(
 /* Products */
 
 export const findIngredient = (planner: Planner, id: string) =>
-  planner.ingredients.find((ingredient) => ingredient.id === id);
+  standIn(allIngredients(planner), BASE_PRODUCTS, id);
 
 export const ingredientNamed = (planner: Planner, name: string, id?: string) =>
-  sameNamed(planner.ingredients, name, id);
+  sameNamed(allIngredients(planner), name, id);
 
 export const ingredientsOf = (planner: Planner, archived = false) =>
-  byName(planner.ingredients, archived);
+  byName(allIngredients(planner), archived);
 
 export const findIngredients = (planner: Planner, query = '') =>
-  findNamed(planner.ingredients, query, planner.foodLogs, (log) =>
+  findNamed(allIngredients(planner), query, planner.foodLogs, (log) =>
     log.kind === 'ingredient' ? log.ingredientId : undefined,
   );
 

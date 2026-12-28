@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cleanStart, examplePlanner } from '../data/example.ts';
 import type { Ingredient, Planner } from '../types.ts';
+import { BASE_PRODUCTS } from './baseFood.ts';
 import {
   archiveIngredient,
   findIngredients,
@@ -34,9 +35,11 @@ const add = (
 ) => logFood(planner, { id, day, grams }, of);
 const totalOn = (planner: Planner, day: string) =>
   foodTotal(foodOn(planner, day));
-const names = (list: Ingredient[]) => list.map(({ name }) => name);
+// Without those that come with the app
+const names = (list: Ingredient[]) =>
+  list.filter((one) => !BASE_PRODUCTS.includes(one)).map(({ name }) => name);
 
-it('starts with no products and no entries, also in the example', () => {
+it('starts with no own products and no entries, also in the example', () => {
   expect(empty).toMatchObject({ ingredients: [], foodLogs: [] });
   expect(foodOn(empty, TODAY)).toEqual([]);
 });

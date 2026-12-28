@@ -1,6 +1,7 @@
 // The contents of a recipe or of an entry while they are typed
 import {
   countedLabel,
+  countedLabels,
   findIngredient,
   portionsTotal,
   servingOf,
@@ -45,6 +46,31 @@ export function servingText(planner: Planner, meal: Meal): string {
   return parts
     ? `One serving of ${meal.servings}: ${countedLabel(portionsTotal(parts))}`
     : NO_PRODUCT;
+}
+
+// A line breaks between the numbers and not inside one.
+const whole = (text: string) => text.replaceAll(' ', '\u00a0');
+
+// Under a name in the catalogue: “100 g · 73 kcal”, then the rest
+export const labelLines = (
+  amount: string,
+  { kcal, protein, fat, carbs }: ReturnType<typeof countedLabels>,
+) => [
+  `${amount} · ${kcal} kcal`,
+  [`Protein ${protein} ·`, `Fat ${fat} ·`, `Carbs ${carbs}`]
+    .map(whole)
+    .join(' '),
+];
+
+export function servingLines(planner: Planner, meal: Meal): string[] {
+  const parts = servingOf(planner, meal);
+  const { servings } = meal;
+  return parts
+    ? labelLines(
+        servings === 1 ? '1 serving' : `One serving of ${servings}`,
+        countedLabels(portionsTotal(parts)),
+      )
+    : [NO_PRODUCT];
 }
 
 // The products of a recipe that were put away. It still counts them by their labels.

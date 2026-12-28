@@ -101,7 +101,7 @@ export default defineConfig({
         // Fonts: Cyrillic and Latin only.
         // No webmanifest: the plugin adds it itself, and a duplicate breaks the install.
         globPatterns: [
-          '**/*.{js,css,html,svg,png,ico}',
+          '**/*.{js,css,html,svg,png,webp,ico}',
           '**/*-{cyrillic,latin}-*.woff2',
         ],
       },

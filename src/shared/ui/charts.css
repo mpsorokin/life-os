@@ -122,6 +122,17 @@ h2 + .legend {
   box-shadow: inset 0 0 0 1px var(--plan-line);
 }
 
+.columns-plot b {
+  position: absolute;
+  bottom: calc(var(--p) + 5px);
+  left: 50%;
+  font-size: calc(13px * var(--text));
+  font-weight: 560;
+  line-height: 1.2;
+  white-space: nowrap;
+  translate: -50% 0;
+}
+
 .columns-plot small {
   position: absolute;
   top: calc(100% + 6px);

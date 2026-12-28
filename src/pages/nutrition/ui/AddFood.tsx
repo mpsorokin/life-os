@@ -22,7 +22,7 @@ import PickAny from './PickAny.tsx';
 import PortionForm from './PortionForm.tsx';
 import ProductForm from './ProductForm.tsx';
 
-type Step =
+export type Step =
   | { kind: 'pick' }
   | { kind: 'create'; name: string }
   | { kind: 'portion'; product: Ingredient }
@@ -46,15 +46,16 @@ function timeFor(day: string) {
 interface Props {
   planner: Planner;
   day: string; // stays the same if midnight comes meanwhile
+  start?: Step; // from the catalogue: what is chosen there already
   onClose: () => void;
 }
 
 // One dialog with three steps: find a product or a meal, make it if it is not there, say
 // how much
-export default function AddFood({ planner, day, onClose }: Props) {
+export default function AddFood({ planner, day, start, onClose }: Props) {
   const [id] = useState(uid); // of the entry: sent twice, it is one
   const [query, setQuery] = useState('');
-  const [step, setStep] = useState<Step>({ kind: 'pick' });
+  const [step, setStep] = useState<Step>(start ?? { kind: 'pick' });
   const goBack = () => setStep({ kind: 'pick' });
 
   const save = (product: Ingredient, grams: number) => {

@@ -1,6 +1,6 @@
 import { mealsOf, type Meal, type Planner } from '@/entities/planner/index.ts';
 import { Icon } from '@/shared/ui/index.ts';
-import { servingText } from '../model/meals.ts';
+import { servingLines } from '../model/meals.ts';
 import Catalogue from './Catalogue.tsx';
 
 interface Props {
@@ -11,19 +11,14 @@ interface Props {
 export default function Meals({ planner, onEdit }: Props) {
   return (
     <Catalogue
+      kind="meal"
       title="Meals"
       one="meal"
       items={mealsOf(planner)}
       archived={mealsOf(planner, true)}
-      textOf={(meal) => servingText(planner, meal)}
+      linesOf={(meal) => servingLines(planner, meal)}
       onEdit={onEdit}
     >
-      {planner.meals.length === 0 && (
-        <p className="muted">
-          A few products eaten together, such as a breakfast, can be kept as a
-          recipe and added as one entry.
-        </p>
-      )}
       <button type="button" className="add" onClick={() => onEdit(null)}>
         <Icon name="plus" />
         New meal
