@@ -238,11 +238,11 @@ npm install
 npm run dev
 ```
 
-| Command         | What it does                               |
-| --------------- | ------------------------------------------ |
-| `npm run check` | lint, FSD layers, formatting, types, tests |
-| `npm run e2e`   | browser tests: desktop, Android            |
-| `npm run build` | build into `dist/`                         |
+| Command         | What it does                                               |
+| --------------- | ---------------------------------------------------------- |
+| `npm run check` | lint, FSD layers, formatting, types, React Compiler, tests |
+| `npm run e2e`   | browser tests: desktop, Android                            |
+| `npm run build` | build into `dist/`                                         |
 
 `npm run e2e` needs the browser once: `npx playwright install chromium`.
 

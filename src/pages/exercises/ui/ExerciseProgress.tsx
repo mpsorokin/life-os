@@ -68,10 +68,9 @@ export default function ExerciseProgress({ history, units, onMetric }: Props) {
         ),
       }));
   const values = points.map(({ line }) => line);
-  const margin = Math.max(
-    1,
-    Math.ceil((Math.max(...values) - Math.min(...values)) / 6),
-  );
+  const most = Math.max(...values);
+  const least = Math.min(...values);
+  const margin = Math.max(1, Math.ceil((most - least) / 6));
   const caption = showTotals
     ? 'Total reps per workout · weights unconfirmed'
     : ABOUT[metric];

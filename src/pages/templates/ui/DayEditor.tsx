@@ -28,6 +28,12 @@ interface Props {
 
 const EMPTY: Draft<DayTemplate> = { kind: 'day', name: '', items: [] };
 
+const isMadeFrom = (
+  origin: Origin | undefined,
+  template: DayTemplate | null,
+  day: string,
+) => origin?.template === template?.id && origin?.day === day;
+
 // The items of a day, each folded to one line, with what contradicts and how it all
 // would look on a real day
 export default function DayEditor({ template, today, onClose }: Props) {
@@ -86,7 +92,7 @@ export default function DayEditor({ template, today, onClose }: Props) {
 
   // As if nothing was made from it yet: that would stand in its own way.
   const isOwn = ({ origin }: { origin?: Origin }) =>
-    origin?.template === template?.id && origin?.day === day;
+    isMadeFrom(origin, template, day);
   const bare = template
     ? {
         ...planner,

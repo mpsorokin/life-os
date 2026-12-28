@@ -5,6 +5,13 @@ import { appVersion } from '@/shared/config/index.ts';
 import { useStoredValue } from '@/shared/lib/index.ts';
 import { CHANGES } from './changes.ts';
 
+const checkNow = async (registration: ServiceWorkerRegistration) => {
+  await registration.update();
+  return registration.installing || registration.waiting
+    ? 'A new version is being downloaded.'
+    : 'This is the latest version.';
+};
+
 function Updates() {
   const { registration, ready } = useStoredValue(updateStore);
   const [answer, setAnswer] = useState('');
@@ -26,12 +33,7 @@ function Updates() {
   const check = async () => {
     setAnswer('Checking…');
     try {
-      await registration.update();
-      setAnswer(
-        registration.installing || registration.waiting
-          ? 'A new version is being downloaded.'
-          : 'This is the latest version.',
-      );
+      setAnswer(await checkNow(registration));
     } catch {
       setAnswer('Could not check. Is there a connection?');
     }

@@ -16,6 +16,7 @@ import { DAY } from '@/shared/lib/index.ts';
 import { Icon, Segment } from '@/shared/ui/index.ts';
 import Check from './Check.tsx';
 import type { SectionProps } from './draft.ts';
+import { MinutesSelect, TimeField } from './Fields.tsx';
 
 const KINDS: [ReminderKind, string][] = [
   ['events', 'Events and reminders'],
@@ -41,6 +42,11 @@ const STATUS: Record<DeviceStatus, string> = {
   unsupported:
     'This browser cannot show them. Reminders still show inside the planner.',
 };
+
+const beforeName = (minutes: number) =>
+  minutes === 0
+    ? 'At the start'
+    : `${minutes === DAY ? 'A day' : lengthLabel(minutes)} before`;
 
 // The permission belongs to the browser, so it changes at once and not with Save.
 function ThisDevice() {
@@ -94,38 +100,6 @@ export default function NotificationsSection({ draft, patch }: SectionProps) {
   const { notifications } = draft;
   const change = (part: Partial<NotificationSettings>) =>
     patch({ notifications: { ...notifications, ...part } });
-  const select = (
-    label: string,
-    key: 'before' | 'dueBefore',
-    options: number[],
-  ) => (
-    <label>
-      {label}
-      <select
-        value={notifications[key]}
-        onChange={(event) => change({ [key]: Number(event.target.value) })}
-      >
-        {options.map((minutes) => (
-          <option key={minutes} value={minutes}>
-            {minutes === 0
-              ? 'At the start'
-              : `${minutes === DAY ? 'A day' : lengthLabel(minutes)} before`}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-  const time = (label: string, key: 'dueAt' | 'quietFrom' | 'quietTo') => (
-    <label>
-      {label}
-      <input
-        type="time"
-        value={notifications[key]}
-        onChange={(event) => change({ [key]: event.target.value })}
-      />
-    </label>
-  );
-
   return (
     <>
       <Check checked={notifications.on} onChange={(on) => change({ on })}>
@@ -156,9 +130,25 @@ export default function NotificationsSection({ draft, patch }: SectionProps) {
             comes at its own minute.
           </p>
           <div className="form-pair">
-            {select('Events and tasks', 'before', BEFORE)}
-            {select('Deadlines with an hour', 'dueBefore', DUE_BEFORE)}
-            {time('Deadlines without an hour, at', 'dueAt')}
+            <MinutesSelect
+              label="Events and tasks"
+              value={notifications.before}
+              options={BEFORE}
+              name={beforeName}
+              onChange={(before) => change({ before })}
+            />
+            <MinutesSelect
+              label="Deadlines with an hour"
+              value={notifications.dueBefore}
+              options={DUE_BEFORE}
+              name={beforeName}
+              onChange={(dueBefore) => change({ dueBefore })}
+            />
+            <TimeField
+              label="Deadlines without an hour, at"
+              value={notifications.dueAt}
+              onChange={(dueAt) => change({ dueAt })}
+            />
           </div>
           <Check
             checked={notifications.quiet}
@@ -169,8 +159,16 @@ export default function NotificationsSection({ draft, patch }: SectionProps) {
           {notifications.quiet && (
             <>
               <div className="form-pair">
-                {time('Quiet from', 'quietFrom')}
-                {time('Quiet to', 'quietTo')}
+                <TimeField
+                  label="Quiet from"
+                  value={notifications.quietFrom}
+                  onChange={(quietFrom) => change({ quietFrom })}
+                />
+                <TimeField
+                  label="Quiet to"
+                  value={notifications.quietTo}
+                  onChange={(quietTo) => change({ quietTo })}
+                />
               </div>
               <fieldset>
                 <legend>What falls into them</legend>

@@ -12,6 +12,8 @@ import { Icon, Segment } from '@/shared/ui/index.ts';
 import { Details, Favorite } from './Details.tsx';
 import { category, language, percent } from '../model/labels.ts';
 
+const asItIs = (value: string) => value;
+
 export default function Library({ docs }: { docs: DocumentInfo[] }) {
   const state = useStoredValue(readingStore);
   const [params, setParams] = useSearchParams();
@@ -99,7 +101,7 @@ export default function Library({ docs }: { docs: DocumentInfo[] }) {
     key: string,
     title: string,
     values: readonly string[],
-    label = (v: string) => v,
+    label = asItIs,
   ) {
     return (
       <select

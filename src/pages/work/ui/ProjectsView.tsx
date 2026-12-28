@@ -23,6 +23,11 @@ import ProjectEditor, { type ProjectDraft } from './ProjectEditor.tsx';
 import WorkTabs from './WorkTabs.tsx';
 import './projects.css';
 
+const aboutOf = ({ archived, client, rate, currency }: Project) =>
+  [archived && 'Archived', client, rate && `${money(rate, currency)} per hour`]
+    .filter(Boolean)
+    .join(', ') || 'No client';
+
 export default function ProjectsView() {
   const today = useToday();
   const planner = usePlanner(today);
@@ -104,16 +109,7 @@ export default function ProjectsView() {
                   <Icon name="pencil" />
                 </button>
               </div>
-              <p className="muted">
-                {[
-                  project.archived && 'Archived',
-                  project.client,
-                  project.rate &&
-                    `${money(project.rate, project.currency)} per hour`,
-                ]
-                  .filter(Boolean)
-                  .join(', ') || 'No client'}
-              </p>
+              <p className="muted">{aboutOf(project)}</p>
               <dl>
                 <div>
                   <dt>Tasks</dt>

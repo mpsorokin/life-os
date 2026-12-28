@@ -11,6 +11,7 @@ import { DAY, DAY_ENDS, hourLabel } from '@/shared/lib/index.ts';
 import { Segment, WeekdayPicker } from '@/shared/ui/index.ts';
 import Check from './Check.tsx';
 import type { SectionProps } from './draft.ts';
+import { MinutesSelect, TimeField } from './Fields.tsx';
 
 const VIEWS = [
   ['days', 'Days'],
@@ -27,74 +28,13 @@ const nextDay = (minutes: number) =>
   `${hourLabel(minutes)}${minutes > DAY ? ', next day' : ''}`;
 const dayEnd = (minutes: number) =>
   minutes === 0 ? 'At midnight' : `At ${hourLabel(minutes)}, next day`;
+const pauseName = (minutes: number) =>
+  minutes === 0 ? 'None' : lengthLabel(minutes);
 
 export default function CalendarSection({ draft, patch }: SectionProps) {
   const { calendar, formats } = draft;
   const change = (part: Partial<CalendarSettings>) =>
     patch({ calendar: { ...calendar, ...part } });
-
-  const select = (
-    label: string,
-    key:
-      | 'shownFrom'
-      | 'shownTo'
-      | 'taskMinutes'
-      | 'step'
-      | 'buffer'
-      | 'shortest',
-    options: number[],
-    name: (minutes: number) => string,
-  ) => (
-    <label>
-      {label}
-      <select
-        value={calendar[key]}
-        onChange={(event) => change({ [key]: Number(event.target.value) })}
-      >
-        {options.map((minutes) => (
-          <option key={minutes} value={minutes}>
-            {name(minutes)}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-  const time = (
-    label: string,
-    key:
-      | 'workFrom'
-      | 'workTo'
-      | 'breakFrom'
-      | 'breakTo'
-      | 'planFrom'
-      | 'planTo',
-  ) => (
-    <label>
-      {label}
-      <input
-        type="time"
-        value={calendar[key]}
-        onChange={(event) => change({ [key]: event.target.value })}
-      />
-    </label>
-  );
-  const check = (
-    label: string,
-    key:
-      | 'work'
-      | 'weekends'
-      | 'weekNumbers'
-      | 'overlaps'
-      | 'completed'
-      | 'load',
-  ) => (
-    <Check
-      checked={calendar[key]}
-      onChange={(checked) => change({ [key]: checked })}
-    >
-      {label}
-    </Check>
-  );
 
   return (
     <>
@@ -107,31 +47,45 @@ export default function CalendarSection({ draft, patch }: SectionProps) {
         />
       </fieldset>
       <div className="form-pair">
-        {select('Show hours from', 'shownFrom', FROM, hourLabel)}
-        {select('Show hours to', 'shownTo', TO, nextDay)}
-        {select('A new task takes', 'taskMinutes', TASK_MINUTES, lengthLabel)}
-        {select('Dragging moves by', 'step', STEPS, lengthLabel)}
+        <MinutesSelect
+          label="Show hours from"
+          value={calendar.shownFrom}
+          options={FROM}
+          name={hourLabel}
+          onChange={(shownFrom) => change({ shownFrom })}
+        />
+        <MinutesSelect
+          label="Show hours to"
+          value={calendar.shownTo}
+          options={TO}
+          name={nextDay}
+          onChange={(shownTo) => change({ shownTo })}
+        />
+        <MinutesSelect
+          label="A new task takes"
+          value={calendar.taskMinutes}
+          options={TASK_MINUTES}
+          name={lengthLabel}
+          onChange={(taskMinutes) => change({ taskMinutes })}
+        />
+        <MinutesSelect
+          label="Dragging moves by"
+          value={calendar.step}
+          options={STEPS}
+          name={lengthLabel}
+          onChange={(step) => change({ step })}
+        />
       </div>
       <p className="muted">
         A task outside these hours makes the scale longer, so it stays visible.
       </p>
-      <label>
-        A day ends
-        <select
-          value={formats.dayEnds}
-          onChange={(event) =>
-            patch({
-              formats: { ...formats, dayEnds: Number(event.target.value) },
-            })
-          }
-        >
-          {DAY_ENDS.map((minutes) => (
-            <option key={minutes} value={minutes}>
-              {dayEnd(minutes)}
-            </option>
-          ))}
-        </select>
-      </label>
+      <MinutesSelect
+        label="A day ends"
+        value={formats.dayEnds}
+        options={[...DAY_ENDS]}
+        name={dayEnd}
+        onChange={(dayEnds) => patch({ formats: { ...formats, dayEnds } })}
+      />
       <p className="muted">
         Until then Today keeps the plan of the evening. Events and deadlines
         keep their real dates.
@@ -142,12 +96,30 @@ export default function CalendarSection({ draft, patch }: SectionProps) {
         onChange={(planDays) => change({ planDays })}
       />
       <div className="form-pair">
-        {time('Time for plans from', 'planFrom')}
-        {time('Time for plans to', 'planTo')}
-        {select('Pause around plans', 'buffer', BUFFERS, (minutes) =>
-          minutes === 0 ? 'None' : lengthLabel(minutes),
-        )}
-        {select('Free time counts from', 'shortest', SHORTEST, lengthLabel)}
+        <TimeField
+          label="Time for plans from"
+          value={calendar.planFrom}
+          onChange={(planFrom) => change({ planFrom })}
+        />
+        <TimeField
+          label="Time for plans to"
+          value={calendar.planTo}
+          onChange={(planTo) => change({ planTo })}
+        />
+        <MinutesSelect
+          label="Pause around plans"
+          value={calendar.buffer}
+          options={BUFFERS}
+          name={pauseName}
+          onChange={(buffer) => change({ buffer })}
+        />
+        <MinutesSelect
+          label="Free time counts from"
+          value={calendar.shortest}
+          options={SHORTEST}
+          name={lengthLabel}
+          onChange={(shortest) => change({ shortest })}
+        />
       </div>
       <p className="muted">
         Free time and how full a day is are counted inside these hours. An end
@@ -155,12 +127,36 @@ export default function CalendarSection({ draft, patch }: SectionProps) {
       </p>
       <fieldset className="settings-checks">
         <legend>Show in the planner</legend>
-        {check('Weekends without plans', 'weekends')}
-        {check('Completed tasks', 'completed')}
-        {check('Overlaps of tasks', 'overlaps')}
-        {check('How full the days are', 'load')}
-        {check('Week numbers', 'weekNumbers')}
-        {check('Working hours', 'work')}
+        <Check
+          checked={calendar.weekends}
+          onChange={(weekends) => change({ weekends })}
+        >
+          Weekends without plans
+        </Check>
+        <Check
+          checked={calendar.completed}
+          onChange={(completed) => change({ completed })}
+        >
+          Completed tasks
+        </Check>
+        <Check
+          checked={calendar.overlaps}
+          onChange={(overlaps) => change({ overlaps })}
+        >
+          Overlaps of tasks
+        </Check>
+        <Check checked={calendar.load} onChange={(load) => change({ load })}>
+          How full the days are
+        </Check>
+        <Check
+          checked={calendar.weekNumbers}
+          onChange={(weekNumbers) => change({ weekNumbers })}
+        >
+          Week numbers
+        </Check>
+        <Check checked={calendar.work} onChange={(work) => change({ work })}>
+          Working hours
+        </Check>
       </fieldset>
       {calendar.work && (
         <>
@@ -170,10 +166,26 @@ export default function CalendarSection({ draft, patch }: SectionProps) {
             onChange={(workDays) => change({ workDays })}
           />
           <div className="form-pair">
-            {time('Work from', 'workFrom')}
-            {time('Work to', 'workTo')}
-            {time('Break from, if any', 'breakFrom')}
-            {time('Break to', 'breakTo')}
+            <TimeField
+              label="Work from"
+              value={calendar.workFrom}
+              onChange={(workFrom) => change({ workFrom })}
+            />
+            <TimeField
+              label="Work to"
+              value={calendar.workTo}
+              onChange={(workTo) => change({ workTo })}
+            />
+            <TimeField
+              label="Break from, if any"
+              value={calendar.breakFrom}
+              onChange={(breakFrom) => change({ breakFrom })}
+            />
+            <TimeField
+              label="Break to"
+              value={calendar.breakTo}
+              onChange={(breakTo) => change({ breakTo })}
+            />
           </div>
         </>
       )}

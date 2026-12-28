@@ -56,6 +56,9 @@ function timersOf(planner: Planner, timer: FocusTimer | null): string {
   );
 }
 
+const withTimers = (backup: Backup, timers: 'stop' | 'go') =>
+  timers === 'stop' ? withTimersStopped(backup) : backup;
+
 interface Props {
   backup: Backup;
   hasPlanner: boolean;
@@ -103,9 +106,7 @@ export default function RestoreDialog(props: Props) {
     setBusy(true);
     setError('');
     try {
-      await restoreBackup(
-        timers === 'stop' ? withTimersStopped(backup) : backup,
-      );
+      await restoreBackup(withTimers(backup, timers));
       onClose();
       onDone();
       showToast(`The planner of ${momentLabel(backup.created)} is back`);
