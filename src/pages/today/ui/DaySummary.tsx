@@ -36,10 +36,16 @@ export default function DaySummary({ planner, day, today }: Props) {
     </p>
   );
   const insights = day <= today && (
-    <Link className="add" to={pathTo.insights('7', day)}>
-      <Icon name="chart" />
-      Insights
-    </Link>
+    <div className="summary-links">
+      <Link className="add" to={pathTo.insights('7', day)}>
+        <Icon name="chart" />
+        Insights
+      </Link>
+      <Link className="add" to={pathTo.insights('day', day)}>
+        <Icon name="file-text" />
+        Day report
+      </Link>
+    </div>
   );
   return (
     <section className="card summary" aria-label="Day summary">

@@ -40,8 +40,8 @@ export const pathTo = {
     day === today ? PATHS.planner : `${PATHS.planner}?day=${day}`,
   // Always with a day: without one the page opens the last week that is over.
   review: (day: string) => `${PATHS.review}?day=${day}`,
-  // The report for the week of a day or for the last days up to it
-  insights: (period: 'week' | '7', day: string) =>
+  // The report for a day, for its week or for the last days up to it
+  insights: (period: 'day' | 'week' | '7', day: string) =>
     `${PATHS.insights}?period=${period}&day=${day}`,
   // Opens the entry among the others of its week
   entry: (id: string, day: string) => `${PATHS.time}?day=${day}&entry=${id}`,

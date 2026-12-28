@@ -124,6 +124,34 @@
   min-width: 0;
 }
 
+/* The baseline of a button is its last line, so the cells are aligned by the top. */
+.day-tasks .plan-table tbody :is(th, td) {
+  padding-block: calc(9px * var(--space));
+  vertical-align: top;
+}
+
+.day-tasks th button,
+.day-tasks th button:hover {
+  text-decoration: none;
+}
+
+.day-tasks th button span {
+  text-decoration: underline;
+  text-decoration-color: var(--ring);
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+
+.day-tasks th button:hover span {
+  text-decoration-color: currentColor;
+}
+
+.day-tasks th button small {
+  display: block;
+  color: var(--soft);
+  font-size: calc(13.5px * var(--text));
+}
+
 .clashes {
   display: flex;
   flex-wrap: wrap;
@@ -454,5 +482,27 @@
   .plan-table th button {
     min-height: 0;
     text-decoration: none;
+  }
+
+  .insights[data-day] :is(.versus, .insights-since) {
+    display: none;
+  }
+
+  /* A long day goes on to the next page: only its rows stay whole, and the total
+     comes once, at the end. */
+  .insights .day-tasks {
+    break-inside: auto;
+  }
+
+  .day-tasks tr {
+    break-inside: avoid;
+  }
+
+  .day-tasks th button span {
+    text-decoration: none;
+  }
+
+  .day-tasks tfoot {
+    display: table-row-group;
   }
 }

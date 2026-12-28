@@ -1,4 +1,6 @@
+import { Link } from 'react-router';
 import { newTask } from '@/features/edit-task/index.ts';
+import { pathTo } from '@/shared/config/index.ts';
 import { mondayOf, useStoredValue } from '@/shared/lib/index.ts';
 import { Icon } from '@/shared/ui/index.ts';
 import { dayLists } from '../../model/cards.ts';
@@ -14,6 +16,12 @@ export default function TasksCard({ planner, day, today, now }: CardProps) {
     <section className="card">
       <div className="card-top">
         <h2>Tasks</h2>
+        {day <= today && (
+          <Link className="add tasks-report" to={pathTo.insights('day', day)}>
+            <Icon name="file-text" />
+            Day report
+          </Link>
+        )}
         <span>
           {tasks.filter((t) => t.done).length} of {tasks.length}
         </span>

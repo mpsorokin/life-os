@@ -17,6 +17,7 @@ export interface Fact {
   value: string | null; // null: nothing to count from, which is not a zero
   none?: string; // what to say then
   about?: string;
+  versus?: string; // next to the period before, comes after `about`
   formula: string;
   rows: Row[];
 }

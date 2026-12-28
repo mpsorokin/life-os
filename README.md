@@ -114,9 +114,9 @@ If a task was changed after the choice, on another device or in another tab, it 
 
 ## Insights
 
-**Insights** opens from the day summary, the weekly review and search. It shows 7, 30 or 90 days, a week, a month, a year or your own dates, next to a period of the same length before. An unfinished week is compared with the same days of the last one. The project and the direction narrow the reports down, and Back returns to the same period, filters and list.
+**Insights** opens from the day summary, the weekly review and search. It shows a day, 7, 30 or 90 days, a week, a month, a year or your own dates, next to a period of the same length before. An unfinished week is compared with the same days of the last one. The project and the direction narrow the reports down, and Back returns to the same period, filters and list.
 
-- **Productivity:** tasks done, open and overdue, how often tasks were put off, deadlines kept and the days of the week.
+- **Productivity:** tasks done, open and overdue, how often tasks were put off, deadlines kept and the days of the week. For one day it lists every task instead: the date and time it was done, its estimate and the time spent on it. **Day report** in the tasks card and in the day summary on Today opens it.
 - **Time:** planned and actual time, focus, and the hours of the day.
 - **Goals:** what moved in the period and by month, goals with nothing for 14 days, and a rough date by the pace of the last 8 weeks.
 - **Lifestyle:** workouts, weight and habits, and the last four weeks. Habits of set days and habits with a goal of the week are counted apart, the second over whole weeks only. Workouts have their days in a calendar, training days, workouts, sets and volume next to the period before, the best result of every exercise by reps, load or volume, personal records, and the sets of each muscle group. With no workouts in the period before it says No comparison. Every result opens its workout. A filter by a project or by another direction than Gym leaves the workouts out.
@@ -199,7 +199,7 @@ Overlapping tasks are highlighted while you drag, and every move can be undone f
 
 ## Printing and PDF
 
-The plan, the time report and invoices have a print button. Choose "Save as PDF" in the browser's dialog. Printing always uses the light theme.
+The plan, the time report, Insights and invoices have a print button. To print a day with its tasks, open **Day report** at the top of the tasks card on Today and press the printer there. Choose "Save as PDF" in the browser's dialog. Printing always uses the light theme.
 
 ## My account
 

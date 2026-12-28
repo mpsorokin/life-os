@@ -13,7 +13,7 @@ import {
   useStoredValue,
 } from '@/shared/lib/index.ts';
 import { PageHead, PrintButton, Segment } from '@/shared/ui/index.ts';
-import { periodOf, rangeLabel } from '../model/period.ts';
+import { isOneDay, periodOf, rangeLabel } from '../model/period.ts';
 import { GROUPS, readQuery, type Group } from '../model/query.ts';
 import Goals from './Goals.tsx';
 import Lifestyle from './Lifestyle.tsx';
@@ -74,14 +74,21 @@ export default function InsightsPage() {
     query.dir && `Direction: ${DIRECTIONS[query.dir].name}`,
   ].filter(Boolean);
 
+  // The tasks of one day are printed alone, without the day before.
+  const isDayReport = query.group === 'productivity' && isOneDay(period);
+
   return (
-    <div className="insights">
+    <div className="insights" data-day={isDayReport || undefined}>
       <PageHead
         title="Insights"
         about={
           <>
             {rangeLabel(period.ahead ? { ...period, to: period.end } : period)}
-            {!period.ahead && `, compared with ${rangeLabel(period.before)}`}
+            {!period.ahead && (
+              <span className="versus">
+                , compared with {rangeLabel(period.before)}
+              </span>
+            )}
             {filters.length > 0 && `. ${filters.join('. ')}`}
           </>
         }

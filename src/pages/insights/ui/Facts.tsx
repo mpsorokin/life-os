@@ -24,7 +24,17 @@ export default function Facts({ facts, others = [], show, onShow }: Props) {
             >
               {fact.value ?? fact.none ?? NO_DATA}
             </p>
-            {fact.about && <p className="muted">{fact.about}</p>}
+            {(fact.about || fact.versus) && (
+              <p className="muted">
+                {fact.about}
+                {fact.versus && (
+                  <span className="versus">
+                    {fact.about && '. '}
+                    {fact.versus}
+                  </span>
+                )}
+              </p>
+            )}
             <button
               type="button"
               className="add"

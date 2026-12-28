@@ -68,6 +68,8 @@ In the charts what was planned is pale with an outline and what happened is fill
 
 The days with a workout are a page of a calendar for up to six weeks, and a column for a week in a longer period, so a year fits a phone. A filled day had a workout, a dot in it says there were more. Reps, Load and Volume are the usual switch above the exercises. A record is named in words, and what has nothing to stand next to says No comparison in place of a number.
 
+One day has no charts in Productivity. Above the main numbers is a plain table of its tasks: the time each was done with the date under it, the estimate and the time spent, with a dash for what nobody measured. Done ones come first, in the order they were done, and the total is the last row.
+
 ## Templates and Start my day
 
 The button next to the date is a small pale pill on the red card, never a second filled one. The draft has the list on the left and the hours on the right, on a phone the list alone, with the hours folded under it. What does not fit comes first, in an outline of the accent colour. What is in the plan already is grey and has no pencil; what is new has its colour. The numbers of changes and the only filled button stay in sight at the bottom, and next to them what is left out or goes to the week, as a link to those rows. In the draft of a week each day opens under its row with the same list. In the editor an item is one line until it is opened, and a contradiction stands under it in words with a sign.
@@ -146,7 +148,7 @@ A roadmap is a map on a wide screen and a list of stages on a phone, with the ch
 
 Three columns on a wide screen, two from 1240px down, one on a phone. A small card takes one column, a medium one two, a large one the whole width. Each card goes to the first free place after the previous one, so a short card leaves no hole below it. A new card has a heading, at most one large thin number and one link at the bottom. A list of what is ahead counts from today, and on another day its caption says so. The time left to the next task is only on the page of today. The rest follows the chosen day.
 
-The lists of the Tasks card show five tasks at a time. The pages are two quiet arrows with "1 / 2" between them, on the right in the row of the add button, and only when there is more than one. The order stays: open tasks first, done ones on the last pages.
+The lists of the Tasks card show five tasks at a time. The pages are two quiet arrows with "1 / 2" between them, on the right in the row of the add button, and only when there is more than one. The order stays: open tasks first, done ones on the last pages. Day report stands in the heading, before the number of tasks, and a day ahead has none. The printer is on the page of the report.
 
 The top three is the same block on Today and above the days of the week, where the three stand side by side. Its thin accent numbers are the order. The countdown is the only handwritten card: the event and the days, then plain text. The note of the day is an ordinary field, not handwritten.
 
@@ -193,7 +195,7 @@ The colour of a column shows its stage, not its position: not started is peach, 
 
 ## Printing
 
-Always the light theme, without the menu and buttons (`src/app/styles/print.css`). Days and the month print in landscape; hours, the time report and an invoice in portrait. The invoice sheet is white on screen in the dark theme too.
+Always the light theme, without the menu and buttons (`src/app/styles/print.css`). Days and the month print in landscape; hours, the time report, Insights and an invoice in portrait. A long list of tasks goes on to the next page between its rows. The report for one day is printed without the day before. The invoice sheet is white on screen in the dark theme too.
 
 ## Invoices
 

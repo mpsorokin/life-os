@@ -104,8 +104,19 @@
   line-height: 1.25;
 }
 
+.summary-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+
 .today-tasks {
   margin-top: 6px;
+}
+
+/* As tall as a finger needs, in a heading that stays as low as the others */
+.tasks-report {
+  margin: -8px 0 -8px auto;
 }
 
 .today-group {

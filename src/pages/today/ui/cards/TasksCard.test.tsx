@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 import { expect, it, vi } from 'vitest';
 import { newCard } from '@/entities/account/index.ts';
 import {
@@ -30,14 +31,16 @@ const tasksFor = (date: string, count: number, done = 0): Task[] =>
 const card = (tasks: Task[], day = TODAY) => {
   const planner: Planner = { ...empty, tasks };
   return (
-    <TasksCard
-      planner={planner}
-      day={day}
-      today={TODAY}
-      now={new Date(`${TODAY}T12:00`)}
-      onOpen={() => {}}
-      card={newCard('tasks')}
-    />
+    <MemoryRouter>
+      <TasksCard
+        planner={planner}
+        day={day}
+        today={TODAY}
+        now={new Date(`${TODAY}T12:00`)}
+        onOpen={() => {}}
+        card={newCard('tasks')}
+      />
+    </MemoryRouter>
   );
 };
 const titles = () =>
@@ -72,4 +75,13 @@ it('goes back when the last page is gone, and to the first one on another day', 
   expect(screen.getByRole('status').textContent).toBe('2 / 2');
   rerender(card(tasks, NEXT));
   expect(screen.getByRole('status').textContent).toBe('1 / 2');
+});
+
+it('leads to the report of the day, but not for a day ahead', () => {
+  const link = (name: string) =>
+    screen.queryByRole('link', { name })?.getAttribute('href');
+  const { rerender } = render(card(tasksFor(TODAY, 1, 1)));
+  expect(link('Day report')).toBe(`/insights?period=day&day=${TODAY}`);
+  rerender(card(tasksFor(NEXT, 1), NEXT));
+  expect(link('Day report')).toBeUndefined();
 });

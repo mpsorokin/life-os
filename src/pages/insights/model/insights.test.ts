@@ -18,11 +18,19 @@ import {
 } from '@/entities/planner/index.ts';
 import { momentAt, toMinutes } from '@/shared/lib/index.ts';
 import type { Filter } from './areas.ts';
+import { dayReport } from './day.ts';
 import { signed, minutesLabel } from './facts.ts';
 import { forecastOf, goalReports } from './goals.ts';
 import { gymReport, visitRows, visitsOf } from './gym.ts';
 import { fourWeeks, meanWeight } from './lifestyle.ts';
-import { bucketsOf, daysIn, isIn, periodOf, shifted } from './period.ts';
+import {
+  bucketsOf,
+  daysIn,
+  isIn,
+  isOneDay,
+  periodOf,
+  shifted,
+} from './period.ts';
 import { comparePlan, planReport } from './plan.ts';
 import { readQuery } from './query.ts';
 import {
@@ -121,7 +129,15 @@ describe('period', () => {
   });
 
   it('compares periods of the same length', () => {
-    for (const kind of ['7', '30', '90', 'week', 'month', 'year'] as const)
+    for (const kind of [
+      'day',
+      '7',
+      '30',
+      '90',
+      'week',
+      'month',
+      'year',
+    ] as const)
       for (const day of ['2027-01-20', '2026-12-31', '2027-03-30']) {
         const period = periodOf(kind, day, '2027-03-30', own);
         expect(daysIn(period.before)).toBe(daysIn(period));
@@ -564,6 +580,90 @@ describe('tasks', () => {
 
   it('names no best day of the week without enough tasks', () => {
     expect(weekdaysOf([], { from: '2026-12-01', to: SUNDAY })).toBeNull();
+  });
+});
+
+describe('a day in detail', () => {
+  const DAY = '2027-01-12';
+  const planner: Planner = {
+    ...empty,
+    tasks: [
+      task('open', { project: 'site' }),
+      task('unknown', { done: true }),
+      task('second', { done: true, minutes: 30 }),
+      task('first', { done: true, date: '2027-01-11' }),
+      task('other', { done: true }),
+      task('elsewhere', { date: '2027-01-13' }),
+    ],
+    projects: [project('site', 'Site')],
+    time: [
+      entry('a', DAY, '09:00', 40, { task: 'own-first' }),
+      entry('b', DAY, '10:00', 20, { task: 'own-first' }),
+      entry('c', '2027-01-11', '10:00', 15, { task: 'own-first' }),
+      entry('d', DAY, '11:00', 25),
+      entry('e', DAY, '12:00', 10, { task: 'own-deleted' }),
+    ],
+    focus: [{ id: 'f', date: DAY, minutes: 25, task: 'own-second' }],
+  };
+  const times = new Map([
+    ['own-second', at(DAY, '18:00')],
+    ['own-first', at(DAY, '10:30')],
+    ['own-other', at('2027-01-14', '09:00')],
+    ['own-elsewhere', at(DAY, '09:00')],
+  ]);
+  const report = dayReport(planner, DAY, times, ALL);
+
+  it('lists done tasks by their moment, then the open ones', () => {
+    expect(report.tasks.map(({ task: { title } }) => title)).toEqual([
+      'first',
+      'second',
+      'other',
+      'unknown',
+      'open',
+    ]);
+    // Done on this day, though it was planned for the one before
+    expect(report.tasks[0]).toMatchObject({
+      planned: false,
+      doneAt: at(DAY, '10:30'),
+    });
+    expect(report.tasks[3]).not.toHaveProperty('doneAt');
+  });
+
+  it('counts the time of this day alone and keeps focus apart', () => {
+    const [first, second] = report.tasks;
+    expect(first).toMatchObject({ spent: 60, focus: 0 });
+    expect(second).toMatchObject({ spent: 0, focus: 25 });
+    // An entry without a task or of a deleted one
+    expect(report).toMatchObject({ total: 95, loose: 35 });
+  });
+
+  it('follows the filters', () => {
+    const { tasks, total } = dayReport(planner, DAY, times, {
+      project: 'site',
+      dir: null,
+    });
+    expect(tasks.map(({ task: { title } }) => title)).toEqual(['open']);
+    expect(total).toBe(0);
+  });
+
+  it('is not what a week shows on its Monday', () => {
+    const one = { from: MONDAY, to: MONDAY };
+    const kinds = ['day', 'custom', 'week'] as const;
+    expect(
+      kinds.map((kind) => isOneDay(periodOf(kind, MONDAY, MONDAY, one))),
+    ).toEqual([true, true, false]);
+  });
+
+  it('is opened for the day in the address', () => {
+    const { period, day, own } = readQuery(
+      new URLSearchParams(`period=day&day=${DAY}`),
+      TODAY,
+    );
+    expect(periodOf(period, day, TODAY, own)).toMatchObject({
+      from: DAY,
+      to: DAY,
+      before: { from: MONDAY, to: MONDAY },
+    });
   });
 });
 

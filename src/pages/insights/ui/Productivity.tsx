@@ -14,7 +14,7 @@ import {
   type Fact,
   type Row,
 } from '../model/facts.ts';
-import { bucketsOf, isIn, type Range } from '../model/period.ts';
+import { bucketsOf, isIn, isOneDay, type Range } from '../model/period.ts';
 import {
   deadlinesIn,
   movesIn,
@@ -23,6 +23,7 @@ import {
   weekdaysOf,
   type PlannedTask,
 } from '../model/tasks.ts';
+import DayTasks from './DayTasks.tsx';
 import Facts from './Facts.tsx';
 import type { GroupProps } from './props.ts';
 
@@ -74,14 +75,12 @@ export default function Productivity(props: GroupProps) {
       name: 'Tasks done',
       value: planned.length > 0 ? `${done} of ${planned.length}` : null,
       none: 'No plan',
-      about: [
-        planned.length > 0 && `${percentOf(done / planned.length)}%`,
+      about:
+        planned.length > 0 ? `${percentOf(done / planned.length)}%` : undefined,
+      versus:
         earlier.length > 0
           ? against(done, countDone(earlier))
           : 'no plan for the period before',
-      ]
-        .filter(Boolean)
-        .join('. '),
       formula:
         'Tasks that are done, out of all that stand on the days of the period now. A task for a whole week counts on the day it was done, an open one at the end of its week. What was put off to another day is counted there, see Put off.',
       rows: planned.map(taskRow),
@@ -104,18 +103,17 @@ export default function Productivity(props: GroupProps) {
       id: 'moves',
       name: 'Put off',
       value: isKnown(period) ? counted(moves.length, 'time') : null,
-      about: isKnown(period)
-        ? [
-            planned.length > 0 &&
-              `${oneDigit(moves.length / planned.length)} on average for ${counted(planned.length, 'planned task')}`,
-            against(
-              moves.length,
-              coverage(since, before) === 'all' ? movesBefore : null,
-            ),
-          ]
-            .filter(Boolean)
-            .join('. ')
-        : 'The history of changes had not begun yet',
+      about: !isKnown(period)
+        ? 'The history of changes had not begun yet'
+        : planned.length > 0
+          ? `${oneDigit(moves.length / planned.length)} on average for ${counted(planned.length, 'planned task')}`
+          : undefined,
+      versus: isKnown(period)
+        ? against(
+            moves.length,
+            coverage(since, before) === 'all' ? movesBefore : null,
+          )
+        : undefined,
       formula: `Moves to a later day or week, or out of the plan, made in the period. A move that was undone does not count. The average is the moves over the tasks of the period.${partly}`,
       rows: moves.map(({ id, day, named, from, to }) => ({
         id,
@@ -131,7 +129,7 @@ export default function Productivity(props: GroupProps) {
       value:
         kept.length > 0 ? `${inTime(kept).length} of ${kept.length}` : null,
       none: isKnown(period) ? 'No such tasks' : undefined,
-      about: keptBefore.length
+      versus: keptBefore.length
         ? `${inTime(keptBefore).length} of ${keptBefore.length} before`
         : undefined,
       formula: `Tasks with a deadline that were done in the period: those done in time, out of all of them. Only tasks whose moment of completion is known count.${partly}`,
@@ -145,6 +143,23 @@ export default function Productivity(props: GroupProps) {
     },
   ];
 
+  const numbers = (
+    <Facts facts={facts} show={props.show} onShow={props.onShow} />
+  );
+  // One day has nothing to draw a chart of, its tasks are listed instead.
+  if (isOneDay(period))
+    return (
+      <>
+        <DayTasks
+          planner={planner}
+          day={period.from}
+          times={times}
+          filter={filter}
+        />
+        {numbers}
+      </>
+    );
+
   const dated = planned.filter((item) => !item.weekly);
   const buckets = bucketsOf(period).map((bucket) => {
     const own = dated.filter(({ day }) => isIn(bucket, day));
@@ -156,7 +171,7 @@ export default function Productivity(props: GroupProps) {
 
   return (
     <>
-      <Facts facts={facts} show={props.show} onShow={props.onShow} />
+      {numbers}
       <section className="card" aria-label="Planned and done">
         <h2>Planned and done</h2>
         {dated.length === 0 ? (
