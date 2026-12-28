@@ -387,6 +387,7 @@ it('works the targets out from the body and stores only them', () => {
 it('adds base food from the catalogue only after its amount is said', () => {
   open();
   press('Products');
+  press(/^Show all/); // the order of the names depends on the language of the machine
   press('Add the product творог');
   expect(currentPlanner().foodLogs).toEqual([]);
   expect(
