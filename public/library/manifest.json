@@ -57,6 +57,26 @@
     "minutes": 2
   },
   {
+    "id": "python-core-001",
+    "title": "Python Core — интенсив №1 для TypeScript-разработчика",
+    "description": "120 минут. От первого запуска через uv до отчёта по заказам. Модель объектов, типизация, декораторы, Pydantic, практика с тестами и вопросы для собеседования.",
+    "language": "ru",
+    "category": "engineering",
+    "level": "Advanced",
+    "tags": [
+      "python",
+      "typescript",
+      "backend",
+      "pydantic",
+      "interview"
+    ],
+    "createdAt": "2026-12-28",
+    "updatedAt": "2026-12-28",
+    "path": "engineering/python/python-core-001.md",
+    "words": 7777,
+    "minutes": 39
+  },
+  {
     "id": "comment-vivrons-nous-en-2050",
     "title": "Comment vivrons-nous en 2050 ?",
     "description": "Medicine, transport, robotics, energy and the environmental and social challenges of 2050, with French–English vocabulary and grammar in context.",
