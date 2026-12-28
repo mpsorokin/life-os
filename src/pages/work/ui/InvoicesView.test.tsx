@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { beforeAll, expect, it } from 'vitest';
+import { expect, it } from 'vitest';
 import {
   changePlanner,
   currentPlanner,
@@ -12,19 +12,6 @@ import { planDay } from '@/shared/lib/index.ts';
 import InvoicesView from './InvoicesView.tsx';
 
 const today = planDay(Date.now());
-
-beforeAll(() => {
-  // What jsdom may not have
-  if (!('showModal' in HTMLDialogElement.prototype))
-    Object.assign(HTMLDialogElement.prototype, {
-      showModal(this: HTMLDialogElement) {
-        this.setAttribute('open', '');
-      },
-      close(this: HTMLDialogElement) {
-        this.removeAttribute('open');
-      },
-    });
-});
 
 it('shows what an invoice has in it before it is created', () => {
   changePlanner(() => examplePlanner(today));

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from '@testing-library/react';
-import { beforeAll, beforeEach, expect, it } from 'vitest';
+import { beforeEach, expect, it } from 'vitest';
 import {
   changePlanner,
   cleanStart,
@@ -20,19 +20,6 @@ const kcal = (value: number) => ({
   protein: null,
   fat: null,
   carbs: null,
-});
-
-beforeAll(() => {
-  // What jsdom may not have
-  if (!('showModal' in HTMLDialogElement.prototype))
-    Object.assign(HTMLDialogElement.prototype, {
-      showModal(this: HTMLDialogElement) {
-        this.setAttribute('open', '');
-      },
-      close(this: HTMLDialogElement) {
-        this.removeAttribute('open');
-      },
-    });
 });
 
 const start = () =>

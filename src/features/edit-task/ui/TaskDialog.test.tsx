@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { beforeAll, expect, it } from 'vitest';
+import { expect, it } from 'vitest';
 import {
   changePlanner,
   cleanStart,
@@ -37,19 +37,6 @@ const task: Task = {
   done: false,
   project: 'cafe',
 };
-
-beforeAll(() => {
-  // What jsdom may not have
-  if (!('showModal' in HTMLDialogElement.prototype))
-    Object.assign(HTMLDialogElement.prototype, {
-      showModal(this: HTMLDialogElement) {
-        this.setAttribute('open', '');
-      },
-      close(this: HTMLDialogElement) {
-        this.removeAttribute('open');
-      },
-    });
-});
 
 const stored = () => currentPlanner().tasks.find(({ id }) => id === 'menu');
 function open(own: Task, onBoard?: boolean) {

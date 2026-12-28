@@ -3,7 +3,7 @@
 // localStorage.
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { beforeAll, beforeEach, expect, it } from 'vitest';
+import { beforeEach, expect, it } from 'vitest';
 import {
   changePlanner,
   currentPlanner,
@@ -16,20 +16,6 @@ import NutritionPage from './NutritionPage.tsx';
 const today = planDay(Date.now());
 const yesterday = addDays(today, -1);
 
-beforeAll(() => {
-  // What jsdom may not have
-  if (!('showModal' in HTMLDialogElement.prototype))
-    Object.assign(HTMLDialogElement.prototype, {
-      showModal(this: HTMLDialogElement) {
-        this.setAttribute('open', '');
-      },
-      close(this: HTMLDialogElement) {
-        this.removeAttribute('open');
-      },
-    });
-  if (!('scrollIntoView' in Element.prototype))
-    Object.assign(Element.prototype, { scrollIntoView: () => {} });
-});
 beforeEach(() =>
   changePlanner(() => ({ ...examplePlanner(today), example: false })),
 );

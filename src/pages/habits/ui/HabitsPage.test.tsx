@@ -26,18 +26,6 @@ const gym: Habit = { id: 'g', name: 'Gym', color: '#000', rules: [rule()] };
 
 beforeAll(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 26, 12) });
-  // What jsdom may not have
-  if (!('showModal' in HTMLDialogElement.prototype))
-    Object.assign(HTMLDialogElement.prototype, {
-      showModal(this: HTMLDialogElement) {
-        this.setAttribute('open', '');
-      },
-      close(this: HTMLDialogElement) {
-        this.removeAttribute('open');
-      },
-    });
-  if (!('scrollIntoView' in Element.prototype))
-    Object.assign(Element.prototype, { scrollIntoView: () => {} });
 });
 
 const use = (...habits: Habit[]) =>

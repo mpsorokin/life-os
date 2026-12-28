@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { beforeAll, beforeEach, expect, it } from 'vitest';
+import { beforeEach, expect, it } from 'vitest';
 import {
   changePlanner,
   cleanStart,
@@ -12,19 +12,6 @@ import { planDay, weekdayOf } from '@/shared/lib/index.ts';
 import QuickAdd from './QuickAdd.tsx';
 
 const today = planDay(Date.now());
-
-beforeAll(() => {
-  // What jsdom may not have
-  if (!('showModal' in HTMLDialogElement.prototype))
-    Object.assign(HTMLDialogElement.prototype, {
-      showModal(this: HTMLDialogElement) {
-        this.setAttribute('open', '');
-      },
-      close(this: HTMLDialogElement) {
-        this.removeAttribute('open');
-      },
-    });
-});
 
 const start = () =>
   changePlanner(() => cleanStart(examplePlanner(today), today));
