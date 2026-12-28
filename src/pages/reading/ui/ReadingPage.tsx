@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router';
 import { PATHS } from '@/shared/config/index.ts';
-import { catalog, loadContent, markdown } from '../model/load.ts';
+import { catalog, loadContent, markdown, type Content } from '../model/load.ts';
 import Library from './Library.tsx';
 import './reading.css';
 
@@ -31,14 +31,12 @@ function Resource<T>({
   parse: (source: string) => T;
   children: (data: T) => ReactNode;
 }) {
-  const [result, setResult] = useState<
-    { data: T; notice: string } | null | 'error'
-  >();
+  const [result, setResult] = useState<Content<T> | null | 'error'>();
   const [attempt, retry] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    void loadContent(path, parse, signal).then(
+    void loadContent(path, parse, signal, setResult).then(
       (response) => {
         if (!signal.aborted) setResult(response);
       },
