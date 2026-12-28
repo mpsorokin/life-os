@@ -27,11 +27,6 @@ const plan = async (page: Page) =>
 const box = (page: Page, name: string) =>
   page.getByRole('checkbox', { name, exact: true });
 const quick = (page: Page) => page.getByLabel('Quick add a task');
-const add = async (page: Page, text: string) => {
-  await quick(page).fill(text);
-  await page.keyboard.press('Enter');
-  await expect(quick(page)).toHaveValue('');
-};
 async function addCard(page: Page, name: string) {
   await page.goto('/?customize');
   await button(page, `Add: ${name}`).click();
