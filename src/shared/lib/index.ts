@@ -19,7 +19,7 @@ export { downloadFile } from './files/downloadFile.ts';
 export * from './time/moments.ts';
 export * from './time/spans.ts';
 export * from './loadAhead.ts';
-export { printPage } from './files/printPage.ts';
+export { usePrintName } from './files/usePrintName.ts';
 export * from './readFields.ts';
 export * from './staleBuild.ts';
 export type { DragPoint } from './drag/startDrag.ts';

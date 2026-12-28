@@ -11,7 +11,7 @@ import {
   type DocumentInfo,
 } from '@/entities/reading/index.ts';
 import { PATHS } from '@/shared/config/index.ts';
-import { useStoredValue } from '@/shared/lib/index.ts';
+import { usePrintName, useStoredValue } from '@/shared/lib/index.ts';
 import { Dialog, Icon } from '@/shared/ui/index.ts';
 import { contentUrl } from '../model/load.ts';
 import { sheetProps, webFont } from '../model/appearance.ts';
@@ -132,6 +132,7 @@ export default function Reader({
   body: string;
 }) {
   const { id } = doc;
+  usePrintName(doc.title);
   const state = useStoredValue(readingStore);
   const info = stateOf(state, id);
   const prefs = state.overrides[id] ?? state.preferences;

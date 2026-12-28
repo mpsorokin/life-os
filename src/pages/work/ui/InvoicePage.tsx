@@ -14,7 +14,7 @@ import {
   type InvoiceLine,
 } from '@/entities/planner/index.ts';
 import { PATHS } from '@/shared/config/index.ts';
-import { printPage, useToday } from '@/shared/lib/index.ts';
+import { useToday } from '@/shared/lib/index.ts';
 import { Icon, PageHead } from '@/shared/ui/index.ts';
 import InvoiceForm from './InvoiceForm.tsx';
 import InvoiceSheet from './InvoiceSheet.tsx';
@@ -70,7 +70,7 @@ export default function InvoicePage({ id }: { id: string }) {
         <button
           type="button"
           className="btn invoice-print"
-          onClick={() => printPage(`Invoice ${invoice.number}`)}
+          onClick={() => window.print()}
         >
           <Icon name="printer" />
           Print or PDF

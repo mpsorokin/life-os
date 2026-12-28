@@ -17,6 +17,7 @@ import {
   useDayParam,
   useNow,
   useStoredValue,
+  rangeLabel,
   weekLabel,
   weekNumber,
   weekOf,
@@ -58,6 +59,8 @@ export default function WeekPage() {
     milestonesOn(planner, d).length > 0;
   const props = { planner, day, today, now, calendar, visible, hasPlans };
   const title = month ? monthTitle(day) : weekLabel(day);
+  const [from = day] = days;
+  const printed = month ? title : rangeLabel({ from, to: days.at(-1) ?? day });
 
   return (
     <>
@@ -78,7 +81,7 @@ export default function WeekPage() {
           today={today}
           onOpen={openDay}
         />
-        <PrintButton name={`Plan, ${title}`} />
+        <PrintButton name={`Plan, ${printed}`} />
       </PageHead>
       {month ? (
         <MonthView {...props} />

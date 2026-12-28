@@ -19,6 +19,7 @@ import {
   monthTitle,
   useDayParam,
   useNow,
+  rangeLabel,
   weekLabel,
   weekOf,
 } from '@/shared/lib/index.ts';
@@ -125,7 +126,9 @@ export default function TimeView() {
           today={today}
           onOpen={openDay}
         />
-        <PrintButton name={`Time, ${period}`} />
+        <PrintButton
+          name={`Time, ${monthly ? period : rangeLabel({ from, to })}`}
+        />
       </PageHead>
       <StartForm
         running={running !== undefined}
