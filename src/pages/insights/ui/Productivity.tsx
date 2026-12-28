@@ -7,6 +7,7 @@ import {
   WEEKDAY_LABELS,
 } from '@/shared/lib/index.ts';
 import { AsTable, Columns, Legend } from '@/shared/ui/index.ts';
+import { dayReport } from '../model/day.ts';
 import {
   against,
   coverage,
@@ -23,6 +24,7 @@ import {
   weekdaysOf,
   type PlannedTask,
 } from '../model/tasks.ts';
+import DayGantt from './DayGantt.tsx';
 import DayTasks from './DayTasks.tsx';
 import Facts from './Facts.tsx';
 import type { GroupProps } from './props.ts';
@@ -149,19 +151,18 @@ export default function Productivity(props: GroupProps) {
   const numbers = (
     <Facts facts={facts} show={props.show} onShow={props.onShow} />
   );
-  // One day has nothing to draw a chart of, its tasks are listed instead.
-  if (isOneDay(period))
+  // One day has no columns to draw, its tasks are listed and drawn by the hour.
+  if (isOneDay(period)) {
+    const day = period.from;
+    const report = dayReport(planner, day, times, filter);
     return (
       <>
-        <DayTasks
-          planner={planner}
-          day={period.from}
-          times={times}
-          filter={filter}
-        />
+        <DayTasks planner={planner} report={report} />
         {numbers}
+        <DayGantt planner={planner} day={day} report={report} />
       </>
     );
+  }
 
   const dated = planned.filter((item) => !item.weekly);
   const buckets = bucketsOf(period).map((bucket) => {

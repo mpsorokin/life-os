@@ -68,7 +68,7 @@ In the charts what was planned is pale with an outline and what happened is fill
 
 The days with a workout are a page of a calendar for up to six weeks, and a column for a week in a longer period, so a year fits a phone. A filled day had a workout, a dot in it says there were more. Reps, Load and Volume are the usual switch above the exercises. A record is named in words, and what has nothing to stand next to says No comparison in place of a number.
 
-One day has no charts in Productivity. Above the main numbers is a plain table of its tasks: the time each was done with the date under it, the estimate and the time spent, with a dash for what nobody measured. Done ones come first, in the order they were done, and the total is the last row.
+One day has no charts in Productivity. Above the main numbers is a plain table of its tasks: the time each was done with the date under it, the estimate and the time spent, with a dash for what nobody measured. Done ones come first, in the order they were done, and the total is the last row. Under the numbers is the same day by the hour, a row for a task: the plan is pale with an outline, tracked time is filled with the colour of the area, focus is a thin line under it and a tick stands where the task was done. The hours are said in words under each name. What has no hour is only counted.
 
 ## Templates and Start my day
 
@@ -195,7 +195,7 @@ The colour of a column shows its stage, not its position: not started is peach, 
 
 ## Printing
 
-Always the light theme, without the menu and buttons (`src/app/styles/print.css`). Days and the month print in landscape; hours, the time report, Insights and an invoice in portrait. A long list of tasks goes on to the next page between its rows. Of the report for one day only the table is printed, without the main numbers and the day before. The invoice sheet is white on screen in the dark theme too.
+Always the light theme, without the menu and buttons (`src/app/styles/print.css`). Days and the month print in landscape; hours, the time report, Insights and an invoice in portrait. A long list of tasks goes on to the next page between its rows. Of the report for one day the table and the chart by the hour are printed, without the main numbers and the day before. The invoice sheet is white on screen in the dark theme too.
 
 ## Invoices
 

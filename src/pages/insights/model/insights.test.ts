@@ -19,6 +19,7 @@ import {
 import { momentAt, toMinutes } from '@/shared/lib/index.ts';
 import type { Filter } from './areas.ts';
 import { dayReport } from './day.ts';
+import { dayGantt } from './gantt.ts';
 import { signed, minutesLabel } from './facts.ts';
 import { forecastOf, goalReports } from './goals.ts';
 import { gymReport, visitRows, visitsOf } from './gym.ts';
@@ -635,6 +636,53 @@ describe('a day in detail', () => {
     expect(second).toMatchObject({ spent: 0, focus: 25 });
     // An entry without a task or of a deleted one
     expect(report).toMatchObject({ total: 95, loose: 35 });
+  });
+
+  it('puts the day on the clock by the first hour of each task', () => {
+    const { rows, from, to, missing } = dayGantt(
+      {
+        ...report,
+        tasks: [
+          ...report.tasks,
+          ...dayReport(
+            {
+              ...empty,
+              tasks: [task('late', { time: '00:30', night: true })],
+            },
+            DAY,
+            NONE,
+            ALL,
+          ).tasks,
+        ],
+      },
+      DAY,
+    );
+    expect(rows.map((row) => row.item?.task.title)).toEqual([
+      'first',
+      'second',
+      'late',
+      undefined, // time without a task
+    ]);
+    expect(rows[0]).toMatchObject({
+      plan: null, // it stood on another day
+      spent: [
+        { start: 540, end: 580 },
+        { start: 600, end: 620 },
+      ],
+      done: 630,
+    });
+    // After midnight it is still the same day.
+    expect(rows[2]?.plan).toEqual({ start: 1470, end: 1530 });
+    expect([from, to]).toEqual([540, 1560]);
+    // 'other' was done on another day, 'unknown' and 'open' have no hour at all.
+    expect(missing).toBe(3);
+  });
+
+  it('keeps the chart of a short day wide enough to read', () => {
+    const times = new Map([['own-second', at(DAY, '23:10')]]);
+    const one = { ...empty, tasks: [task('second', { done: true })] };
+    const { from, to } = dayGantt(dayReport(one, DAY, times, ALL), DAY);
+    expect([from, to]).toEqual([18 * 60, 24 * 60]);
   });
 
   it('follows the filters', () => {

@@ -1,6 +1,6 @@
 // One day in detail: every task it had, when it was done and how long it took
 import { findTask, type Planner, type Task } from '@/entities/planner/index.ts';
-import { planDay } from '@/shared/lib/index.ts';
+import { planDay, type Span } from '@/shared/lib/index.ts';
 import { fits, ofTask, type Filter } from './areas.ts';
 import { tasksIn } from './tasks.ts';
 import { timeReport } from './time.ts';
@@ -11,12 +11,17 @@ export interface DayTask {
   doneAt?: number; // only if the history knows it
   spent: number; // minutes of this day alone
   focus: number; // minutes of its focus sessions, not added to `spent`
+  // The same by the clock, in milliseconds. The hours of a workout and of an older
+  // focus session are not known.
+  pieces: Span[];
+  sessions: Span[];
 }
 
 export interface DayReport {
   tasks: DayTask[]; // done ones by the moment they were done, then the open ones
   total: number; // all the time spent on the day
   loose: number; // the part of it that belongs to no task
+  loosePieces: Span[];
 }
 
 // What was planned for the day, what was done on it and what it took time from. A
@@ -39,6 +44,8 @@ export function dayReport(
       planned,
       spent: 0,
       focus: 0,
+      pieces: [],
+      sessions: [],
       ...(doneAt !== undefined && { doneAt }),
     };
     tasks.set(task.id, item);
@@ -54,17 +61,26 @@ export function dayReport(
   }
 
   let loose = 0;
-  const spend = (id: string | undefined, minutes: number) => {
+  const loosePieces: Span[] = [];
+  const spend = (id: string | undefined, minutes: number, piece?: Span) => {
     const task = id === undefined ? undefined : findTask(planner, id);
-    if (task) add(task).spent += minutes;
+    const item = task && add(task);
+    if (item) item.spent += minutes;
     else loose += minutes;
+    if (piece) (item?.pieces ?? loosePieces).push(piece);
   };
-  for (const { entry, minutes } of time.pieces) spend(entry.task, minutes);
+  for (const { entry, minutes, start, end } of time.pieces)
+    spend(entry.task, minutes, { start, end });
   for (const { workout, state } of time.workouts)
     if (state === 'counted') spend(workout.taskId, workout.minutes ?? 0);
   for (const { session } of time.focus) {
     const task = session.task && findTask(planner, session.task);
-    if (task) add(task).focus += session.minutes;
+    if (!task) continue;
+    const item = add(task);
+    item.focus += session.minutes;
+    const { start, end } = session;
+    if (start !== undefined && end !== undefined)
+      item.sessions.push({ start, end });
   }
 
   const rank = ({ task, doneAt }: DayTask) =>
@@ -76,5 +92,6 @@ export function dayReport(
     ),
     total: time.total,
     loose,
+    loosePieces,
   };
 }

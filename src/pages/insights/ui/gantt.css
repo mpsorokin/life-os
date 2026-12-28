@@ -1,0 +1,162 @@
+/* The day by the hour: names on the left, on a phone above their row */
+.gantt {
+  --names: 260px;
+}
+
+.gantt .legend {
+  gap: 4px 16px;
+  margin: 8px 0 14px;
+}
+
+.gantt .legend span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gantt .legend i {
+  margin: 0;
+}
+
+.gantt .legend i[data-plan] {
+  outline: 1px solid var(--plan-line);
+  outline-offset: -1px;
+  box-shadow: none;
+}
+
+.gantt .legend .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--accent-ink);
+  stroke-width: 3;
+}
+
+.gantt-hours {
+  position: relative;
+  height: 22px;
+  margin-left: var(--names);
+  border-bottom: 1px solid var(--ring);
+}
+
+.gantt-hours span {
+  position: absolute;
+  color: var(--soft);
+  font-size: calc(13px * var(--text));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.gantt li {
+  display: grid;
+  grid-template-columns: var(--names) minmax(0, 1fr);
+  border-bottom: 1px solid var(--line);
+  break-inside: avoid;
+}
+
+.gantt li p {
+  padding: calc(9px * var(--space)) 18px calc(9px * var(--space)) 0;
+}
+
+.gantt li b {
+  display: block;
+  font-weight: 540;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.gantt li small {
+  display: block;
+  color: var(--soft);
+  font-size: calc(13.5px * var(--text));
+  font-variant-numeric: tabular-nums;
+}
+
+/* A line for each hour */
+.gantt-row {
+  position: relative;
+  min-height: 44px;
+  background: repeating-linear-gradient(
+    to right,
+    var(--line) 0 1px,
+    transparent 1px calc(100% / var(--hours))
+  );
+}
+
+.gantt-row i {
+  position: absolute;
+  top: 50%;
+  min-width: 4px;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--c-ink);
+  translate: 0 -50%;
+}
+
+.gantt-row i[data-plan] {
+  height: 24px;
+  border-radius: 6px;
+  background: var(--plan);
+  outline: 1px solid var(--plan-line);
+  outline-offset: -1px;
+}
+
+.gantt-row i[data-focus] {
+  top: calc(50% + 16px);
+  height: 3px;
+  border-radius: 0;
+}
+
+/* The ring keeps the tick apart from a bar of the same colour. Shadows are not printed. */
+.gantt-row span {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--c-ink);
+  outline: 2px solid var(--card);
+  color: var(--card);
+  translate: -50% -50%;
+}
+
+.gantt-row .icon {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3.5;
+}
+
+@media (max-width: 800px) {
+  .gantt {
+    --names: 0px;
+  }
+
+  .gantt li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gantt li p {
+    padding-bottom: 0;
+  }
+
+  .gantt-hours [data-minor] {
+    display: none;
+  }
+}
+
+/* A sheet is as narrow as a tablet, but the names have room on the left. The chart is
+   kept whole, as any card: its rows mean nothing without the hours above them. */
+@media print {
+  .gantt {
+    --names: 200px;
+  }
+
+  .gantt li {
+    grid-template-columns: var(--names) minmax(0, 1fr);
+  }
+
+  .gantt li p {
+    padding-bottom: 9px;
+  }
+}

@@ -6,15 +6,13 @@ import {
   timeLabel,
   toDay,
 } from '@/shared/lib/index.ts';
-import { areaLook, areaOf, ofTask, type Filter } from '../model/areas.ts';
-import { dayReport, type DayTask } from '../model/day.ts';
+import { areaLook, areaOf, ofTask } from '../model/areas.ts';
+import type { DayReport, DayTask } from '../model/day.ts';
 import { minutesLabel } from '../model/facts.ts';
 
 interface Props {
   planner: Planner;
-  day: string;
-  times: Map<string, number>;
-  filter: Filter;
+  report: DayReport;
 }
 
 const minutesOr = (minutes: number, none = '–') =>
@@ -38,8 +36,8 @@ function DoneCell({ task, doneAt }: DayTask) {
 
 // The tasks of one day, with the moment each was done and the time it took. It is
 // also the page to print.
-export default function DayTasks({ planner, day, times, filter }: Props) {
-  const { tasks, total, loose } = dayReport(planner, day, times, filter);
+export default function DayTasks({ planner, report }: Props) {
+  const { tasks, total, loose } = report;
   const done = tasks.filter(({ task }) => task.done).length;
   const estimate = tasks.reduce(
     (sum, { task }) => sum + (task.minutes ?? 0),
