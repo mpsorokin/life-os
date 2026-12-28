@@ -9,9 +9,7 @@ import {
 } from '@/entities/planner/index.ts';
 import { counted, dayAndMonthShort } from '@/shared/lib/index.ts';
 import { Icon } from '@/shared/ui/index.ts';
-import { pictureOf } from '../model/pictures.ts';
-
-const PICTURES = 3;
+import { picturesOf } from '../model/pictures.ts';
 
 interface Props {
   logs: readonly FoodLog[];
@@ -20,23 +18,6 @@ interface Props {
   isToday: boolean;
   onAdd: () => void;
   onTargets: () => void;
-}
-
-// The first entries that have a picture, each picture once. What is inside a meal is
-// not shown again. Of three, a meal takes the middle, which is the largest.
-function picturesOf(logs: readonly FoodLog[]): string[] {
-  const found = new Map<string, FoodLog['kind']>();
-  for (const log of logs) {
-    const id = log.kind === 'meal' ? log.mealId : log.ingredientId;
-    const src = pictureOf(log.kind, id, log.name);
-    if (src && !found.has(src)) found.set(src, log.kind);
-  }
-  const shown = [...found].slice(0, PICTURES);
-  const middle = shown.find(([, kind]) => kind === 'meal') ?? shown[1];
-  const [left, right] = shown.filter((one) => one !== middle);
-  return (left && middle && right ? [left, middle, right] : shown).map(
-    ([src]) => src,
-  );
 }
 
 // What the entries of the day come to, next to its targets if there are any. A day

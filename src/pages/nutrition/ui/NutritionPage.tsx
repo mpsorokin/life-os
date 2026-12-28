@@ -7,8 +7,8 @@ import {
   type Ingredient,
   type Meal,
 } from '@/entities/planner/index.ts';
-import { useDayParam, useFocusNext } from '@/shared/lib/index.ts';
-import { PageHead } from '@/shared/ui/index.ts';
+import { fullDate, useDayParam, useFocusNext } from '@/shared/lib/index.ts';
+import { PageHead, PrintButton } from '@/shared/ui/index.ts';
 import { LifestyleTabs } from '@/widgets/section-tabs/index.ts';
 import AddFood, { type Step } from './AddFood.tsx';
 import DaySwitch from './DaySwitch.tsx';
@@ -17,6 +17,7 @@ import EditEntry from './EditEntry.tsx';
 import EditMeal from './EditMeal.tsx';
 import EditMealEntry from './EditMealEntry.tsx';
 import EditProduct from './EditProduct.tsx';
+import FoodSheet from './FoodSheet.tsx';
 import FoodShelf from './FoodShelf.tsx';
 import FoodWeek from './FoodWeek.tsx';
 import Journal from './Journal.tsx';
@@ -47,11 +48,12 @@ export default function NutritionPage() {
   const logs = foodOn(planner, day);
   return (
     <>
-      <PageHead title="Nutrition">
+      <PageHead title="Nutrition" noPrint>
         <LifestyleTabs />
         <DaySwitch day={day} today={today} onDay={openDay} />
+        <PrintButton name={`Nutrition, ${fullDate(day)}`} />
       </PageHead>
-      <div className="nutrition" ref={root}>
+      <div className="nutrition" ref={root} data-noprint="">
         <DaySummary
           logs={logs}
           targets={targetsOn(planner, day)}
@@ -85,6 +87,7 @@ export default function NutritionPage() {
           onProduct={(product) => setOpen({ kind: 'product', product })}
         />
       </div>
+      <FoodSheet planner={planner} day={day} today={today} />
       {open?.kind === 'add' && (
         <AddFood
           planner={planner}

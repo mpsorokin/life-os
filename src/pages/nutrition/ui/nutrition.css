@@ -801,8 +801,9 @@ dialog:has(.food-steps) {
     display: contents;
   }
 
+  /* The printer stands beside it. */
   .segment.food-day {
-    flex-basis: 100%;
+    flex: 1 0 calc(100% - 52px);
   }
 
   .food-day > button:nth-of-type(2) {

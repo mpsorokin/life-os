@@ -453,3 +453,39 @@ it('keeps the chosen number while the week is a table', () => {
     screen.getByRole('button', { name: 'Protein', pressed: true }),
   ).toBeTruthy();
 });
+
+/* On paper */
+
+const sheet = () =>
+  document.querySelector<HTMLElement>('.food-sheet')?.textContent ?? '';
+
+it('prints the day with what a meal was made of', () => {
+  withBreakfast();
+  open();
+  addBreakfast('2');
+  expect(screen.getByRole('button', { name: 'Print or PDF' })).toBeTruthy();
+  expect(sheet()).toContain(fullDate(today));
+  expect(sheet()).toContain('2 servings');
+  expect(sheet()).toContain('Oats100 g300');
+  expect(sheet()).toContain('Total400');
+  // The week would be the same numbers again.
+  expect(sheet()).not.toContain('logged');
+});
+
+it('prints the week next to its targets once it has another day', () => {
+  withBreakfast();
+  const monday = addDays(mondayOf(today), -7);
+  open(`?day=${monday}`);
+  addBreakfast('2');
+  press('Set targets');
+  type('Calories, kcal', '2000');
+  press('Save');
+  press('Next day');
+  addBreakfast('3');
+  expect(sheet()).toContain('600 of 2000 kcal');
+  expect(sheet()).toContain('2 days logged · the line is the calorie target');
+  expect(sheet()).toContain('Daily average500');
+  press('Next day');
+  expect(sheet()).toContain('Nothing logged for this day.');
+  expect(sheet()).toContain('Daily average500');
+});

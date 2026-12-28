@@ -201,7 +201,9 @@ The colour of a column shows its stage, not its position: not started is peach, 
 
 ## Printing
 
-Always the light theme, without the menu and buttons (`src/app/styles/print.css`). Days and the month print in landscape; hours, the time report, Insights and an invoice in portrait. A long list of tasks goes on to the next page between its rows. Of the report for one day the table and the chart by the hour are printed, without the main numbers and the day before. The invoice sheet is white on screen in the dark theme too.
+Always the light theme, without the menu and buttons (`src/app/styles/print.css`). Days and the month print in landscape; hours, the time report, Insights and an invoice in portrait. A long list of tasks goes on to the next page between its rows. The name of the file says what is in it and for when, “Nutrition, 27 December 2026”, “Invoice 12, Acme”, the title of a text: a page gives it with `usePrintName`, and its tab has the same name. Of the report for one day the table and the chart by the hour are printed, without the main numbers and the day before. The invoice sheet is white on screen in the dark theme too.
+
+Nutrition prints a sheet of its own (`FoodSheet.tsx`), not the cards of the screen, in portrait: the total of the chosen day on the pale surface of its card, the journal as a table with the products of every meal under it, then the week. The week is a table with a bar of calories in every row and a line where the target of that day is, and it is left out when only this day was written down. A meal is never torn between two pages.
 
 ## Invoices
 

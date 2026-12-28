@@ -1,0 +1,262 @@
+/* The day and its week on paper. On the screen the sheet is hidden. */
+@media print {
+  .food-sheet {
+    display: block;
+    font-size: 13px;
+    letter-spacing: -0.01em;
+  }
+
+  .food-sheet header p {
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+
+  .food-sheet h1 {
+    font-size: 27px;
+    font-weight: 550;
+    line-height: 1.2;
+    letter-spacing: -0.04em;
+  }
+
+  .food-sheet h2 {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 18px 0 2px;
+    font-size: 19px;
+    font-weight: 550;
+    letter-spacing: -0.03em;
+    break-after: avoid;
+  }
+
+  .food-sheet small {
+    color: var(--soft);
+    font-size: 12px;
+    font-weight: 450;
+    letter-spacing: 0;
+  }
+
+  .sheet-none {
+    margin-top: 16px;
+    color: var(--soft);
+  }
+
+  /* The total of the day, like its card on the screen */
+  .sheet-total {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px 20px;
+    align-items: center;
+    margin-top: 10px;
+    padding: 10px 16px 16px;
+    border-radius: 20px;
+    background: var(--day-a);
+    break-inside: avoid;
+  }
+
+  .sheet-total > p {
+    font-size: 20px;
+    letter-spacing: -0.03em;
+  }
+
+  .sheet-total > p b {
+    font-size: 54px;
+    font-weight: 550;
+    line-height: 1.1;
+    letter-spacing: -0.06em;
+  }
+
+  .sheet-pictures {
+    display: flex;
+    gap: 14px;
+    justify-content: flex-end;
+  }
+
+  .sheet-pictures img {
+    width: 68px;
+    height: 68px;
+    object-fit: contain;
+  }
+
+  .sheet-total dl {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+  }
+
+  .sheet-total dl > div {
+    padding: 8px 14px;
+    border-radius: 13px;
+    background: #ffffffa6;
+  }
+
+  .sheet-total dt {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+  }
+
+  .sheet-total dt::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--dot);
+  }
+
+  .sheet-total [data-of='Protein'] {
+    --dot: var(--accent);
+  }
+
+  .sheet-total [data-of='Fat'] {
+    --dot: #a8701a;
+  }
+
+  .sheet-total [data-of='Carbs'] {
+    --dot: var(--life);
+  }
+
+  .sheet-total dd {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 550;
+    letter-spacing: -0.03em;
+  }
+
+  /* Both tables have their numbers in the same columns. */
+  .food-sheet table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .food-sheet :is(th, td) {
+    width: 66px;
+    padding: 4px 0;
+    border-top: 1px solid var(--line);
+    font-weight: 450;
+    text-align: right;
+    vertical-align: middle;
+  }
+
+  .food-sheet :is(th, td):first-child {
+    width: auto;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .food-sheet :is(th, td):nth-child(2) {
+    width: 88px;
+  }
+
+  .food-sheet thead :is(th, td) {
+    border: 0;
+    color: var(--soft);
+    font-size: 12px;
+  }
+
+  /* A meal stays with its products. */
+  .food-sheet section:not(.sheet-week) tbody {
+    break-inside: avoid;
+  }
+
+  .sheet-food {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+  }
+
+  .food-sheet .food-picture {
+    --size: 28px;
+  }
+
+  .food-sheet .food-picture img {
+    filter: none;
+  }
+
+  .food-sheet th small {
+    margin-left: 8px;
+  }
+
+  .food-sheet .sheet-part :is(th, td) {
+    padding: 1px 0;
+    border: 0;
+    color: var(--soft);
+    font-size: 12px;
+  }
+
+  .food-sheet .sheet-part th {
+    padding-left: 38px;
+  }
+
+  .food-sheet .sheet-part:last-child :is(th, td) {
+    padding-bottom: 6px;
+  }
+
+  /* The total comes once, at the end, and never alone on a page. */
+  .food-sheet .sheet-sum {
+    break-before: avoid;
+  }
+
+  .food-sheet .sheet-sum :is(th, td) {
+    border-top: 1.5px solid var(--ink);
+    font-weight: 650;
+  }
+
+  .sheet-week {
+    break-inside: avoid;
+  }
+
+  .sheet-week :is(th, td):first-child {
+    width: 104px;
+  }
+
+  .sheet-week :is(th, td):nth-child(2) {
+    width: auto;
+  }
+
+  .sheet-week .sheet-sum td {
+    width: 66px;
+  }
+
+  .sheet-week [aria-current] :is(th, td) {
+    font-weight: 650;
+  }
+
+  .sheet-week td[colspan] {
+    color: var(--soft);
+    font-weight: 450;
+  }
+
+  .sheet-bar {
+    position: relative;
+    height: 12px;
+    margin-right: 8px;
+    border-radius: 4px;
+    background: var(--empty);
+  }
+
+  .sheet-bar i {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: 4px;
+    background: color-mix(in oklab, var(--accent) 45%, #fff);
+  }
+
+  [aria-current] > td > .sheet-bar i {
+    background: var(--accent);
+  }
+
+  .sheet-bar b {
+    position: absolute;
+    inset: -3px auto -3px 0;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--ink);
+  }
+}

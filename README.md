@@ -200,7 +200,7 @@ Overlapping tasks are highlighted while you drag, and every move can be undone f
 
 ## Printing and PDF
 
-The plan, the time report, Insights and invoices have a print button. To print a day with its tasks, open **Day report** at the top of the tasks card on Today and press the printer there. Choose "Save as PDF" in the browser's dialog. Printing always uses the light theme.
+The plan, the time report, Insights, Nutrition and invoices have a print button. Nutrition prints the chosen day with its journal, and its week. To print a day with its tasks, open **Day report** at the top of the tasks card on Today and press the printer there. Choose "Save as PDF" in the browser's dialog. Printing always uses the light theme.
 
 ## My account
 

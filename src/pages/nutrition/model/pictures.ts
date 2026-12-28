@@ -5,6 +5,7 @@ import {
   BASE_MEALS,
   BASE_PRODUCTS,
   nameKey,
+  type FoodLog,
 } from '@/entities/planner/index.ts';
 
 const files = import.meta.glob<string>('../ui/images/*.{webp,png}', {
@@ -52,4 +53,23 @@ export function pictureOf(
   const key = nameKey(name);
   const picture = base.get(id ?? '') ?? base.get(key) ?? OTHER.get(key);
   return picture && pictures.get(picture);
+}
+
+const PICTURES = 3;
+
+// The first entries that have a picture, each picture once. What is inside a meal is
+// not shown again. Of three, a meal takes the middle, which is the largest.
+export function picturesOf(logs: readonly FoodLog[]): string[] {
+  const found = new Map<string, FoodLog['kind']>();
+  for (const log of logs) {
+    const id = log.kind === 'meal' ? log.mealId : log.ingredientId;
+    const src = pictureOf(log.kind, id, log.name);
+    if (src && !found.has(src)) found.set(src, log.kind);
+  }
+  const shown = [...found].slice(0, PICTURES);
+  const middle = shown.find(([, kind]) => kind === 'meal') ?? shown[1];
+  const [left, right] = shown.filter((one) => one !== middle);
+  return (left && middle && right ? [left, middle, right] : shown).map(
+    ([src]) => src,
+  );
 }
