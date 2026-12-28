@@ -18,9 +18,9 @@ export type DocumentState = {
   status: Status;
   position: number; // the place in the whole document
   read: number; // how much of the text before the vocabulary
-  // The sentence that is read aloud next, and how many there were: in a text that has
-  // changed since the number means nothing
-  heard?: { part: number; of: number };
+  // The sentence that is read aloud next, how many there were and how it begins: in a
+  // text that has changed since it is found by its words
+  heard?: { part: number; of: number; text?: string };
   favorite: boolean;
   bookmarks: { position: number; label: string }[];
   openedAt: number;
@@ -55,7 +55,8 @@ const isHeard = (value: unknown): value is DocumentState['heard'] =>
   isRecord(value) &&
   Number.isInteger(value.part) &&
   Number.isInteger(value.of) &&
-  between(value.part, 0, Number(value.of) - 1);
+  between(value.part, 0, Number(value.of) - 1) &&
+  (value.text === undefined || typeof value.text === 'string');
 function validDocument(value: unknown) {
   return (
     isRecord(value) &&

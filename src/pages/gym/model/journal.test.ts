@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
-import { itemOf } from '@/entities/planner/index.ts';
-import { readJournal, ROWS, sizeLabel } from './journal.ts';
+import { examplePlanner, itemOf, journalOf } from '@/entities/planner/index.ts';
+import { trainingStats } from './dashboard.ts';
+import { chartJournal, readJournal, ROWS, sizeLabel } from './journal.ts';
 
 const TODAY = '2026-12-24';
 const EXERCISES = [
@@ -16,6 +17,7 @@ it('reads the filters and the number of rows from the address', () => {
     exercise: 'dips',
     days: '30',
     from: '2026-11-25',
+    to: null,
     rows: 12,
     isFiltered: true,
   });
@@ -33,9 +35,24 @@ it('takes what it does not know for no filter', () => {
     exercise: '',
     days: '',
     from: null,
+    to: null,
     rows: ROWS,
     isFiltered: false,
   });
+});
+
+it('shows the workouts that the chart has counted', () => {
+  const planner = examplePlanner(TODAY);
+  const dates = { from: '2026-12-01', to: '2026-12-07' };
+  const address = chartJournal(
+    `range=custom&from=${dates.from}&to=${dates.to}&chart=sets&name=legs&rows=12`,
+  );
+  const query = read(address);
+  expect(query).toMatchObject({ ...dates, name: '', isFiltered: true });
+  expect(address).toContain('chart=sets'); // the chart stays as it was
+  const found = journalOf(planner, query);
+  expect(found).toHaveLength(3);
+  expect(trainingStats(planner, dates).totals.workouts).toBe(3);
 });
 
 it('counts only the sets that were done', () => {

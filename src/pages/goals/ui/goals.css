@@ -389,6 +389,31 @@ p.goal-next {
   margin-top: calc(16px * var(--space));
 }
 
+.goal-now {
+  padding: 11px 14px;
+  border-radius: calc(14px * var(--round));
+  background: var(--tint);
+  font-size: calc(15px * var(--text));
+}
+
+.countdown-row {
+  display: grid;
+  flex: 1;
+  min-height: 44px;
+  align-content: center;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.countdown-row b {
+  font-weight: 560;
+}
+
+.countdown-row span {
+  color: var(--soft);
+  font-size: calc(14.5px * var(--text));
+}
+
 .goal-page .milestones {
   margin-top: 0;
 }

@@ -9,6 +9,7 @@ import {
   editsOf,
   type DayDraft,
   type DayPlan,
+  type ItemEdit,
 } from './dayDraft.ts';
 import { findDayTemplate } from './templates.ts';
 
@@ -34,10 +35,11 @@ const planOf = (
   day: string,
   template: string,
   hours: HoursOf,
+  edits: Record<string, ItemEdit> | undefined,
 ): DayPlan => {
   const last = planner.dayStarts[day];
   const { start, until } = last?.template === template ? last : hours(day);
-  return { day, start, until, edits: editsOf(planner, day, template) };
+  return { day, start, until, edits: edits ?? editsOf(planner, day, template) };
 };
 
 // Days that have passed are not planned.
@@ -49,6 +51,7 @@ export function draftWeek(
   hours: HoursOf,
   rules: FreeRules,
   now: number,
+  edits: Record<string, Record<string, ItemEdit>> = {}, // by day, for this week only
 ): WeekDraft {
   const made = new Set(
     planner.tasks.flatMap(({ origin }) =>
@@ -63,7 +66,7 @@ export function draftWeek(
       const day = addDays(monday, i);
       const template = findDayTemplate(planner, id);
       if (!template || day < today) return [];
-      const plan = planOf(planner, day, template.id, hours);
+      const plan = planOf(planner, day, template.id, hours, edits[day]);
       const last = planner.dayStarts[day];
       return [
         {

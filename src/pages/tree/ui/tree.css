@@ -116,6 +116,18 @@
   font-size: calc(15px * var(--text));
 }
 
+.skill-lock button {
+  min-height: 44px;
+  margin-left: 10px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.skill-lock small {
+  display: block;
+  font-size: calc(14px * var(--text));
+}
+
 .skill ul {
   margin-top: 10px;
 }

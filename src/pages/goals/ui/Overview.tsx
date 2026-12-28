@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import {
   goalYear,
+  isGoalActive,
   lastWeighing,
   nextColor,
   usePlanner,
@@ -81,7 +82,12 @@ export default function Overview() {
         <GoalsTabs />
         <Segment
           label="Year"
-          options={years.map((y) => [y, String(y)] as const)}
+          options={years.map((y) => {
+            const count = planner.goals.filter(
+              (goal) => goal.year === y && isGoalActive(goal),
+            ).length;
+            return [y, count > 0 ? `${y} · ${count}` : String(y)] as const;
+          })}
           value={year}
           onChange={setYear}
         />

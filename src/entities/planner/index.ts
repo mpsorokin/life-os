@@ -1,5 +1,9 @@
 export { lostLinks, plannerError } from './model/data/check.ts';
-export { cleanStart, examplePlanner } from './model/data/example.ts';
+export {
+  cleanStart,
+  examplePlanner,
+  ownInExample,
+} from './model/data/example.ts';
 export * from './model/work/board.ts';
 export {
   archiveExercise,

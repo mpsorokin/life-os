@@ -11,6 +11,10 @@ import {
   type Planner,
   type Readiness,
 } from '@/entities/planner/index.ts';
+import {
+  editCountdown,
+  newCountdown,
+} from '@/features/edit-countdown/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
 import {
   addDays,
@@ -22,7 +26,6 @@ import {
   WEEKDAY_LABELS,
 } from '@/shared/lib/index.ts';
 import { Icon } from '@/shared/ui/index.ts';
-import { editCountdown, newCountdown } from '../model/editedCountdown.ts';
 
 interface Props {
   planner: Planner;

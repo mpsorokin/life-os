@@ -1,6 +1,6 @@
 import { useMatches } from 'react-router';
 import { sectionOf } from '@/app/sections.ts';
-import { startFresh } from '@/app/startFresh.ts';
+import StartFresh from '@/app/StartFresh.tsx';
 import { usePlanner } from '@/entities/planner/index.ts';
 import { useToday } from '@/shared/lib/index.ts';
 
@@ -8,13 +8,12 @@ import { useToday } from '@/shared/lib/index.ts';
 export default function ExampleNotice() {
   const today = useToday();
   const section = sectionOf(useMatches());
-  if (!usePlanner(today).example || section === 'reading') return null;
+  const planner = usePlanner(today);
+  if (!planner.example || section === 'reading') return null;
   return (
     <div className="notice">
       This is an example with made-up data.
-      <button type="button" onClick={startFresh}>
-        Start fresh
-      </button>
+      <StartFresh planner={planner}>Start fresh</StartFresh>
     </div>
   );
 }

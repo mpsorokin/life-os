@@ -134,6 +134,13 @@ export default function FoodImportDialog(props: Props) {
                 ? 'What has the same name in the planner stays as it is. A label can be corrected later in Nutrition.'
                 : 'There is nothing to add.'}
             </p>
+            {label && (
+              <p className="muted">
+                Undo takes the whole import back, but only until the next
+                change. After that products and meals are deleted one by one in
+                Nutrition.
+              </p>
+            )}
           </>
         )}
         <div className="form-actions">

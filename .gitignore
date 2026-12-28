@@ -26,3 +26,6 @@ supabase/.branches/
 
 # Local flow descriptions (/flows/current/) and UX audit (/flows/update/)
 /flows/
+
+# Local brief for the illustrated LifeOS tutorial
+/LIFEOS-TUTORIAL-PROMPT.md

@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import {
   DEFAULT_CURRENCY,
-  hoursOf,
+  hoursLabel,
   lengthLabel,
   money,
   nextColor,
+  runningEntry,
   stageOf,
   sumMinutes,
   unbilledAmount,
@@ -14,7 +15,11 @@ import {
   type Project,
 } from '@/entities/planner/index.ts';
 import { profileStore } from '@/entities/account/index.ts';
-import { startTracking } from '@/features/track-time/index.ts';
+import {
+  runningName,
+  startTracking,
+  stopTracking,
+} from '@/features/track-time/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
 import { counted, useStoredValue, useToday } from '@/shared/lib/index.ts';
 import { color, Icon, PageHead } from '@/shared/ui/index.ts';
@@ -31,6 +36,11 @@ const aboutOf = ({ archived, client, rate, currency }: Project) =>
 export default function ProjectsView() {
   const today = useToday();
   const planner = usePlanner(today);
+  const running = runningName(planner);
+  const entry = runningEntry(planner);
+  // Started here: work on a task of the project is another entry.
+  const runs = ({ id }: Project) =>
+    entry?.project === id && !entry.task && !entry.note;
   const { currency } = useStoredValue(profileStore);
   const [billed, setBilled] = useState<Project | null>(null);
   const [edited, setEdited] = useState<ProjectDraft | null>(null);
@@ -124,7 +134,7 @@ export default function ProjectsView() {
                     <dt>Not billed</dt>
                     <dd>
                       {waiting > 0
-                        ? `${hoursOf(waiting).toLocaleString('en')} h, ${money(unbilledAmount(planner, project.id), project.currency)}`
+                        ? `${hoursLabel(waiting)}, ${money(unbilledAmount(planner, project.id), project.currency)}`
                         : 'all billed'}
                     </dd>
                   </div>
@@ -138,13 +148,24 @@ export default function ProjectsView() {
                   <button
                     type="button"
                     className="btn soft"
-                    aria-label={`Start the timer: ${project.name}`}
-                    onClick={() =>
-                      startTracking({ project: project.id, note: '' })
+                    aria-label={
+                      runs(project)
+                        ? `Stop the timer: ${project.name}`
+                        : running === null
+                          ? `Start the timer: ${project.name}`
+                          : `Switch the timer: ${project.name}, “${running}” stops`
                     }
+                    onClick={() => {
+                      if (runs(project)) stopTracking();
+                      else startTracking({ project: project.id, note: '' });
+                    }}
                   >
-                    <Icon name="play" />
-                    Start
+                    <Icon name={runs(project) ? 'square' : 'play'} />
+                    {runs(project)
+                      ? 'Stop'
+                      : running === null
+                        ? 'Start'
+                        : 'Switch timer'}
                   </button>
                 )}
                 {waiting > 0 && project.rate !== null && (

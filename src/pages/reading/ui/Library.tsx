@@ -130,16 +130,20 @@ export default function Library({ docs }: { docs: DocumentInfo[] }) {
           )}
         </div>
         <div className="library-counts">
-          {[
-            ['Total documents', docs.length],
-            ['Reading', reading.length],
-            ['Completed', completed],
-          ].map(([label, n]) => (
-            <div key={label}>
-              <strong>{n}</strong>
-              {label}
-            </div>
-          ))}
+          {(
+            [
+              ['Total documents', docs.length],
+              ['Reading', reading.length],
+              ['Completed', completed],
+            ] as const
+          )
+            .filter(([, n], i) => i === 0 || n > 0)
+            .map(([label, n]) => (
+              <div key={label}>
+                <strong>{n}</strong>
+                {label}
+              </div>
+            ))}
         </div>
       </header>
       {!docs.length ? (

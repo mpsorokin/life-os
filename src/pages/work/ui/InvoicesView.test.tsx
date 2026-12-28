@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { expect, it } from 'vitest';
 import {
@@ -7,13 +7,14 @@ import {
   currentPlanner,
   examplePlanner,
   unbilledAmount,
+  unbilledOf,
 } from '@/entities/planner/index.ts';
 import { planDay } from '@/shared/lib/index.ts';
 import InvoicesView from './InvoicesView.tsx';
 
 const today = planDay(Date.now());
 
-it('shows what an invoice has in it before it is created', () => {
+it('shows what an invoice has in it before it is created', async () => {
   changePlanner(() => examplePlanner(today));
   const before = currentPlanner();
   const project = before.projects.find(
@@ -32,9 +33,18 @@ it('shows what an invoice has in it before it is created', () => {
   expect(currentPlanner()).toEqual(before);
 
   press(/^Invoice for/);
+  const boxes = screen.getAllByRole<HTMLInputElement>('checkbox', {
+    hidden: true, // folded
+  });
+  const [first] = boxes;
+  if (!first) throw new Error('There is no time to choose from');
+  fireEvent.click(first);
   press('Create the invoice');
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  });
   const after = currentPlanner();
   expect(after.invoices).toHaveLength(before.invoices.length + 1);
-  expect(unbilledAmount(after, project.id)).toBe(0);
+  expect(unbilledOf(after, project.id)).toHaveLength(1);
   expect(router.state.location.pathname).toContain(after.invoices.at(-1)?.id);
 });

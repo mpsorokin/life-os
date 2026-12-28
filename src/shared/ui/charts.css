@@ -262,25 +262,6 @@ h2 + .legend {
   white-space: normal;
 }
 
-.as-table summary {
-  display: flex;
-  align-items: center;
-  width: fit-content;
-  min-height: 44px;
-  color: var(--soft);
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.as-table summary::before {
-  content: '+';
-  width: 18px;
-}
-
-.as-table[open] summary::before {
-  content: '−';
-}
-
 @media print {
   .as-table:not([open]) {
     display: none;

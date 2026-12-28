@@ -6,7 +6,12 @@ import {
   usePlanner,
   type MilestoneStatus,
 } from '@/entities/planner/index.ts';
-import { addDays, useToday } from '@/shared/lib/index.ts';
+import {
+  CountdownEditor,
+  editCountdown,
+  newCountdown,
+} from '@/features/edit-countdown/index.ts';
+import { addDays, fullDate, useToday } from '@/shared/lib/index.ts';
 import { Icon, PageHead } from '@/shared/ui/index.ts';
 import { GoalsTabs } from '@/widgets/section-tabs/index.ts';
 import { newMilestone, type MilestoneDraft } from '../model/milestoneDraft.ts';
@@ -105,6 +110,47 @@ export default function Milestones() {
           )
         );
       })}
+      {!chosen && (
+        <section className="card milestones" aria-label="Countdowns">
+          <h2>Countdowns</h2>
+          <p className="muted">
+            Dates that Today counts the days to: a trip, an exam, a release.
+          </p>
+          <ul>
+            {[...planner.countdowns]
+              .sort((a, b) => a.date.localeCompare(b.date))
+              .map((countdown) => (
+                <li key={countdown.id} className="milestone">
+                  <button
+                    type="button"
+                    className="countdown-row"
+                    onClick={() => editCountdown(countdown)}
+                  >
+                    <b>{countdown.title}</b>
+                    <span>
+                      {[
+                        fullDate(countdown.date),
+                        countdown.pinned && 'pinned to Today',
+                        countdown.done && 'completed',
+                      ]
+                        .filter(Boolean)
+                        .join(', ')}
+                    </span>
+                  </button>
+                </li>
+              ))}
+          </ul>
+          <button
+            type="button"
+            className="add"
+            onClick={() => newCountdown(today)}
+          >
+            <Icon name="plus" />
+            Add a countdown
+          </button>
+        </section>
+      )}
+      <CountdownEditor />
       {edited && (
         <MilestoneEditor
           draft={edited}

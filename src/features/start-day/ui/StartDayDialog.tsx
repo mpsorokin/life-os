@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { calendarStore } from '@/entities/account/index.ts';
 import {
@@ -23,9 +23,18 @@ import {
   useStoredValue,
 } from '@/shared/lib/index.ts';
 import { Dialog, Icon } from '@/shared/ui/index.ts';
-import { changesOf, hoursOn, isTooLate, readHours, roomOf } from '../model.ts';
+import {
+  changesOf,
+  hoursOn,
+  isTooLate,
+  lostOf,
+  readHours,
+  roomOf,
+  withEdit,
+} from '../model.ts';
 import { DraftList } from './DraftList.tsx';
 import DraftLine from './DraftLine.tsx';
+import Optional from './Optional.tsx';
 import { SaveDay } from './SaveDay.tsx';
 import Unplaced from './Unplaced.tsx';
 import './startDay.css';
@@ -74,6 +83,7 @@ export default function StartDayDialog(props: Props) {
     editsOf(planner, first, chosen ?? ''),
   );
   const [saving, setSaving] = useState(false);
+  const form = useRef<HTMLFormElement>(null);
 
   const templates = dayTemplates(planner).filter(
     ({ archived, id }) => !archived || id === chosen,
@@ -103,18 +113,9 @@ export default function StartDayDialog(props: Props) {
     draftDay(planner, current, ask, calendar, now);
   const draft = plan && draftFor(plan);
   const setEdit = (item: string, edit: ItemEdit | null) =>
-    setEdits(
-      edit
-        ? { ...edits, [item]: edit }
-        : Object.fromEntries(
-            Object.entries(edits).filter(([id]) => id !== item),
-          ),
-    );
-  const optional = current.items.filter((item) => {
-    const state = draft?.rows.find((row) => row.item.id === item.id)?.state;
-    return item.optional && (state === 'placed' || state === 'off');
-  });
+    setEdits(withEdit(edits, item, edit));
   const changes = draft ? changesOf(draft) : '';
+  const lost = draft ? lostOf(draft) : '';
 
   const save = () => {
     if (!plan || !changes) return;
@@ -137,6 +138,7 @@ export default function StartDayDialog(props: Props) {
     >
       <form
         className="start-day"
+        ref={form}
         onSubmit={(event) => {
           event.preventDefault();
           save();
@@ -217,23 +219,12 @@ export default function StartDayDialog(props: Props) {
                 : 'Choose the day and when it starts and ends.'}
           </p>
         )}
-        {optional.length > 0 && (
-          <fieldset className="start-optional">
-            <legend>If there is time</legend>
-            {optional.map(({ id, title }) => (
-              <label key={id} className="form-check">
-                <input
-                  type="checkbox"
-                  checked={!edits[id]?.off}
-                  onChange={(event) =>
-                    setEdit(id, event.target.checked ? null : { off: true })
-                  }
-                />
-                {title}
-              </label>
-            ))}
-          </fieldset>
-        )}
+        <Optional
+          template={current}
+          draft={draft}
+          edits={edits}
+          onEdit={setEdit}
+        />
         {plan && draft && (
           <div className="start-draft">
             <div>
@@ -277,6 +268,21 @@ export default function StartDayDialog(props: Props) {
           >
             {draft && `${changes || 'Nothing to change'}. ${roomOf(draft)}.`}
           </p>
+          {lost && (
+            <button
+              type="button"
+              className="add"
+              onClick={() => {
+                const list =
+                  form.current?.querySelector<HTMLElement>('.unplaced h3');
+                list?.focus({ preventScroll: true });
+                list?.scrollIntoView({ block: 'center' });
+              }}
+            >
+              <Icon name="chevron-up" />
+              {lost}
+            </button>
+          )}
           <div className="form-actions">
             <button type="submit" className="btn" disabled={!changes}>
               Save the plan

@@ -6,12 +6,15 @@ import DecimalInput from './DecimalInput.tsx';
 
 interface Props {
   invoice: Invoice;
+  isTaken: boolean; // another invoice has its number
   onChange: (change: Partial<Invoice>) => void;
+  onRemoveLine: (line: InvoiceLine) => void;
   onRemove: () => void;
 }
 
 // Every change is saved at once, there is no save button.
-export default function InvoiceForm({ invoice, onChange, onRemove }: Props) {
+export default function InvoiceForm(props: Props) {
+  const { invoice, isTaken, onChange, onRemoveLine, onRemove } = props;
   const { lines } = invoice;
   const patchLine = (id: string, change: Partial<InvoiceLine>) =>
     onChange({
@@ -39,6 +42,8 @@ export default function InvoiceForm({ invoice, onChange, onRemove }: Props) {
           Number
           <input
             value={invoice.number}
+            aria-invalid={isTaken || undefined}
+            aria-describedby={isTaken ? 'invoice-taken' : undefined}
             onChange={(event) => onChange({ number: event.target.value })}
           />
         </label>
@@ -47,6 +52,11 @@ export default function InvoiceForm({ invoice, onChange, onRemove }: Props) {
           onChange={(currency) => onChange({ currency })}
         />
       </div>
+      {isTaken && (
+        <p id="invoice-taken" role="alert">
+          Another invoice has this number already.
+        </p>
+      )}
       <div className="form-pair">
         <label>
           Date
@@ -100,7 +110,10 @@ export default function InvoiceForm({ invoice, onChange, onRemove }: Props) {
                   label={`Line ${i + 1}: quantity`}
                   value={line.quantity}
                   onChange={(quantity) =>
-                    patchLine(line.id, { quantity: quantity ?? 0 })
+                    patchLine(line.id, {
+                      quantity: quantity ?? 0,
+                      minutes: undefined, // typed, so it is no tracked time
+                    })
                   }
                 />
                 <select
@@ -127,9 +140,7 @@ export default function InvoiceForm({ invoice, onChange, onRemove }: Props) {
                   type="button"
                   className="icon-button"
                   aria-label={`Delete line ${i + 1}`}
-                  onClick={() =>
-                    onChange({ lines: lines.filter((l) => l.id !== line.id) })
-                  }
+                  onClick={() => onRemoveLine(line)}
                 >
                   <Icon name="x" />
                 </button>

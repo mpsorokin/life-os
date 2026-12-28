@@ -118,6 +118,11 @@
   margin: 14px 4px;
 }
 
+/* Only on a phone: the day stands below what the week has as a whole */
+.week-today {
+  display: none;
+}
+
 @media (min-width: 1001px) {
   .week-day.week-whole {
     display: grid;
@@ -162,5 +167,16 @@
     min-height: 0;
     padding: 6px 12px;
     break-inside: avoid;
+  }
+}
+
+@media (max-width: 640px) {
+  .week-today {
+    display: flex;
+    margin: 0 4px 8px;
+  }
+
+  .week-day {
+    scroll-margin-top: 12px;
   }
 }

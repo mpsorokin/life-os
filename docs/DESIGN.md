@@ -40,15 +40,17 @@ Seven sections, the quick entry field that takes the rest of the width, search a
 
 ## Phone
 
-One column. Quick entry, search and the avatar at the top, seven equal buttons at the bottom. The on-screen keyboard covers the menu, while dialogs and the message stay above it. The inbox is an icon with a number, hidden at zero. The usual order on Today: header, day summary, day line, tasks, habits, focus, then the rest. The user may change it for the phone alone. Unfinished items go above finished ones.
+One column. Quick entry, search and the avatar at the top, seven equal buttons at the bottom. The on-screen keyboard covers the menu, while dialogs and the message stay above it. The inbox is an icon with a number, hidden at zero. The names in the menu are 12px, the one text under 13px: at 13 “Lifestyle” does not fit a seventh of 390px. The usual order on Today: header, day summary, day line, tasks, habits, focus, then the rest. The user may change it for the phone alone. Unfinished items go above finished ones.
+
+What comes next today is in the red card, so that it is seen without scrolling. If it is the main task, only its hour is added to it. The arrows of the week stand under the days, with the dates between them, and a swipe does the same. Of the day summary the ring, the three numbers and the load are shown, and Details has the rest. The year begins with an index of its months, and the week with a link to today.
 
 ## Inbox
 
-One white card with the tasks to sort out, Someday in a second one below. The buttons of a task stand in its row on a wide screen and under its title on a phone. While several are being chosen the rows turn into checkboxes, and the buttons for them stay in sight at the bottom.
+One white card with the tasks to sort out, Someday in a second one below. The buttons of a task stand in its row on a wide screen and under its title on a phone. While several are being chosen the rows turn into checkboxes, and the buttons for them stay in sight at the bottom. Choose several stands next to the number of tasks. A task that a filter hides is chosen no more.
 
 ## Moving a task
 
-One dialog with a list of plain tiles: the name of the move, then the exact day and time under it. A move with no room is an outline with the reason and cannot be pressed. "After the deadline" stands in the tile in the accent colour and in words. The next windows come below, with the parts of the day as a switch, and none that is in the list above. Moving a series is the only choice with a second step and a filled button.
+One dialog with a list of plain tiles: the name of the move, then the exact day and time under it. A move with no room is an outline with the reason and cannot be pressed. "After the deadline" stands in the tile in the accent colour and in words. On top are at most three windows that keep the deadline, then what has no hour and another day. The other windows are folded behind Look for another window, with the hours and the parts of the day as switches, and none of them is in the list above. If nothing keeps the deadline, they are open at once. Moving a series is the only choice with a second step and a filled button.
 
 ## Reminders
 
@@ -56,7 +58,7 @@ A white card with an outline of the accent colour, under the header on the right
 
 ## Weekly review
 
-The offer is one line of text under the menu, never a dialog. The four steps are a switch like the tabs of a section, any of them can be opened. The two weeks are a plain table with thin lines: the reviewed week in bold, the change in words and signs, not in colour. What will happen to a task is chosen in its row, on a phone under its title, and nothing there moves it at once, and the bar for several tasks stays in sight at the bottom. Too much for a day and a choice to make again are in the accent colour. The filled button is for the next step only.
+The offer is one line of text under the menu, never a dialog. The four steps are a switch like the tabs of a section, any of them can be opened. The two weeks are a plain table with thin lines: the reviewed week in bold, the change in words and signs, not in colour. What will happen to a task is chosen in its row, on a phone under its title, and nothing there moves it at once. A task opened by its name is changed at once, and the page says so, and the bar for several tasks stays in sight at the bottom. Too much for a day and a choice to make again are in the accent colour. The filled button is for the next step only.
 
 ## Insights
 
@@ -68,11 +70,11 @@ The days with a workout are a page of a calendar for up to six weeks, and a colu
 
 ## Templates and Start my day
 
-The button next to the date is a small pale pill on the red card, never a second filled one. The draft has the list on the left and the hours on the right, on a phone the list alone, with the hours folded under it. What does not fit comes first, in an outline of the accent colour. What is in the plan already is grey and has no pencil; what is new has its colour. The numbers of changes and the only filled button stay in sight at the bottom. In the editor an item is one line until it is opened, and a contradiction stands under it in words with a sign.
+The button next to the date is a small pale pill on the red card, never a second filled one. The draft has the list on the left and the hours on the right, on a phone the list alone, with the hours folded under it. What does not fit comes first, in an outline of the accent colour. What is in the plan already is grey and has no pencil; what is new has its colour. The numbers of changes and the only filled button stay in sight at the bottom, and next to them what is left out or goes to the week, as a link to those rows. In the draft of a week each day opens under its row with the same list. In the editor an item is one line until it is opened, and a contradiction stands under it in words with a sign.
 
 ## Gym
 
-The open workout is on the left, the goal of the week and the journal on the right. On a phone they follow in that order. Another unfinished workout is a white card with Resume: above a past workout, where Resume is the filled button, and below an unfinished one, where Finish is. The journal has one line of name and one of numbers for a workout, and the open one has its name in the accent colour. A finished workout is corrected in a dialog, so nothing changes until Save.
+The open workout is on the left, the goal of the week and the journal on the right. On a phone they follow in that order. Another unfinished workout is a white card with Resume: above a past workout, where Resume is the filled button, and below an unfinished one, where Finish is. The journal has one line of name and one of numbers for a workout, and the open one has its name in the accent colour. Right after Finish a tinted box says what was recorded, the records and the steps it has closed; it is gone once another page is opened. A finished workout is corrected in a dialog, so nothing changes until Save.
 
 A set is one row: its number, last time in grey, reps, weight, a round mark and a cross. On a phone and in the dialog last time goes under the fields. An empty field has only a dash, so nothing in it looks like a result. Use last, an underlined link after last time, fills the two fields of an empty set and marks nothing. In a workout by a template the target of the set stands before last time, darker. A done set has a green outline, and reps are filled with green when last time had no set with as much weight and as many reps. What is wrong is said under the row in words. Finish opens an outlined box in place of the button: what was done, the length to correct, and the sets without a mark.
 
@@ -84,7 +86,7 @@ The numbers under it are for the last 90 days, and one list has 180 and 360 days
 
 Journal, Exercises and Templates are a switch next to the title. The catalogue has the list on the left and the chosen exercise on the right, on a phone one of them at a time with a link back. In a workout the exercises found lie over what is below the field, so nothing moves. The chosen one has a tint and an outline, and Create comes last, after everything that was found.
 
-The progress of an exercise comes after its last results: the switch, three best results, each a link to its workout, then columns for the last workouts and the same as a list. The estimate of a one-rep max is folded under them and says that it is an estimate. Copy last time stands next to Add a set, only while a set is empty.
+The page of an exercise begins with its name and a pencil, then the progress, then the estimate of a one-rep max and Archive, on a phone in this order one below the other. A latest result as good as the best one says so in words. The estimate is folded and says that it is an estimate. Copy last time stands next to Add a set, only while a set is empty.
 
 A template of a workout is a white card like that of a day: the name, how much is in it and when it was used, the first exercises with their targets, then Start as the filled button and Plan as a pale one, which opens the form of a task. While a workout is unfinished there is no Start, and one card above them all has Resume. In the editor every set is a row with the target reps and weight, and an exercise has two arrows for its place. A superset moves as a whole. An archived exercise says so in words and offers to replace it. The ready programs are folded under the templates, the same cards with one pale button, Add to my templates.
 
@@ -98,11 +100,11 @@ A card has the rule in words, five weeks as bars, a switch of the period and the
 
 ## Weight
 
-On the left the day to write down with its field, the last measurement in one line, the average in large thin digits and the goal; on the right the chart and the list under one switch of the period. On a phone the left column comes first. The heading of the form is Today or the date that is being corrected, and Back to today stands under it. Every number says which days it is of. A change is written in words, never in green or red. Edit is a pencil at the end of a row, and on a phone the row stays whole without scrolling. The weight card of Today has the same field, but only on the page of today.
+On the left the day to write down with its field, the last measurement in one line, the average in large thin digits and the goal; on the right the chart and the list under one switch of the period. On a phone the left column comes first. The heading of the form is Today or the date that is being corrected, and Back to today stands under it. Every number says which days it is of. A change is written in words, never in green or red, with the days and the number of measurements of what it is compared with: last week or four weeks ago, by a switch. Edit is a pencil at the end of a row, and on a phone the row stays whole without scrolling. The weight card of Today has the same field, but only on the page of today.
 
 ## Nutrition
 
-The journal with Add food and the week under it are on the left, the total, the meals and the products on the right. On a phone the total comes first as one short line, then the journal, the week, and the meals and products last. The calories are the large thin number, the rest stands beside it in small text, without rings or colours for good and bad. A day without entries says No entries and never shows a zero.
+The journal with Add food and the week under it are on the left, the total, the meals and the products on the right. On a phone the total comes first as one short line, then the journal, the week, and the meals and products last. The calories are the large thin number, the rest stands beside it in small text, without rings or colours for good and bad. A day without entries says so once, in the journal, and never shows a zero: the total has only its targets then.
 
 A target stands after its number in small text, "of 2000 kcal", without a percentage or a word about how good it is. In the week it is the pale column behind the filled one. A day without entries has a dash in place of a column. The columns are buttons, the chosen day has a tint. What is left for today is one line of plain text under the numbers. A reached target goes from it without a word, and nothing turns red.
 
@@ -110,7 +112,7 @@ A meal is one row like a product, with its products folded under it and Edit rec
 
 Adding is one dialog at the top of the screen with three steps: find, make a new product or meal if needed, say how much. Products and meals are one list, and the line under a name tells them apart: per 100 g or one serving. Under the list are two buttons, for a new product and a new meal. Back returns to the list with what was typed. The day it is for stands under the title in every step. In a meal a product is a row with its name, a field for the mass and a cross. The search for one more takes the place of the form and gives it back as it was.
 
-In the targets the numbers from the body are folded above the form, with the result in words and a pale button that fills in the fields.
+In the targets the numbers from the body are folded above the form, with the result in words and a pale button that fills in the fields. Under the numbers it says from which day to which they hold. End targets is a button of its own, so empty fields end nothing. Edit of an older row asks first if something typed is not saved.
 
 ## Reading aloud
 
@@ -118,15 +120,15 @@ The headphones in the bar of the reader open the player and start it, and close 
 
 ## Import of the gym history
 
-A dialog over the settings, like a restore, but wider. The numbers come first: to add, already here, left out. Files with errors stand above them in an outline of the accent colour, and nothing can be added until each is left out. What has to be decided is a row with the day on the left and a switch on the right, and what stands there at first never replaces anything. Each exercise has two lists under its name, one below the other on a phone. The main button says how much it adds. Imported weights that are not clear say so in words next to the sets, never by colour alone.
+A dialog over the settings, like a restore, but wider. What has to be chosen before the import comes first, in an outline of the accent colour, each line a link to its field, with the way to take the import back. Then the numbers: to add, already here, left out. Files with errors stand above them in an outline of the accent colour, and nothing can be added until each is left out. What has to be decided is a row with the day on the left and a switch on the right, and what stands there at first never replaces anything. Each exercise has two lists under its name, one below the other on a phone. The main button says how much it adds. Imported weights that are not clear say so in words next to the sets, never by colour alone.
 
 The import of products and meals is the same dialog, narrower: the numbers, then each new product with its label and each meal with what is in it. A label that does not add up says so under it.
 
 ## Goals
 
-A goal takes its own colour for the heading, the bar and the checkboxes. Its page has the numbers and the buttons in one card across the top, then two columns, one from 1000px down: steps and skills first, then what is next. A section with nothing in it is not shown. The percentage is small, next to the bar. A milestone in the calendar has an outline and no fill, so that it is not taken for a task.
+A goal takes its own colour for the heading, the bar and the checkboxes. Its page has the numbers and the buttons in one card across the top, then two columns, one from 1000px down: steps and skills first, then what is next. A section with nothing in it is not shown. The percentage is small, next to the bar. The form of a goal says in a tinted box how far it would be now with the chosen way of counting. A milestone in the calendar has an outline and no fill, so that it is not taken for a task.
 
-A roadmap is a map on a wide screen and a list of stages on a phone, with the chosen skill opened under its row. Either can be switched to the other.
+A roadmap is a map on a wide screen and a list of stages on a phone, with the chosen skill opened under its row. What a closed skill waits for is links to those skills. Either can be switched to the other.
 
 ## Cards of Today
 
@@ -134,7 +136,7 @@ Three columns on a wide screen, two from 1240px down, one on a phone. A small ca
 
 The top three is the same block on Today and above the days of the week, where the three stand side by side. Its thin accent numbers are the order. The countdown is the only handwritten card: the event and the days, then plain text. The note of the day is an ordinary field, not handwritten.
 
-In the editor every card has a dashed frame with its controls. Under them is the top of the card itself, faded and not reacting. Save and Cancel stay in sight in a bar at the top.
+In the editor every card has a dashed frame with its controls. Under them is the top of the card itself, faded and not reacting. Save and Cancel stay in sight in a bar at the top. Save names the screens it stores, a changed one says so in the switch, and leaving with changes asks first.
 
 ## Palettes
 
@@ -178,6 +180,10 @@ The colour of a column shows its stage, not its position: not started is peach, 
 ## Printing
 
 Always the light theme, without the menu and buttons (`src/app/styles/print.css`). Days and the month print in landscape; hours, the time report and an invoice in portrait. The invoice sheet is white on screen in the dark theme too.
+
+## Invoices
+
+The time to bill is a list with a checkbox in each row, all of it chosen at first, with the total under it. Time is written in hours and minutes and the amount is worked out from minutes, so it is the same as in the report. A removed line asks what becomes of its time: free again or left billed.
 
 ## Dark theme
 

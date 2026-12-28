@@ -18,8 +18,12 @@ import {
   fullDate,
   isDay,
 } from '@/shared/lib/index.ts';
+import { Segment } from '@/shared/ui/index.ts';
 
-const WEEKS_AGO = 4;
+const WEEKS_AGO = [
+  [1, 'Last week'],
+  [4, '4 weeks ago'],
+] as const;
 
 const daysLabel = ({ from, to }: { from: string; to: string }) =>
   `${dayAndMonthShort(from)} – ${dayAndMonthShort(to)}`;
@@ -44,9 +48,10 @@ export default function WeightNow(props: Props) {
   );
   const wrong = draft?.day === day ? draft.text : null;
 
+  const [weeks, setWeeks] = useState<(typeof WEEKS_AGO)[number][0]>(4);
   const last = lastWeighing(planner);
   const now = weightWeek(planner, today);
-  const before = weightWeek(planner, addDays(today, -7 * WEEKS_AGO));
+  const before = weightWeek(planner, addDays(today, -7 * weeks));
 
   return (
     <section className="card weight-now" aria-label="Weight">
@@ -107,11 +112,19 @@ export default function WeightNow(props: Props) {
         {daysLabel(now)}.
       </p>
       {now.average !== null && (
-        <p className="muted">
-          {before.average === null
-            ? `No comparison: nothing was measured on ${daysLabel(before)}, ${WEEKS_AGO} weeks before.`
-            : `${weightChange(now.average, before.average, units)} from the average of ${daysLabel(before)}, ${WEEKS_AGO} weeks before.`}
-        </p>
+        <>
+          <Segment
+            label="Compare with"
+            options={WEEKS_AGO}
+            value={weeks}
+            onChange={setWeeks}
+          />
+          <p className="muted" role="status">
+            {before.average === null
+              ? `No comparison: nothing was measured on ${daysLabel(before)}, ${counted(weeks, 'week')} before.`
+              : `${weightChange(now.average, before.average, units)} from the average of ${daysLabel(before)}, ${counted(weeks, 'week')} before: ${weightLabel(before.average, units)}, ${counted(before.count, 'measurement')}.`}
+          </p>
+        </>
       )}
     </section>
   );

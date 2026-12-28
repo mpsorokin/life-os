@@ -8,10 +8,7 @@ import {
 } from '@/entities/planner/index.ts';
 import { isDay, useStoredValue, useToday } from '@/shared/lib/index.ts';
 import { Dialog, FormActions, WeekdayPicker } from '@/shared/ui/index.ts';
-import {
-  editedCountdown,
-  type CountdownDraft,
-} from '../model/editedCountdown.ts';
+import { editedCountdown, type CountdownDraft } from '../model.ts';
 
 const close = () => editedCountdown.set(null);
 
@@ -138,8 +135,8 @@ function CountdownForm({ draft }: { draft: CountdownDraft }) {
   );
 }
 
-// One dialog for Today and its editor
-export default function CountdownEditor() {
+// One dialog for Today, its editor and the milestones
+export function CountdownEditor() {
   const draft = useStoredValue(editedCountdown);
   if (!draft) return null;
   return (

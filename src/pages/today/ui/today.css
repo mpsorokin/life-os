@@ -285,9 +285,13 @@
     margin-top: 8px;
   }
 
-  .summary h2,
-  .summary-ring span {
+  .summary h2 {
     display: none;
+  }
+
+  .summary-ring span {
+    font-size: calc(13px * var(--text));
+    line-height: 1.1;
   }
 
   .summary-ring {

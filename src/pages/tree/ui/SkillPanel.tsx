@@ -20,6 +20,7 @@ interface Props {
   skill: Skill;
   today: string;
   onEdit: () => void;
+  onSelect: (id: string) => void;
 }
 
 export default function SkillPanel(props: Props) {
@@ -77,10 +78,17 @@ export default function SkillPanel(props: Props) {
       {locked && (
         <p className="skill-lock">
           <Icon name="lock" />
-          First:{' '}
-          {missingFor(skill, tree.skills)
-            .map((s) => s.name)
-            .join(', ')}
+          <span>
+            First:
+            {missingFor(skill, tree.skills).map(({ id, name }) => (
+              <button type="button" key={id} onClick={() => props.onSelect(id)}>
+                {name}
+              </button>
+            ))}
+            <small>
+              If you know some of it already, tick its steps: that opens it.
+            </small>
+          </span>
         </p>
       )}
       <SkillSteps skill={skill}>

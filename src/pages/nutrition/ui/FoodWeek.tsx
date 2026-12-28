@@ -138,7 +138,7 @@ export default function FoodWeek(props: Props) {
         </>
       ) : (
         <p className="muted">
-          No entries in this week. It only means that nothing was written down.
+          The days appear here once something is written down.
         </p>
       )}
     </section>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useExport } from '@/app/backup/useExport.ts';
 import '@/app/backup/backup.css';
 import Check from '@/app/settings/Check.tsx';
@@ -42,6 +42,7 @@ export default function ImportDialog(props: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const { start, answer, warning } = useExport();
+  const root = useRef<HTMLDivElement>(null);
 
   const damaged = files.filter(({ errors }) => errors.length > 0);
   const gaps = files
@@ -51,9 +52,10 @@ export default function ImportDialog(props: Props) {
     );
   const preview = compareGym(planner, files);
   const choices = gymChoices(planner, preview, made);
-  const isChosen = Object.values(choices.exercises).every(
-    ({ to }) => to !== null,
-  );
+  const unnamed = Object.values(choices.exercises).filter(
+    ({ to }) => to === null,
+  ).length;
+  const isChosen = unnamed === 0;
 
   const workouts = preview.workouts.filter(
     ({ key }) => choices.add[key] !== false,
@@ -85,6 +87,12 @@ export default function ImportDialog(props: Props) {
   const isReady =
     damaged.length === 0 && !hasChanged && !isEmpty && isChosen && isKg;
 
+  const reveal = (selector: string) => {
+    const field = root.current?.querySelector<HTMLElement>(selector);
+    field?.focus({ preventScroll: true });
+    field?.scrollIntoView({ block: 'center' });
+  };
+
   const add = async () => {
     setBusy(true);
     setError('');
@@ -100,7 +108,7 @@ export default function ImportDialog(props: Props) {
 
   return (
     <Dialog title="Import Gym history" onClose={onClose}>
-      <div className="restore gym-import">
+      <div className="restore gym-import" ref={root}>
         <p>
           {counted(files.length - damaged.length, 'file')}
           {preview.from &&
@@ -134,6 +142,44 @@ export default function ImportDialog(props: Props) {
                 </button>
               </div>
             ))}
+          </section>
+        )}
+        {!isEmpty && (
+          <section className="gym-todo" aria-label="Before the import">
+            {isChosen && isKg ? (
+              <p>Everything that has to be chosen is chosen.</p>
+            ) : (
+              <>
+                <p>To choose before the import:</p>
+                <ul>
+                  {!isChosen && (
+                    <li>
+                      <button
+                        type="button"
+                        onClick={() => reveal('[data-undecided]')}
+                      >
+                        Which exercise it is, for {counted(unnamed, 'name')}
+                      </button>
+                    </li>
+                  )}
+                  {!isKg && (
+                    <li>
+                      <button
+                        type="button"
+                        onClick={() => reveal('[data-kg] input')}
+                      >
+                        Whether the weights are in kilograms
+                      </button>
+                    </li>
+                  )}
+                </ul>
+              </>
+            )}
+            <p className="muted">
+              The rest has a usual choice already, and what the weights mean can
+              be settled later. The whole import can be taken back at any time
+              with Take it back in Settings, Data.
+            </p>
           </section>
         )}
         <table>
@@ -235,9 +281,11 @@ export default function ImportDialog(props: Props) {
               The files do not say how long a workout took, so its length stays
               empty.
             </p>
-            <Check checked={isKg} onChange={setKg}>
-              All weights in these files are in kilograms
-            </Check>
+            <div data-kg>
+              <Check checked={isKg} onChange={setKg}>
+                All weights in these files are in kilograms
+              </Check>
+            </div>
           </>
         )}
         <button type="button" className="btn soft" onClick={() => start()}>

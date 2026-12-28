@@ -43,7 +43,10 @@ export function useLayoutDraft(
     cards,
     hidden: CARD_KEYS.filter((key) => indexOf(key) < 0),
     message,
-    changed: !isSame(layout, before),
+    // The screens that differ from what is stored
+    changed: (['desktop', 'phone'] as const).filter(
+      (kind) => !isSame(layout[kind], before[kind]),
+    ),
     isDefault: isSame(cards, DEFAULT_TODAY[device]),
     openDevice: (next: Device) => {
       setDevice(next);

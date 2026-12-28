@@ -78,6 +78,8 @@ const SCOPES = [
   ['later', 'This and later'],
 ] as const;
 
+const SHOWN = 3; // windows on top
+
 type Scope = (typeof SCOPES)[number][0];
 
 const daysLabel = (days: string[], isWeekly: boolean) =>
@@ -105,6 +107,38 @@ function Choice({ name, about, warning, onChoose }: ChoiceProps) {
         {warning && <em>{warning}</em>}
       </button>
     </li>
+  );
+}
+
+interface OptionsProps {
+  label: string;
+  items: MoveOption[];
+  notesOf: (place: Place) => string;
+  reasonOf: (option: Omit<MoveOption, 'place'>) => string;
+  onChoose: (place: Place) => void;
+}
+
+// An option without a place keeps its line: it says why there is no room.
+function Options(props: OptionsProps) {
+  return (
+    <ul className="move-options" aria-label={props.label}>
+      {props.items.map(({ place, ...option }) =>
+        place ? (
+          <Choice
+            key={option.id}
+            name={NAMES[option.id]}
+            about={option.id === 'someday' ? 'No date' : whenLabel(place)}
+            warning={props.notesOf(place)}
+            onChoose={() => props.onChoose(place)}
+          />
+        ) : (
+          <li key={option.id} className="move-none">
+            <b>{NAMES[option.id]}</b>
+            <span>{props.reasonOf(option)}</span>
+          </li>
+        ),
+      )}
+    </ul>
   );
 }
 
@@ -180,6 +214,7 @@ function MoveForm({ task, onMoved }: MoveRequest & { task: Task }) {
   const [scope, setScope] = useState<Scope>('one');
   const [chosen, setChosen] = useState<Place | null>(null);
   const [isGone, setGone] = useState(false);
+  const [asksMore, setMore] = useState<boolean | null>(null);
 
   const minutes = length ?? calendar.taskMinutes;
   const searchAt = (moment: number): Search => ({
@@ -272,10 +307,24 @@ function MoveForm({ task, onMoved }: MoveRequest & { task: Task }) {
     part === 'any' ? undefined : (part satisfies PartOfDay),
     options.flatMap(({ place }) => place ?? []),
   );
+  // On top only the nearest windows that keep the deadline. If nothing keeps it, the
+  // nearest ones say so themselves and the search is open at once.
+  const loose = options.filter((option) => option.day === null);
+  const timed = options.filter((option) => option.day !== null);
+  const inTime = timed.filter(
+    ({ place }) => !place || !isLatePlace(subject, place, minutes),
+  );
+  const top = (inTime.length > 0 ? inTime : timed).slice(0, SHOWN);
+  const others = timed.filter((option) => !top.includes(option));
+  const isMore =
+    asksMore ??
+    !top.some(({ place }) => place && !isLatePlace(subject, place, minutes));
   const isAhead = isDay(day) && day >= today;
   const wholeDay: Place = { date: day, time: null };
   const byHand = isAhead && isAllowed(wholeDay);
   const onDay = byHand ? placeOn(planner, task, day, search) : null;
+
+  const shown = { notesOf, reasonOf, onChoose: choose };
 
   return (
     <div className="move-task">
@@ -313,87 +362,8 @@ function MoveForm({ task, onMoved }: MoveRequest & { task: Task }) {
           ))}
         </select>
       </label>
-      {calendar.work && (
-        <fieldset>
-          <legend>In which hours</legend>
-          <Segment options={WHERE} value={where} onChange={setWhere} />
-        </fieldset>
-      )}
-      <ul className="move-options" aria-label="Move to">
-        {options.map(({ place, ...option }) =>
-          place ? (
-            <Choice
-              key={option.id}
-              name={NAMES[option.id]}
-              about={option.id === 'someday' ? 'No date' : whenLabel(place)}
-              warning={notesOf(place)}
-              onChoose={() => choose(place)}
-            />
-          ) : (
-            <li key={option.id} className="move-none">
-              <b>{NAMES[option.id]}</b>
-              <span>{reasonOf(option)}</span>
-            </li>
-          ),
-        )}
-      </ul>
-      <section aria-label="Next available">
-        <h3>Next available</h3>
-        <Segment
-          label="Part of the day"
-          options={PARTS}
-          value={part}
-          onChange={setPart}
-        />
-        <ul className="move-options">
-          {list.map(({ place, why }) => (
-            <Choice
-              key={`${place.date} ${place.time}`}
-              name={whenLabel(place)}
-              about={why}
-              warning={notesOf(place)}
-              onChoose={() => choose(place)}
-            />
-          ))}
-        </ul>
-        {list.length === 0 &&
-          (isDueTight && task.due ? (
-            <>
-              <p role="status">
-                {noRoom} is left before the deadline, {dueLabel(task.due)}. The
-                deadline stays as it is. Make the task shorter, choose a day by
-                hand or change the deadline.
-              </p>
-              <button
-                type="button"
-                className="add"
-                onClick={() => {
-                  close();
-                  editTask(task);
-                }}
-              >
-                <Icon name="flag" />
-                Change the deadline
-              </button>
-            </>
-          ) : (
-            <p role="status">
-              {isAllAbove
-                ? `There are no other free windows in the next ${counted(days, 'day')}.`
-                : `${noRoom} in the next ${counted(days, 'day')}.`}
-            </p>
-          ))}
-        {days === HORIZONS[0] && !isDueTight && list.length < 3 && (
-          <button
-            type="button"
-            className="add"
-            onClick={() => setDays(HORIZONS[1])}
-          >
-            <Icon name="search" />
-            Look four weeks ahead
-          </button>
-        )}
-      </section>
+      {top.length > 0 && <Options label="Move to" items={top} {...shown} />}
+      <Options label="Move without an hour" items={loose} {...shown} />
       <section aria-label="Another day">
         <label>
           Another day
@@ -430,6 +400,85 @@ function MoveForm({ task, onMoved }: MoveRequest & { task: Task }) {
           </ul>
         )}
       </section>
+      <button
+        type="button"
+        className="add"
+        aria-expanded={isMore}
+        onClick={() => setMore(!isMore)}
+      >
+        <Icon name="search" />
+        Look for another window
+      </button>
+      {isMore && (
+        <>
+          {calendar.work && (
+            <fieldset>
+              <legend>In which hours</legend>
+              <Segment options={WHERE} value={where} onChange={setWhere} />
+            </fieldset>
+          )}
+          {others.length > 0 && (
+            <Options label="More windows" items={others} {...shown} />
+          )}
+          <section aria-label="Next available">
+            <h3>Next available</h3>
+            <Segment
+              label="Part of the day"
+              options={PARTS}
+              value={part}
+              onChange={setPart}
+            />
+            <ul className="move-options">
+              {list.map(({ place, why }) => (
+                <Choice
+                  key={`${place.date} ${place.time}`}
+                  name={whenLabel(place)}
+                  about={why}
+                  warning={notesOf(place)}
+                  onChoose={() => choose(place)}
+                />
+              ))}
+            </ul>
+            {list.length === 0 &&
+              (isDueTight && task.due ? (
+                <>
+                  <p role="status">
+                    {noRoom} is left before the deadline, {dueLabel(task.due)}.
+                    The deadline stays as it is. Make the task shorter, choose a
+                    day by hand or change the deadline.
+                  </p>
+                  <button
+                    type="button"
+                    className="add"
+                    onClick={() => {
+                      close();
+                      editTask(task);
+                    }}
+                  >
+                    <Icon name="flag" />
+                    Change the deadline
+                  </button>
+                </>
+              ) : (
+                <p role="status">
+                  {isAllAbove
+                    ? `There are no other free windows in the next ${counted(days, 'day')}.`
+                    : `${noRoom} in the next ${counted(days, 'day')}.`}
+                </p>
+              ))}
+            {days === HORIZONS[0] && !isDueTight && list.length < 3 && (
+              <button
+                type="button"
+                className="add"
+                onClick={() => setDays(HORIZONS[1])}
+              >
+                <Icon name="search" />
+                Look four weeks ahead
+              </button>
+            )}
+          </section>
+        </>
+      )}
     </div>
   );
 }

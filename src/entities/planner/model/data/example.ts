@@ -1,6 +1,12 @@
 // Made-up data, shown until the first change.
 // Dates are relative to today, so the example is always fresh.
-import { addDays, mondayOf, weekdayOf } from '@/shared/lib/index.ts';
+import {
+  addDays,
+  daysBetween,
+  isSame,
+  mondayOf,
+  weekdayOf,
+} from '@/shared/lib/index.ts';
 import { EXAMPLE_TREES } from './exampleTrees.ts';
 import { goalYear } from '../growth/goals.ts';
 import { restartHabit } from '../growth/habits.ts';
@@ -441,108 +447,233 @@ export function examplePlanner(today: string): Planner {
 export const isExampleId = (id: string) =>
   /^([a-o]|[cdefgkprtv]\d+)(@[\d-]+)?$/.test(id);
 
-const EXAMPLE_STEPS = new Set(
+/* What the user has put into the example */
+
+const SOME_DAY = '2026-12-24';
+const EXAMPLE_HABITS = new Set(exampleHabits(SOME_DAY).map(({ id }) => id));
+const EXAMPLE_STEPS = new Map(
   EXAMPLE_TREES.flatMap((t) =>
-    t.skills.flatMap((s) => s.steps.map((x) => x.id)),
+    t.skills.flatMap((s) => s.steps.map((x) => [x.id, x.done] as const)),
   ),
 );
 
-// Clean start: made-up tasks, workouts and marks go away, the user's own tasks
-// and workouts stay. Habits and trees stay too, as a starting point.
-export const cleanStart = (planner: Planner, today: string): Planner => ({
-  example: false,
-  workoutGoal: planner.workoutGoal,
-  countdowns: planner.countdowns
-    .filter((countdown) => !isExampleId(countdown.id))
-    .map((countdown) =>
-      countdown.link && isExampleId(countdown.link.id)
-        ? { ...countdown, link: undefined }
-        : countdown,
-    ),
-  priorities: Object.fromEntries(
-    Object.entries(planner.priorities).map(([monday, ids]) => [
-      monday,
-      ids.filter((id) => !isExampleId(id)),
-    ]),
-  ),
-  notes: planner.notes,
-  tasks: planner.tasks
-    .filter((task) => !isExampleId(task.id))
-    .map((task) =>
-      task.project && isExampleId(task.project)
-        ? { ...task, project: undefined }
-        : task,
-    ),
-  events: planner.events
-    .filter((event) => !isExampleId(event.id))
-    .map((event) =>
-      event.project && isExampleId(event.project)
-        ? { ...event, project: undefined }
-        : event,
-    ),
-  repeats: planner.repeats
-    .filter((repeat) => !isExampleId(repeat.id))
-    .map((repeat) =>
-      repeat.task.project && isExampleId(repeat.task.project)
-        ? { ...repeat, task: { ...repeat.task, project: undefined } }
-        : repeat,
-    ),
-  habits: planner.habits.map((habit) => restartHabit(habit, today)),
-  marks: {},
-  habitDays: {},
-  weights: {},
-  workouts: planner.workouts
-    .filter((w) => !isExampleId(w.id))
-    .map((w) =>
-      w.taskId && isExampleId(w.taskId) ? { ...w, taskId: undefined } : w,
-    ),
-  exercises: planner.exercises,
-  goals: planner.goals
-    .filter((goal) => !isExampleId(goal.id))
-    .map((goal) =>
-      goal.projects?.some(isExampleId)
-        ? { ...goal, projects: goal.projects.filter((id) => !isExampleId(id)) }
-        : goal,
-    ),
-  focus: planner.focus.filter((f) => !isExampleId(f.id)),
-  projects: planner.projects.filter((p) => !isExampleId(p.id)),
-  time: planner.time
-    .filter((entry) => !isExampleId(entry.id))
-    .map((entry) =>
-      entry.project && isExampleId(entry.project)
-        ? { ...entry, project: null }
-        : entry,
-    ),
-  invoices: planner.invoices.filter((invoice) => !isExampleId(invoice.id)),
-  reviews: [], // they have counted the made-up tasks
-  templates: planner.templates.map((template) =>
-    template.kind === 'week'
-      ? template
-      : {
-          ...template,
-          items: template.items
-            .filter(({ repeat }) => !repeat || !isExampleId(repeat))
-            .map((item) =>
-              item.project && isExampleId(item.project)
-                ? { ...item, project: undefined }
-                : item,
-            ),
-        },
-  ),
-  workoutTemplates: planner.workoutTemplates,
-  dayStarts: planner.dayStarts,
-  imports: planner.imports,
-  ingredients: planner.ingredients,
-  foodLogs: planner.foodLogs,
-  meals: planner.meals,
-  foodTargets: planner.foodTargets,
-  trees: planner.trees.map((tree) => ({
-    ...tree,
-    skills: tree.skills.map((skill) => ({
-      ...skill,
-      steps: skill.steps.map((step) =>
-        EXAMPLE_STEPS.has(step.id) ? { ...step, done: false } : step,
-      ),
+// The day the example in a plan was made for. It is not stored, but every made-up entry
+// with a date tells it, and those that were moved by hand are outvoted.
+function madeOn(planner: Planner): string | null {
+  const votes = new Map<string, number>();
+  const vote = (day: string) => votes.set(day, (votes.get(day) ?? 0) + 1);
+  for (const { id, date } of planner.workouts) {
+    const ago = /^d(\d+)$/.exec(id)?.[1];
+    if (ago) vote(addDays(date, Number(ago)));
+  }
+  const dated = ({ tasks, time, focus }: Planner) =>
+    [...tasks, ...time, ...focus].flatMap(({ id, date }) =>
+      date === null ? [] : [[id, date] as const],
+    );
+  const usual = new Map(dated(examplePlanner(SOME_DAY)));
+  for (const [id, date] of dated(planner)) {
+    const same = usual.get(id);
+    if (same) vote(addDays(date, daysBetween(same, SOME_DAY)));
+  }
+  const [most] = [...votes].sort(([, a], [, b]) => b - a);
+  return most?.[0] ?? null;
+}
+
+const CHANGEABLE = [
+  'tasks',
+  'events',
+  'repeats',
+  'workouts',
+  'goals',
+  'focus',
+  'projects',
+  'time',
+  'invoices',
+  'countdowns',
+] as const satisfies (keyof Planner)[];
+
+const nameOf = (entry: object) =>
+  ['title', 'name', 'number', 'note']
+    .map((key) => (entry as Record<string, unknown>)[key])
+    .find((text): text is string => typeof text === 'string' && text !== '') ??
+  'Focus';
+
+export interface OwnInExample {
+  weights: Planner['weights'];
+  marks: Planner['marks'];
+  steps: string[]; // of the built-in roadmaps, ticked by the user
+  entries: number; // tasks, goals, workouts and the like that the user has added
+  changed: string[]; // names of made-up entries that the user has changed
+}
+
+// The example is always made in the same way (example.test.ts keeps it so), so it is
+// made again and what differs from it is the user's. Only a value that repeats the
+// made-up one cannot be told from it.
+export function ownInExample(planner: Planner): OwnInExample {
+  const day = madeOn(planner);
+  const example = day === null ? null : examplePlanner(day);
+  const trained = new Set(example?.workouts.map(({ date }) => date));
+  // Until 1.9 the example had a mark next to each workout too.
+  const madeUp = (date: string, habit: string) =>
+    example?.marks[date]?.[habit] ??
+    (habit === 'gym' && trained.has(date) ? 1 : 0);
+  const marks = Object.entries(planner.marks).flatMap(([date, values]) => {
+    const own = Object.entries(values).filter(
+      ([habit, value]) => value > 0 && value !== madeUp(date, habit),
+    );
+    return own.length > 0 ? [[date, Object.fromEntries(own)] as const] : [];
+  });
+  const lists = CHANGEABLE.flatMap((part) =>
+    planner[part].map((entry) => ({
+      entry,
+      was: example?.[part].find(({ id }) => id === entry.id),
     })),
-  })),
-});
+  );
+  return {
+    weights: Object.fromEntries(
+      Object.entries(planner.weights).filter(
+        ([date, kg]) => kg !== example?.weights[date],
+      ),
+    ),
+    marks: Object.fromEntries(marks),
+    steps: planner.trees.flatMap((tree) =>
+      tree.skills.flatMap((skill) =>
+        skill.steps.flatMap(({ id, done }) =>
+          done && EXAMPLE_STEPS.get(id) === false ? id : [],
+        ),
+      ),
+    ),
+    entries: lists.filter(({ entry }) => !isExampleId(entry.id)).length,
+    changed: lists.flatMap(({ entry, was }) =>
+      was && !isSame(was, entry) ? nameOf(entry) : [],
+    ),
+  };
+}
+
+// A made-up habit begins anew: on the first day the user has marked, or else now.
+function restarted(
+  habit: Habit,
+  marks: Planner['marks'],
+  today: string,
+): Habit {
+  if (!EXAMPLE_HABITS.has(habit.id)) return habit;
+  const [first = today] = Object.keys(marks)
+    .filter((day) => marks[day]?.[habit.id] !== undefined)
+    .sort();
+  const day = first < today ? first : today;
+  const breaks = habit.breaks?.filter(({ to }) => to === null || to >= day);
+  const weeks = Object.entries(habit.weekGoals ?? {}).filter(
+    ([monday]) => monday >= mondayOf(day),
+  );
+  return {
+    ...restartHabit(habit, day),
+    ...(breaks?.length && { breaks }),
+    ...(weeks.length > 0 && { weekGoals: Object.fromEntries(weeks) }),
+  };
+}
+
+// Clean start: what is made up goes away, all that the user has written stays. Habits
+// and trees stay too, as a starting point.
+export function cleanStart(planner: Planner, today: string): Planner {
+  const own = ownInExample(planner);
+  return {
+    example: false,
+    workoutGoal: planner.workoutGoal,
+    countdowns: planner.countdowns
+      .filter((countdown) => !isExampleId(countdown.id))
+      .map((countdown) =>
+        countdown.link && isExampleId(countdown.link.id)
+          ? { ...countdown, link: undefined }
+          : countdown,
+      ),
+    priorities: Object.fromEntries(
+      Object.entries(planner.priorities).map(([monday, ids]) => [
+        monday,
+        ids.filter((id) => !isExampleId(id)),
+      ]),
+    ),
+    notes: planner.notes,
+    tasks: planner.tasks
+      .filter((task) => !isExampleId(task.id))
+      .map((task) =>
+        task.project && isExampleId(task.project)
+          ? { ...task, project: undefined }
+          : task,
+      ),
+    events: planner.events
+      .filter((event) => !isExampleId(event.id))
+      .map((event) =>
+        event.project && isExampleId(event.project)
+          ? { ...event, project: undefined }
+          : event,
+      ),
+    repeats: planner.repeats
+      .filter((repeat) => !isExampleId(repeat.id))
+      .map((repeat) =>
+        repeat.task.project && isExampleId(repeat.task.project)
+          ? { ...repeat, task: { ...repeat.task, project: undefined } }
+          : repeat,
+      ),
+    habits: planner.habits.map((habit) => restarted(habit, own.marks, today)),
+    marks: own.marks,
+    habitDays: planner.habitDays, // the example plans none
+    weights: own.weights,
+    workouts: planner.workouts
+      .filter((w) => !isExampleId(w.id))
+      .map((w) =>
+        w.taskId && isExampleId(w.taskId) ? { ...w, taskId: undefined } : w,
+      ),
+    exercises: planner.exercises,
+    goals: planner.goals
+      .filter((goal) => !isExampleId(goal.id))
+      .map((goal) =>
+        goal.projects?.some(isExampleId)
+          ? {
+              ...goal,
+              projects: goal.projects.filter((id) => !isExampleId(id)),
+            }
+          : goal,
+      ),
+    focus: planner.focus.filter((f) => !isExampleId(f.id)),
+    projects: planner.projects.filter((p) => !isExampleId(p.id)),
+    time: planner.time
+      .filter((entry) => !isExampleId(entry.id))
+      .map((entry) =>
+        entry.project && isExampleId(entry.project)
+          ? { ...entry, project: null }
+          : entry,
+      ),
+    invoices: planner.invoices.filter((invoice) => !isExampleId(invoice.id)),
+    reviews: [], // they have counted the made-up tasks
+    templates: planner.templates.map((template) =>
+      template.kind === 'week'
+        ? template
+        : {
+            ...template,
+            items: template.items
+              .filter(({ repeat }) => !repeat || !isExampleId(repeat))
+              .map((item) =>
+                item.project && isExampleId(item.project)
+                  ? { ...item, project: undefined }
+                  : item,
+              ),
+          },
+    ),
+    workoutTemplates: planner.workoutTemplates,
+    dayStarts: planner.dayStarts,
+    imports: planner.imports,
+    ingredients: planner.ingredients,
+    foodLogs: planner.foodLogs,
+    meals: planner.meals,
+    foodTargets: planner.foodTargets,
+    trees: planner.trees.map((tree) => ({
+      ...tree,
+      skills: tree.skills.map((skill) => ({
+        ...skill,
+        steps: skill.steps.map((step) =>
+          EXAMPLE_STEPS.get(step.id) ? { ...step, done: false } : step,
+        ),
+      })),
+    })),
+  };
+}

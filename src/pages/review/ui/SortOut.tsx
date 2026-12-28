@@ -63,8 +63,10 @@ export default function SortOut(props: StepProps) {
         ) : (
           <>
             <p className="muted">
-              Choose what to do with each task. One without a choice stays as it
-              is.
+              Choose what to do with each task: it happens when you finish the
+              review. One without a choice stays as it is. A task opened by its
+              name is changed at once, and deleting this draft does not take
+              that back.
             </p>
             <div className="review-tools">
               <Segment

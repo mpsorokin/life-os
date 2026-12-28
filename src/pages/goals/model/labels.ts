@@ -2,6 +2,7 @@
 import { weightLabel, type WeightUnit } from '@/entities/account/index.ts';
 import {
   countGoal,
+  eventsOf,
   hoursOf,
   progressOf,
   type Goal,
@@ -106,6 +107,24 @@ export function progressLabel(
     case 'milestone':
       return goal.completed ? 'Confirmed' : 'Not confirmed yet';
   }
+}
+
+// Both ways to count what happened several times a day, null: they come to the same
+export function countsLabel(
+  planner: Planner,
+  progress: GoalProgress,
+): string | null {
+  if (progress.kind !== 'frequency') return null;
+  const times = eventsOf(planner, { ...progress, count: 'events' }).reduce(
+    (sum, [, n]) => sum + n,
+    0,
+  );
+  const days = new Set(
+    eventsOf(planner, { ...progress, count: 'days' }).map(([day]) => day),
+  ).size;
+  return times === days
+    ? null
+    : `Every time makes ${plain(times)}, different days make ${days}.`;
 }
 
 // The period that is counted

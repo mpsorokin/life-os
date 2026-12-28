@@ -27,6 +27,21 @@
   letter-spacing: -0.01em;
 }
 
+.template-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.template-top > div {
+  min-width: 0;
+}
+
+.template-top .btn {
+  flex: none;
+}
+
 .template-items {
   display: grid;
   gap: 7px;

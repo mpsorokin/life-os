@@ -97,7 +97,7 @@ export default function ReviewPage() {
         {!review && !isEmpty && (
           <p className="muted">
             The plan of the week and its results are put aside at the start.
-            Tasks move only when you finish.
+            What you choose here for a task waits until you finish.
             {monday === thisWeek &&
               today < addDays(monday, 6) &&
               ' This week is not over yet, so what is planned for the days ahead will count as not done.'}

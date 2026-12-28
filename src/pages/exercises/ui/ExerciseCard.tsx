@@ -88,10 +88,30 @@ export default function ExerciseCard(props: Props) {
               <p className="muted">Also found as {aliases.join(', ')}</p>
             )}
           </div>
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Edit"
+            onClick={props.onEdit}
+          >
+            <Icon name="pencil" />
+          </button>
+        </div>
+        {history.sessions.length > 0 ? (
+          <ExerciseProgress
+            history={history}
+            units={units}
+            onMetric={props.onMetric}
+          />
+        ) : (
+          <div className="card exercise-empty">
+            <h3>Progress</h3>
+            <p className="muted">No finished workout has it yet.</p>
+          </div>
+        )}
+        <div className="card exercise-manage">
+          <MaxEstimator units={units} />
           <div className="form-actions">
-            <button type="button" className="btn soft" onClick={props.onEdit}>
-              Edit
-            </button>
             <button
               type="button"
               className="btn soft"
@@ -114,21 +134,7 @@ export default function ExerciseCard(props: Props) {
               </button>
             )}
           </div>
-
-          <MaxEstimator units={units} />
         </div>
-        {history.sessions.length > 0 ? (
-          <ExerciseProgress
-            history={history}
-            units={units}
-            onMetric={props.onMetric}
-          />
-        ) : (
-          <div className="card exercise-empty">
-            <h3>Progress</h3>
-            <p className="muted">No finished workout has it yet.</p>
-          </div>
-        )}
       </div>
       {unclear > 0 && (
         <div className="exercise-doubt">

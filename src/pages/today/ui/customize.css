@@ -149,3 +149,9 @@ h1[tabindex='-1'] {
   justify-content: space-between;
   gap: 8px;
 }
+
+/* The question before the changes are lost */
+.leave {
+  display: grid;
+  gap: 16px;
+}

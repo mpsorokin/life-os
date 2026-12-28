@@ -8,7 +8,7 @@ import {
   type Planner,
 } from '@/entities/planner/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
-import { counted } from '@/shared/lib/index.ts';
+import { counted, PHONE, useMedia } from '@/shared/lib/index.ts';
 import { Icon, shareStyle } from '@/shared/ui/index.ts';
 import { DayLoad } from '@/widgets/day-load/index.ts';
 import { totalLabel } from '../model/cards.ts';
@@ -27,6 +27,20 @@ export default function DaySummary({ planner, day, today }: Props) {
   // Before the day comes there is a plan, not a score.
   const ahead = day > today && done === 0;
   const share = total === 0 ? 0 : done / total;
+  const isPhone = useMedia(PHONE);
+  const about = (
+    <p>
+      {ahead && total > 0
+        ? `${counted(total, 'thing')} planned.`
+        : totalLabel(planner, day)}
+    </p>
+  );
+  const insights = day <= today && (
+    <Link className="add" to={pathTo.insights('7', day)}>
+      <Icon name="chart" />
+      Insights
+    </Link>
+  );
   return (
     <section className="card summary" aria-label="Day summary">
       <h2>Day summary</h2>
@@ -55,18 +69,16 @@ export default function DaySummary({ planner, day, today }: Props) {
           focus min
         </li>
       </ul>
-      <p>
-        {ahead && total > 0
-          ? `${counted(total, 'thing')} planned.`
-          : totalLabel(planner, day)}
-      </p>
-      <DayLoad planner={planner} day={day} />
-      {day <= today && (
-        <Link className="add" to={pathTo.insights('7', day)}>
-          <Icon name="chart" />
-          Insights
-        </Link>
-      )}
+      {!isPhone && about}
+      <DayLoad planner={planner} day={day} isFolded={isPhone}>
+        {isPhone && (
+          <>
+            {about}
+            {insights}
+          </>
+        )}
+      </DayLoad>
+      {!isPhone && insights}
     </section>
   );
 }

@@ -4,6 +4,7 @@ import {
   changeDraft,
   changePlanner,
   changeWithUndo,
+  currentPlanner,
   elapsedOf,
   finishWorkout,
   isRoundDone,
@@ -20,7 +21,9 @@ import {
 } from '@/entities/planner/index.ts';
 import { isDay, shortDate, useFocusNext } from '@/shared/lib/index.ts';
 import { hasWrongField } from '@/shared/ui/index.ts';
+import { closedSteps } from '../model/outcome.ts';
 import Exercises from './Exercises.tsx';
+import FinishResult from './FinishResult.tsx';
 import FinishSummary from './FinishSummary.tsx';
 import MinutesField from './MinutesField.tsx';
 import OpenSets from './OpenSets.tsx';
@@ -35,7 +38,8 @@ interface Props {
   onEdit: () => void;
   onSaveTemplate: () => void;
   onRepeat?: () => void; // nothing while another workout is unfinished
-  onFinished: () => void;
+  onFinished: (steps: string[]) => void; // the steps of skills it has closed
+  closed?: string[]; // set right after it was finished
   onDelete: () => void;
 }
 
@@ -76,6 +80,7 @@ export default function WorkoutCard(props: Props) {
 
   const finish = (all: boolean) => {
     if (hasWrongField(root.current)) return;
+    const before = currentPlanner();
     changePlanner((p) => {
       const stored = p.workouts.find((w) => w.id === id);
       if (!stored) return p;
@@ -86,7 +91,7 @@ export default function WorkoutCard(props: Props) {
         ...(picked !== undefined && { taskId: picked || undefined }),
       });
     }, 'Workout recorded');
-    props.onFinished();
+    props.onFinished(closedSteps(before, currentPlanner()));
   };
 
   return (
@@ -151,6 +156,13 @@ export default function WorkoutCard(props: Props) {
               )
               ?.focus()
           }
+        />
+      )}
+      {done && props.closed && (
+        <FinishResult
+          planner={planner}
+          workout={workout}
+          steps={props.closed}
         />
       )}
       <Exercises

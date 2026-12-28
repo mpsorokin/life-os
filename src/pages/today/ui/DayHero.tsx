@@ -1,18 +1,29 @@
 import { useRef, type TouchEvent } from 'react';
-import { shareOf, tasksOn, type Planner } from '@/entities/planner/index.ts';
+import {
+  shareOf,
+  startOn,
+  tasksOn,
+  type Planner,
+} from '@/entities/planner/index.ts';
 import { profileStore } from '@/entities/account/index.ts';
+import { editEvent, editTask } from '@/features/edit-task/index.ts';
 import {
   addDays,
   counted,
   fromDay,
   longDate,
+  minuteIn,
   monthName,
+  PHONE,
+  useMedia,
   useStoredValue,
   weekOf,
   weekdayName,
   weekdayShort,
+  weekLabel,
 } from '@/shared/lib/index.ts';
 import { Icon, shareStyle } from '@/shared/ui/index.ts';
+import { nextTimed } from '../model/cards.ts';
 import { titleFor } from '../model/titleFor.ts';
 import './dayHero.css';
 
@@ -23,6 +34,7 @@ interface Props {
   day: string;
   today: string;
   hour: number;
+  now: Date;
   onOpen: (day: string) => void;
   onToggleTask: (id: string) => void;
   onStart: () => void; // plan the day by a template
@@ -49,6 +61,7 @@ export default function DayHero({
   day,
   today,
   hour,
+  now,
   onOpen,
   onToggleTask,
   onStart,
@@ -57,10 +70,19 @@ export default function DayHero({
   const touch = useRef<{ x: number; y: number } | null>(null);
   const tasks = tasksOn(planner, day);
   const main = tasks.find((task) => task.main);
+  // On a phone the day line and the tasks are below the screen, so what comes next today
+  // stands here.
+  const isPhone = useMedia(PHONE);
+  const timed =
+    isPhone && day === today
+      ? nextTimed(planner, today, minuteIn(today, now))
+      : null;
+  const ahead = timed?.day === today ? timed : null;
+  const isMainNext = main !== undefined && ahead?.task?.id === main.id;
   const previous = () => onOpen(addDays(day, -7));
   const next = () => onOpen(addDays(day, 7));
 
-  // No arrows on a phone: swipe to change the week.
+  // On a phone a swipe changes the week too.
   const onTouchStart = (event: TouchEvent) => {
     const t = event.touches[0];
     touch.current =
@@ -111,12 +133,27 @@ export default function DayHero({
         )}
         {main && (
           <div className="hero-main" data-done={main.done || undefined}>
-            <span>If only one thing</span>
+            <span>
+              If only one thing
+              {isMainNext && `, next at ${startOn(today, ahead.start)}`}
+            </span>
             <b>{main.title}</b>
             <button type="button" onClick={() => onToggleTask(main.id)}>
               {main.done ? 'Reopen' : 'Done'}
             </button>
           </div>
+        )}
+        {ahead && !isMainNext && (
+          <button
+            type="button"
+            className="hero-next"
+            onClick={() =>
+              ahead.event ? editEvent(ahead.event) : editTask(ahead.task)
+            }
+          >
+            <span>Next at {startOn(today, ahead.start)}</span>
+            <b>{ahead.title}</b>
+          </button>
         )}
       </div>
       <div
@@ -148,6 +185,7 @@ export default function DayHero({
             <i style={shareStyle(d > today ? 0 : (shareOf(planner, d) ?? 0))} />
           </button>
         ))}
+        <span className="hero-range">{weekLabel(day)}</span>
         <button
           type="button"
           className="hero-arrow"

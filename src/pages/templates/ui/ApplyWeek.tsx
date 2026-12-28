@@ -6,9 +6,10 @@ import {
   draftWeek,
   lengthLabel,
   usePlanner,
+  type ItemEdit,
   type WeekTemplate,
 } from '@/entities/planner/index.ts';
-import { changesOf, hoursOn } from '@/features/start-day/index.ts';
+import { changesOf, DraftEditor, hoursOn } from '@/features/start-day/index.ts';
 import {
   addDays,
   counted,
@@ -18,7 +19,7 @@ import {
   useStoredValue,
   weekLabel,
 } from '@/shared/lib/index.ts';
-import { Dialog } from '@/shared/ui/index.ts';
+import { Dialog, Icon } from '@/shared/ui/index.ts';
 
 interface Props {
   template: WeekTemplate;
@@ -38,6 +39,11 @@ export default function ApplyWeek({ template, day, today, onClose }: Props) {
   const [monday, setMonday] = useState(() => mondayOf(day));
   // What was switched by hand: without it a day started otherwise stays out
   const [switched, setSwitched] = useState<Record<string, boolean>>({});
+  // What was changed in a day for this week only, by day
+  const [edits, setEdits] = useState<Record<string, Record<string, ItemEdit>>>(
+    {},
+  );
+  const [open, setOpen] = useState<string | null>(null);
   const draft = draftWeek(
     planner,
     template,
@@ -46,6 +52,7 @@ export default function ApplyWeek({ template, day, today, onClose }: Props) {
     (date) => hoursOn(calendar, date, today, now),
     calendar,
     now,
+    edits,
   );
   const weeks = [
     ...new Set([
@@ -98,6 +105,8 @@ export default function ApplyWeek({ template, day, today, onClose }: Props) {
             onChange={(event) => {
               setMonday(event.target.value);
               setSwitched({});
+              setEdits({});
+              setOpen(null);
             }}
           >
             {weeks.map((week) => (
@@ -110,7 +119,7 @@ export default function ApplyWeek({ template, day, today, onClose }: Props) {
         </label>
         <ul className="save-parts">
           {draft.days.map(
-            ({ day: date, template: own, draft: part, other }) => (
+            ({ day: date, template: own, plan, draft: part, other }) => (
               <li key={date}>
                 <label className="form-check">
                   <input
@@ -137,6 +146,31 @@ export default function ApplyWeek({ template, day, today, onClose }: Props) {
                     </small>
                   </span>
                 </label>
+                {isOn(date, !other) && (
+                  <button
+                    type="button"
+                    className="add"
+                    aria-expanded={open === date}
+                    aria-label={`Change ${longDate(date)}`}
+                    onClick={() => setOpen(open === date ? null : date)}
+                  >
+                    <Icon name="pencil" />
+                    {open === date
+                      ? 'Close the day'
+                      : edits[date]
+                        ? 'Change the day, changed already'
+                        : 'Change the day'}
+                  </button>
+                )}
+                {open === date && isOn(date, !other) && (
+                  <DraftEditor
+                    planner={planner}
+                    template={own}
+                    plan={plan}
+                    draft={part}
+                    onEdits={(next) => setEdits({ ...edits, [date]: next })}
+                  />
+                )}
               </li>
             ),
           )}
@@ -165,8 +199,9 @@ export default function ApplyWeek({ template, day, today, onClose }: Props) {
           <p className="muted">Its days in this week have passed.</p>
         )}
         <p className="muted">
-          What does not fit stays out of the plan. Open the day on Today and
-          press Plan this day to sort it out.
+          What does not fit stays out of the plan, unless you change its day
+          here. Until Plan the week nothing is stored, the changes of days
+          included.
         </p>
         <div className="form-actions">
           <button type="submit" className="btn" disabled={count === 0}>

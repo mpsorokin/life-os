@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import {
   DIRECTIONS,
@@ -8,7 +8,13 @@ import {
   usePlanner,
 } from '@/entities/planner/index.ts';
 import { PlanButtons } from '@/features/edit-task/index.ts';
-import { PHONE, useMedia, usePicked, useToday } from '@/shared/lib/index.ts';
+import {
+  PHONE,
+  useFocusNext,
+  useMedia,
+  usePicked,
+  useToday,
+} from '@/shared/lib/index.ts';
 import { color, Icon, PageHead, Segment } from '@/shared/ui/index.ts';
 import { GoalsTabs } from '@/widgets/section-tabs/index.ts';
 import SkillEditor from './SkillEditor.tsx';
@@ -36,6 +42,8 @@ export default function TreePage() {
   const { asked, id: skillId, pick } = usePicked('skill');
   const [editing, setEditing] = useState<Editing>(null);
   const isPhone = useMedia(PHONE);
+  const root = useRef<HTMLDivElement>(null);
+  const focusNext = useFocusNext(root);
   const [chosen, setChosen] = useState<View | null>(null);
   const view = chosen ?? (isPhone ? 'list' : 'map');
 
@@ -60,6 +68,10 @@ export default function TreePage() {
       skill={skill}
       today={today}
       onEdit={() => setEditing('edit-skill')}
+      onSelect={(id) => {
+        pick(id);
+        focusNext(`#${CSS.escape(id)}`);
+      }}
     />
   );
 
@@ -99,6 +111,7 @@ export default function TreePage() {
       {tree ? (
         <div
           className="tree tinted"
+          ref={root}
           data-view={view}
           style={color(DIRECTIONS[tree.dir].color)}
         >

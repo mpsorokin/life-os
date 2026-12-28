@@ -118,7 +118,7 @@ export default function QuickAdd() {
       <input
         ref={input}
         aria-label="Quick add a task"
-        placeholder="Gym tue 19:00"
+        placeholder="Dentist tue 19:00"
         enterKeyHint="done"
         value={text}
         onChange={(event) => setText(event.target.value)}
@@ -145,7 +145,7 @@ export default function QuickAdd() {
             {DIRECTIONS[parsed.dir].name}
           </span>
           <button type="submit" className="btn dark">
-            Add
+            {parsed.dir === 'gym' ? 'Add as a task' : 'Add'}
           </button>
           {parsed.dir === 'gym' && (
             <button type="button" className="btn soft" onClick={planWorkout}>

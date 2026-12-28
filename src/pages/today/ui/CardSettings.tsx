@@ -4,9 +4,12 @@ import {
   type TodayCard,
 } from '@/entities/account/index.ts';
 import { openGoals, type Planner } from '@/entities/planner/index.ts';
+import {
+  editCountdown,
+  newCountdown,
+} from '@/features/edit-countdown/index.ts';
 import { fullDate } from '@/shared/lib/index.ts';
 import { Icon, Segment } from '@/shared/ui/index.ts';
-import { editCountdown, newCountdown } from '../model/editedCountdown.ts';
 
 const PERIOD_NAMES = PERIODS.map((days) => [days, `${days} days`] as const);
 

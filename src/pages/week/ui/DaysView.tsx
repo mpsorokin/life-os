@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Link } from 'react-router';
 import {
   byTime,
@@ -89,8 +90,27 @@ export default function DaysView(props: ViewProps) {
     </>
   );
 
+  const list = useRef<HTMLDivElement>(null);
+
   return (
     <>
+      {days.includes(today) && (
+        <button
+          type="button"
+          className="add week-today"
+          onClick={() => {
+            const column =
+              list.current?.querySelector<HTMLElement>('[data-today]');
+            column?.scrollIntoView({ block: 'start' });
+            column
+              ?.querySelector<HTMLElement>('a')
+              ?.focus({ preventScroll: true });
+          }}
+        >
+          <Icon name="chevron-down" />
+          Go to {longDate(today)}
+        </button>
+      )}
       <div className="week-top">
         <TopThree planner={planner} day={day} today={today} now={now} />
       </div>
@@ -105,7 +125,7 @@ export default function DaysView(props: ViewProps) {
         </h2>
         {content(tasksOfWeek(planner, monday), null, monday)}
       </section>
-      <div className="week">
+      <div className="week" ref={list}>
         {days.map((d) => (
           <section
             key={d}

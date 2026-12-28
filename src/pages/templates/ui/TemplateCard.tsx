@@ -95,9 +95,21 @@ export default function TemplateCard(props: Props) {
   const { id, name, archived } = template;
   return (
     <li className="card template">
-      <div>
-        <h3>{name}</h3>
-        <p className="muted">{summaryOf(planner, template)}</p>
+      <div className="template-top">
+        <div>
+          <h3>{name}</h3>
+          <p className="muted">{summaryOf(planner, template)}</p>
+        </div>
+        {!archived && (
+          <button
+            type="button"
+            className="btn"
+            aria-label={`Use: ${name}`}
+            onClick={onUse}
+          >
+            Use
+          </button>
+        )}
       </div>
       {template.kind === 'day' ? (
         <DayItems items={template.items} />
@@ -109,16 +121,6 @@ export default function TemplateCard(props: Props) {
           id={id}
           name={name}
           archived={archived}
-          main={
-            <button
-              type="button"
-              className="btn"
-              aria-label={`Use: ${name}`}
-              onClick={onUse}
-            >
-              Use
-            </button>
-          }
           onEdit={onEdit}
           archive={archiveTemplate}
           copy={copyTemplate}

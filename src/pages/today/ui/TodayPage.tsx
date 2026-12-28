@@ -9,6 +9,7 @@ import {
 } from '@/entities/planner/index.ts';
 import { FocusStrip } from '@/features/focus-timer/index.ts';
 import { InstallCard } from '@/features/install-app/index.ts';
+import { CountdownEditor } from '@/features/edit-countdown/index.ts';
 import { StartDay } from '@/features/start-day/index.ts';
 import {
   minuteOf,
@@ -21,7 +22,6 @@ import { Icon } from '@/shared/ui/index.ts';
 import { fitRows } from '../model/fitRows.ts';
 import { useDevice } from '../model/useDevice.ts';
 import Card from './cards/Card.tsx';
-import CountdownEditor from './CountdownEditor.tsx';
 import Customize from './Customize.tsx';
 import DayHero from './DayHero.tsx';
 import DaySummary from './DaySummary.tsx';
@@ -91,6 +91,7 @@ export default function TodayPage() {
           day={day}
           today={today}
           hour={Math.floor(minuteOf(now) / 60)}
+          now={now}
           onOpen={openDay}
           onToggleTask={(id) => changePlanner((p) => toggleTask(p, id))}
           onStart={() => setStarting(true)}

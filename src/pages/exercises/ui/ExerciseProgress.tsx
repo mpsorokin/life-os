@@ -36,6 +36,8 @@ export default function ExerciseProgress({ history, units, onMetric }: Props) {
   const label = (value: number) => gymValueLabel(metric, value, units);
   const latest = results.at(-1);
   const best = bestIn(results);
+  const isMatched =
+    latest && best && latest !== best && latest.value === best.value;
   const now = bestIn(results, { from: addDays(today, -27), to: today });
   const before = bestIn(results, {
     from: addDays(today, -55),
@@ -74,7 +76,7 @@ export default function ExerciseProgress({ history, units, onMetric }: Props) {
   const caption = showTotals
     ? 'Total reps per workout · weights unconfirmed'
     : ABOUT[metric];
-  const summary = (name: string, result: GymResult) => (
+  const summary = (name: string, result: GymResult, note = '') => (
     <Link
       to={pathTo.workout(result.workoutId)}
       title={resultNote(metric, result, units)}
@@ -82,6 +84,7 @@ export default function ExerciseProgress({ history, units, onMetric }: Props) {
       <span>{name}</span>
       <b>{label(result.value)}</b>
       <span>{fullDateShort(result.day)}</span>
+      {note && <span>{note}</span>}
     </Link>
   );
 
@@ -109,7 +112,8 @@ export default function ExerciseProgress({ history, units, onMetric }: Props) {
                 </span>
               </Link>
             )}
-            {latest && summary('Latest', latest)}
+            {latest &&
+              summary('Latest', latest, isMatched ? 'Matches the best' : '')}
             {best && summary('Best so far', best)}
           </div>
           <LineChart

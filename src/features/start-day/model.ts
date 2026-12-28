@@ -9,6 +9,7 @@ import {
   startOn,
   type DayDraft,
   type DraftRow,
+  type ItemEdit,
   type Planner,
   type Standing,
 } from '@/entities/planner/index.ts';
@@ -154,6 +155,36 @@ export const changesOf = ({ added, changed, gone }: DayDraft) =>
   ]
     .filter(Boolean)
     .join(', ');
+
+// Null: the item goes by the rule of its template again
+export const withEdit = (
+  edits: Record<string, ItemEdit>,
+  item: string,
+  edit: ItemEdit | null,
+): Record<string, ItemEdit> =>
+  edit
+    ? { ...edits, [item]: edit }
+    : Object.fromEntries(Object.entries(edits).filter(([id]) => id !== item));
+
+// What has no hour in the day, or is left out of it by hand
+export const isOut = ({ state, item, missing }: DraftRow) =>
+  missing > 0 || (state === 'off' && !item.optional);
+
+// What becomes of that with Save: “2 left out, 1 to the week”
+export function lostOf({ rows }: DayDraft): string {
+  const out = rows.filter(isOut);
+  const count = (rest: DraftRow['rest']) =>
+    out.filter((row) => (row.state === 'off' ? null : row.rest) === rest)
+      .length;
+  const [lost, week, list] = [count(null), count('week'), count('list')];
+  return [
+    lost > 0 && `${lost} left out`,
+    week > 0 && `${week} to the week`,
+    list > 0 && `${list} without an hour`,
+  ]
+    .filter(Boolean)
+    .join(', ');
+}
 
 export const roomOf = ({ missing, free }: DayDraft) =>
   missing > 0

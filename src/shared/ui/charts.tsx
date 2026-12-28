@@ -7,6 +7,7 @@ import {
 import { color, shareStyle } from './color.ts';
 import { Fold } from './Fold.tsx';
 import './charts.css';
+import './fold.css';
 
 /* The same numbers as a table */
 

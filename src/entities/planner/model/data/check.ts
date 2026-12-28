@@ -231,6 +231,7 @@ const LINE: Fields<InvoiceLine> = {
   quantity: number,
   unit: oneOf('h', 'pcs'),
   price: number,
+  minutes: maybe(count),
 };
 
 const ORIGIN: Fields<Origin> = {
@@ -537,6 +538,7 @@ const TIME: Fields<TimeEntry> = {
   start: number,
   end: orNull(number),
   invoice: maybe(id),
+  line: maybe(id),
 };
 const INVOICE: Fields<Invoice> = {
   id,

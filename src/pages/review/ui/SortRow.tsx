@@ -68,6 +68,7 @@ export default function SortRow(props: Props) {
         type="button"
         className="task-title"
         disabled={!task}
+        title="Change the plan now"
         onClick={() => task && editTask(task)}
       >
         <b>{task?.title ?? title}</b>

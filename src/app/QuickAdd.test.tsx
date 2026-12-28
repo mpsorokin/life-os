@@ -63,9 +63,9 @@ it('takes the repeat along', async () => {
   ]);
 });
 
-it('adds an ordinary task on Enter, and offers no workout for the others', () => {
+it('adds an ordinary task, and offers no workout for the others', () => {
   write('Gym tue 19:00');
-  fireEvent.submit(input());
+  press('Add as a task');
   expect(currentPlanner().tasks[0]).not.toHaveProperty('training');
   write('Call tue 19:00');
   expect(screen.queryByText('Plan as workout')).toBeNull();

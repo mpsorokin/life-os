@@ -2,7 +2,7 @@
 
 Planner 2027: a personal planner for the day, the week and the year. Tasks, habits, weight, workouts, skills and goals can be added, changed and removed. Reminders work while the planner is open. There is no sync yet, and nothing reaches a closed app, see `docs/PLAN.md`.
 
-On first launch the app shows a made-up example. "Start fresh" removes its tasks, marks, weight, workouts and goals, and keeps the habits and the roadmaps as a starting point.
+On first launch the app shows a made-up example. "Start fresh" removes its tasks, marks, weight, workouts and goals, and keeps the habits and the roadmaps as a starting point. What you have written yourself stays. If there is something of yours, a dialog first says what stays and what goes; weekly reviews go, because the made-up tasks were counted in them.
 
 Data is stored only on the device, in this browser. Clearing the browser data deletes it, so export a backup from time to time.
 
@@ -25,7 +25,7 @@ The date and the day summary are always on top. The ring shows how much of the d
 - Move cards by the handle or with the arrows, hide them, choose a size. A computer and a phone have their own order. On a phone there is one column, so there are no sizes.
 - Add more cards: free time, next up, coming up, deadlines, tomorrow, the inbox, the top three, quick notes, weekly progress, goals, focus statistics, weight, food, a calendar, the year and recent activity.
 - Some cards have settings: how many days to look ahead, which goals to show, which events to count the days to.
-- Nothing changes until Save. Hiding a card or restoring the defaults deletes no entries. A focus session goes on without its card and is shown in a strip on top.
+- Nothing changes until Save, and leaving with changes asks first. Hiding a card or restoring the defaults deletes no entries. A focus session goes on without its card and is shown in a strip on top.
 
 **Countdown** counts the days to an event: an interview, an exam, a trip. There may be several, the nearest or the pinned one is shown. The milestones of active goals are among the events. An event may be linked to a goal, a project or a roadmap. Then the card shows how much of it is done and how many steps a day are left, rounded up, over the days you prepare on. Repeating tasks of a project are not counted. After the day it asks whether to complete, move or delete the event.
 
@@ -40,11 +40,12 @@ The magnifier or Ctrl+Shift+F opens Insights by its name and looks through the t
 A task is planned for a day (with or without a time), for a whole week, or waits in the inbox without a date. Any task may also have a deadline: a date and a time to finish by. A deadline is shown on its day, and on Today until the task is done.
 
 - **Repeats:** every few days, weeks (on chosen weekdays), months or years, with an optional last day. An occurrence can be done, moved, changed or removed alone, or together with all later ones.
-- **Quick entry** (Ctrl+K): `gym tue 19:00`, `report by fri 18:00`, `clean up this week`, `stand-up every mon 10:00`, `dentist fri 4:30pm`, `mail every weekday`, `water the plants every week`. Before saving, it shows where the task goes: a day, a week or the inbox. The deadline is on a line of its own. For the gym, Plan as workout opens the form of a planned workout, while Enter adds an ordinary task. Esc clears the field.
+- **Quick entry** (Ctrl+K): `gym tue 19:00`, `report by fri 18:00`, `clean up this week`, `stand-up every mon 10:00`, `dentist fri 4:30pm`, `mail every weekday`, `water the plants every week`. Before saving, it shows where the task goes: a day, a week or the inbox. The deadline is on a line of its own. For the gym there are two buttons: Add as a task, the same as Enter, and Plan as workout, which opens the form of a planned workout. Esc clears the field.
 - **Inbox:** open tasks without a day or a week. Send each to today, this week, a chosen day or Someday, or choose several and look at the move before making it. The project, the step and the deadline stay. Tasks in Someday are not counted, but their deadlines still remind of themselves.
 - **Top three:** up to three results for a week, picked from tasks, the inbox and the steps of goals and roadmaps. A step without a task gets one. The share done is of what was picked: one of two is 50%. If a result moves to another week, it can be pinned there or give up its place.
 - **Time:** the play button on a task starts its timer. The task dialog lists when it was worked on. The focus timer can be given a task too, or takes the one whose timer is running.
 - **Workouts** may have a name and a length in minutes, which counts in Insights. A set has reps, a weight if there is one, and a mark that it is done: only marked sets count. The weight is what you enter, in the units of the profile; the weight of the body or of a second dumbbell is not added. Finishing first asks about sets that are filled in without a mark and about empty ones. The volume is reps × weight over the sets with a weight, other reps are counted apart. An unfinished one is resumed from Gym or from its card on Today, and no second one starts beside it. The journal is searched by name, exercise and period. Correcting a finished workout leaves the steps and the tasks it closed as they are. A habit that goes by the gym follows the workouts of the day.
+- **Finish** shows what was recorded, the new records and those that were matched, and the steps of skills it has closed.
 - **Templates of workouts** are made by hand or from a finished workout, which gives every done set as a target: 40, 45 and 50 kg stay three different numbers, and they can be cleared. Plan puts a template into the plan as a workout for a day. A workout started from a template is a copy. Its sets are empty, the targets stand beside them as hints and count nowhere, and later changes of the template do not touch it. Repeat this workout does the same without a template and without targets. These are not the templates of days and weeks in Planner. Six ready programs under the templates (push, pull, legs, upper body and two of 5x5) become your own when you add them.
 - **A little more weight** is offered in a workout from a template when last time every set reached its target reps, and its target weight if there is one: 2.5 kg or 5 lb on top of last time. It is a button that fills only empty weights. Nothing is offered after a missed set or while the weights of last time are not clear.
 - **Progress of an exercise** is on its card: the best result so far, the last 4 weeks next to the 4 before, and the last 30 workouts as a chart and a list, by reps, load or volume. Only marked sets of finished workouts count, and weights that are not clear are not compared. A personal record is more than on all the days before: the first result is a starting point, as much as before is not a record, and of two workouts on one day only the best can be one. Records are not stored, so a corrected or imported workout changes those after it. A one-rep max can be estimated from a set of 1 to 10 reps by Epley and Brzycki. It is only an estimate and is never a record. In an unfinished workout Copy last time fills the empty sets with the reps and weights of last time, without marking them as done.
@@ -89,7 +90,7 @@ A reminder follows its entry: a task that was moved reminds at the new time, a f
 **Planner, Templates** keeps the days and weeks you start from. There are six to begin with: Regular workday, Interview preparation, Gym day, Productive weekend, Light day and Vacation. Each can be edited, duplicated, archived and deleted.
 
 - **A day** is a list of tasks, events, blocks and reminders. Each takes place at an hour, some time after the day starts, after the item before it, or whenever there is room. An item may be left for when there is time, done in parts, kept inside certain hours or get a pause before it. Contradictions are named at once, next to an example on a day you choose.
-- **A week** names a template for each of its days and lists results without a day. Nothing goes to the weekend unless you put it there.
+- **A week** names a template for each of its days and lists results without a day. Nothing goes to the weekend unless you put it there. Before a week is planned any of its days can be changed for that week alone.
 - **Save a planned day** makes a template of it. What was done, the time spent and invoices stay out. A task of a series can follow the series, and then no second one is made.
 
 **Start my day**, next to the date on Today, plans the day from the moment it really starts. Later days have **Plan this day**. Until you save, it is only a draft:
@@ -107,7 +108,7 @@ A second start shows only what differs. What you have changed by hand or done st
 1. **Results:** tasks done and the share of the plan, focus, habits, workouts and goal steps next to the week before. The numbers are put aside at the start and never change, only habits follow what is corrected until the review is finished. A task moved out of the week still counts in its plan. A star marks a week that the history of changes does not cover.
 2. **Sort out:** what is not done, overdue first, by day or by project. Move each task to the next week or a day, send it to the inbox or Someday, complete it or leave it. Several can be set at once. Only the occurrence of that week is changed in a series, and it can be skipped if the same task comes in the next week anyway. A day with more than your working hours, or 8 hours without them, is pointed out.
 3. **Next week:** what each goal got, its nearest milestone and next step, up to three results and two short notes.
-4. **Finish** lists what will change and does it all at once. Until then the choices are kept in a draft, which can be continued later or deleted. A finished review stays as it was, and Undo takes it back right after.
+4. **Finish** lists what will change and does it all at once. Until then the choices are kept in a draft, which can be continued later or deleted. A task opened by its name is changed at once and not with the draft. A finished review stays as it was, and Undo takes it back right after.
 
 If a task was changed after the choice, on another device or in another tab, it asks to choose again.
 
@@ -154,7 +155,7 @@ One value a day, in kilograms or pounds. It is written down on **Lifestyle, Weig
 - **An entry keeps the label it was written down with**, and a meal also what was in it. A changed or archived product or recipe leaves earlier days as they were. Edit this entry changes the time, the mass, the servings or the products of that entry alone, Edit recipe counts only for what is added later. A removal can be undone.
 - **Targets of a day** can be worked out from the body: sex, age, height, weight and activity by the Mifflin–St Jeor formula, for adults. It only fills in the form, and what was typed for it is not stored. For today the page and the card on Today say what is left. A target that is reached is not mentioned.
 - **Repeat today**, on an entry of an earlier day, writes the same down for today, with what was really in it. Add food takes the recipe as it is now, and says so if a product of it is in the archive.
-- **Targets** of a day are your own numbers for any of the four, none are worked out for you. They hold from a date until the next change, so a new target does not change the weeks before it. Without one only what was written down is shown.
+- **Targets** of a day are your own numbers for any of the four, none are worked out for you. They hold from a date until the next change, so a new target does not change the weeks before it. End targets stops them from a day on. Without one only what was written down is shown.
 - **Week** shows the week of the chosen day: the sum of its entries, and the average over the days that have any. Days without entries are named and are not counted as zero. A column opens its day.
 - **The day** stays in the address, like that of the weight. A day ahead is not taken. "No entries" means that nothing was written down, not that nothing was eaten.
 - Sums are rounded only on the screen. There are no millilitres. The card Food of Today shows the total of the day, once it is added in Customize Today; hiding it deletes nothing.
@@ -177,7 +178,7 @@ Each goal is counted in one way:
 
 - **Planning a step:** Today, This week or Choose date. A step has one task: planned again, it moves. Closing the task closes the step.
 - **Skills:** one skill may serve several goals. A step whose skill is still locked says what to learn first.
-- **Milestones:** a result with a date and a way to tell that it is reached. The date completes nothing by itself, and a moved milestone keeps its first date. Milestones are shown in the calendar and in Countdown.
+- **Milestones:** a result with a date and a way to tell that it is reached. The date completes nothing by itself, and a moved milestone keeps its first date. Countdowns are added and changed on the same page. Milestones are shown in the calendar and in Countdown.
 - **Completing:** always by hand, with a date and a result, at any percentage. A completed goal keeps its history and can be reopened. A paused goal leaves Today, the calendar and Countdown.
 - **Roadmaps:** a map or a list of stages, on a phone the list comes first. "Show dependencies" adds what each stage comes after and what it opens.
 
@@ -193,8 +194,8 @@ Overlapping tasks are highlighted while you drag, and every move can be undone f
 
 - **Board:** three columns, To do, In progress and Done. Drag cards, move them with the arrows or open a card and choose its column. It shows the same tasks as the plan, all together, in lanes by project, or for one project. Each project may have its own columns: names, order and number. Dropping a card into another lane changes its project. Of a repeating task only the nearest occurrence is shown.
 - **Projects:** a client, a colour and an hourly rate, all optional but the name.
-- **Time:** start a timer from a card, a project or the Time tab. One timer runs at a time and stays visible on every page. Entries can also be added by hand. The week and the month are summed up by project, By hour shows the tracked slots on a grid of days and hours.
-- **Invoices:** made from the tracked time of a project that is not billed yet, or from scratch. The hours and the total are shown first, and nothing is stored until Create the invoice. Time goes into an invoice only once; deleting the invoice frees it. There is no tax calculation.
+- **Time:** start a timer from a card, a project or the Time tab. One timer runs at a time and stays visible on every page. While it runs, the other start buttons name the timer that would stop, and the length of the stopped entry is said. Entries can also be added by hand. The week and the month are summed up by project, By hour shows the tracked slots on a grid of days and hours.
+- **Invoices:** made from the tracked time of a project that is not billed yet, or from scratch. You choose which entries to bill, the time and the total are shown first, and nothing is stored until Create the invoice. Amounts are worked out from minutes, as in the time report. The next free number is offered, and a taken one is pointed out. Time goes into an invoice only once; deleting the invoice frees it, and deleting a line asks what becomes of its time. There is no tax calculation.
 
 ## Printing and PDF
 

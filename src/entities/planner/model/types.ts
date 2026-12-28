@@ -433,6 +433,7 @@ export interface TimeEntry {
   start: number; // milliseconds since the epoch
   end: number | null; // null: still running
   invoice?: string; // the invoice this time went into
+  line?: string; // the line of that invoice. Older invoices do not say it
 }
 
 export interface InvoiceLine {
@@ -441,6 +442,9 @@ export interface InvoiceLine {
   quantity: number;
   unit: 'h' | 'pcs';
   price: number; // in cents
+  // Tracked time, exact, while the quantity is it in hours rounded to hundredths. Not
+  // there: the quantity was typed, or the invoice is older, and its amounts stay.
+  minutes?: number;
 }
 
 export interface Invoice {

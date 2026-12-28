@@ -59,6 +59,23 @@
   font-weight: 600;
 }
 
+.invoice-time summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+
+.invoice-time small {
+  display: block;
+  color: var(--soft);
+  font-size: calc(14px * var(--text));
+}
+
+.invoice-time li {
+  padding-block: 4px;
+  overflow-wrap: anywhere;
+}
+
 .invoices {
   padding-block: 8px;
 }

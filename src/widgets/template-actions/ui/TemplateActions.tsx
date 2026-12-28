@@ -7,7 +7,7 @@ interface Props {
   id: string;
   name: string;
   archived: boolean | undefined;
-  main: ReactNode; // the button that uses the template
+  main?: ReactNode; // the button that uses the template, if it stands here
   onEdit: () => void;
   archive: (planner: Planner, id: string, archived: boolean) => Planner;
   copy: (planner: Planner, id: string, newId: () => string) => Planner;

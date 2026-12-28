@@ -55,6 +55,7 @@ export default function ImportExercises(props: Props) {
                 <select
                   aria-label={`${name}, in the planner`}
                   value={to ?? NOT_CHOSEN}
+                  data-undecided={to === null || undefined}
                   onChange={({ target: { value } }) =>
                     onChange(key, {
                       to: value,

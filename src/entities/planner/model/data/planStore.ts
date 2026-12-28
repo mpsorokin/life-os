@@ -568,7 +568,8 @@ async function writeOn(
   );
   if (!done) return 'changed';
   // Something may have changed on the page while it was written.
-  const later = current === before ? null : rowsBetween(before, shown(current));
+  const later =
+    shown(current) === before ? null : rowsBetween(before, shown(current));
   seen = { text: done.text, planner: after, problem: null };
   current = later ? applyRows(after, later) : after;
   return 'stored';
@@ -584,7 +585,7 @@ export async function storeOrNothing(
   // First what waits for its turn or for room
   do if (!(await flush())) return 'failed';
   while (writing);
-  if (current !== before) return 'changed';
+  if (shown(current) !== before) return 'changed'; // the example is not stored yet
   const work = (async (): Promise<Outcome> => {
     await Promise.resolve(); // `writing` is set before it is cleared
     try {

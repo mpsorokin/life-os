@@ -9,6 +9,8 @@ import { newTask } from '@/features/edit-task/index.ts';
 import {
   dateInMonth,
   fromDay,
+  monthName,
+  pad2,
   PHONE,
   useDayParam,
 } from '@/shared/lib/index.ts';
@@ -114,6 +116,28 @@ export default function YearPage() {
         day of a countdown or a milestone. Tap a day to open it, add tasks and
         mark habits.
       </p>
+      <nav className="year-index" aria-label="Months">
+        {Array.from({ length: 12 }, (_, month) => {
+          const first = `${year}-${pad2(month + 1)}-01`;
+          return (
+            <button
+              type="button"
+              key={month}
+              aria-label={`Go to ${monthName(first)}`}
+              aria-current={
+                first.slice(0, 7) === day.slice(0, 7) ? 'true' : undefined
+              }
+              onClick={() =>
+                months.current?.children[month]?.scrollIntoView({
+                  block: 'start',
+                })
+              }
+            >
+              {monthName(first).slice(0, 3)}
+            </button>
+          );
+        })}
+      </nav>
       <div
         ref={months}
         className="year tinted"

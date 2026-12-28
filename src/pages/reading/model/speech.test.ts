@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { expect, it } from 'vitest';
-import { languageOf, spokenParts, voiceFor } from './speech.ts';
+import { languageOf, resumeAt, spokenParts, voiceFor } from './speech.ts';
 
 function article(html: string) {
   const element = document.createElement('article');
@@ -64,4 +64,18 @@ it('picks a voice of the language, with the usual accent first', () => {
   expect(voiceFor(voices, 'zh')?.lang).toBe('zh_CN');
   expect(voiceFor(voices, 'fr')?.name).toBe('Denise Natural');
   expect(voiceFor(voices, 'ru')).toBeUndefined();
+});
+
+it('goes on from the same sentence after the text was corrected', () => {
+  const heard = { part: 2, of: 4, text: 'Two.' };
+  expect(resumeAt(['Title', 'One.', 'Two.', 'Three.'], heard)).toBe(2);
+  expect(resumeAt(['Title', 'New.', 'One.', 'Two.', 'Three.'], heard)).toBe(3);
+  // Of two alike the nearest one
+  expect(resumeAt(['Two.', 'One.', 'New.', 'Two.', 'End.'], heard)).toBe(3);
+  // The sentence itself was rewritten
+  expect(resumeAt(['Title', 'One.', '2.', 'Three.'], heard)).toBe(2);
+  expect(resumeAt(['Title', 'One.'], heard)).toBe(0);
+  // Kept before the words were
+  expect(resumeAt(['Title', 'One.', 'Two.'], { part: 1, of: 3 })).toBe(1);
+  expect(resumeAt(['Title', 'One.'], undefined)).toBe(0);
 });

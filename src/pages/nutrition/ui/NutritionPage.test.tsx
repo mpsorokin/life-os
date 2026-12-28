@@ -59,7 +59,7 @@ function addNew(name: string, grams: string) {
 
 it('takes a new product to the total of the day', () => {
   open();
-  expect(total()).toContain('No entries');
+  expect(total()).toBe('TotalSet targets');
   press('Add food');
   type('Find food', 'Bar');
   press('Create the product “Bar”');
@@ -99,7 +99,7 @@ it('writes to the day in the address, and keeps it', () => {
   ]);
   press('Next day');
   expect(router.state.location.search).toBe('');
-  expect(total()).toContain('No entries');
+  expect(total()).toBe('TotalSet targets');
   press('Previous day');
   expect(router.state.location.search).toBe(`?day=${yesterday}`);
   expect(total()).toContain('300 kcal');
@@ -124,7 +124,7 @@ it('corrects a portion, removes it and takes that back', () => {
 
   press('Edit Bar, 50 g');
   press('Delete');
-  expect(total()).toContain('No entries');
+  expect(total()).toBe('TotalSet targets');
   expect(document.activeElement?.textContent).toBe('Add food');
   press('Undo');
   expect(total()).toContain('100 kcal');
@@ -299,12 +299,12 @@ it('sums the week over the days with entries and opens a day', () => {
   expect(week.textContent).toContain('500 kcal');
   expect(week.textContent).toContain('5 days without entries, not counted.');
   press(`${fullDate(addDays(monday, 2))}: No entries`);
-  expect(total()).toContain('No entries');
+  expect(total()).toBe('TotalSet targets');
   press(`${fullDate(monday)}: 400 kcal`);
   expect(total()).toContain('400 kcal');
   expect(document.activeElement?.textContent).toBe(fullDate(monday));
   press('Next week');
-  expect(week.textContent).toContain('No entries in this week.');
+  expect(week.textContent).toContain('once something is written down');
 });
 
 it('finds products and meals in one list', () => {

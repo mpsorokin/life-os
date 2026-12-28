@@ -1,5 +1,7 @@
 import {
   ColorPicker,
+  countGoal,
+  percentOf,
   progressOf,
   removeGoal,
   saveGoal,
@@ -8,8 +10,10 @@ import {
   type Draft,
   type Goal,
 } from '@/entities/planner/index.ts';
-import { isDay, useToday } from '@/shared/lib/index.ts';
+import { profileStore } from '@/entities/account/index.ts';
+import { isDay, useStoredValue, useToday } from '@/shared/lib/index.ts';
 import { Dialog, FormActions } from '@/shared/ui/index.ts';
+import { countsLabel, progressLabel } from '../model/labels.ts';
 import { isProgressReady, tidied } from '../model/progressDraft.ts';
 import ProgressFields from './ProgressFields.tsx';
 import SkillPicker from './SkillPicker.tsx';
@@ -25,6 +29,7 @@ interface Props {
 export default function GoalEditor({ draft, onClose, onSaved }: Props) {
   const today = useToday();
   const planner = usePlanner(today);
+  const { units } = useStoredValue(profileStore);
   const editor = useEditor(draft, {
     isReady: ({ title, due, progress }) =>
       title.trim() !== '' &&
@@ -41,6 +46,10 @@ export default function GoalEditor({ draft, onClose, onSaved }: Props) {
     ({ id, archived }) => !archived || goal.projects?.includes(id),
   );
   const chosen = goal.projects ?? [];
+  // What it would come to with the choices of the form
+  const asked = isProgressReady(goal.progress, planner)
+    ? tidied({ ...goal, id: goal.id ?? '' }, planner)
+    : null;
 
   return (
     <Dialog title={goal.id ? 'Goal' : 'New goal'} onClose={onClose}>
@@ -78,6 +87,20 @@ export default function GoalEditor({ draft, onClose, onSaved }: Props) {
           today={today}
           onChange={(progress) => patch({ progress })}
         />
+        <p className="goal-now" role="status">
+          {asked ? (
+            <>
+              <b>
+                With this it would be{' '}
+                {percentOf(countGoal(planner, asked).share)}% now.
+              </b>{' '}
+              {progressLabel(planner, asked, units)}.{' '}
+              {countsLabel(planner, progressOf(asked))}
+            </>
+          ) : (
+            'Fill in the fields above to see how far it would be now.'
+          )}
+        </p>
         <SkillPicker
           planner={planner}
           chosen={goal.skills ?? []}

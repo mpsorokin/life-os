@@ -38,6 +38,7 @@ export interface JournalFilter {
   name: string; // a part of it
   exercise: string; // an id of the catalogue, '' is any
   from: string | null; // the first day
+  to?: string | null; // the last one
 }
 
 // The name of today. That of the workout is for one that is not in the catalogue.
@@ -68,7 +69,8 @@ export const journalOf = (planner: Planner, filter: JournalFilter) =>
       lower(workoutTitle(w)).includes(lower(filter.name)) &&
       (!filter.exercise ||
         w.items.some((i) => i.exerciseId === filter.exercise)) &&
-      (filter.from === null || w.date >= filter.from),
+      (filter.from === null || w.date >= filter.from) &&
+      (!filter.to || w.date <= filter.to),
   );
 
 // The same exercise in the last workout before the given one. A workout has no hour,

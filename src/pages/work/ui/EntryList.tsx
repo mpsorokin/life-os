@@ -6,7 +6,7 @@ import {
   type Planner,
   type TimeEntry,
 } from '@/entities/planner/index.ts';
-import { startTracking } from '@/features/track-time/index.ts';
+import { runningName, startTracking } from '@/features/track-time/index.ts';
 import { clockOf, groupBy, shortDate, timeLabel } from '@/shared/lib/index.ts';
 import { color, Icon } from '@/shared/ui/index.ts';
 
@@ -22,6 +22,8 @@ interface Props {
 // Tracked time day by day
 export default function EntryList(props: Props) {
   const { planner, entries, nameOf, colorOf, onEdit, onAdd } = props;
+  const running = runningName(planner);
+  const stops = running === null ? '' : `, “${running}” stops`;
   const again = (entry: TimeEntry) =>
     startTracking({
       project: findProject(planner, entry.project)?.id ?? null,
@@ -75,8 +77,8 @@ export default function EntryList(props: Props) {
                   <button
                     type="button"
                     className="icon-button"
-                    title="Continue"
-                    aria-label={`Continue: ${title}`}
+                    title={`Continue${stops}`}
+                    aria-label={`Continue: ${title}${stops}`}
                     onClick={() => again(entry)}
                   >
                     <Icon name="play" />

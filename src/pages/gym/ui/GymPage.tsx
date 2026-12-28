@@ -28,6 +28,7 @@ import {
 import { Icon, PageHead, showToast } from '@/shared/ui/index.ts';
 import { GymTabs } from '@/widgets/section-tabs/index.ts';
 import { WorkoutTemplateEditor } from '@/widgets/workout-template-editor/index.ts';
+import { chartJournal } from '../model/journal.ts';
 import Dashboard from './Dashboard.tsx';
 import DeleteWorkout from './DeleteWorkout.tsx';
 import Drafts from './Drafts.tsx';
@@ -52,6 +53,9 @@ export default function GymPage() {
   const [editing, setEditing] = useState<Workout | null>(null);
   const [saving, setSaving] = useState<Workout | null>(null); // as a template
   const [deleting, setDeleting] = useState<Workout | null>(null);
+
+  // What the workout finished here has closed: only until another one is opened
+  const [finished, setFinished] = useState<{ id: string; steps: string[] }>();
 
   const asked = params.get('workout');
   const drafts = draftsOf(planner);
@@ -135,7 +139,7 @@ export default function GymPage() {
             today={today}
             actions={list || starts}
             journal={history}
-            journalLink={journal}
+            journalLink={`${PATHS.gym}?${chartJournal(kept)}#${JOURNAL}`}
             onSkip={onSkip}
             params={params}
             onChange={filter}
@@ -186,9 +190,11 @@ export default function GymPage() {
                           );
                         }
                   }
-                  onFinished={() =>
-                    void navigate(linkTo(open.id), { replace: true })
-                  }
+                  closed={finished?.id === open.id ? finished.steps : undefined}
+                  onFinished={(steps) => {
+                    setFinished({ id: open.id, steps });
+                    void navigate(linkTo(open.id), { replace: true });
+                  }}
                   onDelete={() =>
                     linked(open) ? setDeleting(open) : void remove(open)
                   }

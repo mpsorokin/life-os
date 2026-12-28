@@ -3,6 +3,7 @@ import {
   changePlanner,
   changeWithUndo,
   hasTargets,
+  NO_TARGETS,
   NUTRIENTS,
   removeTargets,
   setTargets,
@@ -12,7 +13,7 @@ import {
   type FoodTargets,
   type Planner,
 } from '@/entities/planner/index.ts';
-import { fullDate, isDay } from '@/shared/lib/index.ts';
+import { addDays, fullDate, isDay } from '@/shared/lib/index.ts';
 import { Dialog, hasWrongField, Icon, NumberInput } from '@/shared/ui/index.ts';
 import { parseAmount } from '../model/amounts.ts';
 import BodyNeeds from './BodyNeeds.tsx';
@@ -33,9 +34,13 @@ export default function Targets({ planner, day, onClose }: Props) {
   const [isTouched, setIsTouched] = useState(false); // since then
   const changes = targetChanges(planner);
   const isKnown = Object.hasOwn(planner.foodTargets, from);
-  // Nothing to end, nothing to set
-  const isReady =
-    isDay(from) && (hasTargets(values) || changes.some(([d]) => d <= from));
+  const isReady = isDay(from) && hasTargets(values);
+  // The day before the next change, until which what is set here holds
+  const next = changes.filter(([start]) => start > from).at(-1)?.[0];
+  const until = next && addDays(next, -1);
+  const canEnd = isDay(from) && hasTargets(targetsOn(planner, from));
+  // Asked for from the history while something typed is not saved
+  const [asked, setAsked] = useState<string | null>(null);
 
   const show = (date: string) => {
     setShown(date);
@@ -48,6 +53,7 @@ export default function Targets({ planner, day, onClose }: Props) {
     if (isDay(next) && !isTouched) show(next);
   };
   const edit = (start: string) => {
+    setAsked(null);
     setFrom(start);
     show(start);
     setFilled(filled + 1);
@@ -82,6 +88,15 @@ export default function Targets({ planner, day, onClose }: Props) {
             onChange={(event) => changeFrom(event.target.value)}
           />
         </label>
+        {isDay(from) && (
+          <p className="muted">
+            {until
+              ? from === until
+                ? `Holds on ${fullDate(from)} only, the next change is the day after.`
+                : `Holds from ${fullDate(from)} to ${fullDate(until)}, then the next change begins.`
+              : `Holds from ${fullDate(from)} on.`}
+          </p>
+        )}
         {isTouched && isKnown && from !== shown && (
           <p className="muted" role="status">
             Save replaces the targets that are set from this day.
@@ -131,6 +146,21 @@ export default function Targets({ planner, day, onClose }: Props) {
               Delete
             </button>
           )}
+          {canEnd && (
+            <button
+              type="button"
+              className="btn soft"
+              onClick={() => {
+                changeWithUndo(
+                  (p) => setTargets(p, from, NO_TARGETS),
+                  `No targets from ${fullDate(from)}`,
+                );
+                onClose();
+              }}
+            >
+              End targets
+            </button>
+          )}
         </div>
       </form>
       {changes.length > 0 && (
@@ -147,10 +177,32 @@ export default function Targets({ planner, day, onClose }: Props) {
                   type="button"
                   className="icon-button"
                   aria-label={`Edit the targets from ${fullDate(start)}`}
-                  onClick={() => edit(start)}
+                  onClick={() => {
+                    if (isTouched) setAsked(start);
+                    else edit(start);
+                  }}
                 >
                   <Icon name="pencil" />
                 </button>
+                {asked === start && (
+                  <div className="food-asked" role="alert">
+                    <p>What you typed above is not saved.</p>
+                    <button
+                      type="button"
+                      className="btn soft"
+                      onClick={() => setAsked(null)}
+                    >
+                      Keep typing
+                    </button>
+                    <button
+                      type="button"
+                      className="btn soft"
+                      onClick={() => edit(start)}
+                    >
+                      Replace it
+                    </button>
+                  </div>
+                )}
               </li>
             ))}
           </ul>

@@ -97,11 +97,12 @@ async function replaceWith(
 export const restoreBackup = (backup: Backup) =>
   replaceWith(valuesOf(backup), backup.history);
 
-// When the state before the last restore was put aside, or null
+// When the state before the last restore was put aside. Null: there is none, undefined:
+// the database did not say.
 export const previousSince = () =>
   readCopy('previous').then(
     (copy) => copy?.at ?? null,
-    () => null,
+    () => undefined,
   );
 
 // Swaps the two states, so this can be taken back in the same way.

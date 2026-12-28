@@ -31,7 +31,9 @@ function hintOf(candidate: Candidate, monday: string, week: string): string {
     return `${candidate.of}. Makes a task for ${week}`;
   const { task } = candidate;
   const when = whenLabel(task);
-  return weekOfTask(task) === monday ? when : `${when}. Moves to ${week}`;
+  if (weekOfTask(task) === monday) return `${when}. Only pinned, stays there`;
+  const lost = task.time ? 'its day and time' : task.date && 'its day';
+  return `${when}. Moves to ${week}${lost ? ` and loses ${lost}` : ''}`;
 }
 
 export function PriorityPicker(props: Props) {

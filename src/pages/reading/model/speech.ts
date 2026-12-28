@@ -16,6 +16,25 @@ export function spokenParts(article: HTMLElement, language: string): string[] {
   return parts;
 }
 
+const ANCHOR = 80; // letters of a sentence that are kept to find it again
+
+export const anchorOf = (part: string) => part.slice(0, ANCHOR);
+
+// Where to go on. The text may have been corrected since: the same sentence is looked
+// for by its words, the nearest one of those that repeat. If the sentence itself was
+// rewritten, its number holds only while there are as many sentences.
+export function resumeAt(
+  parts: string[],
+  heard: { part: number; of: number; text?: string } | undefined,
+): number {
+  if (!heard) return 0;
+  const { part, of, text } = heard;
+  const [nearest] = parts
+    .flatMap((other, i) => (text && anchorOf(other) === text ? [i] : []))
+    .sort((a, b) => Math.abs(a - part) - Math.abs(b - part));
+  return nearest ?? (of === parts.length ? part : 0);
+}
+
 // An explanation in English inside a Chinese lesson
 export const languageOf = (part: string, language: string) =>
   language.startsWith('zh') && !/\p{Script=Han}/u.test(part) ? 'en' : language;

@@ -74,9 +74,13 @@ export default function RestoreDialog(props: Props) {
   const [busy, setBusy] = useState(false);
   const { start, answer, warning } = useExport();
   // When the state before the last restore was put aside. Only one is kept.
-  const [previous, setPrevious] = useState<number | null>(null);
+  const [previous, setPrevious] = useState<number | null>();
+  const [isChecked, setChecked] = useState(false);
   useEffect(() => {
-    void previousSince().then(setPrevious);
+    void previousSince().then((at) => {
+      setPrevious(at);
+      setChecked(true);
+    });
   }, []);
 
   const now = hasPlanner ? currentPlanner() : null;
@@ -168,7 +172,20 @@ export default function RestoreDialog(props: Props) {
           {before &&
             ' What is here now is put aside, and you can bring it back from Data and backup.'}
         </p>
-        {previous !== null && (
+        {!isChecked && (
+          <p className="muted" role="status">
+            Looking whether an earlier planner is put aside…
+          </p>
+        )}
+        {isChecked && previous === undefined && (
+          <p>
+            <b>
+              This browser did not say whether an earlier planner is put aside.
+              If there is one, it will be gone: only one is kept.
+            </b>
+          </p>
+        )}
+        {typeof previous === 'number' && (
           <p>
             <b>
               The planner put aside on {momentLabel(previous)} will be gone:
@@ -191,7 +208,7 @@ export default function RestoreDialog(props: Props) {
           <button
             type="button"
             className="btn"
-            disabled={busy}
+            disabled={busy || !isChecked}
             onClick={() => void replace()}
           >
             Replace the planner

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { momentLabel } from '@/app/backup/momentLabel.ts';
-import { startFresh } from '@/app/startFresh.ts';
+import StartFresh from '@/app/StartFresh.tsx';
 import type { GymFile, GymImport, Planner } from '@/entities/planner/index.ts';
 import ImportDialog from './ImportDialog.tsx';
 import { labelOf, readFiles } from './importing.ts';
@@ -33,9 +33,9 @@ export default function GymImportGroup({ planner, today, onDone }: Props) {
             so that it does not mix with your history. What you have added
             yourself stays.
           </p>
-          <button type="button" className="btn soft" onClick={startFresh}>
+          <StartFresh planner={planner} className="btn soft">
             Go on without the example
-          </button>
+          </StartFresh>
         </>
       ) : (
         <button

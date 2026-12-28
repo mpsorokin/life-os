@@ -31,7 +31,7 @@ export default function InboxPage() {
   const inbox = inboxTasks(planner);
   const tasks = sortInbox(planner, inbox, order, filters);
   const someday = sortInbox(planner, somedayTasks(planner), order, filters);
-  // Only what is on the screen moves: a filter may have hidden a chosen task.
+  // One that was chosen may be done or moved elsewhere meanwhile.
   const picked = tasks.filter(({ id }) => chosen?.includes(id));
 
   // A sorted task leaves the list: the focus goes to its neighbour.
@@ -67,7 +67,13 @@ export default function InboxPage() {
         order={order}
         filters={filters}
         onOrder={setOrder}
-        onFilters={setFilters}
+        onFilters={(next) => {
+          setFilters(next);
+          // What a filter hides is chosen no more, so it cannot come back into a move.
+          const left = sortInbox(planner, inbox, order, next);
+          if (chosen)
+            setChosen(chosen.filter((id) => left.some((t) => t.id === id)));
+        }}
       />
       <section className="card" aria-label="Inbox">
         <div className="card-top">
@@ -77,6 +83,16 @@ export default function InboxPage() {
               ? `${tasks.length} of ${counted(inbox.length, 'task')}`
               : counted(inbox.length, 'task')}
           </span>
+          {!chosen && tasks.length > 1 && (
+            <button
+              type="button"
+              className="add inbox-choose"
+              onClick={() => setChosen([])}
+            >
+              <Icon name="check" />
+              Choose several
+            </button>
+          )}
         </div>
         {tasks.length === 0 && (
           <p className="muted">
@@ -143,16 +159,6 @@ export default function InboxPage() {
               <Icon name="plus" />
               Add a task
             </button>
-            {tasks.length > 1 && (
-              <button
-                type="button"
-                className="add"
-                onClick={() => setChosen([])}
-              >
-                <Icon name="check" />
-                Choose several
-              </button>
-            )}
           </div>
         )}
       </section>

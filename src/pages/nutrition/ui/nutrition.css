@@ -80,6 +80,25 @@
   margin-left: -12px;
 }
 
+/* The question under the row that raised it */
+.food-rows > li:has(> .food-asked) {
+  flex-wrap: wrap;
+}
+
+.food-asked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex-basis: 100%;
+  padding-bottom: 12px;
+}
+
+.food-asked p {
+  flex-basis: 100%;
+  color: var(--accent-ink);
+}
+
 /* What was in a meal, folded under its row */
 .food-rows > li:has(> details) {
   flex-wrap: wrap;

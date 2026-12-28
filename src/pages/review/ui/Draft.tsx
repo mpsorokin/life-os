@@ -95,7 +95,7 @@ export default function Draft(props: Props) {
           onDrop();
           changeWithUndo(
             (p) => dropReview(p, review.id),
-            'The draft of the review is deleted, the tasks stay as they were',
+            'The draft of the review is deleted. The tasks stay as they are now',
           );
         }}
       >

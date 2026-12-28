@@ -53,7 +53,7 @@ function Unread({ reason: why }: { reason: string }) {
   const [previous, setPrevious] = useState<number | null>(null);
   const [error, setError] = useState('');
   useEffect(() => {
-    void previousSince().then(setPrevious);
+    void previousSince().then((at) => setPrevious(at ?? null));
   }, []);
   const orSay = (work: Promise<void>) =>
     void work.catch((reason: unknown) =>

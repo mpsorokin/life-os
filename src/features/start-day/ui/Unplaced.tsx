@@ -1,9 +1,9 @@
 import {
   lengthLabel,
   type DayDraft,
-  type DraftRow,
   type ItemEdit,
 } from '@/entities/planner/index.ts';
+import { isOut } from '../model.ts';
 import { MinutesField } from './MinutesField.tsx';
 
 interface Props {
@@ -12,9 +12,6 @@ interface Props {
   onEdit: (item: string, edit: ItemEdit | null) => void;
 }
 
-const isOut = ({ state, item, missing }: DraftRow) =>
-  missing > 0 || (state === 'off' && !item.optional);
-
 // What has no place in the day and what becomes of it. Until something is chosen it
 // stays out of the plan, and says so.
 export default function Unplaced({ draft, edits, onEdit }: Props) {
@@ -22,7 +19,7 @@ export default function Unplaced({ draft, edits, onEdit }: Props) {
   if (rows.length === 0) return null;
   return (
     <section className="unplaced" aria-label="Without a place">
-      <h3>Without a place</h3>
+      <h3 tabIndex={-1}>Without a place</h3>
       <ul>
         {rows.map(({ item, missing, state, rest, parts, minutes }) => {
           const { id, title } = item;

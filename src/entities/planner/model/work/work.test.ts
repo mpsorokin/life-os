@@ -2,11 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { cleanStart, examplePlanner } from '../data/example.ts';
 import {
   createInvoice,
+  hasLooseTime,
   invoiceTotal,
+  isNumberTaken,
   isOverdue,
+  lineAmounts,
   linesFrom,
   nextNumber,
+  quantityLabel,
   removeInvoice,
+  removeLine,
   unbilledAmount,
   unbilledOf,
 } from './invoices.ts';
@@ -214,19 +219,99 @@ describe('invoices', () => {
     expect(unbilledOf(running, 'p1')).toEqual(unbilledOf(planner, 'p1'));
   });
 
-  it('the total is the sum of what is printed', () => {
-    const start = momentOf(TODAY, '10:00');
-    const time = [100, 100, 100].map((minutes, i) => ({
-      id: `${i}`,
+  const worked = (minutes: number[], notes = minutes.map((_, i) => `${i}`)) =>
+    minutes.map((length, i) => ({
+      id: `own-${i}`,
       project: 'p1',
-      note: `${i}`,
+      note: notes[i] ?? '',
       date: TODAY,
-      start,
-      end: start + minutes * 60_000,
+      start: momentOf(TODAY, '10:00'),
+      end: momentOf(TODAY, '10:00') + length * 60_000,
     }));
-    const lines = linesFrom(time, 'x', 33_33);
-    expect(lines.map((l) => l.quantity)).toEqual([1.67, 1.67, 1.67]);
-    expect(invoiceTotal({ lines })).toBe(3 * Math.round(1.67 * 33_33));
+  const billed = (time: Planner['time'], rate: number) => ({
+    ...planner,
+    ...{ time, invoices: [] },
+    projects: planner.projects.map((project) => ({ ...project, rate })),
+  });
+
+  it('a report and an invoice come to the same, however the work is named', () => {
+    for (const rate of [60_00, 33_33])
+      for (const notes of [undefined, ['a', 'a', 'a'], ['a', 'b', 'a']]) {
+        const time = worked([10, 10, 10], notes);
+        const plan = billed(time, rate);
+        const total = Math.round(rate / 2);
+        expect(reportOf(plan, time)[0]?.amount).toBe(total);
+        expect(unbilledAmount(plan, 'p1')).toBe(total);
+        const invoice = createInvoice(plan, 'i', TODAY, 'p1').invoices[0];
+        if (!invoice) throw new Error('no invoice');
+        const sum = lineAmounts(invoice.lines).reduce((x, y) => x + y, 0);
+        expect([invoiceTotal(invoice), sum]).toEqual([total, total]);
+      }
+    const [line] = linesFrom(worked([10]), 'x', 60_00);
+    expect(line && [quantityLabel(line), lineAmounts([line])]).toEqual([
+      '10 min',
+      [10_00],
+    ]);
+  });
+
+  it('typed and older quantities keep their amounts', () => {
+    const line = {
+      ...{ id: 'a', title: '', unit: 'h' as const, price: 60_00 },
+      quantity: 0.17,
+    };
+    expect(lineAmounts([line, line, line])).toEqual([10_20, 10_20, 10_20]);
+    // The minutes no longer belong to the quantity.
+    expect(lineAmounts([{ ...line, quantity: 0.2, minutes: 10 }])).toEqual([
+      12_00,
+    ]);
+  });
+
+  it('bills only the chosen time, and nothing makes no invoice', () => {
+    const plan = billed(worked([10, 20, 30], ['a', 'a', 'b']), 60_00);
+    const next = createInvoice(plan, 'i', TODAY, 'p1', ['own-0', 'own-2']);
+    expect(unbilledOf(next, 'p1').map(({ id }) => id)).toEqual(['own-1']);
+    const rest = createInvoice(next, 'i2', TODAY, 'p1');
+    expect(createInvoice(rest, 'i3', TODAY, 'p1')).toBe(rest);
+    expect(createInvoice(plan, 'i', TODAY, 'p1', [])).toBe(plan);
+  });
+
+  it('the time of a deleted line is freed only when asked', () => {
+    const plan = billed(worked([10, 20, 30], ['a', 'a', 'b']), 60_00);
+    const next = createInvoice(plan, 'i', TODAY, 'p1');
+    const free = removeLine(next, 'i', 'line-0', true);
+    expect(unbilledOf(free, 'p1').map(({ id }) => id)).toEqual([
+      'own-0',
+      'own-1',
+    ]);
+    expect(invoiceTotal(free.invoices[0] ?? { lines: [] })).toBe(30_00);
+    const kept = removeLine(next, 'i', 'line-0', false);
+    expect(unbilledOf(kept, 'p1')).toEqual([]);
+    expect(unbilledOf(removeInvoice(kept, 'i'), 'p1')).toHaveLength(3);
+    expect(hasLooseTime(next, 'i')).toBe(false);
+    expect(hasLooseTime(planner, 'v1')).toBe(true); // made before lines were kept
+  });
+
+  it('never offers a number that is there', () => {
+    const [first] = planner.invoices;
+    if (!first) throw new Error('no invoice');
+    const after = (...numbers: string[]) =>
+      nextNumber(
+        {
+          ...planner,
+          invoices: numbers.map((number, i) => ({
+            ...first,
+            ...{ id: `${i}`, number },
+          })),
+        },
+        TODAY,
+      );
+    expect(after('2026-001', 'ABC')).toBe('2026-002');
+    expect(after('2026-002', '2026-001')).toBe('2026-003');
+    expect(after('A-9', 'A-10', 'A-9')).toBe('A-11');
+    const twice = { ...first, id: 'other', number: ` ${first.number}` };
+    expect(isNumberTaken(planner, twice)).toBe(true);
+    expect(isNumberTaken(planner, first)).toBe(false);
+    expect(isNumberTaken(planner, { ...twice, number: '' })).toBe(false);
   });
 
   it('numbers go on and start again in a new year', () => {

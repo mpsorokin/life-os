@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import {
-  hoursOf,
+  hoursLabel,
   invoiceTotal,
   isOverdue,
   money,
@@ -26,7 +26,7 @@ export default function InvoicesView() {
   const navigate = useNavigate();
   const [billed, setBilled] = useState<Project | null>(null);
   const createBlank = () =>
-    void navigate(pathTo.invoice(addInvoice(toDay(Date.now()), null)));
+    void navigate(pathTo.invoice(addInvoice(toDay(Date.now()))));
 
   const waiting = moneyTotal(
     planner.invoices
@@ -54,7 +54,9 @@ export default function InvoicesView() {
       {ready.length > 0 && (
         <section className="invoice-ready" aria-label="Ready to bill">
           {ready.map((project) => {
-            const hours = hoursOf(sumMinutes(unbilledOf(planner, project.id)));
+            const hours = hoursLabel(
+              sumMinutes(unbilledOf(planner, project.id)),
+            );
             const amount = unbilledAmount(planner, project.id);
             return (
               <button
@@ -67,8 +69,7 @@ export default function InvoicesView() {
                 <Icon name="plus" />
                 <span>
                   <b>Invoice for “{project.name}”</b>
-                  {hours.toLocaleString('en')} h,{' '}
-                  {money(amount, project.currency)}
+                  {hours}, {money(amount, project.currency)}
                 </span>
               </button>
             );

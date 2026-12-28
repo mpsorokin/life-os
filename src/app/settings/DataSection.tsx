@@ -6,7 +6,7 @@ import { bringBackPrevious, previousSince } from '@/app/backup/restore.ts';
 import { useExport } from '@/app/backup/useExport.ts';
 import FoodImportGroup from '@/app/food-import/FoodImportGroup.tsx';
 import GymImportGroup from '@/app/gym-import/GymImportGroup.tsx';
-import { startFresh } from '@/app/startFresh.ts';
+import StartFresh from '@/app/StartFresh.tsx';
 import { readHistory, usePlanner } from '@/entities/planner/index.ts';
 import {
   counted,
@@ -74,7 +74,7 @@ export default function DataSection({ onOpen, onClose }: Props) {
   // null: the browser does not say
   const [kept, setKept] = useState<boolean | null>(null);
   useEffect(() => {
-    void previousSince().then(setPrevious);
+    void previousSince().then((at) => setPrevious(at ?? null));
     // Not there over plain http, although the types say it always is.
     const storage = navigator.storage as StorageManager | undefined;
     storage?.persisted?.().then(setKept, () => {});
@@ -178,16 +178,9 @@ export default function DataSection({ onOpen, onClose }: Props) {
       <div className="settings-group">
         <h4>Starting again</h4>
         {planner.example && (
-          <button
-            type="button"
-            className="btn soft"
-            onClick={() => {
-              onClose();
-              startFresh();
-            }}
-          >
+          <StartFresh planner={planner} className="btn soft" onDone={onClose}>
             Remove only the example
-          </button>
+          </StartFresh>
         )}
         <button
           type="button"

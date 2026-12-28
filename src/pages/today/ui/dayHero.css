@@ -149,6 +149,33 @@
   background: #ffffff24;
 }
 
+/* Only on a phone, between the arrows */
+.hero-range {
+  display: none;
+}
+
+.hero-next {
+  display: grid;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  align-content: center;
+  text-align: left;
+}
+
+.hero-next span {
+  color: #ffffffd9;
+  font-size: calc(14.5px * var(--text));
+}
+
+.hero-next b {
+  overflow: hidden;
+  font-size: calc(15.5px * var(--text));
+  font-weight: 560;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .hero-day {
   display: grid;
   justify-items: center;
@@ -257,29 +284,30 @@
   }
 
   .hero-week {
-    position: relative;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 5px;
+    gap: 0 5px;
+    margin-bottom: -10px;
   }
 
-  /* Arrows are hidden but stay for screen readers and the keyboard. */
+  /* The arrows stand under the days: beside them seven days would not fit. */
   .hero-arrow {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 44px;
+    grid-row: 2;
+    grid-column: 1;
     height: 44px;
-    background: var(--deep);
   }
 
   .hero-arrow:last-child {
-    right: 0;
-    left: auto;
+    grid-column: 7;
   }
 
-  .hero-arrow:not(:focus-visible) {
-    clip-path: inset(50%);
-    pointer-events: none;
+  .hero-range {
+    display: block;
+    grid-row: 2;
+    grid-column: 2 / 7;
+    align-self: center;
+    color: #ffffffd9;
+    font-size: calc(14px * var(--text));
+    text-align: center;
   }
 
   .hero-day {

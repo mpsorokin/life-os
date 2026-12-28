@@ -9,11 +9,18 @@ import {
 } from '@/entities/planner/index.ts';
 import {
   counted,
+  dayAndMonthShort,
   fullDateShort,
   shortDate,
   useFocusNext,
 } from '@/shared/lib/index.ts';
-import { PERIODS, readJournal, ROWS, sizeLabel } from '../model/journal.ts';
+import {
+  OF_CHART,
+  PERIODS,
+  readJournal,
+  ROWS,
+  sizeLabel,
+} from '../model/journal.ts';
 
 export const JOURNAL = 'journal'; // the place on the page, for links
 
@@ -93,6 +100,12 @@ export default function Journal(props: Props) {
                 {name}
               </option>
             ))}
+            {query.days === OF_CHART && query.from && query.to && (
+              <option value={OF_CHART}>
+                {dayAndMonthShort(query.from)} – {fullDateShort(query.to)}, as
+                in the chart
+              </option>
+            )}
           </select>
         </div>
       )}

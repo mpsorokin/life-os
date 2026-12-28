@@ -55,7 +55,9 @@ export default function DaySummary({ logs, targets, ...props }: Props) {
           </p>
         </>
       ) : (
-        <p className="food-none">No entries</p>
+        hasTargets(targets) && (
+          <p className="food-none">Targets: {targetsLabel(targets)}</p>
+        )
       )}
       <button type="button" className="add" onClick={props.onTargets}>
         <Icon name="target" />

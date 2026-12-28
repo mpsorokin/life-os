@@ -1,8 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
+import { useBlocker } from 'react-router';
 import { CARDS, type CardKey, type Device } from '@/entities/account/index.ts';
 import { shownCountdown } from '@/entities/planner/index.ts';
 import { unsavedStore } from '@/shared/lib/index.ts';
-import { DragGhost, PageHead, Segment, showToast } from '@/shared/ui/index.ts';
+import {
+  Dialog,
+  DragGhost,
+  PageHead,
+  Segment,
+  showToast,
+} from '@/shared/ui/index.ts';
 import { useCardDrag } from '../model/useCardDrag.ts';
 import { useLayoutDraft } from '../model/useLayoutDraft.ts';
 import type { CardProps } from './cards/props.ts';
@@ -29,7 +36,13 @@ export default function Customize({ context, start, onClose }: Props) {
   useEffect(() => title.current?.focus(), []);
 
   const draft = useLayoutDraft(start, page);
-  const { device, cards, changed, message } = draft;
+  const { device, cards, message } = draft;
+  const names = DEVICES.filter(([kind]) => draft.changed.includes(kind))
+    .map(([, name]) => name)
+    .join(' and ');
+  // Any way out asks first while something is not saved, Cancel and Back included.
+  const isSaved = useRef(false);
+  const blocker = useBlocker(() => names !== '' && !isSaved.current);
   const [opened, setOpened] = useState<CardKey | null>(null);
   const { dragged, grab } = useCardDrag(draft.moveOver);
   const noCountdown = shownCountdown(context.planner) === null;
@@ -41,6 +54,7 @@ export default function Customize({ context, start, onClose }: Props) {
   };
   const save = () => {
     draft.save();
+    isSaved.current = true;
     onClose();
     showToast(
       unsavedStore.get().length > 0
@@ -58,7 +72,13 @@ export default function Customize({ context, start, onClose }: Props) {
       >
         <Segment
           label="Which screen"
-          options={DEVICES}
+          options={DEVICES.map(
+            ([kind, name]) =>
+              [
+                kind,
+                draft.changed.includes(kind) ? `${name}, changed` : name,
+              ] as const,
+          )}
           value={device}
           onChange={(next) => {
             draft.openDevice(next);
@@ -79,18 +99,13 @@ export default function Customize({ context, start, onClose }: Props) {
       </PageHead>
       <section className="edit-bar" aria-label="Changes">
         <p role="status">
-          {message || (changed ? 'Not saved yet' : 'No changes yet')}
+          {message || (names ? `${names}: not saved yet` : 'No changes yet')}
         </p>
         <button type="button" className="btn soft" onClick={onClose}>
           Cancel
         </button>
-        <button
-          type="button"
-          className="btn"
-          disabled={!changed}
-          onClick={save}
-        >
-          Save
+        <button type="button" className="btn" disabled={!names} onClick={save}>
+          {names ? `Save ${names}` : 'Save'}
         </button>
       </section>
       {/* Another list: the cells are measured anew */}
@@ -114,6 +129,32 @@ export default function Customize({ context, start, onClose }: Props) {
         <p className="muted">No cards: only the date and the day summary.</p>
       )}
       <MoreCards hidden={draft.hidden} onAdd={add} />
+      {blocker.state === 'blocked' && (
+        <Dialog title="Leave without saving?" onClose={() => blocker.reset()}>
+          <div className="leave">
+            <p>
+              The new order of the cards is not saved: {names}. Events of the
+              countdown are stored already and stay.
+            </p>
+            <div className="form-actions">
+              <button
+                type="button"
+                className="btn"
+                onClick={() => blocker.reset()}
+              >
+                Keep editing
+              </button>
+              <button
+                type="button"
+                className="btn soft"
+                onClick={() => blocker.proceed()}
+              >
+                Leave without saving
+              </button>
+            </div>
+          </div>
+        </Dialog>
+      )}
       {dragged && (
         <DragGhost
           x={dragged.x}

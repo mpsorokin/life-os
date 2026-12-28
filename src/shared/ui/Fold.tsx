@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import './fold.css';
 
 interface Props {
   title: ReactNode;

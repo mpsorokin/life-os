@@ -1,13 +1,15 @@
 import {
   invoiceTotal,
-  lineAmount,
+  lineAmounts,
   money,
+  quantityLabel,
   type Invoice,
 } from '@/entities/planner/index.ts';
 import { fullDate } from '@/shared/lib/index.ts';
 
 // White paper in any theme: it looks the same on the screen and in print.
 export default function InvoiceSheet({ invoice }: { invoice: Invoice }) {
+  const amounts = lineAmounts(invoice.lines);
   const sum = (cents: number) => money(cents, invoice.currency);
   return (
     <article className="sheet" aria-label="How the invoice will print">
@@ -43,14 +45,12 @@ export default function InvoiceSheet({ invoice }: { invoice: Invoice }) {
           </tr>
         </thead>
         <tbody>
-          {invoice.lines.map((line) => (
+          {invoice.lines.map((line, i) => (
             <tr key={line.id}>
               <td>{line.title}</td>
-              <td>
-                {line.quantity.toLocaleString('en')} {line.unit}
-              </td>
+              <td>{quantityLabel(line)}</td>
               <td>{sum(line.price)}</td>
-              <td>{sum(lineAmount(line))}</td>
+              <td>{sum(amounts[i] ?? 0)}</td>
             </tr>
           ))}
         </tbody>

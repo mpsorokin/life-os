@@ -107,7 +107,8 @@ export default function TrainingChart({
           )}
           <div className="gym-chart-links">
             <Link className="add" to={journalLink}>
-              Past workouts <Icon name="chevron-right" />
+              Show {counted(totals.workouts, 'workout')}{' '}
+              <Icon name="chevron-right" />
             </Link>
             <AsTable
               label="Training totals by period"

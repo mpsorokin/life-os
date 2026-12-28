@@ -15,7 +15,7 @@ vi.stubGlobal('matchMedia', () => ({
 }));
 const restore = vi.hoisted(() => ({
   restoreBackup: vi.fn<(backup: unknown) => Promise<void>>(),
-  previousSince: vi.fn<() => Promise<number | null>>(),
+  previousSince: vi.fn<() => Promise<number | null | undefined>>(),
 }));
 vi.mock('./restore.ts', () => restore);
 
@@ -76,6 +76,26 @@ it('shows what would change and touches nothing until it is confirmed', async ()
   await press('Cancel');
   expect(onClose).toHaveBeenCalledOnce();
   expect(restore.restoreBackup).not.toHaveBeenCalled();
+});
+
+it('waits for the answer about an earlier planner, and says when there is none', async () => {
+  let answer: (at: undefined) => void = () => {};
+  restore.previousSince.mockReturnValue(
+    new Promise((resolve) => {
+      answer = resolve;
+    }),
+  );
+  await open();
+  const replace = screen.getByRole<HTMLButtonElement>('button', {
+    name: 'Replace the planner',
+  });
+  expect(replace.disabled).toBe(true);
+  await act(async () => {
+    answer(undefined);
+    await Promise.resolve();
+  });
+  expect(replace.disabled).toBe(false);
+  expect(screen.getByText(/did not say/)).toBeTruthy();
 });
 
 it('stops the timer of the copy unless it is told to keep it', async () => {

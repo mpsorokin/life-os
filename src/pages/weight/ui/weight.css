@@ -60,6 +60,10 @@
   letter-spacing: -0.05em;
 }
 
+.weight-now .segment {
+  margin-top: 12px;
+}
+
 .weight .segment {
   width: fit-content;
   max-width: 100%;

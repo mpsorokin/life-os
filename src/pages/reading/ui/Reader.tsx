@@ -15,7 +15,7 @@ import { useStoredValue } from '@/shared/lib/index.ts';
 import { Dialog, Icon } from '@/shared/ui/index.ts';
 import { contentUrl } from '../model/load.ts';
 import { sheetProps, webFont } from '../model/appearance.ts';
-import { spokenParts } from '../model/speech.ts';
+import { anchorOf, resumeAt, spokenParts } from '../model/speech.ts';
 import { usePosition } from '../model/usePosition.ts';
 import { canSpeak, useSpeech } from '../model/useSpeech.ts';
 import { Details, Favorite } from './Details.tsx';
@@ -141,7 +141,14 @@ export default function Reader({
   useEffect(() => {
     if (!parts || seeking) return;
     changeDocument(id, {
-      heard: index > 0 ? { part: index, of: parts.length } : undefined,
+      heard:
+        index > 0
+          ? {
+              part: index,
+              of: parts.length,
+              text: anchorOf(parts[index] ?? ''),
+            }
+          : undefined,
     });
   }, [id, parts, index, seeking]);
   const [panel, setPanel] = useState<
@@ -195,8 +202,7 @@ export default function Reader({
               if (listening) speech.close();
               else if (article.current) {
                 const next = spokenParts(article.current, doc.language);
-                const { heard } = info;
-                speech.open(next, heard?.of === next.length ? heard.part : 0);
+                speech.open(next, resumeAt(next, info.heard));
               }
             }}
           >

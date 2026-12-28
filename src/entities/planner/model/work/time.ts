@@ -8,6 +8,7 @@ import {
   upsert,
 } from '@/shared/lib/index.ts';
 import { DEFAULT_CURRENCY, findProject } from './projects.ts';
+import { lengthLabel } from '../tasks/schedule.ts';
 import type { Currency, Planner, TimeEntry } from '../types.ts';
 
 export const runningEntry = (planner: Planner) =>
@@ -95,6 +96,17 @@ export const hoursOf = (minutes: number) =>
 export const amountOf = (quantity: number, price: number) =>
   Math.round(quantity * price);
 
+// What tracked time costs. It goes by the minutes and never by rounded hours, so that a
+// report and an invoice come to the same.
+export const amountFor = (minutes: number, rate: number) =>
+  Math.round((minutes * rate) / 60);
+
+// “1.5 h”, or “10 min” where hundredths of an hour would not be exact
+export const hoursLabel = (minutes: number) =>
+  Math.round(hoursOf(minutes) * 6000) === minutes * 100
+    ? `${hoursOf(minutes).toLocaleString('en')} h`
+    : lengthLabel(minutes);
+
 export const money = (cents: number, currency: Currency) =>
   new Intl.NumberFormat('en', {
     style: 'currency',
@@ -123,7 +135,7 @@ export function reportOf(planner: Planner, entries: TimeEntry[]): ReportRow[] {
       return {
         project: id,
         minutes,
-        amount: project?.rate ? amountOf(hoursOf(minutes), project.rate) : null,
+        amount: project?.rate ? amountFor(minutes, project.rate) : null,
         currency: project?.currency ?? DEFAULT_CURRENCY,
       };
     })
