@@ -36,9 +36,15 @@
 .gym-next .gym-tools .form-actions {
   margin: 0;
 }
-.gym-tools select {
+.gym-period {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   max-width: 100%;
   margin-left: auto;
+}
+.gym-period select {
+  max-width: 100%;
   padding: 0 12px;
   height: 44px;
   border: 1px solid var(--field);
@@ -312,6 +318,13 @@
   .gym-tools .form-actions {
     flex: 1 1 100%;
     gap: 5px;
+  }
+  .gym-period :is(select, input) {
+    flex: 1 1 130px;
+    min-width: 0;
+  }
+  .gym-period:has(input) select {
+    flex-basis: 100%;
   }
   .gym-tools .btn {
     padding: 0 9px;

@@ -7,6 +7,7 @@ import {
 import {
   dashboardPeriod,
   exerciseStats,
+  recordedRange,
   trainingStats,
   weightStats,
 } from './dashboard.ts';
@@ -30,11 +31,34 @@ const planner: Planner = {
   weights: { '2025-01-02': 75, '2025-01-04': 74.8 },
 };
 
-it('opens an old archive at its recorded dates and keeps rolling windows relative to today', () => {
-  const { selected, periods } = dashboardPeriod(planner, today, null);
-  expect(selected.range).toEqual({ from: '2024-12-31', to: '2025-01-04' });
-  expect(periods.map((p) => p.id)).toEqual(['', '30', '90', '2025', '2024']);
-  const { totals, buckets } = trainingStats(planner, selected.range);
+const at = (query: string) =>
+  dashboardPeriod(new URLSearchParams(query), today);
+
+it('shows the last 90 days unless another period is chosen', () => {
+  const usual = { id: '', range: { from: '2026-09-27', to: today } };
+  expect(at('')).toEqual(usual);
+  expect(at('range=180').range.from).toBe('2026-06-29');
+  expect(at('range=360').range.from).toBe('2025-12-31');
+  expect(at('range=custom&from=2025-01-01&to=2025-02-01')).toEqual({
+    id: 'custom',
+    range: { from: '2025-01-01', to: '2025-02-01' },
+  });
+  for (const query of [
+    'range=2025', // an address of an older version
+    'range=custom',
+    'range=custom&from=2025-02-01&to=2025-01-01',
+    'range=custom&from=2025-02-30&to=2025-03-01',
+    'range=custom&from=0002-01-01&to=2025-01-01',
+    'range=custom&from=2026-12-01&to=2027-01-01',
+  ])
+    expect(at(query)).toEqual(usual);
+});
+
+it('finds the dates of an old archive and leaves them out of the last days', () => {
+  const all = recordedRange(planner, today);
+  if (!all) throw new Error('Nothing is recorded');
+  expect(all).toEqual({ from: '2024-12-31', to: '2025-01-04' });
+  const { totals, buckets } = trainingStats(planner, all);
   expect(totals).toMatchObject({
     days: 2,
     workouts: 3,
@@ -43,10 +67,10 @@ it('opens an old archive at its recorded dates and keeps rolling windows relativ
     volumeKg: 1890,
   });
   expect(buckets.reduce((sum, b) => sum + b.sets, 0)).toEqual(totals.sets);
-  const recent = dashboardPeriod(planner, today, '90').selected.range;
+  const recent = at('').range;
   expect(trainingStats(planner, recent).buckets).toEqual([]);
   expect(weightStats(planner, recent).entries).toEqual([]);
-  const year = dashboardPeriod(planner, today, '2025').selected.range;
+  const year = at('range=custom&from=2025-01-01&to=2025-12-31').range;
   expect(trainingStats(planner, year).totals.workouts).toBe(2);
   expect(weightStats(planner, year).last?.kg).toBe(74.8);
 });
@@ -65,7 +89,7 @@ it('links the best and latest sets and keeps uncertain imported weights out of r
       },
     ],
   };
-  const range = dashboardPeriod(plan, today, null).selected.range;
+  const range = { from: '2024-12-31', to: '2025-01-04' };
   const [press, pulls] = exerciseStats(plan, range, 'load');
   expect(press).toMatchObject({
     sessions: 4,
@@ -79,12 +103,10 @@ it('links the best and latest sets and keeps uncertain imported weights out of r
 
 it('handles a blank planner and one weigh-in without inventing a change', () => {
   const empty = { ...planner, workouts: [], weights: {} };
-  const { selected, hasHistory } = dashboardPeriod(empty, today, 'unknown');
-  expect(hasHistory).toBe(false);
-  expect(selected.range).toEqual({ from: today, to: today });
+  expect(recordedRange(empty, today)).toBeNull();
   const single = weightStats(
     { ...empty, weights: { [today]: 70 } },
-    selected.range,
+    at('').range,
   );
   expect(single.first).toBe(single.last);
 });

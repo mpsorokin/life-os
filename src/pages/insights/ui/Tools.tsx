@@ -3,8 +3,7 @@ import {
   DIRECTIONS,
   type Planner,
 } from '@/entities/planner/index.ts';
-import { isDay } from '@/shared/lib/index.ts';
-import { WeekSwitch } from '@/shared/ui/index.ts';
+import { DateRange, WeekSwitch } from '@/shared/ui/index.ts';
 import { PERIODS, shifted, type Period } from '../model/period.ts';
 import type { Query } from '../model/query.ts';
 
@@ -49,29 +48,11 @@ export default function Tools(props: Props) {
         ))}
       </select>
       {isOwn && (
-        <>
-          <input
-            type="date"
-            aria-label="From"
-            max={query.own.to}
-            value={query.own.from}
-            onChange={({ target: { value } }) => {
-              if (isDay(value) && value <= query.own.to)
-                onChange({ from: value, to: query.own.to });
-            }}
-          />
-          <input
-            type="date"
-            aria-label="To"
-            min={query.own.from}
-            max={today}
-            value={query.own.to}
-            onChange={({ target: { value } }) => {
-              if (isDay(value) && value >= query.own.from)
-                onChange({ from: query.own.from, to: value });
-            }}
-          />
-        </>
+        <DateRange
+          range={query.own}
+          max={today}
+          onChange={({ from, to }) => onChange({ from, to })}
+        />
       )}
       <WeekSwitch
         label="Now"

@@ -1,8 +1,10 @@
 export * from './charts.tsx';
 export { CheckButton } from './CheckButton.tsx';
 export { color, shareStyle } from './color.ts';
+export { DateRange } from './DateRange.tsx';
 export { Dialog } from './Dialog.tsx';
 export { DragGhost } from './DragGhost.tsx';
+export { Fold } from './Fold.tsx';
 export { FormActions } from './FormActions.tsx';
 export { Icon } from './Icon.tsx';
 export { SKILL_ICONS, type IconName } from './iconPaths.tsx';

@@ -14,6 +14,9 @@ export function fromDay(day: string): Date {
   return new Date(y, m - 1, d);
 }
 
+// The first day a period can be chosen from
+export const EARLIEST = '2000-01-01';
+
 export const isDay = (value: string | null): value is string =>
   value !== null &&
   /^\d{4}-\d{2}-\d{2}$/.test(value) &&

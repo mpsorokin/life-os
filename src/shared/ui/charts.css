@@ -202,27 +202,28 @@ h2 + .legend {
 
 .line-plot path {
   fill: none;
-  stroke: var(--accent-ink);
-  stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
 
-.line-plot i {
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--plan-line);
-  box-shadow: 0 0 0 2px var(--card);
-  translate: -50% -50%;
+.line-plot path[data-line] {
+  stroke: var(--accent-ink);
+  stroke-width: 2;
 }
 
-.line-plot[data-many] i {
-  width: 5px;
-  height: 5px;
-  box-shadow: none;
+.line-plot path[data-ring] {
+  stroke: var(--card);
+  stroke-width: 12;
+}
+
+.line-plot path[data-dots] {
+  stroke: var(--plan-line);
+  stroke-width: 8;
+}
+
+.line-plot[data-many] path[data-dots] {
+  stroke-width: 5;
 }
 
 .line-plot u {

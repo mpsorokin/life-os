@@ -28,7 +28,7 @@ interface Props {
   chart: string | null;
   onChart: (chart: string) => void;
   journalLink: string;
-  onReset: () => void;
+  onShowAll: () => void;
 }
 
 export default function TrainingChart({
@@ -39,7 +39,7 @@ export default function TrainingChart({
   chart,
   onChart,
   journalLink,
-  onReset,
+  onShowAll,
 }: Props) {
   const { totals, buckets, interval } = trainingStats(planner, range);
   const [metric, name] =
@@ -132,7 +132,7 @@ export default function TrainingChart({
               : 'Finish a workout or import your history to see training trends.'}
           </p>
           {hasHistory && planner.workouts.some((w) => w.done) ? (
-            <button type="button" className="add" onClick={onReset}>
+            <button type="button" className="add" onClick={onShowAll}>
               Show all time
             </button>
           ) : (

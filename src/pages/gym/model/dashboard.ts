@@ -10,45 +10,58 @@ import {
   type GymMetric,
   type Planner,
 } from '@/entities/planner/index.ts';
-import { addDays, bucketInterval, bucketsOf } from '@/shared/lib/index.ts';
+import {
+  addDays,
+  bucketInterval,
+  bucketsOf,
+  EARLIEST,
+  isDay,
+} from '@/shared/lib/index.ts';
 
-// An archive can end years before today. All time spans the recorded dates,
-// while rolling periods always end today.
-export function dashboardPeriod(
+export const PERIODS = [
+  ['', 'Last 90 days'],
+  ['180', 'Last 180 days'],
+  ['360', 'Last 360 days'],
+  ['custom', 'Own dates'],
+] as const;
+const USUAL = 90;
+
+// The period in the address. Dates that make no sense there are the usual period.
+export function dashboardPeriod(params: URLSearchParams, today: string) {
+  const asked = params.get('range') ?? '';
+  const [from, to] = [params.get('from'), params.get('to')];
+  if (
+    asked === 'custom' &&
+    isDay(from) &&
+    isDay(to) &&
+    EARLIEST <= from &&
+    from <= to &&
+    to <= today
+  )
+    return { id: asked, range: { from, to } };
+  const id = PERIODS.find(([other]) => other === asked && other !== 'custom');
+  const days = Number(id?.[0] || USUAL);
+  return {
+    id: id?.[0] ?? '',
+    range: { from: addDays(today, 1 - days), to: today },
+  };
+}
+
+// From the first day with a finished workout or a weight to the last one. An archive can
+// end years before today. Null: there is nothing yet.
+export function recordedRange(
   planner: Planner,
   today: string,
-  requested: string | null,
-) {
-  const dates = [
-    ...planner.workouts.filter((w) => w.done).map((w) => w.date),
+): DayRange | null {
+  const days = [
+    ...planner.workouts.flatMap(({ done, date }) => (done ? date : [])),
     ...Object.keys(planner.weights),
   ]
-    .filter((day) => day <= today)
+    .filter((day) => day >= EARLIEST && day <= today)
     .sort();
-  const years = [...new Set(dates.map((day) => day.slice(0, 4)))].reverse();
-  const all = { from: dates[0] ?? today, to: dates.at(-1) ?? today };
-  const defaultPeriod = { id: '', name: 'All time', range: all };
-  const periods = [
-    defaultPeriod,
-    ...[30, 90].map((days) => ({
-      id: String(days),
-      name: `Last ${days} days`,
-      range: { from: addDays(today, 1 - days), to: today },
-    })),
-    ...years.map((year) => ({
-      id: year,
-      name: year,
-      range: {
-        from: year + '-01-01',
-        to: year === today.slice(0, 4) ? today : year + '-12-31',
-      },
-    })),
-  ];
-  return {
-    periods,
-    selected: periods.find((p) => p.id === requested) ?? defaultPeriod,
-    hasHistory: dates.length > 0,
-  };
+  const [from] = days;
+  const to = days.at(-1);
+  return from && to ? { from, to } : null;
 }
 
 export function trainingStats(planner: Planner, range: DayRange) {

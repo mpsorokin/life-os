@@ -5,6 +5,7 @@ import {
   type ReactNode,
 } from 'react';
 import { color, shareStyle } from './color.ts';
+import { Fold } from './Fold.tsx';
 import './charts.css';
 
 /* The same numbers as a table */
@@ -45,10 +46,7 @@ export function DataTable({ label, head, rows }: TableProps) {
 }
 
 export const AsTable = (props: TableProps) => (
-  <details className="as-table">
-    <summary>Show as a table</summary>
-    <DataTable {...props} />
-  </details>
+  <Fold title="Show as a table">{() => <DataTable {...props} />}</Fold>
 );
 
 export const Legend = ({ names }: { names: [plan: string, fact: string] }) => (
@@ -215,7 +213,7 @@ interface LineProps {
   children: ReactNode; // the legend
 }
 
-const MANY = 120; // more dots than this are drawn small
+const MANY = 60; // more dots than this are drawn small and under the line
 
 export function LineChart(props: LineProps) {
   const { points, margin, scale } = props;
@@ -235,6 +233,12 @@ export function LineChart(props: LineProps) {
         : `${typeof points[i - 1]?.line === 'number' ? 'L' : 'M'}${x(i)} ${y(line)}`,
     )
     .join('');
+  const isMany = points.length > MANY;
+  // All in one shape: a line of no length with round ends is a dot, and years of days
+  // do not make thousands of elements.
+  const dots = points
+    .map(({ dot }, i) => (dot === undefined ? '' : `M${x(i)} ${y(dot)}h.001`))
+    .join('');
   const follow = (event: PointerEvent<HTMLDivElement>) => {
     const { left, width } = event.currentTarget.getBoundingClientRect();
     const share = Math.min(Math.max((event.clientX - left) / width, 0), 1);
@@ -248,7 +252,8 @@ export function LineChart(props: LineProps) {
       </div>
       <div
         className="line-plot"
-        data-many={points.length > MANY || undefined}
+        data-many={isMany || undefined}
+        data-single={points.length === 1 || undefined}
         role="img"
         aria-label={`${props.label}, from ${scale(least)} to ${scale(most)}`}
         onPointerMove={follow}
@@ -258,14 +263,15 @@ export function LineChart(props: LineProps) {
         <span className="columns-most">{scale(high)}</span>
         <span className="columns-most line-low">{scale(low)}</span>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-          <path d={path} />
+          {isMany && <path data-dots="" d={dots} />}
+          <path data-line="" d={path} />
+          {!isMany && (
+            <>
+              <path data-ring="" d={dots} />
+              <path data-dots="" d={dots} />
+            </>
+          )}
         </svg>
-        {points.map(
-          ({ id, dot }, i) =>
-            dot !== undefined && (
-              <i key={id} style={{ left: `${x(i)}%`, top: `${y(dot)}%` }} />
-            ),
-        )}
         {pointed && at !== null && <u style={{ left: `${x(at)}%` }} />}
       </div>
       <p className="line-ends">

@@ -1,8 +1,13 @@
 import type { ReactNode } from 'react';
 import { profileStore } from '@/entities/account/index.ts';
-import { GYM_METRICS, type Planner } from '@/entities/planner/index.ts';
+import {
+  GYM_METRICS,
+  type DayRange,
+  type Planner,
+} from '@/entities/planner/index.ts';
 import { useStoredValue } from '@/shared/lib/index.ts';
-import { dashboardPeriod } from '../model/dashboard.ts';
+import { DateRange } from '@/shared/ui/index.ts';
+import { dashboardPeriod, PERIODS, recordedRange } from '../model/dashboard.ts';
 import BodyWeight from './BodyWeight.tsx';
 import ExerciseStats from './ExerciseStats.tsx';
 import TrainingChart from './TrainingChart.tsx';
@@ -34,14 +39,11 @@ export default function Dashboard({
   linkTo,
 }: Props) {
   const { units } = useStoredValue(profileStore);
-  const { periods, selected, hasHistory } = dashboardPeriod(
-    planner,
-    today,
-    params.get('range'),
-  );
+  const { id: period, range } = dashboardPeriod(params, today);
+  const recorded = recordedRange(planner, today);
+  const own = (dates: DayRange) => onChange({ range: 'custom', ...dates });
   const metric =
     GYM_METRICS.find(([key]) => key === params.get('metric'))?.[0] ?? 'load';
-  const { range } = selected;
   return (
     <div className="gym-dashboard">
       <UpNext
@@ -50,17 +52,26 @@ export default function Dashboard({
         actions={actions}
         onSkip={onSkip}
         period={
-          <select
-            aria-label="Dashboard period"
-            value={selected.id}
-            onChange={(event) => onChange({ range: event.target.value })}
-          >
-            {periods.map(({ id, name }) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-          </select>
+          <div className="gym-period">
+            <select
+              aria-label="Dashboard period"
+              value={period}
+              onChange={({ target: { value } }) =>
+                value === 'custom'
+                  ? own(range)
+                  : onChange({ range: value, from: '', to: '' })
+              }
+            >
+              {PERIODS.map(([id, name]) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
+            {period === 'custom' && (
+              <DateRange range={range} max={today} onChange={own} />
+            )}
+          </div>
         }
       />
       <div className="gym-work">
@@ -68,11 +79,11 @@ export default function Dashboard({
           planner={planner}
           units={units}
           range={range}
-          hasHistory={hasHistory}
+          hasHistory={recorded !== null}
           chart={params.get('chart')}
           onChart={(chart) => onChange({ chart })}
           journalLink={journalLink}
-          onReset={() => onChange({ range: '' })}
+          onShowAll={() => recorded && own(recorded)}
         />
         <ExerciseStats
           planner={planner}

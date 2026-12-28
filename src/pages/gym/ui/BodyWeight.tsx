@@ -11,7 +11,7 @@ import {
 } from '@/entities/planner/index.ts';
 import { PATHS, pathTo } from '@/shared/config/index.ts';
 import { counted, fullDateShort } from '@/shared/lib/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
+import { Fold, Icon } from '@/shared/ui/index.ts';
 import { WeightChart } from '@/widgets/weight-chart/index.ts';
 import { weightStats } from '../model/dashboard.ts';
 
@@ -57,13 +57,10 @@ export default function BodyWeight({ planner, range, units, today }: Props) {
               points={weightLine(planner, { from: first.day, to: last.day })}
             />
           )}
-          <details className="as-table">
-            <summary>{counted(entries.length, 'measurement')}</summary>
-            <ul>
-              {entries
-                .slice()
-                .reverse()
-                .map(({ day, kg }) => (
+          <Fold title={counted(entries.length, 'measurement')}>
+            {() => (
+              <ul>
+                {[...entries].reverse().map(({ day, kg }) => (
                   <li key={day}>
                     <Link to={pathTo.weight(day)}>
                       <span>{fullDateShort(day)}</span>
@@ -71,8 +68,9 @@ export default function BodyWeight({ planner, range, units, today }: Props) {
                     </Link>
                   </li>
                 ))}
-            </ul>
-          </details>
+              </ul>
+            )}
+          </Fold>
         </>
       ) : (
         <p className="muted">
