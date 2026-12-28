@@ -15,6 +15,7 @@ import { useStoredValue } from '@/shared/lib/index.ts';
 import { Dialog, Icon } from '@/shared/ui/index.ts';
 import { contentUrl } from '../model/load.ts';
 import { sheetProps, webFont } from '../model/appearance.ts';
+import { highlightCode } from '../model/highlight.ts';
 import { anchorOf, resumeAt, spokenParts } from '../model/speech.ts';
 import { usePosition } from '../model/usePosition.ts';
 import { canSpeak, useSpeech } from '../model/useSpeech.ts';
@@ -24,6 +25,7 @@ import { Player } from './Player.tsx';
 import ReaderSettings, { type Excerpt } from './ReaderSettings.tsx';
 import './reader.css';
 import './paper.css';
+import './code.css';
 
 // Balance columns within a section, so the reader never has to scroll
 // back up an entire document to find the start of the next column.
@@ -91,7 +93,7 @@ function MarkdownBody({ doc, body }: { doc: DocumentInfo; body: string }) {
     <Markdown
       skipHtml
       remarkPlugins={[remarkGfm]}
-      rehypePlugins={[proseGroups]}
+      rehypePlugins={[proseGroups, highlightCode]}
       components={{
         img: ({ src, alt, title }) => {
           if (!src || typeof src !== 'string' || !URL.canParse(src, url))

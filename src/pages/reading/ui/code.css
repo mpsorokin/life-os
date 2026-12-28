@@ -1,0 +1,43 @@
+/* The words of a code block, see model/highlight.ts. The first colour is for light
+   paper and the second for dark: the sheet sets its own color-scheme. Each has
+   a contrast of at least 4.5 on every paper. */
+.reader-sheet pre {
+  tab-size: 4;
+  letter-spacing: normal;
+}
+.reader-sheet :is(.hljs-comment, .hljs-quote) {
+  color: light-dark(#665544, #b8ada0);
+  font-style: italic;
+}
+.reader-sheet
+  :is(.hljs-keyword, .hljs-selector-tag, .hljs-name, .hljs-section) {
+  color: light-dark(#8a2470, #eba6dc);
+}
+.reader-sheet
+  :is(.hljs-string, .hljs-regexp, .hljs-addition, .hljs-selector-attr) {
+  color: light-dark(#2b5c14, #b5d98f);
+}
+.reader-sheet
+  :is(.hljs-number, .hljs-literal, .hljs-symbol, .hljs-bullet, .hljs-deletion) {
+  color: light-dark(#8a3a08, #f7b88a);
+}
+.reader-sheet :is(.hljs-title, .hljs-attr, .hljs-attribute, .hljs-link) {
+  color: light-dark(#1b4d96, #a3c8ff);
+}
+.reader-sheet
+  :is(.hljs-built_in, .hljs-type, .hljs-selector-class, .hljs-selector-id) {
+  color: light-dark(#0d565c, #8adad3);
+}
+.reader-sheet :is(.hljs-meta, .hljs-variable, .hljs-template-variable) {
+  color: light-dark(#6d4a00, #e8cc80);
+}
+/* The value inside a template string is code again, not a part of the text */
+.reader-sheet .hljs-subst {
+  color: var(--text-ink);
+}
+.reader-sheet .hljs-strong {
+  font-weight: 700;
+}
+.reader-sheet .hljs-emphasis {
+  font-style: italic;
+}
