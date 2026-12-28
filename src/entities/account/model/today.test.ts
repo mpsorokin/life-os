@@ -16,7 +16,9 @@ const keys = (cards: { key: string }[]) => cards.map(({ key }) => key);
 describe('reading', () => {
   it('starts with the familiar cards', () => {
     expect(readToday(null)).toEqual(DEFAULT_TODAY);
-    expect(keys(DEFAULT_TODAY.phone)).not.toContain('food'); // only when added
+    // Only when added
+    for (const key of ['food', 'steps'])
+      expect(keys(DEFAULT_TODAY.phone)).not.toContain(key);
     expect(readToday('x')).toEqual(DEFAULT_TODAY);
     expect(readToday({ desktop: [] })).toEqual({
       desktop: [], // everything is hidden on purpose

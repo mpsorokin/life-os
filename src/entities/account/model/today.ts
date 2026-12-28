@@ -160,7 +160,6 @@ const USUAL: CardKey[] = [
   'habits',
   'focus',
   'gym',
-  'steps',
   'countdown',
 ];
 
