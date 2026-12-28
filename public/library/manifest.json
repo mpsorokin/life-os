@@ -588,5 +588,28 @@
     "path": "general/why-modern-life-feels-so-fast.md",
     "words": 2607,
     "minutes": 14
+  },
+  {
+    "id": "world-briefing-2026-12-28",
+    "title": "The World Briefing: Romania, Thailand and the AI Agent Economy",
+    "description": "A December 2026 news briefing examining Romania’s fiscal choices, Thailand’s tourism slowdown and the push for interoperable AI agents, with advanced English vocabulary and reading questions.",
+    "language": "en",
+    "category": "general",
+    "level": "C1–C2",
+    "tags": [
+      "newspaper",
+      "romania",
+      "thailand",
+      "artificial-intelligence",
+      "economy",
+      "tourism",
+      "ai-agents",
+      "vocabulary"
+    ],
+    "createdAt": "2026-12-28",
+    "updatedAt": "2026-12-28",
+    "path": "general/world-briefing-2026-12-28.md",
+    "words": 2006,
+    "minutes": 11
   }
 ]
