@@ -76,6 +76,7 @@ interface ColumnsProps {
   label: string;
   columns: Column[];
   scale: (most: number) => string; // the number at the top line
+  allNames?: boolean; // short ones: where they do not fit in a row they stand upright
   onOpen?: (column: Column) => void; // the columns are buttons
   children?: ReactNode; // the legend
 }
@@ -86,13 +87,16 @@ const MOST_NAMES = 5; // more do not fit a phone, unless they are few and short
 // a keyboard, the table below gives the same numbers. Columns that open something are
 // buttons with their numbers in the name.
 export function Columns(props: ColumnsProps) {
-  const { label, columns, scale, onOpen, children } = props;
+  const { label, columns, scale, allNames, onOpen, children } = props;
   const [at, setAt] = useState<number | null>(null);
   const most = Math.max(
     0,
     ...columns.map(({ value, plan = 0 }) => Math.max(value ?? 0, plan)),
   );
-  const step = columns.length > 7 ? Math.ceil(columns.length / MOST_NAMES) : 1;
+  const step =
+    columns.length > 7 && !allNames
+      ? Math.ceil(columns.length / MOST_NAMES)
+      : 1;
   const pointed = at === null ? undefined : columns[at];
   const height = (value: number) => shareStyle(most > 0 ? value / most : 0);
   return (
@@ -108,6 +112,7 @@ export function Columns(props: ColumnsProps) {
       </div>
       <div
         className="columns-plot"
+        data-all={allNames || undefined}
         role={onOpen ? 'group' : 'img'}
         aria-label={label}
         onPointerLeave={() => setAt(null)}

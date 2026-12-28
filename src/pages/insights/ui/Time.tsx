@@ -205,6 +205,7 @@ export default function Time(props: GroupProps) {
                 text: minutesLabel(minutes),
               }))}
               scale={minutesLabel}
+              allNames
             />
             <AsTable
               label="Hours of the day, table"

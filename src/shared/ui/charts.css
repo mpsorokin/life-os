@@ -141,6 +141,27 @@ h2 + .legend {
   left: min(50%, 100% - 21px);
 }
 
+/* Every column has its name. One that is wider than its column stands upright. */
+.columns-plot[data-all] > :is(div, button) {
+  container-type: inline-size;
+}
+
+@container (max-width: 2.5em) {
+  .columns-plot[data-all] > :is(div, button) small {
+    left: 50%;
+    line-height: 1;
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+  }
+}
+
+/* Room for the upright names */
+@media (max-width: 1240px) {
+  .columns-plot[data-all] {
+    margin-bottom: calc(14px + 40px * var(--text));
+  }
+}
+
 /* Bars */
 .bars li {
   display: grid;

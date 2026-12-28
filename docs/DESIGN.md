@@ -64,7 +64,7 @@ The offer is one line of text under the menu, never a dialog. The four steps are
 
 One group of reports at a time on any screen, chosen with the usual switch. The period and the filters stand in one row above everything they apply to. A main number is large and thin, with the comparison in small text and one link to its entries. The difference is written with a sign, never in green or red: less time is not always worse.
 
-In the charts what was planned is pale with an outline and what happened is filled, so they differ without colour. Columns are for days, paired bars for plan and actual time, a line with dots for weight. The column under the pointer is read out above the chart, and every chart has the same numbers as a table. A bar takes the colour of its project or direction, other charts use the accent.
+In the charts what was planned is pale with an outline and what happened is filled, so they differ without colour. Columns are for days, paired bars for plan and actual time, a line with dots for weight. The column under the pointer is read out above the chart, and every chart has the same numbers as a table. The hours of the day are all named, upright where the columns are narrow. A bar takes the colour of its project or direction, other charts use the accent.
 
 The days with a workout are a page of a calendar for up to six weeks, and a column for a week in a longer period, so a year fits a phone. A filled day had a workout, a dot in it says there were more. Reps, Load and Volume are the usual switch above the exercises. A record is named in words, and what has nothing to stand next to says No comparison in place of a number.
 
