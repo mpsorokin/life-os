@@ -301,6 +301,13 @@
   font-size: calc(40px * var(--text) * var(--hand));
 }
 
+/* The field is narrow next to the sections: the keys would leave no room to type. */
+@media (max-width: 1360px) {
+  .quick kbd {
+    display: none;
+  }
+}
+
 @media (min-width: 1001px) and (max-width: 1300px) {
   .main-nav a {
     padding-inline: 8px;
@@ -324,10 +331,6 @@
 @media (max-width: 1000px) {
   .bar {
     gap: 8px;
-  }
-
-  .quick kbd {
-    display: none;
   }
 
   /* The hint spans the whole screen, not just the narrow field */
