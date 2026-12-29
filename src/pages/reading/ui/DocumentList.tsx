@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import type { To } from 'react-router';
 import {
   stateOf,
@@ -6,7 +12,12 @@ import {
   type IndexedDocument,
   type ReadingState,
 } from '@/entities/reading/index.ts';
-import { forgetPlace, leavePlace, placeLeft } from '../model/place.ts';
+import {
+  forgetPlace,
+  leavePlace,
+  placeLeft,
+  seePlace,
+} from '../model/place.ts';
 import { DocumentItem } from './DocumentItem.tsx';
 
 // A list may have thousands of texts, so it is cut into pieces and only those near the
@@ -100,6 +111,22 @@ export function DocumentList({
     );
     if (link) window.scrollBy(0, link.getBoundingClientRect().top - place.top);
   }, [place, start]);
+
+  // The last look at the list, while its rows are still in the page
+  useLayoutEffect(() => {
+    const box = list.current;
+    return () => {
+      for (const row of box?.querySelectorAll<HTMLElement>('[data-id]') ?? []) {
+        const { top, bottom } = row.getBoundingClientRect();
+        if (bottom <= 0) continue;
+        const { id = '' } = row.dataset;
+        const index = Number(row.getAttribute('aria-posinset')) - 1;
+        const link = row.querySelector('a')?.getBoundingClientRect();
+        seePlace(search, { id, index, top: link?.top ?? top });
+        return;
+      }
+    };
+  }, [search]);
 
   const first = Math.min(items.length, PIECE);
   useEffect(() => {

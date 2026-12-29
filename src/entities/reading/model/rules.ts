@@ -116,6 +116,16 @@ export function hasWords(query: string): (item: IndexedDocument) => boolean {
   return ({ text }) => words.every((word) => text.includes(word));
 }
 
+// By the title and the tags alone: a search over everything has no room for a word that
+// only a description has.
+export function isCalled(query: string): (doc: DocumentInfo) => boolean {
+  const words = plain(query).split(/\s+/).filter(Boolean);
+  return ({ title, tags }) => {
+    const text = plain([title, ...tags].join('\n'));
+    return words.length > 0 && words.every((word) => text.includes(word));
+  };
+}
+
 const lengthFits = (length: Length, minutes: number) =>
   length === 'over-15'
     ? minutes > 15

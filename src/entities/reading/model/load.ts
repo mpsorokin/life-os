@@ -1,5 +1,5 @@
-import { readManifest, splitDocument } from '@/entities/reading/index.ts';
 import { inDatabase } from '@/shared/lib/index.ts';
+import { readManifest, splitDocument } from './content.ts';
 
 export const contentUrl = (path: string) =>
   import.meta.env.BASE_URL + 'library/' + path;

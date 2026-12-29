@@ -1,11 +1,7 @@
 // The catalogue lives in the address: a reload, the way back from a text and a link to it
 // show the same.
-import {
-  hasRules,
-  readRules,
-  type Rules,
-  type Shelf,
-} from '@/entities/reading/index.ts';
+import { hasRules, readRules, type Rules } from './rules.ts';
+import type { Shelf } from './shelves.ts';
 
 const LISTS = ['language', 'category', 'level', 'topic', 'status'] as const;
 const FLAGS = ['audio', 'favorites', 'rested'] as const;

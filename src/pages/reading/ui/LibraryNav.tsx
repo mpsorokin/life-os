@@ -1,9 +1,15 @@
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
-import { noRules, type Rules, type Shelf } from '@/entities/reading/index.ts';
+import {
+  isFiltered,
+  noRules,
+  placeOf,
+  rulesIn,
+  type Rules,
+  type Shelf,
+} from '@/entities/reading/index.ts';
 import { isSame } from '@/shared/lib/index.ts';
 import { Icon, type IconName } from '@/shared/ui/index.ts';
-import { isFiltered, placeOf, rulesIn } from '../model/address.ts';
 import { coverColor } from '../model/cover.ts';
 import type { Option } from '../model/options.ts';
 

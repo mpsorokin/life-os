@@ -3,12 +3,17 @@ import { Link, useSearchParams } from 'react-router';
 import {
   hasRules,
   indexOf,
+  isFiltered,
   lengths,
   noRules,
+  placeOf,
   readingStore,
+  rulesIn,
   toggled,
   updateAppearance,
   withLength,
+  withRules,
+  withValue,
   type DocumentInfo,
   type Rules,
   type Shelf,
@@ -16,13 +21,6 @@ import {
 import { pathTo } from '@/shared/config/index.ts';
 import { isSame, useNow, useStoredValue } from '@/shared/lib/index.ts';
 import { Icon, IconButton } from '@/shared/ui/index.ts';
-import {
-  isFiltered,
-  placeOf,
-  rulesIn,
-  withRules,
-  withValue,
-} from '../model/address.ts';
 import { chipsOf, lengthNames } from '../model/chips.ts';
 import { countOf, found, sortIn, sorts, startedBooks } from '../model/found.ts';
 import { inWords } from '../model/labels.ts';

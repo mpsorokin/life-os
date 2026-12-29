@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import {
   DIRECTIONS,
   EVENT_KINDS,
@@ -12,6 +12,18 @@ import {
   type Planner,
 } from '@/entities/planner/index.ts';
 import {
+  fits,
+  hasRules,
+  indexOf,
+  isCalled,
+  placeOf,
+  readingStore,
+  rulesIn,
+  stateOf,
+  withValue,
+  type DocumentInfo,
+} from '@/entities/reading/index.ts';
+import {
   editEvent,
   editTask,
   newTask,
@@ -22,39 +34,27 @@ import {
   fullDate,
   MONTH_NAMES,
   useCombobox,
+  useStoredValue,
   useToday,
 } from '@/shared/lib/index.ts';
 import { color, Dialog, Icon } from '@/shared/ui/index.ts';
+import { pagesFor, type Page } from './searchPages.ts';
+import { useDocuments } from './useDocuments.ts';
 
-// A page that has no place in the menu
-interface Page {
-  kind: 'page';
+// A text of the library
+interface Reading {
+  kind: 'document';
   id: string;
   title: string;
-  words: string; // what else it is found by
+  minutes: number;
+  isOutside: boolean; // not among the texts of the shelf that is open
   done: false;
 }
-type Item = Found | Page;
-const PAGES: Page[] = [
-  {
-    kind: 'page',
-    id: PATHS.insights,
-    title: 'Insights',
-    words: 'insights reports statistics planned vs actual',
-    done: false,
-  },
-];
-// By the beginning of a word, and last in the list: a task matters more.
-const pagesFor = (query: string) => {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  return PAGES.filter(
-    (page) =>
-      query.trim().length > 2 &&
-      words.every((word) => ` ${page.words}`.includes(` ${word}`)),
-  );
-};
+type Item = Found | Page | Reading;
 
-const GROUPS: { name: string; kinds: Item['kind'][] }[] = [
+type Group = { name: string; kinds: Item['kind'][] };
+const READING: Group = { name: 'Reading', kinds: ['document'] };
+const GROUPS: Group[] = [
   { name: 'Tasks', kinds: ['task'] },
   { name: 'Events', kinds: ['event'] },
   { name: 'Projects', kinds: ['project'] },
@@ -64,6 +64,7 @@ const GROUPS: { name: string; kinds: Item['kind'][] }[] = [
   { name: 'Steps', kinds: ['goal-step', 'skill-step'] },
   { name: 'Notes', kinds: ['note'] },
   { name: 'Exercises', kinds: ['exercise'] },
+  READING,
   { name: 'Pages', kinds: ['page'] },
 ];
 const SHOWN = 20; // in a group
@@ -72,7 +73,9 @@ const SHOWN = 20; // in a group
 function contextOf(found: Item, planner: Planner, today: string): string {
   switch (found.kind) {
     case 'page':
-      return 'Plan and fact, time, goals and habits over a period';
+      return found.about;
+    case 'document':
+      return `${found.isOutside ? 'In all documents, ' : ''}${found.minutes} min to read`;
     case 'task': {
       const { task } = found;
       const year = (task.date ?? task.week ?? today).slice(0, 4);
@@ -113,7 +116,8 @@ function contextOf(found: Item, planner: Planner, today: string): string {
 }
 
 function colorOf(found: Item): string {
-  if (found.kind === 'page') return 'var(--accent)';
+  if (found.kind === 'page' || found.kind === 'document')
+    return 'var(--accent)';
   if (found.kind === 'task') return DIRECTIONS[found.task.dir].color;
   if (found.kind === 'event') return DIRECTIONS[found.event.dir].color;
   if (found.kind === 'project') return found.project.color;
@@ -128,6 +132,8 @@ function pathOf(found: Item, today: string): string {
   switch (found.kind) {
     case 'page':
       return found.id;
+    case 'document':
+      return pathTo.document(found.id);
     case 'task': {
       const { date, week } = found.task;
       if (date) return pathTo.day(date, today);
@@ -163,25 +169,59 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
   const [query, setQuery] = useState('');
   const [withDone, setWithDone] = useState(false);
 
+  const { pathname, search } = useLocation();
+  const docs = useDocuments();
+  const reading = useStoredValue(readingStore);
+  const inLibrary = pathname.startsWith(PATHS.reading);
+  // The shelf that is open, or the filters. A text keeps them in its address.
+  const params = new URLSearchParams(inLibrary ? search : '');
+  const rules = rulesIn(params);
+
   const title = query.trim();
+  const asReading = (doc: DocumentInfo): Reading => ({
+    ...{ kind: 'document', id: doc.id, title: doc.title, done: false },
+    minutes: doc.minutes,
+    isOutside:
+      hasRules(rules) &&
+      !indexOf([doc]).some((one) =>
+        fits(one, stateOf(reading, doc.id), rules, Date.now()),
+      ),
+  });
   const found: Item[] = [
     ...searchPlanner(planner, query, today),
+    ...docs.filter(isCalled(query)).map(asReading),
     ...pagesFor(query),
   ];
   const done = found.filter((item) => item.done).length;
-  const groups = GROUPS.map(({ name, kinds }) => {
-    const all = found.filter(
-      (item) => kinds.includes(item.kind) && (withDone || !item.done),
-    );
-    return { name, items: all.slice(0, SHOWN), hidden: all.length - SHOWN };
-  }).filter(({ items }) => items.length > 0);
+  const order = inLibrary
+    ? [READING, ...GROUPS.filter((group) => group !== READING)]
+    : GROUPS;
+  const groups = order
+    .map(({ name, kinds }) => {
+      const all = found.filter(
+        (item) => kinds.includes(item.kind) && (withDone || !item.done),
+      );
+      return { name, items: all.slice(0, SHOWN), hidden: all.length - SHOWN };
+    })
+    .filter(({ items }) => items.length > 0);
   const items = groups.flatMap((group) => group.items);
 
   const open = (item: Item) => {
     onClose();
-    void navigate(pathOf(item, today));
+    // The way back from a text leads to the same shelf.
+    void navigate(
+      item.kind === 'document'
+        ? { pathname: pathOf(item, today), search: params.toString() }
+        : pathOf(item, today),
+    );
     if (item.kind === 'task') editTask(item.task);
     if (item.kind === 'event') editEvent(item.event);
+  };
+  // The library looks through the descriptions too.
+  const searchLibrary = () => {
+    onClose();
+    const all = withValue(placeOf(params, {}), 'q', title);
+    void navigate({ pathname: PATHS.reading, search: all.toString() });
   };
   const create = () => {
     onClose();
@@ -196,6 +236,7 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
       const item = items[active];
       if (item) open(item);
       else if (done > 0) setWithDone(true);
+      else if (inLibrary) searchLibrary();
       else create();
     },
   });
@@ -207,7 +248,7 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
           {...fieldProps}
           aria-label="What to find"
           enterKeyHint="search"
-          placeholder="Task, project, goal, step or note"
+          placeholder="Task, goal, note, text or page"
           data-autofocus=""
           value={query}
           onChange={(event) => {
@@ -267,6 +308,12 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
           >
             <Icon name={withDone ? 'chevron-up' : 'chevron-down'} />
             {withDone ? 'Hide completed' : `Show completed: ${done}`}
+          </button>
+        )}
+        {title !== '' && inLibrary && (
+          <button type="button" className="add" onClick={searchLibrary}>
+            <Icon name="library" />
+            Search the library for “{title}”
           </button>
         )}
         {title !== '' && items.length === 0 && (

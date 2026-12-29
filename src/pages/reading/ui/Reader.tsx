@@ -5,6 +5,7 @@ import remarkGfm from 'remark-gfm';
 import type { Root, Element } from 'hast';
 import {
   changeDocument,
+  contentUrl,
   readingStore,
   stateOf,
   updateAppearance,
@@ -13,7 +14,6 @@ import {
 import { PATHS } from '@/shared/config/index.ts';
 import { usePrintName, useStoredValue } from '@/shared/lib/index.ts';
 import { Dialog, Icon, IconButton } from '@/shared/ui/index.ts';
-import { contentUrl } from '../model/load.ts';
 import { sheetProps, webFont } from '../model/appearance.ts';
 import { highlightCode } from '../model/highlight.ts';
 import { anchorOf, resumeAt, spokenParts } from '../model/speech.ts';

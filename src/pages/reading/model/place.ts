@@ -2,7 +2,9 @@
 // text or, if it is not in the list any more (it is not unread now), at the same place.
 export type Place = { id: string; index: number; top: number };
 
-let left: { search: string; place: Place } | null = null;
+type Left = { search: string; place: Place } | null;
+let left: Left = null;
+let seen: Left = null; // the first row on the screen when the list went away
 
 export const leavePlace = (search: string, place: Place) => {
   left = { search, place };
@@ -11,4 +13,14 @@ export const placeLeft = (search: string): Place | null =>
   left?.search === search ? left.place : null;
 export const forgetPlace = () => {
   left = null;
+  seen = null;
+};
+
+export const seePlace = (search: string, place: Place) => {
+  seen = { search, place };
+};
+// A text was opened past the list: the way back leads to what was on the screen.
+export const keepSeen = () => {
+  left ??= seen;
+  seen = null;
 };

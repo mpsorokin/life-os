@@ -1,7 +1,13 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router';
+import {
+  catalog,
+  loadContent,
+  markdown,
+  type Content,
+} from '@/entities/reading/index.ts';
 import { PATHS } from '@/shared/config/index.ts';
-import { catalog, loadContent, markdown, type Content } from '../model/load.ts';
+import { keepSeen } from '../model/place.ts';
 import './reading.css'; // before the styles of the library, which build on it
 import Library from './Library.tsx';
 
@@ -85,6 +91,10 @@ function Resource<T>({
 }
 export default function ReadingPage() {
   const { id } = useParams();
+  // Opened from the search over everything, not from a row of the list
+  useEffect(() => {
+    if (id) keepSeen();
+  }, [id]);
   return (
     <Resource path="manifest.json" parse={catalog}>
       {(docs) => {
