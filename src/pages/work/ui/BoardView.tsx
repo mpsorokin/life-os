@@ -10,7 +10,14 @@ import {
   type Project,
 } from '@/entities/planner/index.ts';
 import { planDay, useNow } from '@/shared/lib/index.ts';
-import { color, DragGhost, Icon, PageHead } from '@/shared/ui/index.ts';
+import {
+  color,
+  Dialog,
+  DragGhost,
+  Icon,
+  IconButton,
+  PageHead,
+} from '@/shared/ui/index.ts';
 import { cardColor } from '../model/cardColor.ts';
 import { useCardDrag, type DraggedCard } from '../model/useCardDrag.ts';
 import BoardLane from './BoardLane.tsx';
@@ -20,6 +27,8 @@ import './board.css';
 
 const ALL = 'all';
 const LANES = 'lanes';
+const HELP =
+  'Drag a card to another column, or press the three dots on it and choose one. On the keyboard: arrows.';
 
 // A lane for each project. Archived projects and tasks without a project get
 // one only while they have something open.
@@ -57,6 +66,7 @@ export default function BoardView() {
   const project = findProject(planner, params.get('project'));
   const byLanes = !project && params.has(LANES);
   const [edited, setEdited] = useState<Project | null>(null);
+  const [isHelp, setHelp] = useState(false);
   const { dragged, grab } = useCardDrag(today);
 
   const show = (value: string) =>
@@ -85,8 +95,18 @@ export default function BoardView() {
     <>
       <PageHead
         title={project ? project.name : 'Board'}
-        about="Drag a card between columns or open it to choose one. On the keyboard: arrows."
-        aboutId="board-help"
+        beside={
+          <IconButton
+            icon="info"
+            label="How to move cards"
+            title="How to move cards"
+            aria-haspopup="dialog"
+            onClick={(event) => {
+              event.currentTarget.focus(); // Safari does not
+              setHelp(true);
+            }}
+          />
+        }
       >
         {project && editColumns(project)}
         <WorkTabs />
@@ -107,6 +127,10 @@ export default function BoardView() {
           </select>
         )}
       </PageHead>
+      {/* Every card is described by it. */}
+      <p id="board-help" hidden>
+        {HELP}
+      </p>
       {byLanes ? (
         lanesOf(planner, today).map((lane) => {
           const name = lane?.name ?? 'No project';
@@ -135,6 +159,11 @@ export default function BoardView() {
           title={dragged.task.title}
           hint={hintFor(planner, dragged)}
         />
+      )}
+      {isHelp && (
+        <Dialog title="Moving cards" onClose={() => setHelp(false)}>
+          <p>{HELP}</p>
+        </Dialog>
       )}
       {edited && (
         <ColumnsEditor project={edited} onClose={() => setEdited(null)} />

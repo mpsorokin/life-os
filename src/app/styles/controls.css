@@ -212,6 +212,12 @@ input[type='date'] {
   margin: 10px 4px calc(20px * var(--space));
 }
 
+.head-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .head-actions {
   display: flex;
   flex-wrap: wrap;

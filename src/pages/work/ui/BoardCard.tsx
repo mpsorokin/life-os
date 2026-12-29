@@ -10,7 +10,7 @@ import {
 import { editTask } from '@/features/edit-task/index.ts';
 import { TimerButton } from '@/features/track-time/index.ts';
 import { mondayOf, planDay, shortDate, weekLabel } from '@/shared/lib/index.ts';
-import { color } from '@/shared/ui/index.ts';
+import { color, IconButton } from '@/shared/ui/index.ts';
 import { cardColor } from '../model/cardColor.ts';
 
 interface Props {
@@ -22,6 +22,7 @@ interface Props {
   landing: boolean; // the dragged card lands above this one
   onGrab: (event: PointerEvent) => void;
   onKeyDown: (event: KeyboardEvent) => void;
+  onMenu: () => void;
 }
 
 export default function BoardCard(props: Props) {
@@ -70,6 +71,17 @@ export default function BoardCard(props: Props) {
         </span>
       </button>
       <TimerButton planner={planner} task={task} />
+      <IconButton
+        icon="ellipsis"
+        className="board-more"
+        label={`Move: ${task.title}`}
+        title="Move"
+        aria-haspopup="dialog"
+        onClick={(event) => {
+          event.currentTarget.focus(); // Safari does not
+          props.onMenu();
+        }}
+      />
     </li>
   );
 }

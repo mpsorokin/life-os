@@ -1,4 +1,5 @@
 import {
+  useRef,
   useState,
   type CSSProperties,
   type KeyboardEvent,
@@ -7,18 +8,22 @@ import {
 import {
   boardOf,
   changePlanner,
+  changeWithUndo,
   moveCard,
+  type FilledColumn,
   type Lane,
   type Planner,
   type Task,
 } from '@/entities/planner/index.ts';
 import { newTask } from '@/features/edit-task/index.ts';
-import { planDay } from '@/shared/lib/index.ts';
+import { planDay, useMedia } from '@/shared/lib/index.ts';
 import { Icon } from '@/shared/ui/index.ts';
 import type { DraggedCard } from '../model/useCardDrag.ts';
 import BoardCard from './BoardCard.tsx';
+import { ColumnMenu, MoveMenu } from './BoardMenus.tsx';
 
 const SHOWN_DONE = 8;
+const ONE_COLUMN = '(max-width: 800px)'; // board.css: the others are off the screen
 
 // The card is drawn anew in another column, so the focus has to follow it.
 const focusCard = (id: string) =>
@@ -27,6 +32,10 @@ const focusCard = (id: string) =>
       .querySelector<HTMLElement>(`[data-card="${CSS.escape(id)}"] button`)
       ?.focus(),
   );
+
+type Menu =
+  | { kind: 'columns'; from: string }
+  | { kind: 'move'; from: string; task: Task };
 
 interface Props {
   planner: Planner;
@@ -43,6 +52,51 @@ export default function BoardLane(props: Props) {
   const today = planDay(now);
   const [allDone, setAllDone] = useState(false);
   const columns = boardOf(planner, today, lane);
+  const [menu, setMenu] = useState<Menu | null>(null);
+  const isNarrow = useMedia(ONE_COLUMN);
+  const board = useRef<HTMLDivElement>(null);
+  const closeMenu = () => setMenu(null);
+
+  const columnAt = (id: string) =>
+    board.current?.querySelector<HTMLElement>(
+      `[data-column="${CSS.escape(id)}"]`,
+    );
+  // After the dialog has closed and given the focus back
+  const showColumn = (id: string) => {
+    closeMenu();
+    requestAnimationFrame(() => {
+      const column = columnAt(id);
+      column?.querySelector('button')?.focus({ preventScroll: true });
+      column?.scrollIntoView({ inline: 'center', block: 'nearest' });
+    });
+  };
+  // The board stays where it is, for the next card of the same column.
+  const moveByMenu = (task: Task, from: string, to: FilledColumn) => {
+    const cards = columns.find(({ id }) => id === from)?.cards ?? [];
+    const at = cards.findIndex(({ id }) => id === task.id);
+    const next = cards[at + 1] ?? cards[at - 1];
+    closeMenu();
+    const spot = { lane, column: to.id, before: to.cards[0]?.id ?? null };
+    changeWithUndo(
+      (p) => moveCard(p, task.id, spot, today),
+      `“${task.title}” moved to ${to.name}`,
+    );
+    requestAnimationFrame(() => {
+      const card =
+        next &&
+        columnAt(from)?.querySelector(
+          `[data-card="${CSS.escape(next.id)}"] .board-more`,
+        );
+      const target = card ?? columnAt(from)?.querySelector('button');
+      if (target instanceof HTMLElement) target.focus({ preventScroll: true });
+    });
+  };
+  const addTo = (column: Pick<FilledColumn, 'id' | 'stage'>) =>
+    newTask(null, {
+      project: lane ?? undefined,
+      doing: column.stage === 'doing',
+      column: lane === undefined ? undefined : column.id,
+    });
 
   const moveByKey = (event: KeyboardEvent, task: Task, at: number) => {
     const column = columns[at];
@@ -68,6 +122,7 @@ export default function BoardLane(props: Props) {
 
   return (
     <div
+      ref={board}
       className="board"
       data-drag-scroll
       style={{ '--columns': columns.length } as CSSProperties}
@@ -90,8 +145,36 @@ export default function BoardLane(props: Props) {
             data-over={spot ? '' : undefined}
           >
             <div className="card-top">
-              <h2>{column.name}</h2>
+              <h2>
+                {isNarrow ? (
+                  <button
+                    type="button"
+                    className="board-name"
+                    aria-haspopup="dialog"
+                    onClick={(event) => {
+                      event.currentTarget.focus(); // Safari does not
+                      setMenu({ kind: 'columns', from: column.id });
+                    }}
+                  >
+                    {column.name}
+                    <Icon name="chevron-down" />
+                  </button>
+                ) : (
+                  column.name
+                )}
+              </h2>
               <span>{cards.length}</span>
+              {!done && (
+                <button
+                  type="button"
+                  className="pill board-add"
+                  aria-label={`Add a task to “${column.name}”${name ? `, ${name}` : ''}`}
+                  onClick={() => addTo(column)}
+                >
+                  <Icon name="plus" />
+                  Add
+                </button>
+              )}
             </div>
             <ul>
               {shown.map((task) => (
@@ -105,6 +188,9 @@ export default function BoardLane(props: Props) {
                   landing={spot?.before === task.id}
                   onGrab={(event) => onGrab(event, task)}
                   onKeyDown={(event) => moveByKey(event, task, at)}
+                  onMenu={() =>
+                    setMenu({ kind: 'move', from: column.id, task })
+                  }
                 />
               ))}
               {spot && !spot.before && !done && (
@@ -128,13 +214,7 @@ export default function BoardLane(props: Props) {
                     type="button"
                     className="add"
                     aria-label={`Add to “${column.name}”${name ? `, ${name}` : ''}`}
-                    onClick={() =>
-                      newTask(null, {
-                        project: lane ?? undefined,
-                        doing: column.stage === 'doing',
-                        column: lane === undefined ? undefined : column.id,
-                      })
-                    }
+                    onClick={() => addTo(column)}
                   >
                     <Icon name="plus" />
                     Add
@@ -143,6 +223,23 @@ export default function BoardLane(props: Props) {
           </section>
         );
       })}
+      {menu?.kind === 'columns' && (
+        <ColumnMenu
+          columns={columns}
+          current={menu.from}
+          onChoose={showColumn}
+          onClose={closeMenu}
+        />
+      )}
+      {menu?.kind === 'move' && (
+        <MoveMenu
+          task={menu.task}
+          columns={columns}
+          from={menu.from}
+          onMove={(to) => moveByMenu(menu.task, menu.from, to)}
+          onClose={closeMenu}
+        />
+      )}
     </div>
   );
 }

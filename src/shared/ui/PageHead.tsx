@@ -5,8 +5,8 @@ interface Props {
   titleRef?: Ref<HTMLHeadingElement>;
   titleClass?: string;
   focusable?: boolean; // the focus can be moved to the title
+  beside?: ReactNode; // a button right after the title
   about?: ReactNode; // a line under the title
-  aboutId?: string;
   noPrint?: boolean;
   children?: ReactNode; // tabs, switches and buttons
 }
@@ -17,12 +17,12 @@ export function PageHead({
   titleRef,
   titleClass,
   focusable,
+  beside,
   about,
-  aboutId,
   noPrint,
   children,
 }: Props) {
-  const title = (
+  const heading = (
     <h1
       ref={titleRef}
       className={titleClass}
@@ -31,6 +31,14 @@ export function PageHead({
       {text}
     </h1>
   );
+  const title = beside ? (
+    <div className="head-title">
+      {heading}
+      {beside}
+    </div>
+  ) : (
+    heading
+  );
   return (
     <div className="page-head" data-noprint={noPrint ? '' : undefined}>
       {about === undefined ? (
@@ -38,9 +46,7 @@ export function PageHead({
       ) : (
         <div>
           {title}
-          <p className="muted" id={aboutId}>
-            {about}
-          </p>
+          <p className="muted">{about}</p>
         </div>
       )}
       <div className="head-actions">{children}</div>

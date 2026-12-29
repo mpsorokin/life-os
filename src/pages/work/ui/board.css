@@ -30,7 +30,80 @@
 }
 
 .board-column .card-top {
-  padding: 0 6px;
+  justify-content: start;
+  min-height: 44px;
+  padding: 0 0 0 6px;
+}
+
+.board-column .card-top h2 {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.board-column .card-top > span {
+  flex: none;
+}
+
+/* On a phone the name opens the list of the columns. */
+.board-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font: inherit;
+  text-align: left;
+}
+
+.board-name .icon {
+  flex: none;
+}
+
+.board-add {
+  flex: none;
+  margin-left: auto;
+  background: var(--card);
+}
+
+/* The dialogs with the columns */
+.board-moved {
+  overflow-wrap: anywhere;
+}
+
+.board-menu {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.board-menu button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 4px 14px;
+  border-radius: calc(14px * var(--round));
+  overflow-wrap: anywhere;
+  font-weight: 500;
+  text-align: left;
+}
+
+.board-menu button:is(:hover, [aria-current]) {
+  background: var(--tint);
+}
+
+.board-menu .icon {
+  flex: none;
+}
+
+.board-menu small {
+  color: var(--soft);
+  font-size: var(--size-s);
+  font-weight: 450;
+}
+
+.board-menu button > small {
+  margin-left: auto;
 }
 
 .board-column ul {
@@ -146,9 +219,13 @@
 /* On a phone the columns stand side by side and scroll */
 @media (max-width: 800px) {
   .board {
-    grid-template-columns: repeat(var(--columns), min(82vw, 330px));
+    grid-template-columns: repeat(var(--columns), min(100vw - 44px, 360px));
     margin-inline: -12px;
     padding: 0 12px 8px;
     scrollbar-width: none;
+  }
+
+  .board-column {
+    padding-inline: 8px;
   }
 }
