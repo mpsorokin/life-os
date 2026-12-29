@@ -96,6 +96,26 @@
     "minutes": 39
   },
   {
+    "id": "takeoff-climb-wizz-air-passenger-cost",
+    "title": "How Much Fuel Does Takeoff Use, and What Does Wizz Air Spend per Passenger?",
+    "description": "Follow an Airbus from brake release to 35,000 feet, then use Wizz Air’s 2026 accounts to work out what a seat costs and how a €19.99 fare can make sense.",
+    "language": "en",
+    "category": "engineering",
+    "level": "Advanced",
+    "tags": [
+      "aviation",
+      "airbus",
+      "wizz-air",
+      "fuel-efficiency",
+      "economics"
+    ],
+    "createdAt": "2026-12-29",
+    "updatedAt": "2026-12-29",
+    "path": "engineering/takeoff-climb-wizz-air-passenger-cost.md",
+    "words": 4368,
+    "minutes": 22
+  },
+  {
     "id": "comment-vivrons-nous-en-2050",
     "title": "Comment vivrons-nous en 2050 ?",
     "description": "Medicine, transport, robotics, energy and the environmental and social challenges of 2050, with French–English vocabulary and grammar in context.",
