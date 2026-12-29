@@ -57,6 +57,25 @@
     "minutes": 2
   },
   {
+    "id": "airbus-a320-a380-fuel-burn",
+    "title": "How Much Fuel Do the Airbus A320 and A380 Burn?",
+    "description": "Follow the fuel from the runway to the arrival gate, compare Airbus estimates with actual flights to Seoul, and work out the cost of a passenger seat.",
+    "language": "en",
+    "category": "engineering",
+    "level": "Advanced",
+    "tags": [
+      "aviation",
+      "airbus",
+      "fuel-efficiency",
+      "economics"
+    ],
+    "createdAt": "2026-12-29",
+    "updatedAt": "2026-12-29",
+    "path": "engineering/airbus-a320-a380-fuel-burn.md",
+    "words": 3829,
+    "minutes": 20
+  },
+  {
     "id": "python-core-001",
     "title": "Python Core — интенсив №1 для TypeScript-разработчика",
     "description": "120 минут. От первого запуска через uv до отчёта по заказам. Модель объектов, типизация, декораторы, Pydantic, практика с тестами и вопросы для собеседования.",
