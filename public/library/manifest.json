@@ -116,6 +116,26 @@
     "minutes": 22
   },
   {
+    "id": "how-thailand-earns-its-money",
+    "title": "How Thailand Really Earns Its Money",
+    "description": "Travel from Phuket hotels to Rayong factories and Bangkok software firms to discover how electronics, vehicles, food, tourism and domestic services generate income in Thailand.",
+    "language": "en",
+    "category": "engineering",
+    "level": "Advanced",
+    "tags": [
+      "thailand",
+      "manufacturing",
+      "international-trade",
+      "tourism",
+      "economics"
+    ],
+    "createdAt": "2026-12-29",
+    "updatedAt": "2026-12-29",
+    "path": "engineering/how-thailand-earns-its-money.md",
+    "words": 5057,
+    "minutes": 26
+  },
+  {
     "id": "maersk-hapag-lloyd-earnings-fleets-terminals",
     "title": "Maersk and Hapag-Lloyd Behind the Numbers",
     "description": "Trace EBITDA to net profit, separate owned ships from chartered tonnage and follow the money behind terminal investments in Rotterdam, Egypt and India.",
