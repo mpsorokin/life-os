@@ -156,6 +156,26 @@
     "minutes": 26
   },
   {
+    "id": "mercuria-minerva-singapore-bunkering",
+    "title": "Who Owns the Fuel? Inside Mercuria, Minerva and a Singapore Bunker Delivery",
+    "description": "Follow a ship through a Singapore fuel stop and discover how subsidiaries, joint ventures, storage operators and licensed suppliers divide the work and the money.",
+    "language": "en",
+    "category": "engineering",
+    "level": "Advanced",
+    "tags": [
+      "maritime-logistics",
+      "mercuria",
+      "minerva",
+      "singapore",
+      "joint-ventures"
+    ],
+    "createdAt": "2026-12-29",
+    "updatedAt": "2026-12-29",
+    "path": "engineering/mercuria-minerva-singapore-bunkering.md",
+    "words": 4991,
+    "minutes": 25
+  },
+  {
     "id": "python-core-001",
     "title": "Python Core — интенсив №1 для TypeScript-разработчика",
     "description": "120 минут. От первого запуска через uv до отчёта по заказам. Модель объектов, типизация, декораторы, Pydantic, практика с тестами и вопросы для собеседования.",
