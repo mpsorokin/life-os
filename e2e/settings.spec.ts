@@ -1,12 +1,14 @@
 import {
   button,
   expect,
+  expectPlanFor,
   heading,
   noSideScroll,
   NOW,
   openSettings,
   region,
   storedPlan,
+  taskCheckbox,
   test,
   type Page,
 } from './fixtures.ts';
@@ -84,7 +86,7 @@ test('Cancel and Escape leave everything as it was', async ({ page }) => {
 
 test('a reset touches neither the tasks nor the profile', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('checkbox', { name: 'Pick up a parcel' }).click();
+  await (await taskCheckbox(page, 'Pick up a parcel')).click();
   await openSettings(page, 'My profile');
   await page.getByLabel('Name', { exact: true }).fill('Alex');
   await save(page);
@@ -165,15 +167,13 @@ test('the 12-hour clock and the month first', async ({ page }) => {
     line.getByRole('button', { name: /upper body, 7:00 PM–8:15 PM$/ }),
   ).toBeVisible();
   await page.getByLabel('Quick add a task').fill('Dentist tomorrow 4:30pm');
-  await expect(
-    page.getByText('Goes to: Fri, December 25, 4:30 PM'),
-  ).toBeVisible();
+  await expectPlanFor(page, 'Fri, December 25, 4:30 PM');
 });
 
 test('another time zone moves the day, not the entries', async ({ page }) => {
   await page.goto('/');
   // The example follows today until something in it is changed.
-  await page.getByRole('checkbox', { name: 'Pick up a parcel' }).click();
+  await (await taskCheckbox(page, 'Pick up a parcel')).click();
   await openSettings(page, 'My profile');
   await page.getByLabel(/^Time zone/).selectOption('Pacific/Auckland');
   // 14:10 in Moscow is 00:10 of the next day in Auckland.

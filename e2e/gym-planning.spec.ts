@@ -51,7 +51,7 @@ const BY_UPPER = { training: { template: 'own-upper' } };
 async function seed(page: Page, day: string, parts: object, path = '/gym') {
   await page.clock.setFixedTime(at(day));
   await page.goto('/gym');
-  await button(page, 'Start now').click();
+  await button(page, 'Start without a plan').click();
   await expect.poll(() => storedPlan(page)).toBeTruthy();
   const plan = {
     ...(await stored(page)),
@@ -86,7 +86,9 @@ test('planned on Sunday, moved on Tuesday, done on Wednesday', async ({
 }) => {
   const pass = task('pass', 'Buy a pass', '23');
   await seed(page, '20', { tasks: [pass] });
-  await expect(next(page)).toContainText('No workout is planned');
+  await expect(next(page)).toContainText(
+    'No workout planned for the next four weeks',
+  );
   await button(page, 'Plan a workout').click();
   const kind = dialog(page).getByRole('combobox', {
     name: 'Workout',
@@ -230,7 +232,7 @@ test('an older task is closed by choice and opens with the deletion', async ({
   await seed(page, '24', {
     tasks: [task('a', 'Gym', '24'), task('b', 'Buy a pass', '24')],
   });
-  await button(page, 'Start now').click();
+  await button(page, 'Start without a plan').click();
   await addExercise(page, 'Dips');
   await doOneSet(page);
   const choice = page.getByLabel('Task to close');

@@ -4,6 +4,7 @@ import {
   heading,
   noSideScroll,
   NOW,
+  openDaySummary,
   putPlan,
   region,
   storedPlan,
@@ -88,7 +89,7 @@ test('opens from the day and the review with their period', async ({
   isMobile,
 }) => {
   await seed(page);
-  if (isMobile) await region(page, 'Day summary').getByText('Details').click();
+  if (isMobile) await openDaySummary(page);
   await page.getByRole('link', { name: 'Insights' }).first().click();
   await expect(heading(page, 'Insights')).toBeVisible();
   await expect(page).toHaveURL(/day=2026-12-24/);

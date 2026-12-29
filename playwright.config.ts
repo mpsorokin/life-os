@@ -15,7 +15,7 @@ export default defineConfig({
     serviceWorkers: 'block',
     locale: 'en-GB',
     timezoneId: 'Europe/Moscow',
-    trace: 'on-first-retry',
+    trace: 'retain-on-failure', // there are no retries on a computer
   },
   projects: [
     {
@@ -30,7 +30,7 @@ export default defineConfig({
   webServer: {
     command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,
-    reuseExistingServer: !CI,
+    reuseExistingServer: false, // it could serve an old build
     timeout: 180_000,
   },
 });

@@ -3,6 +3,8 @@ import {
   expect,
   noSideScroll,
   NOW,
+  openDaySummary,
+  openPlannerDay,
   openSettings,
   region,
   saveToday,
@@ -80,6 +82,7 @@ async function addTask(
 
 test('an event takes time and is not a task', async ({ page }) => {
   await start(page);
+  await openDaySummary(page);
   const summary = page.locator('.summary');
   await addEvent(page, {
     kind: 'Event',
@@ -98,7 +101,7 @@ test('an event takes time and is not a task', async ({ page }) => {
   await expect(line.first()).toBeVisible();
   // 8:00 to 22:00 is 14 hours.
   await expect(summary).toContainText('1 h of 14 h, 13 h left');
-  await expect(summary).toContainText('0/0');
+  await expect(region(page, 'Day summary')).toContainText(/0\/0|No plan/);
   expect(await noSideScroll(page)).toBe(true);
 
   // The start takes the end along, and a wrong end is not saved.
@@ -257,9 +260,11 @@ test('the load of a day in the planner', async ({ page, isMobile }) => {
   await addTask(page, 'Emails', { time: '14:00', minutes: 120 });
   await addTask(page, 'More work', { minutes: 180 });
   await open(page, '/planner');
+  await openPlannerDay(page, 'Friday, 25 December');
   const friday = region(page, 'Friday, 25 December');
   await expect(friday.locator('.load-mark')).toHaveText('9 h of 8 h1 h over');
   await open(page, '/?day=2026-12-25');
+  await openDaySummary(page);
   const load = region(page, 'Load of the day');
   await expect(load).toContainText('112.5%');
   await expect(load).toContainText('1 h more than the day holds');

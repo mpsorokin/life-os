@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 
 test.use({ serviceWorkers: 'allow' });
 
@@ -55,7 +55,7 @@ test('a workout goes on offline after the page was closed', async ({
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
   await context.setOffline(true);
-  await page.getByRole('button', { name: 'Start now' }).click();
+  await page.getByRole('button', { name: 'Start without a plan' }).click();
   await page.getByLabel('Dips, set 1, reps').fill('8');
   await page.getByRole('checkbox', { name: 'Dips, set 1, done' }).click();
   await page.getByRole('button', { name: 'Rest for 90 seconds' }).click();

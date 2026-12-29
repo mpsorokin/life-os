@@ -4,6 +4,7 @@ import {
   expect,
   heading,
   openSettings,
+  showAllTasks,
   test,
   type Page,
 } from './fixtures.ts';
@@ -139,6 +140,7 @@ test('tap targets are at least 44px on a phone', async ({ page, isMobile }) => {
     await small(path);
   }
   await page.goto('/');
+  await showAllTasks(page);
   await page.getByRole('button', { name: 'Pick up a parcel Personal' }).click();
   await expect(page.getByRole('dialog', { name: 'Task' })).toBeVisible();
   await small('task');

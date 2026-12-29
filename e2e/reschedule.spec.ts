@@ -156,14 +156,12 @@ test('no room before the deadline is said, and the deadline stays', async ({
 test('the inbox passes the focus on after a move', async ({ page }) => {
   await page.clock.setFixedTime(NOW);
   await page.goto('/planner/inbox');
-  await button(page, 'Move to another time: Table booking form').click();
+  await button(page, 'Find time: Table booking form').click();
   await expect(dialog(page)).toContainText('by 27 December, 18:00');
   // Next week is after the deadline: possible, but said.
   await expect(option(page, 'Next week')).toContainText('after the deadline');
   await option(page, 'Next week').getByRole('button').click();
-  await expect(
-    button(page, 'Move to another time: Table booking form'),
-  ).toHaveCount(0);
+  await expect(button(page, 'Find time: Table booking form')).toHaveCount(0);
   await expect(
     page.getByRole('button', { name: /^Today: / }).first(),
   ).toBeFocused();

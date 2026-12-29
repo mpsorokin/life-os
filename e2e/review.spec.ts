@@ -3,6 +3,7 @@ import {
   expect,
   heading,
   noSideScroll,
+  openWeekFold,
   putPlan,
   region,
   storedPlan,
@@ -106,6 +107,7 @@ test('the week keeps 24 of 31 after the rest is moved', async ({ page }) => {
   await expect(button(page, 'Finish the review')).toHaveCount(0);
   await expect(results).toContainText('24 of 31');
   await page.getByRole('link', { name: /^Open the plan for/ }).click();
+  await openWeekFold(page, 'For the week');
   await expect(region(page, 'For the week').getByRole('listitem')).toHaveCount(
     6,
   );

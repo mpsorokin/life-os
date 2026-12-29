@@ -72,7 +72,7 @@ const stored = async (page: Page) =>
 
 async function seed(page: Page, parts: object, path: string) {
   await page.goto('/gym');
-  await button(page, 'Start now').click();
+  await button(page, 'Start without a plan').click();
   await expect.poll(() => storedPlan(page)).toBeTruthy();
   await putPlan(
     page,

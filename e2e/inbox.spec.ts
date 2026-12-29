@@ -1,12 +1,15 @@
 import {
   button,
   expect,
+  expectPlanFor,
   fillUp,
   heading,
   noSideScroll,
   NOW,
+  openWeekFold,
   region,
   saveToday,
+  showWholeWeek,
   storedPlan,
   test,
   type Page,
@@ -43,14 +46,17 @@ test('a task without a date is on three screens and leaves them together', async
   await page.keyboard.press('Control+K');
   await expect(quick(page)).toBeFocused();
   await quick(page).fill('Send report by fri 18:00');
-  await expect(page.getByText('Goes to: Inbox')).toBeVisible();
-  await expect(page.getByText('Deadline by 25 December, 18:00')).toBeVisible();
+  await expectPlanFor(page, 'Inbox');
+  await expect(page.getByRole('group', { name: 'Deadline' })).toContainText(
+    'by 25 December, 18:00',
+  );
   await page.keyboard.press('Enter');
   expect((await plan(page)).tasks).toHaveLength(1);
 
   const inbox = region(page, 'Inbox');
   await expect(inbox.getByText('Send report')).toBeVisible();
   await page.goto('/planner');
+  await showWholeWeek(page);
   await expect(inbox.getByText('Send report')).toBeVisible();
   await page.goto('/planner/inbox');
   await expect(inbox.getByText('Added 24 December')).toBeVisible();
@@ -62,7 +68,9 @@ test('a task without a date is on three screens and leaves them together', async
   await expect(inbox.getByText('by 25 December, 18:00')).toBeVisible();
   await button(page, 'This week: Send report').click();
   await page.goto('/planner');
+  await showWholeWeek(page);
   await expect(inbox.getByText('Send report')).toHaveCount(0);
+  await openWeekFold(page, 'For the week');
   await expect(
     region(page, 'For the week').getByText('by 25 December, 18:00'),
   ).toBeVisible();
@@ -85,15 +93,18 @@ test('the inbox is sorted out one by one', async ({ page }) => {
   await button(page, 'Back to the inbox: Update my CV').click();
   await expect(inbox.getByText('Update my CV')).toBeVisible();
 
-  // Schedule changes nothing until Save.
-  await button(page, 'Schedule: Update my CV').click();
-  await expect(page.getByLabel('Day', { exact: true })).toHaveValue(
+  // The form of the task changes nothing until Save.
+  const form = page.getByRole('dialog', { name: 'Task' });
+  await inbox.getByRole('button', { name: /^Update my CV/ }).click();
+  await form.getByRole('button', { name: 'Day', exact: true }).click();
+  await expect(form.getByLabel('Day', { exact: true })).toHaveValue(
     '2026-12-24',
   );
   await page.keyboard.press('Escape');
   await expect(counter).toHaveAccessibleName('Inbox, 4 open tasks');
-  await button(page, 'Schedule: Update my CV').click();
-  await page.getByLabel('Day', { exact: true }).fill('2026-12-26');
+  await inbox.getByRole('button', { name: /^Update my CV/ }).click();
+  await form.getByRole('button', { name: 'Day', exact: true }).click();
+  await form.getByLabel('Day', { exact: true }).fill('2026-12-26');
   await button(page, 'Save').click();
   await expect(counter).toHaveAccessibleName('Inbox, 3 open tasks');
 
@@ -162,6 +173,8 @@ test('the top three: a step, a fourth one and moving away', async ({
   page,
 }) => {
   await page.goto('/planner');
+  await openWeekFold(page, 'Top three');
+  await openWeekFold(page, 'For the week');
   const top = region(page, 'Top three');
   const count = async () => (await plan(page)).tasks.length;
 
@@ -204,9 +217,11 @@ test('the top three: a step, a fourth one and moving away', async ({
   ).click();
   await expect(top).toContainText('0 of 1');
   await page.goto('/planner?day=2026-12-30');
+  await openWeekFold(page, 'Top three');
   await expect(top.getByText('Prepare interview questions')).toBeVisible();
 
   await page.goto('/planner?day=2026-12-16');
+  await openWeekFold(page, 'Top three');
   await expect(top).toContainText('Nothing was chosen for this week.');
   await expect(button(page, 'Choose a result')).toHaveCount(0);
 });
@@ -285,9 +300,7 @@ test('a note is stored in time and outlives its card', async ({ page }) => {
   await note.press('Control+A');
   await button(page, 'Make a task from the selection').click();
   await expect(quick(page)).toBeFocused();
-  await expect(
-    page.getByText('Goes to: Fri, 25 December, 11:00'),
-  ).toBeVisible();
+  await expectPlanFor(page, 'Fri, 25 December, 11:00');
   const before = (await plan(page)).tasks.length;
   await page.keyboard.press('Escape');
   await expect(quick(page)).toHaveValue('');

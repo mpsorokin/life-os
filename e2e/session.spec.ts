@@ -43,7 +43,7 @@ const stored = async (page: Page) =>
 async function seed(page: Page, items: object[], start?: Date) {
   await page.clock.setFixedTime(start ?? at('18:00'));
   await page.goto('/gym');
-  await button(page, 'Start now').click();
+  await button(page, 'Start without a plan').click();
   await expect.poll(() => storedPlan(page)).toBeTruthy();
   const workout = {
     id: 'own-w',
@@ -70,7 +70,7 @@ test('a session with a pause takes 55 minutes and is recorded once', async ({
 }) => {
   await page.clock.setFixedTime(at('18:00'));
   await page.goto('/gym');
-  await button(page, 'Start now').click();
+  await button(page, 'Start without a plan').click();
   await expect(region(page, 'New workout')).toBeFocused();
   await expect(clock(page)).toContainText('From 18:00');
   await page.getByLabel('Pull-ups, set 1, reps').fill('5');
@@ -270,7 +270,7 @@ test('a session leaves the focus timer alone', async ({ page }) => {
   const running = await focus();
   expect(running).toHaveLength(1);
   await page.goto('/gym');
-  await button(page, 'Start now').click();
+  await button(page, 'Start without a plan').click();
   await button(page, 'Pause the workout').click();
   await button(page, 'Discard').click();
   expect(await focus()).toEqual(running);

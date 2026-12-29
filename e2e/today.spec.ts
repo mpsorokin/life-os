@@ -4,9 +4,12 @@ import {
   heading,
   noSideScroll,
   NOW,
+  openDaySummary,
   region,
   saveToday,
+  showAllTasks,
   storedPlan,
+  taskCheckbox,
   test,
   type Page,
 } from './fixtures.ts';
@@ -34,14 +37,11 @@ const save = (page: Page) => saveToday(page);
 
 test('the order is kept for this screen only', async ({ page, isMobile }) => {
   await page.goto('/');
-  await expect(headings(page).nth(1)).toHaveText('Tasks');
+  await expect(headings(page).first()).toHaveText('Tasks');
   await customize(page);
   await expect(button(page, 'Save')).toBeDisabled();
   await button(page, 'Move up: Habits').click();
-  await expect(status(page)).toHaveText('Habits: place 2 of 6');
-  await expect(button(page, 'Move up: Habits')).toBeFocused();
-  await button(page, 'Move up: Habits').click();
-  // The first card cannot go up, so the focus is on the other arrow.
+  await expect(status(page)).toHaveText('Habits: place 1 of 6');
   await expect(button(page, 'Move down: Habits')).toBeFocused();
   expect(await noSideScroll(page)).toBe(true);
   await save(page);
@@ -52,9 +52,9 @@ test('the order is kept for this screen only', async ({ page, isMobile }) => {
   await customize(page);
   await button(page, isMobile ? 'Computer' : 'Phone').click();
   expect((await frames(page)).slice(0, 3)).toEqual([
-    'dayline',
     'tasks',
     'habits',
+    'dayline',
   ]);
 });
 
@@ -79,9 +79,7 @@ test('Cancel and Restore defaults delete nothing', async ({ page }) => {
   await customize(page);
   await button(page, 'Restore defaults').click();
   await save(page);
-  await expect(
-    page.getByRole('checkbox', { name: 'Pick up a parcel' }),
-  ).toBeVisible();
+  await expect(await taskCheckbox(page, 'Pick up a parcel')).toBeVisible();
   await expect(page.getByText('3 of 8 glasses')).toBeVisible();
   await expect(page.getByText('This is an example')).toBeVisible();
 });
@@ -131,6 +129,7 @@ test('focus goes on on other pages and after a reload', async ({ page }) => {
 test('No task stays chosen while a task is being tracked', async ({ page }) => {
   await page.clock.install({ time: NOW });
   await page.goto('/');
+  await showAllTasks(page);
   await button(page, 'Start the timer: Pick up a parcel').click();
   const chosen = page.getByLabel('Task to focus on');
   await expect(chosen).not.toHaveValue('');
@@ -174,7 +173,7 @@ test('the gym follows the chosen week, relative time does not', async ({
   await expect(gym).toContainText('28 December – 3 January');
   await expect(gym).toContainText('0 of 3 training days');
   const summary = region(page, 'Day summary');
-  if (isMobile) await summary.getByText('Details').click();
+  if (isMobile) await openDaySummary(page);
   await expect(summary).toContainText('5 things planned.');
   await expect(page.locator('.ribbon-next')).toHaveCount(0);
 
@@ -185,7 +184,7 @@ test('the gym follows the chosen week, relative time does not', async ({
 
 test('the gym card leads to the unfinished workout', async ({ page }) => {
   await page.goto('/gym');
-  await button(page, 'Start now').click();
+  await button(page, 'Start without a plan').click();
   await expect(region(page, 'New workout')).toBeFocused();
   await expect(page).toHaveURL(/workout=/);
   const address = page.url();
@@ -234,19 +233,22 @@ test('a card is dragged by its handle', async ({ page, isMobile }) => {
   await page.goto('/?customize');
   const handle = (key: string) =>
     page.locator(`[data-card=${key}] .edit-handle`);
+  await handle('tasks').scrollIntoViewIfNeeded();
   const from = await handle('tasks').boundingBox();
-  const to = await handle('focus').boundingBox();
-  if (!from || !to) throw new Error('not on the screen');
+  if (!from) throw new Error('not on the screen');
   await page.mouse.move(from.x + 40, from.y + 20);
   await page.mouse.down();
+  await handle('focus').scrollIntoViewIfNeeded();
+  const to = await handle('focus').boundingBox();
+  if (!to) throw new Error('not on the screen');
   await page.mouse.move(to.x + 40, to.y + 30, { steps: 6 });
   await expect(page.locator('.ghost')).toContainText(
     'takes the place of Focus',
   );
   await page.mouse.up();
   expect((await frames(page)).slice(0, 4)).toEqual([
-    'dayline',
     'habits',
+    'dayline',
     'focus',
     'tasks',
   ]);

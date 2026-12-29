@@ -63,6 +63,7 @@ const add = async (page: Page, text: string) => {
 test('a backup restores everything in an empty browser', async ({
   page,
   browser,
+  noErrors,
 }) => {
   await page.goto('/');
   await add(page, 'Stand-up every mon 10:00');
@@ -81,6 +82,7 @@ test('a backup restores everything in an empty browser', async ({
   expect(changes).toHaveLength(3);
 
   const context = await browser.newContext({ serviceWorkers: 'block' });
+  noErrors(context);
   const other = await context.newPage();
   await other.clock.setFixedTime(NOW);
   await other.goto('/');
@@ -260,8 +262,8 @@ test('everything can be deleted, after a warning', async ({ page }) => {
   await button(page, 'Delete all local data').click();
   await button(page, 'Delete everything').click();
   await expect(page.getByText('This is an example')).toBeVisible();
-  await expect(page.getByText('Dentist')).toHaveCount(0);
-  expect(await values(page)).toEqual({});
+  await expect(page.getByText('Dentist', { exact: true })).toHaveCount(0);
+  expect(Object.keys(await values(page))).toEqual(['planner:today']);
   await expect.poll(async () => (await history(page)).length).toBe(0);
   expect(await rows(page, 'copies')).toEqual([]);
 });

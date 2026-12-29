@@ -4,7 +4,9 @@ import {
   expect,
   heading,
   NOW,
+  openPlannerDay,
   region,
+  showWholeWeek,
   test,
   type Page,
 } from './fixtures.ts';
@@ -165,6 +167,8 @@ test('finger: a long press lifts a task, a quick swipe scrolls', async ({
 }) => {
   test.skip(!isMobile, 'phone only');
   await page.goto('/planner');
+  await openPlannerDay(page, 'Tuesday, 22 December');
+  await showWholeWeek(page);
   const task = region(page, 'Tuesday, 22 December')
     .getByRole('listitem')
     .first();

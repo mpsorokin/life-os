@@ -1,17 +1,28 @@
-import { expect, test as base, type Page } from '@playwright/test';
+import {
+  expect,
+  test as base,
+  type BrowserContext,
+  type Page,
+} from '@playwright/test';
 
 export { expect, type Page };
 
-// Any error on the page or in its console fails the test.
-export const test = base.extend<{ noErrors: void }>({
+// Any error on a page or in its console fails the test, in every tab of the context.
+// A test that makes a context of its own passes it to `noErrors`.
+export const test = base.extend<{
+  noErrors: (context: BrowserContext) => void;
+}>({
   noErrors: [
-    async ({ page }, use) => {
+    async ({ context }, use) => {
       const errors: string[] = [];
-      page.on('pageerror', (error) => errors.push(error.message));
-      page.on('console', (message) => {
-        if (message.type() === 'error') errors.push(message.text());
-      });
-      await use();
+      const watch = (watched: BrowserContext) => {
+        watched.on('weberror', (error) => errors.push(error.error().message));
+        watched.on('console', (message) => {
+          if (message.type() === 'error') errors.push(message.text());
+        });
+      };
+      watch(context);
+      await use(watch);
       expect(errors).toEqual([]);
     },
     { auto: true },
@@ -31,15 +42,25 @@ export const noSideScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
 // The Tasks card shows five rows a page. A done task moves to the end, so the
-// checkbox of a day task may sit on a later page.
+// checkbox of a day task may sit on a later page. On a compact phone the first
+// open tasks are shown, and the rest wait behind Show all.
 const tasksCard = (page: Page) =>
   page.locator('section.card').filter({
     has: page.getByRole('heading', { level: 2, name: 'Tasks', exact: true }),
   });
 
+export async function showAllTasks(page: Page) {
+  const card = tasksCard(page);
+  await expect(card.getByRole('heading', { name: 'Tasks' })).toBeVisible();
+  await expect(card.getByRole('button', { name: 'Add a task' })).toBeVisible();
+  const more = card.getByRole('button', { name: /^Show all \d+$/ });
+  if (await more.isVisible()) await more.click();
+}
+
 export async function taskCheckbox(page: Page, name: string) {
   const card = tasksCard(page);
   await expect(card.getByRole('heading', { name: 'Tasks' })).toBeVisible();
+  await showAllTasks(page);
   const box = card.getByRole('checkbox', { name, exact: true });
   const previous = card.getByRole('button', { name: 'Previous page' });
   while ((await previous.count()) > 0 && (await previous.isEnabled()))
@@ -51,6 +72,63 @@ export async function taskCheckbox(page: Page, name: string) {
     await next.click();
   }
   return box;
+}
+
+// Compact Today on a phone keeps the rest of the summary behind one line.
+// The usual look on a phone still has Details.
+export async function openDaySummary(page: Page) {
+  const summary = region(page, 'Day summary');
+  await expect(summary).toBeVisible();
+  const strip = summary.locator('button[aria-expanded]').first();
+  if (
+    (await strip.count()) > 0 &&
+    (await strip.getAttribute('aria-expanded')) === 'false'
+  )
+    await strip.click();
+  const details = summary.getByText('Details');
+  if (await details.isVisible()) await details.click();
+}
+
+// The review also has Planner view, so the days of the week are the sign.
+const plannerReady = (page: Page) =>
+  expect(page.locator('.week')).toBeVisible();
+
+const onPhone = (page: Page) =>
+  page.evaluate(() => matchMedia('(max-width: 640px)').matches);
+
+// A phone shows one day of the planner, and folds the rest of the week.
+export async function showWholeWeek(page: Page) {
+  await plannerReady(page);
+  if (!(await onPhone(page))) return;
+  const more = button(page, 'Show the whole week');
+  const one = button(page, 'Show one day');
+  await expect(more.or(one)).toBeVisible();
+  if (await more.isVisible()) await more.click();
+}
+
+export async function openPlannerDay(page: Page, name: string) {
+  await plannerReady(page);
+  if (!(await onPhone(page))) return;
+  const days = page.getByRole('group', { name: 'Day' });
+  await expect(days).toBeVisible();
+  await days.getByRole('button', { name: new RegExp(`^${name}`) }).click();
+}
+
+export async function openWeekFold(page: Page, name: string) {
+  await plannerReady(page);
+  if (!(await onPhone(page))) return;
+  const fold = page
+    .locator('.week-fold')
+    .getByRole('button', { name: new RegExp(`^${name}`) });
+  await expect(fold).toBeVisible();
+  if ((await fold.getAttribute('aria-expanded')) === 'false')
+    await fold.click();
+}
+
+export async function expectPlanFor(page: Page, value: string | RegExp) {
+  await expect(page.getByRole('group', { name: 'Plan for' })).toContainText(
+    value,
+  );
 }
 
 // Customize Today names the screens it stores: Save Computer, Save Phone, or both.

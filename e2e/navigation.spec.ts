@@ -25,12 +25,14 @@ const search = (page: Page) => page.getByRole('combobox', { name: 'What to' });
 
 test('the selected day goes from the week to the month and the year', async ({
   page,
+  isMobile,
 }) => {
+  const week = (full: string, brief: string) => (isMobile ? brief : full);
   await page.goto('/planner?day=2027-01-13');
-  await expect(heading(page, '11–17 January')).toBeVisible();
+  await expect(heading(page, week('11–17 January', '11–17 Jan'))).toBeVisible();
   expect(await noSideScroll(page)).toBe(true);
   await scales(page).getByRole('link', { name: 'Hours' }).click();
-  await expect(heading(page, '11–17 January')).toBeVisible();
+  await expect(heading(page, week('11–17 January', '11–17 Jan'))).toBeVisible();
   expect(await noSideScroll(page)).toBe(true);
   await scales(page).getByRole('link', { name: 'Month' }).click();
   await expect(heading(page, 'January 2027')).toBeVisible();
@@ -46,7 +48,7 @@ test('the selected day goes from the week to the month and the year', async ({
   await button(page, '2026').click();
   await expect(heading(page, '2026')).toBeVisible();
   await scales(page).getByRole('link', { name: 'Days' }).click();
-  await expect(heading(page, '12–18 January')).toBeVisible();
+  await expect(heading(page, week('12–18 January', '12–18 Jan'))).toBeVisible();
   expect(await noSideScroll(page)).toBe(true);
   await page.goto('/planner/nonsense');
   await expect(page).toHaveURL(/\/planner$/);
@@ -122,7 +124,7 @@ test('Back from a workout keeps the filters and the place in the journal', async
   page,
 }) => {
   await page.goto('/gym');
-  await button(page, 'Start now').click();
+  await button(page, 'Start without a plan').click();
   await expect.poll(() => storedPlan(page)).toBeTruthy();
   const plan = JSON.parse((await storedPlan(page)) ?? '{}') as object;
   const days = ['01', '03', '05', '05', '07', '09', '11'];
@@ -298,7 +300,7 @@ test('search: goals, notes, exercises and Insights', async ({ page }) => {
   await expect(note).toHaveCount(0);
 
   await page.goto('/gym');
-  await button(page, 'Start now').click();
+  await button(page, 'Start without a plan').click();
   await expect(region(page, 'New workout')).toBeVisible();
   await expect.poll(() => storedPlan(page)).toBeTruthy();
   const plan = JSON.parse((await storedPlan(page)) ?? '{}') as object;

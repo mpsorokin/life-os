@@ -1,9 +1,12 @@
 import {
   button,
   expect,
+  expectPlanFor,
   noSideScroll,
   NOW,
+  openWeekFold,
   region,
+  showAllTasks,
   taskCheckbox,
   test,
   type Page,
@@ -39,8 +42,10 @@ test('a task for the week and a task with a deadline', async ({ page }) => {
   await expect(
     region(page, 'Thursday, 24 December').getByText('Hand in the report'),
   ).toBeVisible();
+  await openWeekFold(page, 'For the week');
   await expect(week.getByText('Sort out the wardrobe')).toBeVisible();
   await page.goto('/planner?day=2026-12-30');
+  await openWeekFold(page, 'For the week');
   await expect(week.getByText('Sort out the wardrobe')).toHaveCount(0);
 
   // Not done in time, both are still seen on Today.
@@ -82,9 +87,7 @@ test('repeat: one is done, the later ones changed and cancelled', async ({
   await page.clock.setFixedTime(NOW);
   await page.goto('/');
   await page.getByLabel('Quick add a task').fill('Stand-up every day 9:00');
-  await expect(
-    page.getByText('Goes to: Thu, 24 December, 09:00, every day'),
-  ).toBeVisible();
+  await expectPlanFor(page, 'Thu, 24 December, 09:00, every day');
   await page.keyboard.press('Enter');
   await (await taskCheckbox(page, 'Stand-up')).click();
   await expect(await taskCheckbox(page, 'Stand-up')).toBeChecked();
@@ -208,6 +211,7 @@ test('a card moved to another lane changes its project', async ({
 test('the timer of a task and slots by the hour', async ({ page }) => {
   await page.clock.install({ time: NOW });
   await page.goto('/');
+  await showAllTasks(page);
   await button(page, 'Start the timer: Pick up a parcel').click();
   await page.clock.fastForward('45:00');
   await button(page, 'Stop the timer: Pick up a parcel').click();
