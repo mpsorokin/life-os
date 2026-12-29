@@ -24,7 +24,7 @@ export default function PickProduct({ planner, ...props }: Props) {
       {...props}
       one="product"
       found={findIngredients(planner, query)}
-      textOf={({ per100 }) => per100Label(per100)}
+      noteOf={({ per100 }) => ({ lines: [per100Label(per100)] })}
       isTaken={ingredientNamed(planner, query) !== undefined}
       isArchived={ingredientsOf(planner, true).some(
         ({ name }) => nameKey(name) === nameKey(query),

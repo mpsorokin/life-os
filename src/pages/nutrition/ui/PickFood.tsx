@@ -4,13 +4,19 @@ import { Icon } from '@/shared/ui/index.ts';
 
 const SHOWN = 20;
 
+export interface FoodNote {
+  kind?: string; // next to the name, in a list of several kinds
+  lines: string[]; // under it
+}
+
 interface Props<T> {
   one: 'product' | 'food'; // food: products and meals together
   found: FoundFood<T>;
-  textOf: (item: T) => string; // under the name
+  noteOf: (item: T) => FoodNote;
   isTaken: boolean; // there is a product with exactly this name
   isMealTaken?: boolean; // or a meal
   isArchived: boolean; // and so in the archive
+  picked?: string | null; // id of the one the user has come back from
   query: string;
   onQuery: (query: string) => void;
   onPick: (item: T) => void;
@@ -44,6 +50,7 @@ export default function PickFood<T extends { id: string; name: string }>(
     count: items.length,
     // Nothing typed, nothing chosen: Enter in an empty field adds nothing.
     isFirstChosen: name !== '',
+    start: items.findIndex(({ id }) => id === props.picked),
     onEnter: (active) => {
       const item = items[active];
       if (item) onPick(item);
@@ -69,17 +76,29 @@ export default function PickFood<T extends { id: string; name: string }>(
         {groups.map(({ title, list }) => (
           <div key={title} role="group" aria-label={title}>
             <h3 aria-hidden="true">{title}</h3>
-            {list.map((item) => (
-              <div
-                {...optionProps(items.indexOf(item))}
-                key={item.id}
-                className="found"
-                onClick={() => onPick(item)}
-              >
-                <b className="row-title">{item.name}</b>
-                <span className="row-note">{props.textOf(item)}</span>
-              </div>
-            ))}
+            {list.map((item) => {
+              const { kind, lines } = props.noteOf(item);
+              return (
+                <div
+                  {...optionProps(items.indexOf(item))}
+                  key={item.id}
+                  className="found"
+                  onClick={() => onPick(item)}
+                >
+                  {/* The spaces are for a screen reader: it reads the row as one text. */}
+                  <span className="food-found">
+                    <b className="row-title">{item.name}</b>{' '}
+                    {kind && <small className="food-kind">{kind}</small>}
+                  </span>
+                  {lines.map((line) => (
+                    <span key={line} className="row-note">
+                      {' '}
+                      {line}
+                    </span>
+                  ))}
+                </div>
+              );
+            })}
           </div>
         ))}
       </div>

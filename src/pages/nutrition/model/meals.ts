@@ -1,10 +1,12 @@
 // The contents of a recipe or of an entry while they are typed
 import {
-  countedLabel,
   countedLabels,
+  exactLabels,
   findIngredient,
+  gramsLabel,
   portionsTotal,
   servingOf,
+  type FoodChoice,
   type Ingredient,
   type Meal,
   type Planner,
@@ -40,11 +42,15 @@ export const withoutPart = <T extends Typed>(parts: T[], id: string): T[] =>
 export const NO_PRODUCT =
   'A product of this recipe is not there any more. Correct the recipe first.';
 
-// “One serving of 4: 200 kcal, …”
+const servingName = ({ servings }: Meal) =>
+  servings === 1 ? '1 serving' : `One serving of ${servings}`;
+
+// “One serving of 4: 200 kcal”. The other nutrients stand under the field, for as much
+// as was eaten.
 export function servingText(planner: Planner, meal: Meal): string {
   const parts = servingOf(planner, meal);
   return parts
-    ? `One serving of ${meal.servings}: ${countedLabel(portionsTotal(parts))}`
+    ? `${servingName(meal)}: ${countedLabels(portionsTotal(parts)).kcal} kcal`
     : NO_PRODUCT;
 }
 
@@ -64,13 +70,30 @@ export const labelLines = (
 
 export function servingLines(planner: Planner, meal: Meal): string[] {
   const parts = servingOf(planner, meal);
-  const { servings } = meal;
   return parts
-    ? labelLines(
-        servings === 1 ? '1 serving' : `One serving of ${servings}`,
-        countedLabels(portionsTotal(parts)),
-      )
+    ? labelLines(servingName(meal), countedLabels(portionsTotal(parts)))
     : [NO_PRODUCT];
+}
+
+const PARTS_SHOWN = 2;
+
+// Under a name in the search: what the calories are of, and what is in one serving. The
+// rest is said where the amount is asked for.
+export function foundLines(planner: Planner, food: FoodChoice): string[] {
+  if (food.kind === 'ingredient')
+    return [`${exactLabels(food.ingredient.per100).kcal} kcal / 100 g`];
+  const parts = servingOf(planner, food.meal);
+  if (!parts) return [NO_PRODUCT];
+  const names = parts
+    .slice(0, PARTS_SHOWN)
+    .map(({ name, grams }) => `${name} ${gramsLabel(grams)}`);
+  const more = parts.length - names.length;
+  return [
+    `${countedLabels(portionsTotal(parts)).kcal} kcal / serving`,
+    [names.join(', '), more > 0 && `${more} more`]
+      .filter(Boolean)
+      .join(' and '),
+  ];
 }
 
 // The products of a recipe that were put away. It still counts them by their labels.

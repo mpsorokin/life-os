@@ -3,14 +3,20 @@ import { useEffect, useId, useState, type KeyboardEvent } from 'react';
 interface Options {
   count: number; // how many there are to choose from
   isFirstChosen: boolean; // before the arrows are used
+  start?: number; // chosen when the list appears. -1: nothing
   onEnter: (active: number) => void; // -1: nothing is chosen
 }
 
 // A field with a list under it. The focus stays in the field, arrows go round the list,
 // Enter takes the chosen one.
-export function useCombobox({ count, isFirstChosen, onEnter }: Options) {
+export function useCombobox({
+  count,
+  isFirstChosen,
+  start = -1,
+  onEnter,
+}: Options) {
   const listId = useId();
-  const [chosen, setChosen] = useState(-1);
+  const [chosen, setChosen] = useState(start);
   const active = Math.min(
     isFirstChosen ? Math.max(chosen, 0) : chosen,
     count - 1,

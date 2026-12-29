@@ -37,6 +37,14 @@ const TITLES: Record<Step['kind'], string> = {
   servings: 'Add from recipe',
 };
 
+// The row of the list that a step was opened from
+const rowOf = (step: Step) =>
+  step.kind === 'portion'
+    ? `ingredient:${step.product.id}`
+    : step.kind === 'servings'
+      ? `meal:${step.meal.id}`
+      : null;
+
 // Food of today is written down about when it is eaten. For an earlier day nobody knows.
 function timeFor(day: string) {
   const now = Date.now();
@@ -56,7 +64,11 @@ export default function AddFood({ planner, day, start, onClose }: Props) {
   const [id] = useState(uid); // of the entry: sent twice, it is one
   const [query, setQuery] = useState('');
   const [step, setStep] = useState<Step>(start ?? { kind: 'pick' });
-  const goBack = () => setStep({ kind: 'pick' });
+  const [picked, setPicked] = useState<string | null>(null);
+  const goBack = () => {
+    setPicked(rowOf(step));
+    setStep({ kind: 'pick' });
+  };
 
   const save = (product: Ingredient, grams: number) => {
     const time = timeFor(day);
@@ -93,6 +105,7 @@ export default function AddFood({ planner, day, start, onClose }: Props) {
           <PickAny
             planner={planner}
             query={query}
+            picked={picked}
             onQuery={setQuery}
             onPick={(food) =>
               setStep(

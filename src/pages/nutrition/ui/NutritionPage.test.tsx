@@ -329,6 +329,39 @@ it('finds products and meals in one list', () => {
   expect(screen.getByLabelText<HTMLInputElement>('Name').value).toBe('Oats');
 });
 
+it('tells a recipe from a product of the same name', () => {
+  withBreakfast();
+  changePlanner((plan) => ({
+    ...plan,
+    meals: plan.meals.map((meal) => ({ ...meal, name: 'Oats' })),
+  }));
+  open();
+  press('Add food');
+  type('Find food', 'Oats');
+  const options = screen.getAllByRole('option').map((o) => o.textContent);
+  expect(options).toEqual([
+    expect.stringMatching(
+      /^Oats Recipe \d+ kcal \/ serving Oats 50 g, Milk 100 g$/,
+    ),
+    expect.stringMatching(/^Oats Product \d+ kcal \/ 100 g$/),
+  ]);
+  fireEvent.click(screen.getByRole('option', { name: /Product/ }));
+  expect(screen.getByLabelText('Mass, g')).toBeTruthy();
+  press('Back to the list');
+  expect(screen.getByLabelText<HTMLInputElement>('Find food').value).toBe(
+    'Oats',
+  );
+  // The product is still the chosen one, though the recipe is above it.
+  expect(screen.getByRole('option', { selected: true }).textContent).toMatch(
+    /^Oats Product/,
+  );
+  fireEvent.click(screen.getByRole('option', { name: /Recipe/ }));
+  expect(screen.getByLabelText('Servings')).toBeTruthy();
+  // The nutrients are said once, under the field.
+  expect(dialog()).toMatch(/One serving of 4: \d+ kcal/);
+  expect(dialog().match(/protein/g)).toHaveLength(1);
+});
+
 it('knows when food of today was eaten, and lets it be corrected', () => {
   withBreakfast();
   open(`?day=${yesterday}`);
