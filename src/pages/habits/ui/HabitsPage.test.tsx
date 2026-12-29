@@ -180,3 +180,73 @@ it('asks about the workouts instead of linking by the name', async () => {
   expect(habit().suggest).toBeUndefined();
   expect(habit().rules.at(-1)?.source).toBe('gym');
 });
+
+it('counts the glasses of today and corrects an earlier day apart', async () => {
+  const YESTERDAY = '2026-12-25';
+  use({
+    ...{ id: 'w', name: 'Water', color: '#000' },
+    rules: [
+      rule({
+        ...{
+          source: 'manual',
+          perWeek: undefined,
+          days: [1, 2, 3, 4, 5, 6, 7],
+        },
+        ...{ target: 8, unit: 'glasses' },
+      }),
+    ],
+  });
+  changePlanner((plan) => ({
+    ...plan,
+    marks: { [YESTERDAY]: { w: 5 }, [TODAY]: { w: 3 } },
+  }));
+  const glasses = (day: string) => currentPlanner().marks[day]?.w;
+  const water = (day: string) =>
+    screen.getByRole('button', {
+      name: new RegExp(`^Water, ${dayAndMonth(day)}:`),
+    });
+  open();
+  expect(screen.getByText('Today · 3/8 glasses')).toBeTruthy();
+  press('Water: more');
+  press('Water: less');
+  expect(glasses(TODAY)).toBe(3);
+  for (let left = 5; left > 0; left--) press('Water: more');
+  expect(water(TODAY).textContent).toBe('8');
+
+  // A press on a full day opens it and takes nothing away.
+  fireEvent.click(water(TODAY));
+  expect((await inDialog()).getByText('8 of 8 glasses')).toBeTruthy();
+  press('Close');
+  expect(glasses(TODAY)).toBe(8);
+
+  fireEvent.click(water(YESTERDAY));
+  fireEvent.click(
+    (await inDialog()).getByRole('button', { name: 'Water: less' }),
+  );
+  press('Close');
+  expect([glasses(YESTERDAY), glasses(TODAY)]).toEqual([4, 8]);
+
+  press('Previous week');
+  expect(screen.queryByText(/^Today ·/)).toBeNull();
+});
+
+it('marks a plain habit with one press', () => {
+  use({
+    ...{ id: 'r', name: 'Read', color: '#000' },
+    rules: [
+      rule({
+        ...{
+          source: 'manual',
+          perWeek: undefined,
+          days: [1, 2, 3, 4, 5, 6, 7],
+        },
+      }),
+    ],
+  });
+  open();
+  press(/^Read, 26 December/);
+  expect(currentPlanner().marks[TODAY]).toEqual({ r: 1 });
+  press(/^Read, 26 December/);
+  expect(currentPlanner().marks[TODAY]?.r ?? 0).toBe(0);
+  expect(screen.queryByText(/^Today ·/)).toBeNull();
+});

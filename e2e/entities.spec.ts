@@ -70,12 +70,13 @@ test('a new habit', async ({ page }) => {
   await page.getByLabel('Of what').fill('times');
   await page.keyboard.press('Enter');
   const cell = page.getByRole('button', { name: /^Stretching, 24 December/ });
-  await cell.click();
+  const more = button(page, 'Stretching: more');
+  await more.click();
   await expect(cell).toHaveAccessibleName('Stretching, 24 December: 1 of 2');
-  await cell.click();
-  await expect(cell).toHaveAttribute('aria-pressed', 'true');
+  await more.click();
+  await expect(cell).toHaveAccessibleName('Stretching, 24 December: 2 of 2');
   await page.reload();
-  await expect(cell).toHaveAttribute('aria-pressed', 'true');
+  await expect(cell).toHaveAccessibleName('Stretching, 24 December: 2 of 2');
 
   await button(page, 'Edit: Stretching').click();
   await button(page, 'Delete').click();

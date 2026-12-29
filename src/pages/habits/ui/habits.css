@@ -34,6 +34,27 @@
   font-weight: 450;
 }
 
+/* The name, then the counter of today: next to it or, if there is no room, under it */
+.habit-week [role='rowheader'] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  padding-right: 12px;
+}
+
+.habit-today {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+}
+
+.habit-today .step {
+  background: var(--tint);
+}
+
 .habit-week .dot,
 .habit-cards .dot {
   margin-right: 8px;
@@ -79,6 +100,16 @@
 
 .habit-cell .icon {
   stroke-width: 3;
+}
+
+/* The amount stays under the check. */
+.habit-cell:has(small) {
+  align-content: center;
+  line-height: 1;
+}
+
+.habit-cell small {
+  font-size: var(--size-xs);
 }
 
 .habit-cards {
@@ -208,13 +239,32 @@
 
   .habit-week [role='rowheader'] {
     grid-column: 1 / -1;
+    padding-right: 0;
   }
 
   .habit-week-head span:first-child {
     display: none;
   }
 
+  /* Never wider than its day, so the circles do not lie on each other. */
+  .habit-cell {
+    width: min(44px, 100%);
+    height: auto;
+    aspect-ratio: 1;
+  }
+
   .habit-cards {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The week takes the width of its card, so that a day stays wide enough for a finger. */
+@media (max-width: 374px) {
+  .card.habit-week {
+    padding-inline: 6px;
+  }
+
+  .habit-week [role='rowheader'] {
+    padding-inline: 8px;
   }
 }

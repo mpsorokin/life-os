@@ -16,7 +16,11 @@ import {
   type Habit,
   type Planner,
 } from '@/entities/planner/index.ts';
-import { openHabitDay, weekWords } from '@/features/edit-habit/index.ts';
+import {
+  HabitMark,
+  openHabitDay,
+  weekWords,
+} from '@/features/edit-habit/index.ts';
 import { dayAndMonth, weekdayShort } from '@/shared/lib/index.ts';
 import { color, Icon } from '@/shared/ui/index.ts';
 
@@ -27,14 +31,23 @@ interface Props {
   today: string;
 }
 
-const TAPPED = 10; // a larger amount is typed, not tapped
+const COUNTED = 10; // a larger amount is typed in its day, not counted one by one
 
-// A plain mark is made by a tap. A journal, a goal of the week and a large amount have
-// more to say about a day, so they open it.
+const isByHand = (habit: Habit, day: string) =>
+  !isWeekly(habit, day) &&
+  (ruleOn(habit, day)?.source ?? 'manual') === 'manual';
+
+// A plain mark is made by a tap. A journal, a goal of the week and an amount have more
+// to say about a day, so they open it: a tap never takes an amount back to zero.
 const opensDay = (habit: Habit, day: string) =>
-  isWeekly(habit, day) ||
-  (ruleOn(habit, day)?.source ?? 'manual') !== 'manual' ||
-  habitTarget(habit, day) > TAPPED;
+  !isByHand(habit, day) || habitTarget(habit, day) > 1;
+
+// Glasses of today are counted right in the week, without a dialog.
+const isCounted = (habit: Habit, day: string) =>
+  isByHand(habit, day) &&
+  isActive(habit, day) &&
+  habitTarget(habit, day) > 1 &&
+  habitTarget(habit, day) <= COUNTED;
 
 // A grid, not a <table>: on a phone the habit name sits above its days.
 export default function HabitWeek({ planner, habits, days, today }: Props) {
@@ -76,9 +89,23 @@ export default function HabitWeek({ planner, habits, days, today }: Props) {
                 )
           }
         >
-          {done ? <Icon name="check" /> : value > 0 && value}
+          {done && <Icon name="check" />}
+          {done ? target > 1 && <small>{value}</small> : value > 0 && value}
         </button>
       </div>
+    );
+  };
+
+  const counter = (habit: Habit) => {
+    const unit = ruleOn(habit, today)?.unit;
+    return (
+      <span className="habit-today">
+        <small>
+          {`Today · ${habitAmount(planner, habit, today)}/${habitTarget(habit, today)}`}
+          {unit && ` ${unit}`}
+        </small>
+        <HabitMark planner={planner} habit={habit} day={today} />
+      </span>
     );
   };
 
@@ -106,9 +133,14 @@ export default function HabitWeek({ planner, habits, days, today }: Props) {
             style={color(habit.color)}
           >
             <span role="rowheader">
-              <i className="dot" />
-              {habit.name}
-              {week && <small>{weekWords(week, today)}</small>}
+              <span>
+                <i className="dot" />
+                {habit.name}
+                {week && <small>{weekWords(week, today)}</small>}
+              </span>
+              {days.includes(today) &&
+                isCounted(habit, today) &&
+                counter(habit)}
             </span>
             {days.map((day) => cell(habit, day))}
           </div>
