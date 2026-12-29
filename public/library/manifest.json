@@ -116,6 +116,26 @@
     "minutes": 22
   },
   {
+    "id": "two-and-four-hour-flight-economics",
+    "title": "How Airlines Make Money on Cheap Tickets and Why Four Hours Can Beat Two",
+    "description": "Follow one Airbus A321neo through two competing schedules, work out what a €19.99 booking earns, and see how a nearly full flight can lose money.",
+    "language": "en",
+    "category": "engineering",
+    "level": "Advanced",
+    "tags": [
+      "aviation",
+      "economics",
+      "revenue-management",
+      "wizz-air",
+      "ryanair"
+    ],
+    "createdAt": "2026-12-29",
+    "updatedAt": "2026-12-29",
+    "path": "engineering/two-and-four-hour-flight-economics.md",
+    "words": 4473,
+    "minutes": 23
+  },
+  {
     "id": "comment-vivrons-nous-en-2050",
     "title": "Comment vivrons-nous en 2050 ?",
     "description": "Medicine, transport, robotics, energy and the environmental and social challenges of 2050, with French–English vocabulary and grammar in context.",
