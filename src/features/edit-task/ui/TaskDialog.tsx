@@ -39,6 +39,7 @@ import DeadlineFields from './DeadlineFields.tsx';
 import EventFields from './EventFields.tsx';
 import RepeatFields from './RepeatFields.tsx';
 import TrainingField from './TrainingField.tsx';
+import { TitleField } from './TitleField.tsx';
 import { useTaskForm } from './useTaskForm.ts';
 import WhenFields from './WhenFields.tsx';
 
@@ -103,14 +104,13 @@ function TaskFields({ draft, extra, onValue }: FieldsProps) {
 
   return (
     <form onSubmit={form.submit}>
-      <label>
-        What to do
-        <input
-          data-autofocus={draft.id ? undefined : ''}
-          value={task.title}
-          onChange={(event) => patch({ title: event.target.value })}
-        />
-      </label>
+      <TitleField
+        label="What to do"
+        value={task.title}
+        isNew={!draft.id}
+        error="Write what to do, then it can be saved."
+        onChange={(title) => patch({ title })}
+      />
       {task.step && <p className="muted">Completes a skill step.</p>}
       {task.goal && <p className="muted">Completes a goal step.</p>}
       {task.prepares && <p className="muted">Gets ready for a milestone.</p>}
@@ -125,7 +125,7 @@ function TaskFields({ draft, extra, onValue }: FieldsProps) {
         </fieldset>
       )}
       <WhenFields form={form} today={today} />
-      {stored && !stored.done && !form.isChanged && (
+      {stored && !stored.done && form.canLookForTime && (
         <button
           type="button"
           className="add"
@@ -213,7 +213,7 @@ function TaskFields({ draft, extra, onValue }: FieldsProps) {
         </Check>
       )}
       {draft.id && extra?.({ ...draft, id: draft.id })}
-      <FormActions ready={form.ready} onRemove={form.remove} />
+      <FormActions ready={form.ready} onCancel={close} onRemove={form.remove} />
     </form>
   );
 }

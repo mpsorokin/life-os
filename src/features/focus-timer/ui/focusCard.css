@@ -13,6 +13,11 @@
   letter-spacing: -0.04em;
 }
 
+/* A clock that stands still is paler, next to the word in the heading. */
+:is(.focus, .focus-strip)[data-paused] [role='timer'] {
+  color: var(--soft);
+}
+
 .focus-play {
   display: grid;
   place-items: center;
@@ -63,7 +68,18 @@
 
 .focus-strip span {
   flex: 1;
+  min-width: 0;
   font-weight: 600;
+}
+
+.focus-strip small {
+  display: block;
+  overflow: hidden;
+  color: var(--soft);
+  font-size: var(--size-s);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .focus-strip b {

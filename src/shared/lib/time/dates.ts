@@ -140,15 +140,15 @@ export const shortDate = (day: string) =>
 export const longDate = (day: string) =>
   `${weekdayName(day)}, ${dayAndMonth(day)}`;
 
-// “21–27 December” or “December 21–27”, “28 December – 3 January”
-export function weekLabel(day: string): string {
+// “21–27 December” or “December 21–27”, “28 December – 3 January”. With `dayAndMonthShort`
+// as the name of a day it takes less room.
+export function weekLabel(day: string, name = dayAndMonth): string {
   const from = mondayOf(day);
   const to = addDays(from, 6);
-  if (from.slice(0, 7) !== to.slice(0, 7))
-    return `${dayAndMonth(from)} – ${dayAndMonth(to)}`;
+  if (from.slice(0, 7) !== to.slice(0, 7)) return `${name(from)} – ${name(to)}`;
   return isDayFirst()
-    ? `${fromDay(from).getDate()}–${dayAndMonth(to)}`
-    : `${dayAndMonth(from)}–${fromDay(to).getDate()}`;
+    ? `${fromDay(from).getDate()}–${name(to)}`
+    : `${name(from)}–${fromDay(to).getDate()}`;
 }
 
 // ISO week: the first one of a year holds its first Thursday

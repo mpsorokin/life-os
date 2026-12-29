@@ -40,7 +40,7 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  border: 2px solid var(--ring);
+  border: 2px solid var(--edge);
   border-radius: 50%;
   color: var(--on-mark);
   font-size: var(--size-s);
@@ -64,13 +64,13 @@
 }
 
 .check:disabled:hover span {
-  border-color: var(--ring);
+  border-color: var(--edge);
 }
 
 input[type='date'] {
   height: 44px;
   padding: 0 12px;
-  border: 1.5px solid var(--field);
+  border: 1.5px solid var(--edge);
   border-radius: calc(12px * var(--round));
   background: var(--card);
   color: var(--ink);
@@ -114,6 +114,13 @@ input[type='date'] {
 
 .task-title .dot {
   margin-right: 7px;
+}
+
+/* The nearest task of today */
+.task-title strong {
+  margin-right: 7px;
+  color: var(--accent-ink);
+  font-weight: 650;
 }
 
 /* An event among tasks: its icon stands where the checkbox would */

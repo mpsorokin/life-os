@@ -16,10 +16,17 @@
   flex-wrap: wrap;
   gap: 4px 20px;
 }
-.gym-dashboard .gym-schedule {
+.gym-dashboard :is(.gym-schedule + .gym-tools, .gym-tools + .gym-schedule) {
   border-top: 1px solid var(--line);
   padding-top: 6px;
   margin-top: 8px;
+}
+.gym-schedule .muted {
+  margin: 0;
+}
+.gym-dates {
+  color: var(--soft);
+  font-size: var(--size-s);
 }
 .gym-next .gym-tools .form-actions {
   margin: 0;
@@ -35,7 +42,7 @@
   max-width: 100%;
   padding: 0 12px;
   height: 44px;
-  border: 1px solid var(--field);
+  border: 1.5px solid var(--edge);
   border-radius: calc(14px * var(--round));
   color: var(--ink);
   background: var(--card);
@@ -53,7 +60,7 @@
   flex-wrap: wrap;
   gap: 0 8px;
 }
-.gym-dashboard .card-top .add {
+.gym-dashboard :is(.card-top, .gym-activity) > .add {
   font-size: var(--size-s);
   gap: 5px;
 }

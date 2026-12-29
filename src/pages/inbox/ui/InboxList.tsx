@@ -1,9 +1,5 @@
 import type { Place, Planner, Task } from '@/entities/planner/index.ts';
-import {
-  MoveButton,
-  scheduleTask,
-  TaskItem,
-} from '@/features/edit-task/index.ts';
+import { askToMove, TaskItem } from '@/features/edit-task/index.ts';
 import { TimerButton } from '@/features/track-time/index.ts';
 import { dayAndMonth, mondayOf } from '@/shared/lib/index.ts';
 
@@ -31,12 +27,7 @@ export default function InboxList(props: Props) {
             planner={planner}
             task={task}
             now={now}
-            action={
-              <>
-                <MoveButton task={task} onMoved={() => onLeave(next)} />
-                <TimerButton planner={planner} task={task} />
-              </>
-            }
+            action={<TimerButton planner={planner} task={task} />}
             below={
               <>
                 <button
@@ -58,10 +49,12 @@ export default function InboxList(props: Props) {
                 </button>
                 <button
                   type="button"
-                  aria-label={`Schedule: ${task.title}`}
-                  onClick={() => scheduleTask(task, today)}
+                  aria-label={`Find time: ${task.title}`}
+                  onClick={() =>
+                    askToMove({ id: task.id, onMoved: () => onLeave(next) })
+                  }
                 >
-                  Schedule
+                  Find time
                 </button>
                 <button
                   type="button"

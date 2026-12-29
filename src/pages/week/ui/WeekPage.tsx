@@ -12,9 +12,12 @@ import { calendarStore } from '@/entities/account/index.ts';
 import { PATHS } from '@/shared/config/index.ts';
 import {
   counted,
+  dayAndMonthShort,
   monthTitle,
   monthWeeks,
+  PHONE,
   useDayParam,
+  useMedia,
   useNow,
   useStoredValue,
   rangeLabel,
@@ -27,10 +30,13 @@ import { PlannerTabs } from '@/widgets/section-tabs/index.ts';
 import DaysView from './DaysView.tsx';
 import HoursView from './HoursView.tsx';
 import MonthView from './MonthView.tsx';
+import PhoneHead from './PhoneHead.tsx';
 import './week.css';
+import './weekPhone.css';
 
 export default function WeekPage() {
   const { view } = useParams();
+  const isPhone = useMedia(PHONE);
   const now = useNow();
   const { today, day, openDay } = useDayParam();
   const planner = usePlanner(today);
@@ -62,33 +68,45 @@ export default function WeekPage() {
   const [from = day] = days;
   const printed = month ? title : rangeLabel({ from, to: days.at(-1) ?? day });
 
+  const about = (
+    <>
+      {calendar.weekNumbers && !month && `Week ${weekNumber(day)}: `}
+      {counted(shown.length, 'task')}, {done} done
+    </>
+  );
+
   return (
     <>
-      <PageHead
-        title={title}
-        about={
-          <>
-            {calendar.weekNumbers && !month && `Week ${weekNumber(day)}: `}
-            {counted(shown.length, 'task')}, {done} done
-          </>
-        }
-      >
-        <PlannerTabs planner={planner} />
-        <PeriodSwitch
-          label={month ? 'This month' : 'This week'}
-          monthly={month}
+      {isPhone ? (
+        <PhoneHead
+          planner={planner}
+          title={month ? title : weekLabel(day, dayAndMonthShort)}
+          about={about}
+          printed={`Plan, ${printed}`}
+          isMonth={month}
           day={day}
           today={today}
           onOpen={openDay}
         />
-        <PrintButton name={`Plan, ${printed}`} />
-      </PageHead>
+      ) : (
+        <PageHead title={title} about={about}>
+          <PlannerTabs planner={planner} />
+          <PeriodSwitch
+            label={month ? 'This month' : 'This week'}
+            monthly={month}
+            day={day}
+            today={today}
+            onOpen={openDay}
+          />
+          <PrintButton name={`Plan, ${printed}`} />
+        </PageHead>
+      )}
       {month ? (
         <MonthView {...props} />
       ) : view === 'hours' ? (
         <HoursView {...props} />
       ) : (
-        <DaysView {...props} />
+        <DaysView {...props} onOpen={openDay} />
       )}
     </>
   );

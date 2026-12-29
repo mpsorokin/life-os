@@ -105,7 +105,7 @@
 
 @media screen {
   [data-theme='dark'] :is(.quick, .bar-button) {
-    box-shadow: inset 0 0 0 1.5px var(--field);
+    box-shadow: inset 0 0 0 1.5px var(--edge);
   }
 }
 
@@ -153,6 +153,30 @@
 
 .quick-hint .btn {
   margin-top: 8px;
+}
+
+/* How to write a task, only while the empty field is in use */
+.quick-example {
+  display: none;
+  padding-block: 13px;
+  color: var(--soft);
+  font-size: var(--size-m);
+}
+
+.quick input:focus ~ .quick-example {
+  display: block;
+}
+
+.quick kbd {
+  flex: none;
+  font: inherit;
+  font-size: var(--size-s);
+}
+
+/* The library has a search of its own for these keys. */
+.quick input:focus ~ kbd,
+.app:has(.library-query) .quick kbd {
+  display: none;
 }
 
 .toast {
@@ -300,6 +324,10 @@
 @media (max-width: 1000px) {
   .bar {
     gap: 8px;
+  }
+
+  .quick kbd {
+    display: none;
   }
 
   /* The hint spans the whole screen, not just the narrow field */

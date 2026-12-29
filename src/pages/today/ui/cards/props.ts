@@ -10,4 +10,5 @@ export interface CardProps {
   now: Date;
   onOpen: (day: string) => void;
   card: TodayCard;
+  isCompact?: boolean; // the look of the page
 }

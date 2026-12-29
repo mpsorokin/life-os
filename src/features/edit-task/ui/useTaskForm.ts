@@ -31,7 +31,7 @@ const kindOf = ({ date, week, someday }: TaskDraft): Kind => {
 
 // The task being edited together with where it goes and how it repeats
 export function useTaskForm(
-  { rule: asked, onBoard, onSaved, ...draft }: TaskRequest,
+  { rule: asked, onBoard, onSaved, isMoving, ...draft }: TaskRequest,
   planner: Planner,
   today: string,
   onClose: () => void,
@@ -148,7 +148,7 @@ export function useTaskForm(
 
   return {
     task: value,
-    isChanged: picked !== null || !isSame(value, draft),
+    canLookForTime: !isMoving && picked === null && isSame(value, draft),
     board: isSeries ? null : board(value),
     setColumn: setPicked,
     patch,

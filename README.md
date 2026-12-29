@@ -9,7 +9,7 @@ Data is stored only on the device, in this browser. Clearing the browser data de
 ## Sections
 
 - **Today**: the day at a glance, a day ribbon with draggable tasks, habits and a focus timer. The cards can be arranged, see below. Free windows of the day and how full it is are shown too.
-- **Planner**: the week by days, the week by hours, the month and the year, where every day is coloured by the share done. The selected day stays when the scale changes. Above the days stand the three results of the week. The inbox holds tasks without a day or a week.
+- **Planner**: the week by days, the week by hours, the month and the year, where every day is coloured by the share done. The selected day stays when the scale changes. Above the days stand the three results of the week. A phone shows one day at a time under a line with the dates, and Show the whole week opens the rest. The inbox holds tasks without a day or a week.
 - **Work**: a kanban board, projects, time tracking and invoices.
 - **Goals**: goals with their progress and next step, roadmaps (skills that open one after another), milestones and completed goals.
 - **Lifestyle** tracks habits, body weight and food, see below.
@@ -24,8 +24,9 @@ The date and the day summary are always on top. The ring shows how much of the d
 
 - Move cards by the handle or with the arrows, hide them, choose a size. A computer and a phone have their own order. On a phone there is one column, so there are no sizes.
 - Add more cards: free time, next up, coming up, deadlines, tomorrow, the inbox, the top three, quick notes, weekly progress, goals, focus statistics, weight, food, a calendar, the year and recent activity.
+- Choose the look. **Compact** has a lower date and a shorter day summary, so the tasks are seen without scrolling, and on a phone Tasks shows the first three until **Show all**. A computer and a phone have their own look, and your order of the cards stays. A new planner starts with it, an older one keeps its look until you change it.
 - Some cards have settings: how many days to look ahead, which goals to show, which events to count the days to.
-- Nothing changes until Save, and leaving with changes asks first. Hiding a card or restoring the defaults deletes no entries. A focus session goes on without its card and is shown in a strip on top.
+- Nothing changes until Save, and leaving with changes asks first. Hiding a card or restoring the defaults deletes no entries. A focus session goes on without its card and is shown in a strip on top, with the name of its task.
 
 **Countdown** counts the days to an event: an interview, an exam, a trip. There may be several, the nearest or the pinned one is shown. The milestones of active goals are among the events. An event may be linked to a goal, a project or a roadmap. Then the card shows how much of it is done and how many steps a day are left, rounded up, over the days you prepare on. Repeating tasks of a project are not counted. After the day it asks whether to complete, move or delete the event.
 
@@ -40,10 +41,10 @@ The magnifier or Ctrl+Shift+F opens Insights by its name and looks through the t
 A task is planned for a day (with or without a time), for a whole week, or waits in the inbox without a date. Any task may also have a deadline: a date and a time to finish by. A deadline is shown on its day, and on Today until the task is done.
 
 - **Repeats:** every few days, weeks (on chosen weekdays), months or years, with an optional last day. An occurrence can be done, moved, changed or removed alone, or together with all later ones.
-- **Quick entry** (Ctrl+K): `gym tue 19:00`, `report by fri 18:00`, `clean up this week`, `stand-up every mon 10:00`, `dentist fri 4:30pm`, `mail every weekday`, `water the plants every week`. Before saving, it shows where the task goes: a day, a week or the inbox. The deadline is on a line of its own. For the gym there are two buttons: Add as a task, the same as Enter, and Plan as workout, which opens the form of a planned workout. Esc clears the field.
-- **Inbox:** open tasks without a day or a week. Send each to today, this week, a chosen day or Someday, or choose several and look at the move before making it. The project, the step and the deadline stay. Tasks in Someday are not counted, but their deadlines still remind of themselves.
+- **Quick entry** (Ctrl+K): `gym tue 19:00`, `report by fri 18:00`, `clean up this week`, `stand-up every mon 10:00`, `dentist fri 4:30pm`, `mail every weekday`, `water the plants every week`. Before saving, it shows what day, week or list the task is planned for, and the button names it: Add to Wednesday, Add to Inbox. The deadline is on a line of its own. Both can be changed there, one without the other: a press on **Plan for** or **Deadline** opens its fields, and what you set stays while you go on typing. **More details** opens the form with all of it, and Cancel there comes back to the text. For the gym there are two buttons: Add as a task, the same as Enter, and Plan as workout, which opens the form of a planned workout. Esc clears the field.
+- **Inbox:** open tasks without a day or a week. Send each to today, this week or Someday, find a free time for it, or choose several and look at the move before making it. The project, the step and the deadline stay. Tasks in Someday are not counted, but their deadlines still remind of themselves.
 - **Top three:** up to three results for a week, picked from tasks, the inbox and the steps of goals and roadmaps. A step without a task gets one. The share done is of what was picked: one of two is 50%. If a result moves to another week, it can be pinned there or give up its place.
-- **Time:** the play button on a task starts its timer. The task dialog lists when it was worked on. The focus timer can be given a task too, or takes the one whose timer is running.
+- **Time:** the play button on a task starts its timer. The task dialog lists when it was worked on. The focus timer can be given a task too, or takes the one whose timer is running. **Focus** next to Done at the main task of today starts a session for it, with the length chosen in the timer. If a session or a break is on, the button leads to the timer and changes nothing in it. It does not start the timer of the task.
 - **Workouts** may have a name and a length in minutes, which counts in Insights. A set has reps, a weight if there is one, and a mark that it is done: only marked sets count. The weight is what you enter, in the units of the profile; the weight of the body or of a second dumbbell is not added. Finishing first asks about sets that are filled in without a mark and about empty ones. The volume is reps × weight over the sets with a weight, other reps are counted apart. An unfinished one is resumed from Gym or from its card on Today, and no second one starts beside it. The journal is searched by name, exercise and period. Correcting a finished workout leaves the steps and the tasks it closed as they are. A habit that goes by the gym follows the workouts of the day.
 - **Finish** shows what was recorded, the new records and those that were matched, and the steps of skills it has closed.
 - **Templates of workouts** are made by hand or from a finished workout, which gives every done set as a target: 40, 45 and 50 kg stay three different numbers, and they can be cleared. Plan puts a template into the plan as a workout for a day. A workout started from a template is a copy. Its sets are empty, the targets stand beside them as hints and count nowhere, and later changes of the template do not touch it. Repeat this workout does the same without a template and without targets. These are not the templates of days and weeks in Planner. Six ready programs under the templates (push, pull, legs, upper body and two of 5x5) become your own when you add them.
@@ -67,7 +68,7 @@ A task is planned for a day (with or without a time), for a whole week, or waits
 
 ## Moving a task
 
-The calendar button on a task, or **Find another time** in its form, opens the ways to move it, each with its exact day and time: later today, tomorrow morning or evening, this weekend, next week, Someday. It works on Today, in the inbox, the planner and the weekly review, and without a network.
+The calendar button on a task, **Find time** in the inbox, or **Find another time** in its form, opens the ways to move it, each with its exact day and time: later today, tomorrow morning or evening, this weekend, next week, Someday. **Choose date & time** opens the form of the task instead, to set them by hand. It works on Today, in the inbox, the planner and the weekly review, and without a network.
 
 - **Next available** lists up to three more free windows of the next 7 days, or of four weeks, and says why. A part of the day can be put first. The windows follow the length of the task, the hours for plans, the pause around plans and the deadline. With working hours in the settings, a task of a project looks in them and any other one outside them, and this can be changed.
 - **The deadline never moves by itself.** If no window is left before it, that is said, with what can be done. A place after the deadline is marked.
@@ -116,7 +117,7 @@ If a task was changed after the choice, on another device or in another tab, it 
 
 **Insights** opens from the day summary, the weekly review and search. It shows a day, 7, 30 or 90 days, a week, a month, a year or your own dates, next to a period of the same length before. An unfinished week is compared with the same days of the last one. The project and the direction narrow the reports down, and Back returns to the same period, filters and list.
 
-- **Productivity:** tasks done, open and overdue, how often tasks were put off, deadlines kept and the days of the week. For one day it lists every task instead: the date and time it was done, its estimate and the time spent on it. A chart at the bottom shows the same tasks by the hour. **Day report** in the tasks card and in the day summary on Today opens it.
+- **Productivity:** tasks done, open and overdue, how often tasks were put off, deadlines kept and the days of the week. For one day it lists every task instead: the date and time it was done, its estimate and the time spent on it. A chart at the bottom shows the same tasks by the hour. **Day report** in the day summary on Today, or in the tasks card while the summary is folded, opens it.
 - **Time:** planned and actual time, focus, and the hours of the day.
 - **Goals:** what moved in the period and by month, goals with nothing for 14 days, and a rough date by the pace of the last 8 weeks.
 - **Lifestyle:** workouts, weight and habits, and the last four weeks. Habits of set days and habits with a goal of the week are counted apart, the second over whole weeks only. Workouts have their days in a calendar, training days, workouts, sets and volume next to the period before, the best result of every exercise by reps, load or volume, personal records, and the sets of each muscle group. With no workouts in the period before it says No comparison. Every result opens its workout. A filter by a project or by another direction than Gym leaves the workouts out.
@@ -200,7 +201,7 @@ Overlapping tasks are highlighted while you drag, and every move can be undone f
 
 ## Printing and PDF
 
-The plan, the time report, Insights, Nutrition and invoices have a print button. Nutrition prints the chosen day with its journal, and its week. To print a day with its tasks, open **Day report** at the top of the tasks card on Today and press the printer there. Choose "Save as PDF" in the browser's dialog. Printing always uses the light theme.
+The plan, the time report, Insights, Nutrition and invoices have a print button. Nutrition prints the chosen day with its journal, and its week. To print a day with its tasks, open **Day report** on Today and press the printer there. On a phone the plan is printed from the menu next to its dates. Choose "Save as PDF" in the browser's dialog. Printing always uses the light theme.
 
 ## My account
 

@@ -1,16 +1,26 @@
 import { Link } from 'react-router';
 import { newTask } from '@/features/edit-task/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
-import { mondayOf, useStoredValue } from '@/shared/lib/index.ts';
+import { minuteIn, mondayOf, useStoredValue } from '@/shared/lib/index.ts';
 import { Icon } from '@/shared/ui/index.ts';
-import { dayLists } from '../../model/cards.ts';
+import { dayLists, nextTimed } from '../../model/cards.ts';
+import { useDevice } from '../../model/useDevice.ts';
 import { weekFolded } from '../../model/weekFolded.ts';
 import type { CardProps } from './props.ts';
+import FoldedTasks from './FoldedTasks.tsx';
 import PagedTasks from './PagedTasks.tsx';
 
-export default function TasksCard({ planner, day, today, now }: CardProps) {
+export default function TasksCard(props: CardProps) {
+  const { planner, day, today, now, isCompact } = props;
   const folded = useStoredValue(weekFolded);
   const { tasks, deadlines, ofWeek } = dayLists(planner, day, today);
+  // The compact look names the next task in its row, not in the header.
+  const next =
+    isCompact && day === today
+      ? nextTimed(planner, today, minuteIn(today, now))
+      : null;
+  const DayTasks =
+    useDevice() === 'phone' && isCompact ? FoldedTasks : PagedTasks;
   const waiting = ofWeek.filter((task) => !task.done).length;
   return (
     <section className="card">
@@ -27,12 +37,18 @@ export default function TasksCard({ planner, day, today, now }: CardProps) {
         </span>
       </div>
       {/* Another day begins from its first page. */}
-      <PagedTasks key={day} planner={planner} tasks={tasks} now={now}>
+      <DayTasks
+        key={day}
+        planner={planner}
+        tasks={tasks}
+        now={now}
+        nextId={next?.task?.id}
+      >
         <button type="button" className="add" onClick={() => newTask(day)}>
           <Icon name="plus" />
           Add a task
         </button>
-      </PagedTasks>
+      </DayTasks>
       {deadlines.length > 0 && (
         <section className="today-group" aria-label="Deadlines">
           <h3>

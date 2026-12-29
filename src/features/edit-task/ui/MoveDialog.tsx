@@ -46,6 +46,7 @@ import {
   editTask,
   LENGTHS,
   movedTask,
+  scheduleTask,
   whenLabel,
   type MoveRequest,
 } from '../model.ts';
@@ -400,6 +401,23 @@ function MoveForm({ task, onMoved }: MoveRequest & { task: Task }) {
           </ul>
         )}
       </section>
+      {!isSeries && (
+        <button
+          type="button"
+          className="add"
+          onClick={() => {
+            close();
+            // Only what was set here: a guessed length stays a guess.
+            scheduleTask(task, {
+              date: byHand ? day : (task.date ?? today),
+              minutes: length,
+            });
+          }}
+        >
+          <Icon name="calendar-clock" />
+          Choose date & time
+        </button>
+      )}
       <button
         type="button"
         className="add"

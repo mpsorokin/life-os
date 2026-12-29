@@ -15,7 +15,7 @@ import {
 import { pathTo } from '@/shared/config/index.ts';
 import { counted, fullDateShort } from '@/shared/lib/index.ts';
 import { Segment } from '@/shared/ui/index.ts';
-import { exerciseStats } from '../model/dashboard.ts';
+import { exerciseStats, periodLabel } from '../model/dashboard.ts';
 
 function Trend({ series }: { series: GymResult[] }) {
   if (series.length < 2) return null;
@@ -78,6 +78,7 @@ export default function ExerciseStats({
           onChange={onMetric}
         />
       </div>
+      <p className="gym-dates">{periodLabel(range)}</p>
       <p className="muted">
         {metric === 'load'
           ? 'Heaviest set per workout.'

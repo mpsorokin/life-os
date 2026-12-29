@@ -1,17 +1,9 @@
-import { Link } from 'react-router';
-import {
-  dayTotal,
-  focusOn,
-  habitsOn,
-  isHabitDone,
-  tasksOn,
-  type Planner,
-} from '@/entities/planner/index.ts';
-import { pathTo } from '@/shared/config/index.ts';
-import { counted, PHONE, useMedia } from '@/shared/lib/index.ts';
-import { Icon, shareStyle } from '@/shared/ui/index.ts';
+import type { Planner } from '@/entities/planner/index.ts';
+import { PHONE, useMedia } from '@/shared/lib/index.ts';
+import { shareStyle } from '@/shared/ui/index.ts';
 import { DayLoad } from '@/widgets/day-load/index.ts';
-import { totalLabel } from '../model/cards.ts';
+import { summaryOf } from '../model/summary.ts';
+import SummaryLinks from './SummaryLinks.tsx';
 
 interface Props {
   planner: Planner;
@@ -19,72 +11,51 @@ interface Props {
   today: string;
 }
 
-// Only the chosen day. What belongs to a week has its own cards.
 export default function DaySummary({ planner, day, today }: Props) {
-  const { done, total } = dayTotal(planner, day);
-  const tasks = tasksOn(planner, day);
-  const habits = habitsOn(planner, day);
-  // Before the day comes there is a plan, not a score.
-  const ahead = day > today && done === 0;
-  const share = total === 0 ? 0 : done / total;
+  const { total, isAhead, share, tasks, habits, focus, about } = summaryOf(
+    planner,
+    day,
+    today,
+  );
   const isPhone = useMedia(PHONE);
-  const about = (
-    <p>
-      {ahead && total > 0
-        ? `${counted(total, 'thing')} planned.`
-        : totalLabel(planner, day)}
-    </p>
-  );
-  const insights = day <= today && (
-    <div className="summary-links">
-      <Link className="add" to={pathTo.insights('7', day)}>
-        <Icon name="chart" />
-        Insights
-      </Link>
-      <Link className="add" to={pathTo.insights('day', day)}>
-        <Icon name="file-text" />
-        Day report
-      </Link>
-    </div>
-  );
+  const links = <SummaryLinks day={day} today={today} />;
   return (
     <section className="card summary" aria-label="Day summary">
       <h2>Day summary</h2>
       <div className="summary-ring" style={shareStyle(share)}>
         <b>
-          {total === 0 ? '–' : ahead ? total : `${Math.round(share * 100)}%`}
+          {total === 0 ? '–' : isAhead ? total : `${Math.round(share * 100)}%`}
         </b>
-        <span>{total === 0 ? 'no plan' : ahead ? 'planned' : 'done'}</span>
+        <span>{total === 0 ? 'no plan' : isAhead ? 'planned' : 'done'}</span>
       </div>
       <ul>
         <li>
           <b>
-            {tasks.filter((t) => t.done).length}/{tasks.length}
+            {tasks.done}/{tasks.total}
           </b>
           tasks
         </li>
         <li>
           <b>
-            {habits.filter((h) => isHabitDone(planner, h, day)).length}/
-            {habits.length}
+            {habits.done}/{habits.total}
           </b>
           habits
         </li>
         <li>
-          <b>{focusOn(planner, day)}</b>
+          <b>{focus}</b>
           focus min
         </li>
       </ul>
-      {!isPhone && about}
+      {!isPhone && <p>{about}</p>}
       <DayLoad planner={planner} day={day} isFolded={isPhone}>
         {isPhone && (
           <>
-            {about}
-            {insights}
+            <p>{about}</p>
+            {links}
           </>
         )}
       </DayLoad>
-      {!isPhone && insights}
+      {!isPhone && links}
     </section>
   );
 }

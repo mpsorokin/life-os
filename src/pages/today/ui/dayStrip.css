@@ -1,0 +1,75 @@
+/* The day summary of the compact look: one line, the rest under it */
+.card.day-strip {
+  padding: 0;
+}
+
+.day-strip > button {
+  display: flex;
+  align-items: center;
+  gap: 6px 18px;
+  width: 100%;
+  min-height: 60px;
+  padding: 5px 16px;
+  border-radius: calc(24px * var(--round));
+  text-align: left;
+}
+
+.day-strip > button > span {
+  color: var(--soft);
+  font-size: var(--size-s);
+  line-height: 1.25;
+}
+
+.day-strip > button b {
+  display: block;
+  color: var(--ink);
+  font-size: calc(17px * var(--text));
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.day-strip em {
+  color: var(--accent-ink);
+  font-size: var(--size-s);
+  font-style: normal;
+  font-weight: 650;
+}
+
+.day-strip > button > .icon {
+  flex: none;
+  margin-left: auto;
+  color: var(--soft);
+}
+
+.day-strip > button > .day-strip-ring {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background:
+    radial-gradient(var(--card) 19px, transparent 19.8px),
+    conic-gradient(var(--accent-ink) var(--p), var(--tint) 0);
+}
+
+/* The ring does not grow with the text, so neither does the number in it. */
+.day-strip > button > .day-strip-ring b {
+  font-size: 13px;
+}
+
+.day-strip > .summary {
+  display: block;
+  padding: 0 16px 14px;
+}
+
+.day-strip > .summary .day-load {
+  margin-top: 0;
+}
+
+@media (max-width: 640px) {
+  .day-strip > button {
+    flex-wrap: wrap;
+    gap: 4px 14px;
+  }
+}

@@ -1,8 +1,7 @@
 import { calendarStore } from '@/entities/account/index.ts';
 import { lengthLabel } from '@/entities/planner/index.ts';
-import { useStoredValue } from '@/shared/lib/index.ts';
+import { isApple, useStoredValue } from '@/shared/lib/index.ts';
 
-const isApple = /Mac|iPhone|iPad/.test(navigator.platform);
 const MAIN = isApple ? '⌘' : 'Ctrl';
 const SHIFT = isApple ? '⇧' : 'Shift';
 

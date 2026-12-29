@@ -14,6 +14,7 @@
     --tint: #2a3831;
     --field: #51564e;
     --ring: #7b8077;
+    --edge: #7b8077;
     --empty: #2f322d;
     background: var(--page);
     color: var(--ink);

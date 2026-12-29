@@ -20,6 +20,7 @@ import { finishRestore } from '@/app/backup/restore.ts';
 import { watchKeyboard } from '@/app/keyboard.ts';
 import { router } from '@/app/router.tsx';
 import { startTheme } from '@/app/theme.ts';
+import { settleToday } from '@/entities/account/index.ts';
 import { openPlan } from '@/entities/planner/index.ts';
 import {
   keepDataWhenInstalled,
@@ -38,6 +39,7 @@ window.addEventListener('vite:preloadError', (event) => {
   if (reloadOnce(next && router.createHref(next))) event.preventDefault();
 });
 
+settleToday(); // first: it asks whether anything is stored yet
 startTheme();
 watchKeyboard();
 listenForInstallOffer();

@@ -33,8 +33,8 @@ async function capture(page: Page, url: string) {
   await openToday(page, url, 'Quick add');
   const field = page.getByLabel('Quick add a task');
   await typeSlowly(page, field, 'dentist fri 4:30pm');
-  await show(page, page.getByText('Goes to:'));
-  await tap(page, button(page, 'Add'));
+  await show(page, page.getByRole('group', { name: 'Plan for' }));
+  await tap(page, button(page, 'Add to Friday'));
   await show(page, page.getByRole('status'));
   await tap(page, button(page, 'Friday, 25 December'));
   await show(page, page.getByRole('checkbox', { name: 'Dentist' }));

@@ -12,6 +12,9 @@
   --shadow: 0 1px 2px #6b3a2312, 0 10px 28px #6b3a230d;
   --field: #dcc7bb;
   --ring: #cdb8ad;
+  /* The outline of an empty mark and of a field: 3 to 1 on cards, the page and the days
+     of the week. Lines, grids and charts keep the paler ones above. */
+  --edge: #8e7d75;
   --menu-ink: #5d463c;
   --menu-hover: #ffffff80;
   --note: #fbe6db;
@@ -114,6 +117,7 @@
     --shadow: 0 1px 2px #0004, 0 10px 28px #0003;
     --field: #5a473e;
     --ring: #7d685d;
+    --edge: #8a766c;
     --menu-ink: #e0cdc3;
     --menu-hover: #ffffff14;
     --note: #3b2b23;
@@ -142,6 +146,7 @@
   --shadow: 0 1px 2px #3a237012, 0 10px 28px #3a237012;
   --field: #cbbce6;
   --ring: #b9a7da;
+  --edge: #8374a0;
   --menu-ink: #4b3c70;
   --note: #eadffb;
   --note-ink: #4b3c70;
@@ -167,6 +172,7 @@
     --page-top: #3b1642;
     --field: #6d4673;
     --ring: #906699;
+    --edge: #956d9e;
     --menu-ink: #e6cfe8;
     --note: #46214c;
     --note-ink: #e6cfe8;

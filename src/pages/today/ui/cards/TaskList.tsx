@@ -6,10 +6,12 @@ interface Props {
   planner: Planner;
   tasks: Task[];
   now: Date;
+  nextId?: string; // the nearest one
   events?: { day: string; list: CalendarEvent[] }; // above the tasks
 }
 
-export default function TaskList({ planner, tasks, now, events }: Props) {
+export default function TaskList(props: Props) {
+  const { planner, tasks, now, nextId, events } = props;
   return (
     <ul className="today-tasks">
       {events?.list.map((event) => (
@@ -26,6 +28,7 @@ export default function TaskList({ planner, tasks, now, events }: Props) {
           planner={planner}
           task={task}
           now={now}
+          isNext={task.id === nextId}
           action={
             <>
               <MoveButton task={task} />

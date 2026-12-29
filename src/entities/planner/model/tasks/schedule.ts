@@ -141,9 +141,12 @@ export const startOn = (day: string, start: number) =>
 const nightDate = (day: string, start: number) =>
   start < DAY ? '' : `${dayAndMonth(addDays(day, 1))} · `;
 
+// “28 December, 18:00”
+export const dueTime = ({ date, time }: Deadline) =>
+  [dayAndMonth(date), time && timeLabel(time)].filter(Boolean).join(', ');
+
 // “by 28 December, 18:00”
-export const dueLabel = ({ date, time }: Deadline) =>
-  `by ${[dayAndMonth(date), time && timeLabel(time)].filter(Boolean).join(', ')}`;
+export const dueLabel = (due: Deadline) => `by ${dueTime(due)}`;
 
 export function placeTask(planner: Planner, id: string, place: Place): Planner {
   const task = findTask(planner, id);

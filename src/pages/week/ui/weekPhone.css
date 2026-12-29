@@ -1,0 +1,222 @@
+/* The plan on a phone. What is folded is hidden by the styles alone, so a print has the
+   whole week. */
+h2.week-fold,
+.week-dates,
+.week-more {
+  display: none;
+}
+
+/* The head: only on a phone */
+.plan-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+  margin: 6px 0 10px;
+}
+
+.plan-period {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px 44px;
+  align-items: center;
+  gap: 4px;
+}
+
+.plan-period h1 {
+  font-size: calc(24px * var(--text));
+  font-weight: 450;
+}
+
+.plan-period .icon-button {
+  background: var(--card);
+  color: var(--ink);
+}
+
+.plan-about {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-left: 4px;
+}
+
+.plan-head .head-actions {
+  flex-wrap: nowrap;
+}
+
+.plan-head .planner-scales {
+  flex: 1;
+}
+
+.plan-head .planner-scales a {
+  flex: 1;
+}
+
+.plan-head .planner-link {
+  width: 52px;
+}
+
+.week-menu {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.week-menu > * {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: calc(14px * var(--round));
+  color: inherit;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.week-menu > :hover {
+  background: var(--tint);
+}
+
+@media (max-width: 350px) {
+  .plan-period h1 {
+    font-size: calc(20px * var(--text));
+  }
+}
+
+@media screen and (max-width: 640px) {
+  /* The days stay at the top, so a task can be taken to any of them. */
+  .week-dates {
+    position: sticky;
+    z-index: 3;
+    top: 8px;
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 2px;
+    margin-bottom: 8px;
+    padding: 4px;
+    border-radius: calc(18px * var(--round));
+    background: var(--card);
+    box-shadow: 0 6px 20px color-mix(in oklab, var(--ink) 9%, transparent);
+  }
+
+  .week-dates button {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    min-height: 52px;
+    border: 2px solid transparent;
+    border-radius: calc(14px * var(--round));
+    color: var(--soft);
+    font-size: var(--size-xs);
+    line-height: 1.2;
+  }
+
+  .week-dates b {
+    color: var(--ink);
+    font-size: calc(17px * var(--text));
+    font-weight: 600;
+  }
+
+  .week-dates b[data-today] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+
+  /* Something is planned */
+  .week-dates i {
+    width: 4px;
+    height: 4px;
+    margin-top: 3px;
+    border-radius: 50%;
+  }
+
+  .week-dates i[data-on] {
+    background: currentcolor;
+  }
+
+  .week-dates [aria-current] {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .week-dates [aria-current] b {
+    color: #fff;
+  }
+
+  .week-dates[data-dragging] button {
+    border: 2px dashed var(--edge);
+  }
+
+  .week-dates button[data-over] {
+    border: 2px solid var(--accent-ink);
+    background: var(--tint);
+    color: var(--ink);
+  }
+
+  .week-dates button[data-over] b {
+    color: var(--ink);
+  }
+
+  /* The parts of the whole week, one line each */
+  h2.week-fold {
+    display: block;
+    min-height: 0;
+  }
+
+  .week-fold button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 46px;
+    color: var(--ink);
+    font-size: calc(16px * var(--text));
+    font-weight: 560;
+    text-align: left;
+  }
+
+  .week-fold span {
+    margin-left: auto;
+    color: var(--soft);
+    font-size: var(--size-s);
+    font-weight: 450;
+  }
+
+  .week-top,
+  .week-day.week-whole {
+    margin-bottom: 8px;
+    padding: 0 14px;
+    border-radius: calc(18px * var(--round));
+    background: var(--card);
+  }
+
+  .week-top > .card {
+    padding: 0 0 8px;
+    background: none;
+    box-shadow: none;
+  }
+
+  .week-top > .card > .card-top,
+  .week-whole > .week-name,
+  .week-top[data-closed] > .card,
+  .week-whole[data-closed] > :not(.week-fold) {
+    display: none;
+  }
+
+  /* One day at a time, the others behind the button */
+  .week[data-one] > :not([data-chosen]) {
+    display: none;
+  }
+
+  .week-more {
+    display: flex;
+    margin: 4px 4px 0;
+  }
+
+  .week-day {
+    scroll-margin-top: 84px;
+  }
+}

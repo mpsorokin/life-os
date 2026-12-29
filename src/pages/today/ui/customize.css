@@ -3,6 +3,22 @@ h1[tabindex='-1'] {
   outline: none;
 }
 
+/* The look with the top of the page in it */
+.edit-look {
+  display: grid;
+  gap: 10px;
+  margin-top: calc(16px * var(--space));
+}
+
+.edit-look > .segment {
+  width: fit-content;
+}
+
+/* The day summary next to the tasks: it cannot be moved */
+.edit-beside {
+  opacity: 0.7;
+}
+
 /* What was changed and the way out, in sight while the list is scrolled */
 .edit-bar {
   position: sticky;

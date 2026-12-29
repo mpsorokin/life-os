@@ -1,0 +1,108 @@
+/* What will be added, under the field. It scrolls between the field and its buttons if
+   the keyboard or the menu leaves little room. */
+.quick-preview {
+  --top: 82px; /* of the panel on the screen */
+  --under: calc(var(--keyboard, 0px) + 10px); /* what is taken at the bottom */
+  max-height: max(140px, calc(100dvh - var(--top) - var(--under)));
+  padding-bottom: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-bottom: 104px; /* the button with the warning */
+}
+
+/* The header has two rows. */
+@media (min-width: 1001px) and (max-width: 1160px) {
+  .quick-preview {
+    --top: 148px;
+  }
+}
+
+/* The menu is at the bottom, and the keyboard covers it. */
+@media (max-width: 1000px) {
+  .quick-preview {
+    --top: 74px;
+    --under: max(
+      88px + max(12px, env(safe-area-inset-bottom)),
+      var(--keyboard, 0px) + 18px
+    );
+  }
+}
+
+.quick-preview > b {
+  overflow-wrap: anywhere;
+}
+
+.quick-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 6px;
+  padding: 6px 12px;
+  border-radius: calc(14px * var(--round));
+  background: var(--tint);
+  text-align: left;
+}
+
+.quick-row > .icon {
+  flex: none;
+  color: var(--soft);
+}
+
+.quick-row span {
+  flex: none;
+}
+
+.quick-row b {
+  margin-left: auto;
+  font-weight: 560;
+  text-align: right;
+}
+
+.quick-fields {
+  display: grid;
+  gap: 10px;
+  padding: 10px 2px 8px;
+}
+
+.quick-fields .link-button {
+  justify-self: start;
+}
+
+.quick-fields [aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.quick-news,
+.quick-late {
+  margin-top: 6px;
+  color: var(--accent-ink);
+  font-size: var(--size-s);
+  font-weight: 560;
+}
+
+.quick-news .pills {
+  margin-top: 6px;
+}
+
+.quick-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin: 0 -16px;
+  padding: 8px 16px 14px;
+  background: var(--card);
+}
+
+.quick-actions .btn {
+  flex: 1 1 auto;
+  margin: 0;
+}
+
+.quick-late {
+  flex-basis: 100%;
+  margin: 0;
+}

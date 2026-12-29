@@ -1,6 +1,7 @@
 // Replacing everything with a copy. The new and the old state are first written to
 // the database and read back, then the stored values are switched. A mark says that
 // the switch has begun: if the tab is closed in the middle, the next start ends it.
+import { settleToday } from '@/entities/account/index.ts';
 import {
   besidePlan,
   isPlanApart,
@@ -92,6 +93,7 @@ async function replaceWith(
     throw new Error(NO_COPY, { cause: error });
   }
   await switchTo(next, now);
+  settleToday(); // the state put aside by an older version may not name the look
 }
 
 export const restoreBackup = (backup: Backup) =>
@@ -148,8 +150,10 @@ export async function deleteEverything(): Promise<boolean> {
   } catch (error) {
     if (isPlanApart()) throw new Error(NOT_DELETED, { cause: error });
     replaceAll({});
+    settleToday();
     return false;
   }
   replaceAll({});
+  settleToday(); // as at the first start
   return true;
 }

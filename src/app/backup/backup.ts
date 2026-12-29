@@ -76,6 +76,7 @@ export const LEFT_OUT = [
   'restoring',
   offerStore.key,
   'weekFolded',
+  'weekOpen',
 ];
 // The user's own data: a sync will bring it to every device
 const { theme, accent, look, ...ofUser } = SETTINGS_STORES;
@@ -197,7 +198,10 @@ export function readBackup(text: string): Backup {
     created,
     example: planner.example,
     planner,
-    settings: draftFrom(({ parse }, key) => parse(settings[key])),
+    // A copy without Today was made before the compact look, so it is not a new user's.
+    settings: draftFrom(({ parse }, key) =>
+      parse(settings[key] ?? (key === 'today' ? {} : undefined)),
+    ),
     reading:
       raw.reading === undefined ? undefined : readingStore.parse(raw.reading),
     timer: timer.id ? timer : null,

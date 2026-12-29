@@ -14,9 +14,12 @@ export function useTimer() {
 
   const total = timer.length * 60_000;
   const left = Math.min(total, leftOf(timer, now));
+  const isPaused = timer.id !== null && !running;
   return {
     timer,
     running,
+    isPaused,
+    name: `${timer.rest ? 'Break' : 'Focus'}${isPaused ? ' paused' : ''}`,
     clock: clockLabel(left),
     share: 1 - left / total,
     playLabel: running

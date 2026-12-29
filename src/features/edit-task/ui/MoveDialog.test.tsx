@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   changePlanner,
   cleanStart,
@@ -11,8 +11,9 @@ import {
   type Repeat,
   type Task,
 } from '@/entities/planner/index.ts';
-import { movedTask } from '../model.ts';
+import { editedTask, movedTask } from '../model.ts';
 import { MoveTask } from './MoveTask.tsx';
+import { TaskEditor } from './TaskEditor.tsx';
 
 const today = '2026-12-24'; // Thursday
 const task: Task = {
@@ -30,6 +31,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now });
   act(() => {
     movedTask.set(null);
+    editedTask.set(null);
   });
 });
 const open = async (id: string, parts: Partial<Planner>) => {
@@ -42,7 +44,12 @@ const open = async (id: string, parts: Partial<Planner>) => {
   start();
   await new Promise((resolve) => setTimeout(resolve));
   start();
-  render(<MoveTask />);
+  render(
+    <>
+      <MoveTask />
+      <TaskEditor />
+    </>,
+  );
   act(() => {
     movedTask.set({ id });
   });
@@ -127,4 +134,83 @@ it('moves the series from this repeat on and keeps the ones before', async () =>
   expect(before).toMatchObject({ start: '2026-12-20', until: '2026-12-23' });
   expect(after).toMatchObject({ start: '2026-12-26', until: null });
   expect(dialog()).toBeNull();
+});
+
+describe('Choose date & time', () => {
+  const inInbox: Task = {
+    ...{ id: 'form', title: 'Form', date: null, time: null, dir: 'front' },
+    ...{
+      done: false,
+      project: 'cafe',
+      due: { date: '2027-01-01', time: '18:00' },
+    },
+  };
+  const field = (label: string) =>
+    screen.getByLabelText<HTMLInputElement>(label, {
+      selector: 'input, select',
+    });
+  const set = (label: string, value: string) =>
+    fireEvent.change(field(label), { target: { value } });
+  const press = (name: string) =>
+    fireEvent.click(screen.getByRole('button', { name }));
+  const toForm = async () => {
+    press('Choose date & time');
+    await screen.findByLabelText('What to do');
+  };
+
+  it('takes the day and the length along, and stores nothing before Save', async () => {
+    await open('form', { tasks: [inInbox] });
+    set('How long it takes', '30');
+    set('Another day', '2026-12-31');
+    await toForm();
+    expect(field('Day').value).toBe('2026-12-31');
+    expect(field('How long it takes').value).toBe('30');
+    expect(field('Deadline, if any').value).toBe('2027-01-01');
+    // The way back would lose what was chosen.
+    expect(screen.queryByText('Find another time')).toBeNull();
+    press('Cancel');
+    expect(dialog()).toBeNull();
+    expect(currentPlanner().tasks).toEqual([inInbox]);
+  });
+
+  it('moves the task once and keeps its project and deadline', async () => {
+    await open('form', { tasks: [inInbox] });
+    set('How long it takes', '30');
+    set('Another day', '2026-12-31');
+    await toForm();
+    press('Save');
+    expect(currentPlanner().tasks).toHaveLength(1);
+    const saved = stored('form');
+    expect(saved).toMatchObject({
+      ...inInbox,
+      date: '2026-12-31',
+      minutes: 30,
+    });
+    expect(saved).not.toHaveProperty('isMoving');
+  });
+
+  it('opens on today without an estimate if nothing was chosen, or a past day', async () => {
+    await open('form', { tasks: [inInbox] });
+    set('Another day', '2026-12-01');
+    await toForm();
+    expect(field('Day').value).toBe(today);
+    expect(field('How long it takes').value).toBe('');
+  });
+
+  it('moves one repeat and leaves the others', async () => {
+    await open('run@2026-12-24', { tasks: [], repeats: [repeat] });
+    set('Another day', '2026-12-26');
+    await toForm();
+    expect(field('Day').value).toBe('2026-12-26');
+    press('Save');
+    const [series, ...others] = currentPlanner().repeats;
+    expect(others).toEqual([]);
+    expect(series).toMatchObject({
+      rule: repeat.rule,
+      start: repeat.start,
+      until: null,
+    });
+    expect(stored('run@2026-12-24')).toMatchObject({ date: '2026-12-26' });
+    expect(stored('run@2026-12-25')).toMatchObject({ date: '2026-12-25' });
+  });
 });

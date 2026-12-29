@@ -1,7 +1,14 @@
 // Which cards Today shows, in what order and how wide. A computer and a phone
 // have their own lists. Only the settings of the cards live here: hiding a card
 // touches none of the entries it shows.
-import { isBoolean, isRecord, oneOf, storedValue } from '@/shared/lib/index.ts';
+import {
+  isBoolean,
+  isRecord,
+  isSame,
+  oneOf,
+  storedValue,
+  writtenKeys,
+} from '@/shared/lib/index.ts';
 
 export type CardSize = 'S' | 'M' | 'L'; // one column, two, the whole width
 export type Device = 'desktop' | 'phone';
@@ -147,25 +154,29 @@ export interface TodayCard {
   goals?: string[]; // the pinned goals, none: the first ones not finished
 }
 
-export type TodayLayout = Record<Device, TodayCard[]>;
+export type TodayLayout = Record<Device, TodayCard[]> & {
+  compact?: Device[]; // where the date and the summary take less room, none if not set
+};
 
 export const newCard = (key: CardKey): TodayCard => ({
   key,
   size: CARDS[key].sizes[0],
 });
 
-const USUAL: CardKey[] = [
-  'dayline',
-  'tasks',
-  'habits',
-  'focus',
-  'gym',
-  'countdown',
-];
+export const USUAL_CARDS: TodayCard[] = (
+  ['dayline', 'tasks', 'habits', 'focus', 'gym', 'countdown'] as const
+).map(newCard);
 
+// The same cards with the tasks right under the date
+export const COMPACT_CARDS: TodayCard[] = (
+  ['tasks', 'habits', 'dayline', 'focus', 'gym', 'countdown'] as const
+).map(newCard);
+
+// What a new user gets
 export const DEFAULT_TODAY: TodayLayout = {
-  desktop: USUAL.map(newCard),
-  phone: USUAL.map(newCard),
+  desktop: COMPACT_CARDS,
+  phone: COMPACT_CARDS,
+  compact: ['desktop', 'phone'],
 };
 
 /* Reading */
@@ -204,15 +215,71 @@ const readCards = (raw: unknown, usual: TodayCard[]): TodayCard[] =>
         )
     : usual;
 
+// A layout that was stored before the compact look does not name it and keeps the usual
+// one. Only where nothing is stored the default stands.
 export function readToday(raw: unknown): TodayLayout {
-  const { desktop, phone } = isRecord(raw) ? raw : {};
-  return {
-    desktop: readCards(desktop, DEFAULT_TODAY.desktop),
-    phone: readCards(phone, DEFAULT_TODAY.phone),
-  };
+  if (!isRecord(raw)) return DEFAULT_TODAY;
+  const { desktop, phone, compact } = raw;
+  const isIn = (device: Device) =>
+    Array.isArray(compact) && compact.includes(device);
+  const usual = (device: Device) =>
+    isIn(device) ? COMPACT_CARDS : USUAL_CARDS;
+  return layoutOf(
+    {
+      desktop: readCards(desktop, usual('desktop')),
+      phone: readCards(phone, usual('phone')),
+    },
+    isIn,
+  );
 }
 
 export const todayStore = storedValue('today', readToday);
+
+// Writes down the look of someone who never changed Today, once. Whoever used the app
+// before the compact look became the usual one keeps the look they know. Called before
+// anything else is stored at the first start.
+export function settleToday(): void {
+  let keys: string[];
+  try {
+    keys = writtenKeys('');
+  } catch {
+    return; // storage is blocked, so nobody was here before
+  }
+  if (keys.includes(todayStore.key)) return;
+  todayStore.set(keys.length > 0 ? readToday({}) : DEFAULT_TODAY);
+}
+
+/* The compact look */
+
+export const DEVICES: Device[] = ['desktop', 'phone'];
+
+export const isCompact = ({ compact }: TodayLayout, device: Device) =>
+  compact?.includes(device) ?? false;
+
+// Without a device in it the list is left out, as in what was stored before it.
+export function layoutOf(
+  { desktop, phone }: Record<Device, TodayCard[]>,
+  isIn: (device: Device) => boolean,
+): TodayLayout {
+  const compact = DEVICES.filter(isIn);
+  return { desktop, phone, ...(compact.length > 0 && { compact }) };
+}
+
+// The usual cards change their order together with the look. An order of the user's own
+// stays as it is.
+export function setCompact(
+  layout: TodayLayout,
+  device: Device,
+  on: boolean,
+): TodayLayout {
+  const [from, to] = on
+    ? [USUAL_CARDS, COMPACT_CARDS]
+    : [COMPACT_CARDS, USUAL_CARDS];
+  const cards = isSame(layout[device], from) ? to : layout[device];
+  return layoutOf({ ...layout, [device]: cards }, (other) =>
+    other === device ? on : isCompact(layout, other),
+  );
+}
 
 /* Changes */
 
@@ -270,5 +337,9 @@ export function pinGoal(
       goals: [...goals, id].slice(0, MAX_GOALS),
     });
   };
-  return { desktop: change(layout.desktop), phone: change(layout.phone) };
+  return {
+    ...layout,
+    desktop: change(layout.desktop),
+    phone: change(layout.phone),
+  };
 }

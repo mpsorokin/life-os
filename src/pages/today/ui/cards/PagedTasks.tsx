@@ -9,11 +9,13 @@ interface Props {
   planner: Planner;
   tasks: Task[];
   now: Date;
+  nextId?: string;
   children?: ReactNode; // a button under the list, in one row with the pages
 }
 
 // A list of tasks by pages, in the order it was given. A short list has no pages.
-export default function PagedTasks({ planner, tasks, now, children }: Props) {
+export default function PagedTasks(props: Props) {
+  const { planner, tasks, now, nextId, children } = props;
   const [chosen, setChosen] = useState(0);
   const last = Math.max(0, Math.ceil(tasks.length / PAGE) - 1);
   // The list may have become shorter since the page was chosen.
@@ -24,6 +26,7 @@ export default function PagedTasks({ planner, tasks, now, children }: Props) {
         planner={planner}
         tasks={tasks.slice(page * PAGE, (page + 1) * PAGE)}
         now={now}
+        nextId={nextId}
       />
       {(children || last > 0) && (
         <div className="paged-foot">

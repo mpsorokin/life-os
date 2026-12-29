@@ -13,6 +13,23 @@
   margin-top: calc(16px * var(--space));
 }
 
+/* The compact look: the date takes the whole width, the tasks get the widest column */
+.today-top[data-compact] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 641px) {
+  .today-cards[data-compact]:not([data-device='phone']) {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1241px) {
+  .today-cards[data-compact]:not([data-device='phone']) {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 3fr);
+  }
+}
+
 /* The way to the editor */
 .today-cards + .add {
   margin-top: 8px;
@@ -108,6 +125,11 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0 18px;
+}
+
+/* An open day summary has the same link, so the card of tasks needs none. */
+main:has(.summary-links) .tasks-report {
+  display: none;
 }
 
 .today-tasks {

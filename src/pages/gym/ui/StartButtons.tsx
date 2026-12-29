@@ -7,7 +7,8 @@ interface Props {
   onLog: () => void;
 }
 
-// The ways to begin: with a clock from this moment, by a template, or by hand afterwards
+// The ways to begin besides the plan: with a clock from this moment, by a template, or by
+// hand afterwards. The first one takes the exercises of the last workout.
 export default function StartButtons({ isMain, onStart, onLog }: Props) {
   return (
     <div className="form-actions">
@@ -16,7 +17,7 @@ export default function StartButtons({ isMain, onStart, onLog }: Props) {
         className={isMain ? 'btn' : 'btn soft'}
         onClick={onStart}
       >
-        Start now
+        Start without a plan
       </button>
       <Link className="btn soft" to={PATHS.workoutTemplates}>
         From template

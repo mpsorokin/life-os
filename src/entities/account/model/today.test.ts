@@ -1,14 +1,22 @@
-import { describe, expect, it } from 'vitest';
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, it } from 'vitest';
+import { replaceAll, writeText, writtenText } from '@/shared/lib/index.ts';
 import {
   canPinGoal,
+  COMPACT_CARDS,
   CARDS,
   DEFAULT_TODAY,
+  isCompact,
   isGoalPinned,
   moveCardTo,
   newCard,
   patchCard,
   pinGoal,
   readToday,
+  setCompact,
+  settleToday,
+  todayStore,
+  USUAL_CARDS,
 } from './today.ts';
 
 const keys = (cards: { key: string }[]) => cards.map(({ key }) => key);
@@ -22,7 +30,7 @@ describe('reading', () => {
     expect(readToday('x')).toEqual(DEFAULT_TODAY);
     expect(readToday({ desktop: [] })).toEqual({
       desktop: [], // everything is hidden on purpose
-      phone: DEFAULT_TODAY.phone,
+      phone: USUAL_CARDS,
     });
   });
 
@@ -96,4 +104,72 @@ it('pins up to three goals on both devices and adds their card', () => {
   const next = pinGoal(pinned, 'b', false, open);
   expect(isGoalPinned(next, 'b')).toBe(false);
   expect(next.phone.at(-1)?.goals).toEqual(['a', 'c']);
+});
+
+describe('the compact look', () => {
+  const usual = { desktop: USUAL_CARDS, phone: USUAL_CARDS };
+  const back = (raw: unknown) => readToday(JSON.parse(JSON.stringify(raw)));
+
+  it('is off in what was stored before it, and passes over a wrong value', () => {
+    expect(isCompact(readToday({ phone: [] }), 'phone')).toBe(false);
+    expect(readToday({ compact: 'phone' })).toEqual(usual);
+    expect(readToday({ compact: ['watch'] })).toEqual(usual);
+  });
+
+  it('is kept for each screen apart, with the tasks above the day line', () => {
+    const phone = back(setCompact(usual, 'phone', true));
+    expect(phone).toEqual({
+      desktop: USUAL_CARDS,
+      phone: COMPACT_CARDS,
+      compact: ['phone'],
+    });
+    const both = back(setCompact(phone, 'desktop', true));
+    expect(isCompact(both, 'phone') && isCompact(both, 'desktop')).toBe(true);
+    expect(both).toEqual(DEFAULT_TODAY);
+    expect(setCompact(phone, 'phone', false)).toEqual(usual);
+  });
+
+  it('leaves an order of the user as it is, and brings no hidden card back', () => {
+    const own = {
+      ...usual,
+      phone: [newCard('habits'), newCard('tasks')],
+    };
+    const compact = setCompact(own, 'phone', true);
+    expect(compact.phone).toEqual(own.phone);
+    expect(setCompact(compact, 'phone', false)).toEqual(own);
+  });
+
+  it('stays when a goal is pinned', () => {
+    const layout = setCompact(DEFAULT_TODAY, 'phone', true);
+    expect(isCompact(pinGoal(layout, 'a', true, ['a']), 'phone')).toBe(true);
+  });
+});
+
+describe('the first start', () => {
+  beforeEach(() => replaceAll({}));
+
+  it('gives the compact look to a new user, and it stays', () => {
+    settleToday();
+    writeText('theme', '"dark"');
+    settleToday();
+    expect(todayStore.get()).toEqual(DEFAULT_TODAY);
+    expect(writtenText('today')).toBe(JSON.stringify(DEFAULT_TODAY));
+  });
+
+  it('keeps the usual look of who was here before it', () => {
+    writeText('planMoved', 'true');
+    settleToday();
+    expect(todayStore.get()).toEqual({
+      desktop: USUAL_CARDS,
+      phone: USUAL_CARDS,
+    });
+  });
+
+  it('leaves a layout of the user alone', () => {
+    const own = JSON.stringify({ desktop: [], phone: [newCard('focus')] });
+    replaceAll({ today: own });
+    settleToday();
+    expect(writtenText('today')).toBe(own);
+    expect(isCompact(todayStore.get(), 'phone')).toBe(false);
+  });
 });

@@ -1,10 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
-import { newCard, todayStore, type CardKey } from '@/entities/account/index.ts';
 import {
-  changePlanner,
+  isCompact as isCompactOn,
+  newCard,
+  todayStore,
+  type CardKey,
+} from '@/entities/account/index.ts';
+import {
   shownCountdown,
-  toggleTask,
+  tasksOn,
   usePlanner,
 } from '@/entities/planner/index.ts';
 import { FocusStrip } from '@/features/focus-timer/index.ts';
@@ -12,19 +16,20 @@ import { InstallCard } from '@/features/install-app/index.ts';
 import { CountdownEditor } from '@/features/edit-countdown/index.ts';
 import { StartDay } from '@/features/start-day/index.ts';
 import {
-  minuteOf,
   useDayParam,
+  useMedia,
   useNow,
   useReveal,
   useStoredValue,
 } from '@/shared/lib/index.ts';
 import { Icon } from '@/shared/ui/index.ts';
+import { isSummaryBeside, tasksInSight, WIDE } from '../model/compact.ts';
 import { fitRows } from '../model/fitRows.ts';
 import { useDevice } from '../model/useDevice.ts';
 import Card from './cards/Card.tsx';
 import Customize from './Customize.tsx';
-import DayHero from './DayHero.tsx';
 import DaySummary from './DaySummary.tsx';
+import TodayTop from './TodayTop.tsx';
 import './today.css';
 
 // ?customize opens the editor, so the account menu can lead to it from any page.
@@ -39,7 +44,10 @@ export default function TodayPage() {
   const editing = params.has(EDITING);
   const planner = usePlanner(today);
   const device = useDevice();
-  const chosen = useStoredValue(todayStore)[device];
+  const layout = useStoredValue(todayStore);
+  const chosen = layout[device];
+  const isCompact = isCompactOn(layout, device);
+  const isWide = useMedia(WIDE);
   const cards =
     params.has(NOTE) && !chosen.some(({ key }) => key === 'notes')
       ? [newCard('notes'), ...chosen]
@@ -66,7 +74,7 @@ export default function TodayPage() {
   if (editing)
     return (
       <>
-        <FocusStrip />
+        <FocusStrip planner={planner} />
         <Customize
           context={context}
           start={device}
@@ -81,36 +89,36 @@ export default function TodayPage() {
   const isShown = (key: CardKey) =>
     (key !== 'countdown' || shownCountdown(planner) !== null) &&
     (key !== 'next' || day === today);
+  const shown = cards.filter(({ key }) => isShown(key));
+  const isBeside = isCompact && isSummaryBeside(shown, isWide);
 
   return (
     <>
-      {!cards.some(({ key }) => key === 'focus') && <FocusStrip />}
-      <div className="today-top">
-        <DayHero
-          planner={planner}
-          day={day}
-          today={today}
-          hour={Math.floor(minuteOf(now) / 60)}
-          now={now}
-          onOpen={openDay}
-          onToggleTask={(id) => changePlanner((p) => toggleTask(p, id))}
-          onStart={() => setStarting(true)}
-        />
-        <DaySummary planner={planner} day={day} today={today} />
-      </div>
-      <div className="today-cards">
-        {cards
-          .filter(({ key }) => isShown(key))
-          .map((card) => (
-            <div
-              className="today-cell"
-              key={card.key}
-              data-size={card.size}
-              ref={fitRows}
-            >
-              <Card {...context} card={card} />
+      {!cards.some(({ key }) => key === 'focus') && (
+        <FocusStrip planner={planner} />
+      )}
+      <TodayTop
+        {...context}
+        isCompact={isCompact}
+        isBeside={isBeside}
+        inSight={
+          isCompact ? tasksInSight(shown, tasksOn(planner, day), now) : []
+        }
+        onStart={() => setStarting(true)}
+      />
+      <div className="today-cards" data-compact={isCompact || undefined}>
+        {shown.map((card, i) => (
+          <Fragment key={card.key}>
+            <div className="today-cell" data-size={card.size} ref={fitRows}>
+              <Card {...context} card={card} isCompact={isCompact} />
             </div>
-          ))}
+            {i === 0 && isBeside && (
+              <div className="today-cell" ref={fitRows}>
+                <DaySummary planner={planner} day={day} today={today} />
+              </div>
+            )}
+          </Fragment>
+        ))}
       </div>
       <button
         type="button"

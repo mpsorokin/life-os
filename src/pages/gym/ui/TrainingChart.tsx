@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { formatLoad, type WeightUnit } from '@/entities/account/index.ts';
+import type { ReactNode } from 'react';
 import type { DayRange, Planner } from '@/entities/planner/index.ts';
 import { PATHS } from '@/shared/config/index.ts';
 import {
@@ -9,7 +10,7 @@ import {
   monthTitle,
 } from '@/shared/lib/index.ts';
 import { AsTable, Columns, Icon } from '@/shared/ui/index.ts';
-import { trainingStats } from '../model/dashboard.ts';
+import { periodLabel, trainingStats } from '../model/dashboard.ts';
 
 const METRICS = [
   ['workouts', 'Workouts'],
@@ -25,6 +26,7 @@ interface Props {
   range: DayRange;
   units: WeightUnit;
   hasHistory: boolean;
+  period: ReactNode; // chosen here for the other cards too
   chart: string | null;
   onChart: (chart: string) => void;
   journalLink: string;
@@ -36,6 +38,7 @@ export default function TrainingChart({
   range,
   units,
   hasHistory,
+  period,
   chart,
   onChart,
   journalLink,
@@ -57,9 +60,7 @@ export default function TrainingChart({
     <section className="card gym-activity" aria-label="Training overview">
       <div className="card-top">
         <h2>Training overview</h2>
-        <Link className="add" to={report}>
-          Insights <Icon name="arrow-right" />
-        </Link>
+        {period}
       </div>
       {totals.workouts ? (
         <>
@@ -95,8 +96,7 @@ export default function TrainingChart({
             }))}
           >
             <p>
-              {name} by {interval} · {fullDateShort(from)}
-              {from !== to && ` – ${fullDateShort(to)}`}
+              {name} by {interval} · {periodLabel(range)}
             </p>
           </Columns>
           {metric === 'volumeKg' && (
@@ -143,6 +143,9 @@ export default function TrainingChart({
           )}
         </>
       )}
+      <Link className="add" to={report}>
+        Insights <Icon name="arrow-right" />
+      </Link>
     </section>
   );
 }

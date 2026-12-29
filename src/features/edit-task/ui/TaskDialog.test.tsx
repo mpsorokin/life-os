@@ -10,7 +10,7 @@ import {
   type Task,
 } from '@/entities/planner/index.ts';
 import { planDay } from '@/shared/lib/index.ts';
-import { editedTask, editTask } from '../model.ts';
+import { editedTask, editTask, newEvent } from '../model.ts';
 import TaskDialog from './TaskDialog.tsx';
 
 const today = planDay(Date.now());
@@ -90,4 +90,30 @@ it('asks for a column without a project only from the board', () => {
   });
   choose('doing');
   expect(stored()?.doing).toBe(true);
+});
+
+it('says next to the field why it cannot be saved', () => {
+  open(task);
+  expect(screen.queryByRole('alert')).toBeNull();
+  const name = screen.getByLabelText('What to do');
+  fireEvent.change(name, { target: { value: ' ' } });
+  expect(name.getAttribute('aria-describedby')).toBe(
+    screen.getByRole('alert').id,
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  expect(stored()).toEqual(task);
+});
+
+it('says it of an event only once something was typed', () => {
+  open(task);
+  act(() => {
+    newEvent('event', { title: '', dir: 'life', date: today, time: '10:00' });
+  });
+  const name = screen.getByLabelText('What it is');
+  expect(screen.queryByRole('alert')).toBeNull();
+  fireEvent.change(name, { target: { value: 'Call' } });
+  fireEvent.change(name, { target: { value: '' } });
+  expect(name.getAttribute('aria-describedby')).toBe(
+    screen.getByRole('alert').id,
+  );
 });

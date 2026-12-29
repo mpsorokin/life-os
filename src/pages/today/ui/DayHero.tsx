@@ -1,18 +1,23 @@
 import { useRef, type TouchEvent } from 'react';
 import {
+  changePlanner,
   shareOf,
   startOn,
   tasksOn,
+  toggleTask,
   type Planner,
+  type Task,
 } from '@/entities/planner/index.ts';
 import { profileStore } from '@/entities/account/index.ts';
 import { editEvent, editTask } from '@/features/edit-task/index.ts';
+import { FocusButton } from '@/features/focus-timer/index.ts';
 import {
   addDays,
   counted,
   fromDay,
   longDate,
   minuteIn,
+  minuteOf,
   monthName,
   PHONE,
   useMedia,
@@ -33,11 +38,11 @@ interface Props {
   planner: Planner;
   day: string;
   today: string;
-  hour: number;
   now: Date;
+  isCompact: boolean;
+  inSight?: Task[]; // what stands right below, so it is not named here
   onOpen: (day: string) => void;
-  onToggleTask: (id: string) => void;
-  onStart: () => void; // plan the day by a template
+  onStart?: () => void; // plan the day by a template
 }
 
 // The plan before the day, what is left during it and the outcome after it
@@ -60,10 +65,10 @@ export default function DayHero({
   planner,
   day,
   today,
-  hour,
   now,
+  isCompact,
+  inSight = [],
   onOpen,
-  onToggleTask,
   onStart,
 }: Props) {
   const { name, location, message } = useStoredValue(profileStore);
@@ -77,7 +82,10 @@ export default function DayHero({
     isPhone && day === today
       ? nextTimed(planner, today, minuteIn(today, now))
       : null;
-  const ahead = timed?.day === today ? timed : null;
+  const ahead =
+    timed?.day === today && !inSight.some(({ id }) => id === timed.id)
+      ? timed
+      : null;
   const isMainNext = main !== undefined && ahead?.task?.id === main.id;
   const previous = () => onOpen(addDays(day, -7));
   const next = () => onOpen(addDays(day, 7));
@@ -104,7 +112,7 @@ export default function DayHero({
   };
 
   return (
-    <section className="hero">
+    <section className="hero" data-compact={isCompact || undefined}>
       <div className="hero-top">
         <div className="hero-number">{fromDay(day).getDate()}</div>
         <div className="hero-text">
@@ -120,7 +128,7 @@ export default function DayHero({
               </button>
             )}
           </div>
-          <h1>{titleFor(day, today, hour, name)}</h1>
+          <h1>{titleFor(day, today, Math.floor(minuteOf(now) / 60), name)}</h1>
           <p className="hand">
             {(day === today && message) || noteFor(planner, day, today)}
           </p>
@@ -138,9 +146,15 @@ export default function DayHero({
               {isMainNext && `, next at ${startOn(today, ahead.start)}`}
             </span>
             <b>{main.title}</b>
-            <button type="button" onClick={() => onToggleTask(main.id)}>
-              {main.done ? 'Reopen' : 'Done'}
-            </button>
+            <div className="hero-actions">
+              <button
+                type="button"
+                onClick={() => changePlanner((p) => toggleTask(p, main.id))}
+              >
+                {main.done ? 'Reopen' : 'Done'}
+              </button>
+              {day === today && !main.done && <FocusButton task={main} />}
+            </div>
           </div>
         )}
         {ahead && !isMainNext && (

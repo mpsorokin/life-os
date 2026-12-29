@@ -89,6 +89,12 @@ export function startTimer(): void {
   });
 }
 
+// A session for a task, of the length that is chosen. Time tracking is left alone.
+export function startFocus(task: string): void {
+  chooseFocusTask(task);
+  startTimer();
+}
+
 // Null: for nothing in particular, also while a task is being tracked
 export function chooseFocusTask(id: string | null): void {
   timerStore.set({ ...timerStore.get(), task: id });

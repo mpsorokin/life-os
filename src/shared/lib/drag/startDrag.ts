@@ -40,7 +40,11 @@ const pull = (at: number, from: number, to: number) => {
   return 0;
 };
 
+// `data-drag-still` marks places that stay in sight, such as a line of days at the top: the
+// page does not scroll them away from under the pointer.
 function scrollNearEdges({ x, y }: DragPoint): boolean {
+  if (document.elementFromPoint(x, y)?.closest('[data-drag-still]'))
+    return false;
   // A page may have several scrolling boxes: take the one under the pointer.
   const box =
     document.elementFromPoint(x, y)?.closest('[data-drag-scroll]') ??

@@ -3,9 +3,13 @@ import {
   CARD_KEYS,
   CARDS,
   DEFAULT_TODAY,
+  DEVICES,
+  isCompact,
+  layoutOf,
   moveCardTo,
   newCard,
   patchCard,
+  setCompact,
   todayStore,
   type CardKey,
   type Device,
@@ -29,6 +33,9 @@ export function useLayoutDraft(
   const focusNext = useFocusNext(page);
 
   const cards = layout[device];
+  const isChanged = (kind: Device) =>
+    !isSame(layout[kind], before[kind]) ||
+    isCompact(layout, kind) !== isCompact(before, kind);
   const indexOf = (key: string) => cards.findIndex((card) => card.key === key);
   const setCards = (next: TodayCard[]) =>
     setLayout({ ...layout, [device]: next });
@@ -44,10 +51,17 @@ export function useLayoutDraft(
     hidden: CARD_KEYS.filter((key) => indexOf(key) < 0),
     message,
     // The screens that differ from what is stored
-    changed: (['desktop', 'phone'] as const).filter(
-      (kind) => !isSame(layout[kind], before[kind]),
-    ),
-    isDefault: isSame(cards, DEFAULT_TODAY[device]),
+    changed: DEVICES.filter(isChanged),
+    isDefault:
+      isSame(cards, DEFAULT_TODAY[device]) && isCompact(layout, device),
+    isCompact: isCompact(layout, device),
+    setCompact: (on: boolean) => {
+      const next = setCompact(layout, device, on);
+      setLayout(next);
+      setMessage(
+        `${on ? 'Compact' : 'Usual'} look${next[device] === cards ? ', your order of the cards stays' : ''}`,
+      );
+    },
     openDevice: (next: Device) => {
       setDevice(next);
       setMessage('');
@@ -78,16 +92,25 @@ export function useLayoutDraft(
     patch: (key: CardKey, change: Partial<TodayCard>) =>
       setCards(patchCard(cards, key, change)),
     restore: () => {
-      setCards(DEFAULT_TODAY[device]);
+      setLayout(
+        setCompact(
+          { ...layout, [device]: DEFAULT_TODAY[device] },
+          device,
+          true,
+        ),
+      );
       setMessage('The usual cards are back, the entries stay');
     },
     save: () => {
       // The other list may have been changed in another tab.
-      const own = (kind: Device) =>
-        isSame(layout[kind], before[kind])
-          ? todayStore.get()[kind]
-          : layout[kind];
-      todayStore.set({ desktop: own('desktop'), phone: own('phone') });
+      const stored = todayStore.get();
+      const own = (kind: Device) => (isChanged(kind) ? layout : stored);
+      todayStore.set(
+        layoutOf(
+          { desktop: own('desktop').desktop, phone: own('phone').phone },
+          (kind) => isCompact(own(kind), kind),
+        ),
+      );
     },
   };
 }

@@ -15,6 +15,7 @@ beforeAll(async () => {
   backup = await import('./backup.ts');
   await import('@/features/install-app/index.ts');
   await import('@/pages/today/model/weekFolded.ts');
+  await import('@/pages/week/model/weekOpen.ts');
   await import('./restore.ts');
 });
 beforeEach(() => replaceAll({}));
@@ -35,6 +36,13 @@ it('reads back what it wrote', () => {
   expect(read.planner).toEqual(JSON.parse(JSON.stringify(plan)));
   expect(read.settings).toEqual(backup.makeBackup([]).settings);
   expect(read).toMatchObject({ example: true, timer: null, history: [] });
+});
+
+it('keeps the usual look of Today for a copy that does not name it', () => {
+  const { today, ...settings } = backup.makeBackup([]).settings;
+  expect(today.compact).toEqual(['desktop', 'phone']);
+  const read = backup.readBackup(fileOf({ settings }));
+  expect(read.settings.today.compact).toBeUndefined();
 });
 
 describe('refuses', () => {

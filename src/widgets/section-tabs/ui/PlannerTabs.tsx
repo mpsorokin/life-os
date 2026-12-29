@@ -13,8 +13,15 @@ const SCALES = [
 ];
 
 // The scales of the plan, the inbox, the review of a week and the templates. The
-// selected day goes along with the link.
-export function PlannerTabs({ planner }: { planner: Planner }) {
+// selected day goes along with the link. `isBrief`: the review and the templates stand
+// elsewhere on the page.
+export function PlannerTabs({
+  planner,
+  isBrief,
+}: {
+  planner: Planner;
+  isBrief?: boolean;
+}) {
   const { search } = useLocation();
   const waiting = inboxTasks(planner).length;
   return (
@@ -38,22 +45,26 @@ export function PlannerTabs({ planner }: { planner: Planner }) {
           <span>Inbox</span>
           {waiting > 0 && <b>{waiting}</b>}
         </NavLink>
-        <NavLink
-          className="planner-link"
-          to={{ pathname: PATHS.review, search }}
-          aria-label="Weekly review"
-        >
-          <Icon name="clipboard-check" />
-          <span>Review</span>
-        </NavLink>
-        <NavLink
-          className="planner-link"
-          to={{ pathname: PATHS.templates, search }}
-          aria-label="Templates"
-        >
-          <Icon name="file-text" />
-          <span>Templates</span>
-        </NavLink>
+        {!isBrief && (
+          <>
+            <NavLink
+              className="planner-link"
+              to={{ pathname: PATHS.review, search }}
+              aria-label="Weekly review"
+            >
+              <Icon name="clipboard-check" />
+              <span>Review</span>
+            </NavLink>
+            <NavLink
+              className="planner-link"
+              to={{ pathname: PATHS.templates, search }}
+              aria-label="Templates"
+            >
+              <Icon name="file-text" />
+              <span>Templates</span>
+            </NavLink>
+          </>
+        )}
       </div>
     </>
   );

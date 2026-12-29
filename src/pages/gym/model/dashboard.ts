@@ -15,6 +15,7 @@ import {
   bucketInterval,
   bucketsOf,
   EARLIEST,
+  fullDateShort,
   isDay,
 } from '@/shared/lib/index.ts';
 
@@ -46,6 +47,12 @@ export function dashboardPeriod(params: URLSearchParams, today: string) {
     range: { from: addDays(today, 1 - days), to: today },
   };
 }
+
+// Both dates, above everything that is counted for the period
+export const periodLabel = ({ from, to }: DayRange) =>
+  from === to
+    ? fullDateShort(from)
+    : `${fullDateShort(from)} – ${fullDateShort(to)}`;
 
 // From the first day with a finished workout or a weight to the last one. An archive can
 // end years before today. Null: there is nothing yet.

@@ -51,28 +51,6 @@ export default function Dashboard({
         today={today}
         actions={actions}
         onSkip={onSkip}
-        period={
-          <div className="gym-period">
-            <select
-              aria-label="Dashboard period"
-              value={period}
-              onChange={({ target: { value } }) =>
-                value === 'custom'
-                  ? own(range)
-                  : onChange({ range: value, from: '', to: '' })
-              }
-            >
-              {PERIODS.map(([id, name]) => (
-                <option key={id} value={id}>
-                  {name}
-                </option>
-              ))}
-            </select>
-            {period === 'custom' && (
-              <DateRange range={range} max={today} onChange={own} />
-            )}
-          </div>
-        }
       />
       <div className="gym-work">
         <TrainingChart
@@ -80,6 +58,28 @@ export default function Dashboard({
           units={units}
           range={range}
           hasHistory={recorded !== null}
+          period={
+            <div className="gym-period">
+              <select
+                aria-label="Dashboard period"
+                value={period}
+                onChange={({ target: { value } }) =>
+                  value === 'custom'
+                    ? own(range)
+                    : onChange({ range: value, from: '', to: '' })
+                }
+              >
+                {PERIODS.map(([id, name]) => (
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+              {period === 'custom' && (
+                <DateRange range={range} max={today} onChange={own} />
+              )}
+            </div>
+          }
           chart={params.get('chart')}
           onChart={(chart) => onChange({ chart })}
           journalLink={journalLink}

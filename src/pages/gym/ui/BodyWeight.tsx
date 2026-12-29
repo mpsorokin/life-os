@@ -13,7 +13,7 @@ import { PATHS, pathTo } from '@/shared/config/index.ts';
 import { counted, fullDateShort } from '@/shared/lib/index.ts';
 import { Fold, Icon } from '@/shared/ui/index.ts';
 import { WeightChart } from '@/widgets/weight-chart/index.ts';
-import { weightStats } from '../model/dashboard.ts';
+import { periodLabel, weightStats } from '../model/dashboard.ts';
 
 interface Props {
   planner: Planner;
@@ -36,6 +36,7 @@ export default function BodyWeight({ planner, range, units, today }: Props) {
           Log weight <Icon name="arrow-right" />
         </Link>
       </div>
+      <p className="gym-dates">{periodLabel(range)}</p>
       {last && first ? (
         <>
           <div className="gym-weighing">

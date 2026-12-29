@@ -22,6 +22,7 @@ interface Props {
   now: Date;
   action?: ReactNode; // a button at the end of the row
   below?: ReactNode; // a line of its own under the title
+  isNext?: boolean; // the nearest one of today
   moving?: boolean;
   onGrab?: (event: PointerEvent) => void;
 }
@@ -61,6 +62,7 @@ export function TaskItem(props: Props) {
         <b className="row-title">{task.title}</b>
         <span className="row-note">
           <i className="dot" />
+          {props.isNext && <strong>Next</strong>}
           {[when, place].filter(Boolean).join(', ')}
           <TaskMarks planner={planner} task={task} now={now} />
         </span>

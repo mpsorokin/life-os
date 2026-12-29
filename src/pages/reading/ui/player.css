@@ -74,7 +74,7 @@
 .player-button,
 .player-speed select {
   height: 48px;
-  border: 1px solid var(--field);
+  border: 1px solid var(--edge);
   border-radius: calc(16px * var(--round));
   background: none;
   color: var(--ink);

@@ -9,6 +9,7 @@
   --page-top: #d5e4f4;
   --field: #bccde0;
   --ring: #a5bad1;
+  --edge: #708399;
   --menu-ink: #3a5472;
   --note: #dcebfa;
   --note-ink: #3a5472;
@@ -34,6 +35,7 @@
     --page-top: #17304a;
     --field: #3f5a77;
     --ring: #5f7d9c;
+    --edge: #6683a1;
     --menu-ink: #cbdcf0;
     --note: #1f3852;
     --note-ink: #cbdcf0;
@@ -57,6 +59,7 @@
   --page-top: #e6d9cd;
   --field: #d3c2b4;
   --ring: #bfab9b;
+  --edge: #8d7b6f;
   --menu-ink: #5b4539;
   --note: #f0e2d4;
   --note-ink: #5b4539;
@@ -82,6 +85,7 @@
     --page-top: #33241c;
     --field: #5c483c;
     --ring: #806859;
+    --edge: #8e7869;
     --menu-ink: #dfcec1;
     --note: #3d2d24;
     --note-ink: #dfcec1;
@@ -105,6 +109,7 @@
   --page-top: #dddfe3;
   --field: #c5c8ce;
   --ring: #adb2ba;
+  --edge: #7e8289;
   --menu-ink: #474b53;
   --note: #e6e8eb;
   --note-ink: #474b53;
@@ -130,6 +135,7 @@
     --page-top: #2a2d33;
     --field: #4d525a;
     --ring: #6f757f;
+    --edge: #787e87;
     --menu-ink: #d3d6db;
     --note: #2e3238;
     --note-ink: #d3d6db;
@@ -153,6 +159,7 @@
   --page-top: #f8dbe6;
   --field: #e4c3d0;
   --ring: #d0a8b8;
+  --edge: #997785;
   --menu-ink: #6b4354;
   --note: #fde3ec;
   --note-ink: #6b4354;
@@ -178,6 +185,7 @@
     --page-top: #40222f;
     --field: #6b4455;
     --ring: #946377;
+    --edge: #9e7183;
     --menu-ink: #f0cfdb;
     --note: #452834;
     --note-ink: #f0cfdb;

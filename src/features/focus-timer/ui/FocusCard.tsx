@@ -15,6 +15,7 @@ import {
   timerStore,
 } from '../model.ts';
 import { focusSettings } from '../settings.ts';
+import { TIMER_ID } from '../showTimer.ts';
 import { useTimer } from '../useTimer.ts';
 import './focusCard.css';
 
@@ -34,9 +35,13 @@ export function FocusCard({
   const choices =
     task && !tasks.some(({ id }) => id === task.id) ? [task, ...tasks] : tasks;
   return (
-    <section className="card focus">
+    <section
+      className="card focus"
+      id={TIMER_ID}
+      data-paused={labels.isPaused || undefined}
+    >
       <div className="card-top">
-        <h2>{timer.rest ? 'Break' : 'Focus'}</h2>
+        <h2>{labels.name}</h2>
         <span>
           {spent > 0 ? `${lengthLabel(spent)} today` : 'No distractions'}
         </span>

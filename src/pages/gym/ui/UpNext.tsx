@@ -20,48 +20,43 @@ interface Props {
   planner: Planner;
   today: string;
   onSkip: () => void; // before the row goes away, for the focus
-  actions?: ReactNode;
-  period?: ReactNode;
+  actions?: ReactNode; // to begin another workout, or to go on with an unfinished one
 }
 
 // The next workout in the plan and those that were missed. The plan itself is in
 // Planner: everything here opens or moves its task.
-export default function UpNext({
-  planner,
-  today,
-  onSkip,
-  actions,
-  period,
-}: Props) {
+export default function UpNext({ planner, today, onSkip, actions }: Props) {
   const next = nextTraining(planner, today);
   const missed = missedTrainings(planner, today);
+  const isOpen = draftsOf(planner).length > 0;
   const canStart =
-    next !== null &&
-    (next.day === today || next.day === null) &&
-    draftsOf(planner).length === 0;
+    next !== null && (next.day === today || next.day === null) && !isOpen;
   const skip = (task: Task) => {
     onSkip();
     changeWithUndo((p) => removeTask(p, task.id), `“${task.title}” skipped`);
   };
+  const tools = (
+    <div className="gym-tools">
+      {actions}
+      <button
+        type="button"
+        className="add"
+        onClick={() =>
+          newTask(today, { title: 'Workout', dir: 'gym', training: {} })
+        }
+      >
+        <Icon name="calendar-days" />
+        Plan a workout
+      </button>
+    </div>
+  );
   return (
     <section className="card gym-next" aria-label="Up next" tabIndex={-1}>
-      <div className="gym-tools">
-        {actions}
-        <button
-          type="button"
-          className="add"
-          onClick={() =>
-            newTask(today, { title: 'Workout', dir: 'gym', training: {} })
-          }
-        >
-          <Icon name="calendar-days" />
-          Plan a workout
-        </button>
-        {period}
-      </div>
-      {next ? (
-        <div className="gym-schedule">
-          <h2>Up next</h2>
+      {/* An unfinished workout is gone on with before anything else is started */}
+      {isOpen && tools}
+      <div className="gym-schedule">
+        <h2>Up next</h2>
+        {next ? (
           <button
             type="button"
             className="gym-plan"
@@ -73,17 +68,16 @@ export default function UpNext({
               {trainingPlan(planner, next.task)}
             </span>
           </button>
-          {canStart && (
-            <div className="form-actions">
-              <StartTraining planner={planner} task={next.task} />
-            </div>
-          )}
-        </div>
-      ) : (
-        <p className="sr-only">
-          No workout is planned for the next four weeks.
-        </p>
-      )}
+        ) : (
+          <p className="muted">No workout planned for the next four weeks</p>
+        )}
+        {next && canStart && (
+          <div className="form-actions">
+            <StartTraining planner={planner} task={next.task} />
+          </div>
+        )}
+      </div>
+      {!isOpen && tools}
       {missed.length > 0 && (
         <section aria-label="Missed">
           <h3>Missed</h3>

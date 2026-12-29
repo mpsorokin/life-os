@@ -23,6 +23,7 @@ import {
 } from '@/shared/lib/index.ts';
 import { FormActions } from '@/shared/ui/index.ts';
 import type { Common, EventDraft } from '../model.ts';
+import { TitleField } from './TitleField.tsx';
 
 interface Props {
   draft: EventDraft;
@@ -80,14 +81,13 @@ export default function EventFields({ draft, onValue, onClose }: Props) {
 
   return (
     <form onSubmit={submit}>
-      <label>
-        What it is
-        <input
-          data-autofocus={draft.id ? undefined : ''}
-          value={value.title}
-          onChange={(event) => patch({ title: event.target.value })}
-        />
-      </label>
+      <TitleField
+        label="What it is"
+        value={value.title}
+        isNew={!draft.id}
+        error="Write what it is, then it can be saved."
+        onChange={(title) => patch({ title })}
+      />
       <div className="form-pair">
         <label>
           {end ? 'Starts on' : 'Day'}
@@ -131,7 +131,12 @@ export default function EventFields({ draft, onValue, onClose }: Props) {
           </label>
         </div>
       )}
-      <p className="muted" role="status">
+      <p
+        className={
+          isWhole(value) && isBackwards(value) ? 'form-error' : 'muted'
+        }
+        role="status"
+      >
         {isWhole(value) &&
           (isBackwards(value)
             ? 'It has to end after it starts.'
@@ -154,7 +159,7 @@ export default function EventFields({ draft, onValue, onClose }: Props) {
         </label>
       )}
       <p className="muted">{ABOUT[kind]}</p>
-      <FormActions ready={ready} onRemove={remove} />
+      <FormActions ready={ready} onCancel={onClose} onRemove={remove} />
     </form>
   );
 }

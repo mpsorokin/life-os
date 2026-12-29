@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useBlocker } from 'react-router';
 import { CARDS, type CardKey, type Device } from '@/entities/account/index.ts';
-import { shownCountdown } from '@/entities/planner/index.ts';
-import { unsavedStore } from '@/shared/lib/index.ts';
+import { shownCountdown, tasksOn } from '@/entities/planner/index.ts';
+import { unsavedStore, useMedia } from '@/shared/lib/index.ts';
 import {
   Dialog,
   DragGhost,
@@ -10,16 +10,24 @@ import {
   Segment,
   showToast,
 } from '@/shared/ui/index.ts';
+import { isSummaryBeside, tasksInSight, WIDE } from '../model/compact.ts';
+import { fitRows } from '../model/fitRows.ts';
 import { useCardDrag } from '../model/useCardDrag.ts';
 import { useLayoutDraft } from '../model/useLayoutDraft.ts';
 import type { CardProps } from './cards/props.ts';
+import DaySummary from './DaySummary.tsx';
 import EditableCard from './EditableCard.tsx';
 import MoreCards from './MoreCards.tsx';
+import TodayTop from './TodayTop.tsx';
 import './customize.css';
 
 const DEVICES = [
   ['desktop', 'Computer'],
   ['phone', 'Phone'],
+] as const;
+const LOOKS = [
+  ['usual', 'Usual'],
+  ['compact', 'Compact'],
 ] as const;
 
 interface Props {
@@ -36,7 +44,11 @@ export default function Customize({ context, start, onClose }: Props) {
   useEffect(() => title.current?.focus(), []);
 
   const draft = useLayoutDraft(start, page);
-  const { device, cards, message } = draft;
+  const { device, cards, message, isCompact } = draft;
+  const isWide = useMedia(WIDE);
+  const { planner, day, today, now } = context;
+  const isBeside =
+    isCompact && device === 'desktop' && isSummaryBeside(cards, isWide);
   const names = DEVICES.filter(([kind]) => draft.changed.includes(kind))
     .map(([, name]) => name)
     .join(' and ');
@@ -108,21 +120,63 @@ export default function Customize({ context, start, onClose }: Props) {
           {names ? `Save ${names}` : 'Save'}
         </button>
       </section>
+      <section className="card edit-look" aria-label="Look">
+        <Segment
+          label="Look"
+          options={LOOKS}
+          value={isCompact ? 'compact' : 'usual'}
+          onChange={(look) => draft.setCompact(look === 'compact')}
+        />
+        <p className="muted">
+          {!isCompact
+            ? 'The compact look has a lower date and a shorter summary, so the tasks are seen without scrolling.'
+            : device === 'phone'
+              ? 'The summary is one line that opens, and Tasks shows the first three.'
+              : 'The summary stands next to Tasks while that card is the first one and small, or else in one line under the date.'}
+        </p>
+        {/* The other screen has another width, so it is not shown here. */}
+        {device === start && (
+          <div className="edit-top" inert>
+            <TodayTop
+              {...context}
+              isCompact={isCompact}
+              isBeside={isBeside}
+              inSight={
+                isCompact ? tasksInSight(cards, tasksOn(planner, day), now) : []
+              }
+            />
+          </div>
+        )}
+      </section>
       {/* Another list: the cells are measured anew */}
-      <ul className="today-cards" data-device={device} key={device}>
+      <ul
+        className="today-cards"
+        data-device={device}
+        data-compact={isCompact || undefined}
+        key={device}
+      >
         {cards.map((card, i) => (
-          <EditableCard
-            key={card.key}
-            context={context}
-            card={card}
-            index={i}
-            draft={draft}
-            isEmpty={card.key === 'countdown' && noCountdown}
-            opened={opened === card.key}
-            onOpen={setOpened}
-            dragged={dragged}
-            onGrab={grab}
-          />
+          <Fragment key={card.key}>
+            <EditableCard
+              context={{
+                ...context,
+                isCompact,
+              }}
+              card={card}
+              index={i}
+              draft={draft}
+              isEmpty={card.key === 'countdown' && noCountdown}
+              opened={opened === card.key}
+              onOpen={setOpened}
+              dragged={dragged}
+              onGrab={grab}
+            />
+            {i === 0 && isBeside && (
+              <li className="today-cell edit-beside" ref={fitRows} inert>
+                <DaySummary planner={planner} day={day} today={today} />
+              </li>
+            )}
+          </Fragment>
         ))}
       </ul>
       {cards.length === 0 && (

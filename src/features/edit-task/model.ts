@@ -32,6 +32,7 @@ export interface TaskRequest extends TaskDraft {
   rule?: RepeatRule; // how a new task repeats
   onBoard?: boolean; // opened from the board, so its column can be chosen
   onSaved?: () => void;
+  isMoving?: boolean; // comes from the ways to move it, so they are not offered again
 }
 
 export const editedTask = memoryValue<TaskRequest | null>(null);
@@ -65,9 +66,12 @@ export const newTask = (
     ...extra,
   });
 
-// Opens a task from the inbox with a day filled in. Nothing changes until Save.
-export const scheduleTask = (task: Task, day: string) =>
-  editedTask.set({ ...task, date: day, someday: undefined });
+// Opens a task with what was chosen while looking for a time for it. Nothing changes
+// until Save.
+export const scheduleTask = (
+  task: Task,
+  chosen: { date: string; minutes: number | undefined },
+) => editedTask.set({ ...task, ...chosen, someday: undefined, isMoving: true });
 
 // Lengths to choose from
 export const LENGTHS = [15, 30, 45, 60, 75, 90, 120, 180, 240];

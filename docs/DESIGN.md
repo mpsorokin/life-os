@@ -47,15 +47,35 @@ A layout changes at 640px (a phone), 800px (what needs two wide columns), 1000px
 
 Seven sections, the quick entry field that takes the rest of the width, search and the avatar: a picture, initials or a neutral figure. The theme switch and the settings are behind the avatar. Search opens at the top of the screen, so the field does not move while the list below it changes.
 
+The empty quick entry says Add a task, and an example of what to type stands under it only while it is in use: an example inside the field looks like a task that is there already. Its button names the place the task goes to.
+
+Under the text are two quiet rows, Plan for and Deadline, each with its value on the right. A press opens the fields of one of them in place. What is set there by hand stays while the text goes on. If the text then names another day, a line in the accent colour asks which one to take, and its two buttons name both: Use Wed, 30 December, Keep Sat, 2 January. A plan that ends after the deadline is named right above the button. When there is little room above the keyboard or the menu, the rows scroll and the button stays. The first Esc closes the fields, the second clears the text.
+
 ## Phone
 
 One column. Quick entry, search and the avatar at the top, seven equal buttons at the bottom. The on-screen keyboard covers the menu, while dialogs and the message stay above it. The inbox is an icon with a number, hidden at zero. The names in the menu are 12px, the one text under 13px: at 13 “Lifestyle” does not fit a seventh of 390px. The usual order on Today: header, day summary, day line, tasks, habits, focus, then the rest. The user may change it for the phone alone. Unfinished items go above finished ones.
 
-What comes next today is in the red card, so that it is seen without scrolling. If it is the main task, only its hour is added to it. The arrows of the week stand under the days, with the dates between them, and a swipe does the same. Of the day summary the ring, the three numbers and the load are shown, and Details has the rest. The year begins with an index of its months, and the week with a link to today.
+What comes next today is in the red card, so that it is seen without scrolling. If it is the main task, only its hour is added to it. Next to Done of the main task is a quieter Focus, on a phone an icon alone, so that the name keeps its room. During the session it shows the time left, and in a pause the word Paused in a dashed outline. The heading of the timer says Focus paused too, over a paler clock. The arrows of the week stand under the days, with the dates between them, and a swipe does the same. Of the day summary the ring, the three numbers and the load are shown, and Details has the rest. The year begins with an index of its months, and the week with its dates.
+
+## Week on a phone
+
+The head takes three lines: the short period between its arrows with a menu (review, templates, print), how much is done with This week, the scales with the inbox. Under it is a line with the days of the week, a dot where something is planned. It stays at the top while the page scrolls, so a held task can be taken to any day; the days get a dashed outline meanwhile, and the page does not scroll under a finger that is on them. The top three and the tasks of the week are one line each with their number. One day is shown, Show the whole week opens the others and leaves the chosen day in sight, right under the dates. What is folded is only hidden by the styles: a print has the whole week.
+
+## Compact look of Today
+
+The look of a new user. Whoever used the planner before it keeps the usual one, and Customize Today changes it for a computer and a phone apart. The date is one low band. Switched on over the usual cards it puts the tasks first; an order of the user's own stays, and a hidden card is not brought back.
+
+- On a phone the summary is one line with the ring and three numbers, and opens on a press. A day that holds too much says so while the line is closed. Tasks shows the first three open ones and Show all with the real number. A task past its deadline is never folded. At 390 × 844 two tasks stand above the menu.
+- On a computer the summary is a card between Tasks and Habits while Tasks is the first card and small. Otherwise, and up to 1000px, it is the same line as on a phone.
+- The next task is marked Next in its row. The red card names it only if it is not among the tasks in sight, or is an event.
+
+## Forms in a dialog
+
+The buttons of a form stay at the bottom of its dialog, above the on-screen keyboard, and the fields scroll behind them. In a task and an event they are Save, Cancel and, at the other end, Delete. What is wrong is written right under its field. Two fields in a row go one under the other where a date would be cut off.
 
 ## Inbox
 
-One white card with the tasks to sort out, Someday in a second one below. The buttons of a task stand in its row on a wide screen and under its title on a phone. While several are being chosen the rows turn into checkboxes, and the buttons for them stay in sight at the bottom. Choose several stands next to the number of tasks. A task that a filter hides is chosen no more.
+One white card with the tasks to sort out, Someday in a second one below. A task has one way to a time, Find time, and the form is behind Choose date & time in that dialog: it opens with the day and the length chosen there. The buttons of a task stand in its row on a wide screen and under its title on a phone. While several are being chosen the rows turn into checkboxes, and the buttons for them stay in sight at the bottom. Choose several stands next to the number of tasks. A task that a filter hides is chosen no more.
 
 ## Moving a task
 
@@ -91,9 +111,9 @@ A set is one row: its number, last time in grey, reps, weight, a round mark and 
 
 A workout that goes on has its clock in an outlined box that stays at the top while the sets scroll: the time in large thin digits, pause, and the set that comes next. The rest is a second row in it, there only when it is offered or running. The end of a rest is said in words, once. An exercise whose sets are all done folds into one line with its results. What can be done with an exercise stands under its sets. A superset has one green line along its exercises and letters before the numbers of the sets: A1, B1.
 
-Up next is a white card with one planned workout: its name, the day with the hours, the template. It stands above the start of a workout while nothing is open and above the goal of the week otherwise. The filled button is Start planned workout, only on its day, and then Start now is a pale one. Those of the last week that were not started stand below in rows with Move and Skip: a plan is never shown as a result. On Today the same workout is one name and one line under the days, and the link at the bottom changes with it: go on, start, open the gym, or open the plan on the page of another day. The week is counted in training days, and two workouts of a day are one. An open workout names the task it was planned as; before Finish the task to close can be chosen, and a deletion says first what becomes of it.
+Up next is a white card with one planned workout: its name, the day with the hours, the template. It stands above the other ways to start while nothing is open, below the unfinished workout and above the goal of the week otherwise. The filled button is Start planned workout, only on its day, and then Start without a plan is a pale one. That one is not called empty: it takes the exercises of the last workout. Those of the last week that were not started stand below in rows with Move and Skip: a plan is never shown as a result. On Today the same workout is one name and one line under the days, and the link at the bottom changes with it: go on, start, open the gym, or open the plan on the page of another day. The week is counted in training days, and two workouts of a day are one. An open workout names the task it was planned as; before Finish the task to close can be chosen, and a deletion says first what becomes of it.
 
-The numbers under it are for the last 90 days, and one list has 180 and 360 days and Own dates, which adds two fields with a calendar beside it, under it on a phone. A period without a workout offers Show all time, which fills in the dates of the first and the last record. More than 60 dots of a chart are drawn small and under the line, so that the average stays in sight.
+The numbers under it are for the last 90 days, and one list in the heading of Training overview has 180 and 360 days and Own dates, which adds two fields with a calendar beside it, under it on a phone. The other cards that go by it name both dates. A period without a workout offers Show all time, which fills in the dates of the first and the last record. More than 60 dots of a chart are drawn small and under the line, so that the average stays in sight.
 
 Journal, Exercises and Templates are a switch next to the title. The catalogue has the list on the left and the chosen exercise on the right, on a phone one of them at a time with a link back. In a workout the exercises found lie over what is below the field, so nothing moves. The chosen one has a tint and an outline, and Create comes last, after everything that was found.
 
@@ -163,7 +183,7 @@ A roadmap is a map on a wide screen and a list of stages on a phone, with the ch
 
 Three columns on a wide screen, two from 1240px down, one on a phone. A small card takes one column, a medium one two, a large one the whole width. Each card goes to the first free place after the previous one, so a short card leaves no hole below it. A new card has a heading, at most one large thin number and one link at the bottom. A list of what is ahead counts from today, and on another day its caption says so. The time left to the next task is only on the page of today. The rest follows the chosen day.
 
-The lists of the Tasks card show five tasks at a time. The pages are two quiet arrows with "1 / 2" between them, on the right in the row of the add button, and only when there is more than one. The order stays: open tasks first, done ones on the last pages. Day report stands in the heading, before the number of tasks, and a day ahead has none. The printer is on the page of the report.
+The lists of the Tasks card show five tasks at a time. The pages are two quiet arrows with "1 / 2" between them, on the right in the row of the add button, and only when there is more than one. The order stays: open tasks first, done ones on the last pages. Day report stands in the heading, before the number of tasks, only while the day summary with the same link is folded, and a day ahead has none. The printer is on the page of the report.
 
 The top three is the same block on Today and above the days of the week, where the three stand side by side. Its thin accent numbers are the order. The countdown is the only handwritten card: the event and the days, then plain text. The note of the day is an ordinary field, not handwritten.
 
@@ -221,3 +241,5 @@ The time to bill is a list with a checkbox in each row, all of it chosen at firs
 ## Dark theme
 
 Follows the system by default, a button behind the avatar switches it by hand. The colours are matched to the light theme: a warm dark brown background `#1a1411`, cards `#29211d`, text `#f3e9e4`. The header stays coloured, and area colours are lightened for contrast. The values are in `src/app/styles/base.css`; add new colours there for both themes.
+
+The outline of an empty mark and of a field is `--edge`, at least 3 to 1 on the cards, the page and the days of the week in every palette. `--ring` and `--field` are paler and are for charts, dashed places and lines.

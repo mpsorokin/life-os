@@ -10,8 +10,8 @@ export {
   newTaskLength,
   quickAdd,
   quickDraft,
-  scheduleTask,
   whenLabel,
+  type TaskRequest,
 } from './model.ts';
 export { EventItem } from './ui/EventItem.tsx';
 export { MoveButton } from './ui/MoveButton.tsx';

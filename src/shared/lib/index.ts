@@ -9,6 +9,7 @@ export {
 export * from './time/buckets.ts';
 export * from './time/dates.ts';
 export * from './time/formats.ts';
+export { isApple } from './hooks/isApple.ts';
 export { groupBy } from './lists/groupBy.ts';
 export { indexBy } from './lists/indexBy.ts';
 export { counted } from './counted.ts';

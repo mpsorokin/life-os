@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { expect, it, vi } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { newCard } from '@/entities/account/index.ts';
 import {
   cleanStart,
@@ -10,10 +10,15 @@ import {
   type Task,
 } from '@/entities/planner/index.ts';
 
+let isPhone = false;
 vi.stubGlobal('matchMedia', () => ({
-  matches: false,
+  matches: isPhone,
   addEventListener: () => {},
+  removeEventListener: () => {},
 }));
+afterEach(() => {
+  isPhone = false;
+});
 const { default: TasksCard } = await import('./TasksCard.tsx');
 
 const TODAY = '2026-12-24';
@@ -28,7 +33,7 @@ const tasksFor = (date: string, count: number, done = 0): Task[] =>
     dir: 'life',
     done: i < done,
   }));
-const card = (tasks: Task[], day = TODAY) => {
+const card = (tasks: Task[], day = TODAY, isCompact = false) => {
   const planner: Planner = { ...empty, tasks };
   return (
     <MemoryRouter>
@@ -39,6 +44,7 @@ const card = (tasks: Task[], day = TODAY) => {
         now={new Date(`${TODAY}T12:00`)}
         onOpen={() => {}}
         card={newCard('tasks')}
+        isCompact={isCompact}
       />
     </MemoryRouter>
   );
@@ -84,4 +90,55 @@ it('leads to the report of the day, but not for a day ahead', () => {
   expect(link('Day report')).toBe(`/insights?period=day&day=${TODAY}`);
   rerender(card(tasksFor(NEXT, 1), NEXT));
   expect(link('Day report')).toBeUndefined();
+});
+
+it('shows three open tasks on a phone in the compact look, and all by pages', () => {
+  isPhone = true;
+  render(card(tasksFor(TODAY, 7, 2), TODAY, true));
+  expect(titles()).toEqual(['Task 3', 'Task 4', 'Task 5']);
+  fireEvent.click(arrow('Show all 7'));
+  expect(titles()).toHaveLength(5);
+  expect(arrow('Next page').disabled).toBe(false);
+  fireEvent.click(arrow('Show fewer'));
+  expect(titles()).toHaveLength(3);
+});
+
+it('folds nothing on a computer or without the compact look', () => {
+  const { rerender } = render(card(tasksFor(TODAY, 5), TODAY, true));
+  expect(titles()).toHaveLength(5);
+  isPhone = true;
+  rerender(card(tasksFor(TODAY, 5)));
+  expect(titles()).toHaveLength(5);
+});
+
+it('gives the focus to the task that takes the place of a closed one', () => {
+  isPhone = true;
+  const tasks = tasksFor(TODAY, 5);
+  const closed = (ids: number[]) =>
+    card(
+      [
+        ...tasks.filter((_, i) => !ids.includes(i)),
+        ...tasks.flatMap((t, i) =>
+          ids.includes(i) ? { ...t, done: true } : [],
+        ),
+      ],
+      TODAY,
+      true,
+    );
+  const { rerender } = render(closed([]));
+  const focused = () => document.activeElement?.getAttribute('aria-label');
+  screen.getByRole('checkbox', { name: 'Task 3' }).focus();
+  rerender(closed([2]));
+  expect(focused()).toBe('Task 4');
+  rerender(closed([2, 3]));
+  expect(focused()).toBe('Task 5');
+});
+
+it('names the next task in its row', () => {
+  const at = (id: string, time: string): Task[] =>
+    tasksFor(TODAY, 1).map((task) => ({ ...task, id, title: id, time }));
+  render(card([...at('Past', '09:00'), ...at('Soon', '15:00')], TODAY, true));
+  expect(screen.getByText('Next').closest('button')?.textContent).toContain(
+    'Soon',
+  );
 });
