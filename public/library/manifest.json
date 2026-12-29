@@ -76,6 +76,26 @@
     "minutes": 20
   },
   {
+    "id": "how-maersk-and-hapag-lloyd-make-money",
+    "title": "How Maersk and Hapag-Lloyd Make Money",
+    "description": "Follow a container of coffee machines from Vietnam to Europe and discover why two shipping rivals share ships, compete for cargo and invest billions in ports.",
+    "language": "en",
+    "category": "engineering",
+    "level": "Advanced",
+    "tags": [
+      "shipping",
+      "logistics",
+      "maersk",
+      "hapag-lloyd",
+      "economics"
+    ],
+    "createdAt": "2026-12-29",
+    "updatedAt": "2026-12-29",
+    "path": "engineering/how-maersk-and-hapag-lloyd-make-money.md",
+    "words": 4396,
+    "minutes": 22
+  },
+  {
     "id": "python-core-001",
     "title": "Python Core — интенсив №1 для TypeScript-разработчика",
     "description": "120 минут. От первого запуска через uv до отчёта по заказам. Модель объектов, типизация, декораторы, Pydantic, практика с тестами и вопросы для собеседования.",
