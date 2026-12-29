@@ -136,6 +136,26 @@
     "minutes": 24
   },
   {
+    "id": "mercuria-minerva-oil-trading-and-bunkering",
+    "title": "How Mercuria and Minerva Make Money Trading Oil and Fuelling Ships",
+    "description": "Follow a million-dollar fuel delivery in Singapore from refinery purchase to final payment, including the hedge, the barge, the bank and the risk of a late invoice.",
+    "language": "en",
+    "category": "engineering",
+    "level": "Advanced",
+    "tags": [
+      "maritime-logistics",
+      "commodity-trading",
+      "mercuria",
+      "minerva",
+      "bunkering"
+    ],
+    "createdAt": "2026-12-29",
+    "updatedAt": "2026-12-29",
+    "path": "engineering/mercuria-minerva-oil-trading-and-bunkering.md",
+    "words": 5003,
+    "minutes": 26
+  },
+  {
     "id": "python-core-001",
     "title": "Python Core — интенсив №1 для TypeScript-разработчика",
     "description": "120 минут. От первого запуска через uv до отчёта по заказам. Модель объектов, типизация, декораторы, Pydantic, практика с тестами и вопросы для собеседования.",
