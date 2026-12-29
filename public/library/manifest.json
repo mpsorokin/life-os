@@ -76,6 +76,26 @@
     "minutes": 20
   },
   {
+    "id": "container-ship-economics",
+    "title": "What It Costs to Run a Container Ship from China to Europe and Back",
+    "description": "Build a voyage budget for a 12,500 TEU ship between Shenzhen and Rotterdam, compare Suez with the Cape of Good Hope and calculate the freight rate that pays the bills.",
+    "language": "en",
+    "category": "engineering",
+    "level": "Advanced",
+    "tags": [
+      "maritime-logistics",
+      "world-trade",
+      "shipping",
+      "fuel",
+      "economics"
+    ],
+    "createdAt": "2026-12-29",
+    "updatedAt": "2026-12-29",
+    "path": "engineering/container-ship-economics.md",
+    "words": 4779,
+    "minutes": 24
+  },
+  {
     "id": "how-maersk-and-hapag-lloyd-make-money",
     "title": "How Maersk and Hapag-Lloyd Make Money",
     "description": "Follow a container of coffee machines from Vietnam to Europe and discover why two shipping rivals share ships, compete for cargo and invest billions in ports.",
