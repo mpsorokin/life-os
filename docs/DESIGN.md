@@ -45,7 +45,7 @@ A layout changes at 640px (a phone), 800px (what needs two wide columns), 1000px
 
 ## Header
 
-Seven sections, the quick entry field that takes the rest of the width, search and the avatar: a picture, initials or a neutral figure. The theme switch and the settings are behind the avatar. Search opens at the top of the screen, so the field does not move while the list below it changes.
+Seven sections, the quick entry field that takes the rest of the width, search and the avatar: a picture, initials or a neutral figure. The theme switch and the settings are behind the avatar. Search opens at the top of the screen, so the field does not move while the list below it changes. A page says where it is, “Lifestyle → Nutrition”. In Reading the texts are the first group, one outside the open shelf says In all documents, and Search the library stands above Create the task.
 
 The empty quick entry says Add a task, and an example of what to type stands under it only while it is in use: an example inside the field looks like a task that is there already. Its button names the place the task goes to.
 
@@ -123,7 +123,7 @@ A template of a workout is a white card like that of a day: the name, how much i
 
 ## Habits
 
-The week is a grid of circles. A filled one is done, a tinted one is asked for on that day, an outline is a free day and says nothing bad, a thick outline in the colour of the habit is a day planned by hand, a faint one is a pause or the archive. The goal of the week stands in words under the name: "2 of 3 days, 1 to go". More than the goal is written as it is, "4 of 3", while a bar stops at its end. When fewer days are left than there is to do, both numbers are given and nothing is called missed.
+The week is a grid of circles. A filled one is done, a tinted one is asked for on that day, an outline is a free day and says nothing bad, a thick outline in the colour of the habit is a day planned by hand, a faint one is a pause or the archive. The goal of the week stands in words under the name: "2 of 3 days, 1 to go". More than the goal is written as it is, "4 of 3", while a bar stops at its end. A plain habit is marked by one press. A press on an amount opens its day, so it never goes back to zero by itself, and a full day keeps its number under the check. An amount of up to 10 is counted in the week of today: "Today · 3/8 glasses" with a minus and a plus next to the name, under it where there is no room. Below 375px the grid takes the whole width of its card, and the circles get a little smaller instead of lying on each other. When fewer days are left than there is to do, both numbers are given and nothing is called missed.
 
 On Today the habits of any days are a group of their own under those of the day. The ones that have reached their goal are folded behind one line, but not the row that was just marked. What a day is marked by is a quiet underlined link: Manual, From Gym, From Weight, Food logged.
 
@@ -147,7 +147,7 @@ An entry has its picture, the name, the amount and the time, and the calories wi
 
 Meals and Products are a switch in one card. A meal has the numbers of one serving, a product those of 100 g. A row has one button: the pencil of a meal opens its recipe, the plus of a product asks how much before anything is written down. The name of a product opens it for a correction or the archive. Food without a picture has a pale disc with an icon, an apple for a product and a fork and a knife for a meal. From 350px down the pictures of the rows go first.
 
-Adding is one dialog at the top of the screen with three steps: find, make a new product or meal if needed, say how much. Products and meals are one list, and the line under a name tells them apart: per 100 g or one serving. Under the list are two buttons, for a new product and a new meal. Back returns to the list with what was typed. The day it is for stands under the title in every step. In a meal a product is a row with its name, a field for the mass and a cross. The search for one more takes the place of the form and gives it back as it was.
+Adding is one dialog at the top of the screen with three steps: find, make a new product or meal if needed, say how much. Products and meals are one list. Next to a name is a small outline with Recipe or Product, under it the calories with what they are of, “640 kcal / serving” or “364.4 kcal / 100 g”, and for a recipe its first two products and the number of the others. The other nutrients are in the step with the amount, once, for as much as is typed. Back to the list keeps the chosen row. Under the list are two buttons, for a new product and a new meal. Back returns to the list with what was typed. The day it is for stands under the title in every step. In a meal a product is a row with its name, a field for the mass and a cross. The search for one more takes the place of the form and gives it back as it was.
 
 In the targets the numbers from the body are folded above the form, with the result in words and a pale button that fills in the fields. Under the numbers it says from which day to which they hold. End targets is a button of its own, so empty fields end nothing. Edit of an older row asks first if something typed is not saved.
 
@@ -226,7 +226,7 @@ A deadline is written in the task caption: "by 28 December, 18:00". An overdue o
 
 ## Board
 
-The colour of a column shows its stage, not its position: not started is peach, in progress is lilac, done is green. A custom column takes the colour of its stage. A project lane starts with a dot in the project's colour. The form of a task from the board has a list of its columns, for a phone where the next column is out of reach.
+The colour of a column shows its stage, not its position: not started is peach, in progress is lilac, done is green. A custom column takes the colour of its stage. A project lane starts with a dot in the project's colour. In the head of a column are its name, the number of cards and a pale Add, which is under the cards as well; Done has no Add. The three dots of a card, apart from its timer, list the other columns. Done says there that it completes the step too, if the task has one. The card goes to the top of the column, the board stays where it was, and the message has Undo. Up to 800px one column fills the screen with the edge of the next one, and its name opens the list of the columns with their numbers. How to move cards is behind a small button next to the title. The form of a task from the board has a list of its columns too.
 
 ## Printing
 
