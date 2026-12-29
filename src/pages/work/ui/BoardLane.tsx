@@ -46,6 +46,8 @@ interface Props {
   onGrab: (event: PointerEvent, task: Task) => void;
 }
 
+const FEW = 5; // cards, with which Add in the head is still close
+
 // Columns of one project, of tasks without a project or of everything
 export default function BoardLane(props: Props) {
   const { planner, now, lane, name, dragged, onGrab } = props;
@@ -67,7 +69,13 @@ export default function BoardLane(props: Props) {
     requestAnimationFrame(() => {
       const column = columnAt(id);
       column?.querySelector('button')?.focus({ preventScroll: true });
-      column?.scrollIntoView({ inline: 'center', block: 'nearest' });
+      // Sideways only: the page stays where it is, however long the column.
+      const { left, width } = column?.getBoundingClientRect() ?? {};
+      const box = board.current?.getBoundingClientRect();
+      if (box && left !== undefined && width !== undefined)
+        board.current?.scrollBy({
+          left: left + width / 2 - (box.left + box.width / 2),
+        });
     });
   };
   // The board stays where it is, for the next card of the same column.
@@ -94,6 +102,7 @@ export default function BoardLane(props: Props) {
   const addTo = (column: Pick<FilledColumn, 'id' | 'stage'>) =>
     newTask(null, {
       project: lane ?? undefined,
+      onBoard: true,
       doing: column.stage === 'doing',
       column: lane === undefined ? undefined : column.id,
     });
@@ -125,6 +134,7 @@ export default function BoardLane(props: Props) {
       ref={board}
       className="board"
       data-drag-scroll
+      data-moving={dragged ? '' : undefined}
       style={{ '--columns': columns.length } as CSSProperties}
     >
       {columns.map(({ cards, ...column }, at) => {
@@ -168,7 +178,7 @@ export default function BoardLane(props: Props) {
                 <button
                   type="button"
                   className="pill board-add"
-                  aria-label={`Add a task to “${column.name}”${name ? `, ${name}` : ''}`}
+                  aria-label={`Add to “${column.name}”${name ? `, ${name}` : ''}`}
                   onClick={() => addTo(column)}
                 >
                   <Icon name="plus" />
@@ -209,11 +219,12 @@ export default function BoardLane(props: Props) {
                       : `Show ${cards.length - SHOWN_DONE} more`}
                   </button>
                 )
-              : !dragged && (
+              : !dragged &&
+                cards.length > FEW && (
                   <button
                     type="button"
                     className="add"
-                    aria-label={`Add to “${column.name}”${name ? `, ${name}` : ''}`}
+                    aria-label={`Add a task to “${column.name}”${name ? `, ${name}` : ''}`}
                     onClick={() => addTo(column)}
                   >
                     <Icon name="plus" />

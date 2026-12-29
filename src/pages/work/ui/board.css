@@ -223,9 +223,18 @@
     margin-inline: -12px;
     padding: 0 12px 8px;
     scrollbar-width: none;
+    align-items: start;
   }
 
+  /* As high as its cards, with some room to drop one */
   .board-column {
+    min-height: 220px;
     padding-inline: 8px;
+  }
+
+  /* A card from the bottom of a long column has a place to go in a short one. Not by
+     data-dragging: it is gone before the place of the drop is looked for. */
+  .board[data-moving] {
+    align-items: stretch;
   }
 }

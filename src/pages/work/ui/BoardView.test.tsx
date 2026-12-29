@@ -9,6 +9,7 @@ import {
   examplePlanner,
 } from '@/entities/planner/index.ts';
 import { planDay } from '@/shared/lib/index.ts';
+import { TaskEditor } from '@/features/edit-task/index.ts';
 import { Toast } from '@/shared/ui/index.ts';
 import BoardView from './BoardView.tsx';
 
@@ -34,6 +35,7 @@ function open() {
   render(
     <>
       <RouterProvider router={router} />
+      <TaskEditor />
       <Toast />
     </>,
   );
@@ -86,6 +88,32 @@ it('puts a moved card on top of the other column', () => {
   expect(cards('In progress')[0]).toBe(first);
 });
 
+it('names the column a new card goes to, whatever day is chosen', async () => {
+  open();
+  press('Add to “In progress”');
+  const form = within(await screen.findByRole('dialog', { name: 'New task' }));
+  expect(form.getByText('Board · In progress')).toBeTruthy();
+  fireEvent.click(form.getByRole('button', { name: 'Day' }));
+  expect(form.getByText('Board · In progress')).toBeTruthy();
+  fireEvent.change(form.getByLabelText('What to do'), {
+    target: { value: 'A new card' },
+  });
+  fireEvent.click(form.getByRole('button', { name: 'Add' }));
+  const added = currentPlanner().tasks.find(
+    ({ title }) => title === 'A new card',
+  );
+  expect(cards('In progress')).toContain(added?.id);
+  expect(added).not.toHaveProperty('onBoard');
+});
+
+it('repeats Add under the cards only where they are many', () => {
+  open();
+  expect(screen.getByRole('button', { name: 'Add a task to “To do”' }));
+  expect(
+    screen.queryByRole('button', { name: 'Add a task to “In progress”' }),
+  ).toBeNull();
+});
+
 it('lists the columns with their numbers where only one fits', () => {
   isNarrow = true;
   open();
@@ -99,7 +127,5 @@ it('lists the columns with their numbers where only one fits', () => {
     `In progress${length}`,
   );
   press(/^Close/);
-  expect(screen.queryByRole('button', { name: /^Add a task to “Done”/ })).toBe(
-    null,
-  );
+  expect(screen.queryByRole('button', { name: /^Add .*“Done”/ })).toBe(null);
 });

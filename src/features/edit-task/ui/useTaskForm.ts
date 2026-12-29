@@ -150,6 +150,8 @@ export function useTaskForm(
     task: value,
     canLookForTime: !isMoving && picked === null && isSame(value, draft),
     board: isSeries ? null : board(value),
+    // A new card has no choice of a column, only the name of the one it goes to.
+    goesTo: !draft.id && onBoard ? columnOf(planner, value)?.name : undefined,
     setColumn: setPicked,
     patch,
     ready,

@@ -104,6 +104,7 @@ function TaskFields({ draft, extra, onValue }: FieldsProps) {
 
   return (
     <form onSubmit={form.submit}>
+      {form.goesTo && <p className="muted">Board · {form.goesTo}</p>}
       <TitleField
         label="What to do"
         value={task.title}
