@@ -6,6 +6,7 @@ export interface Page {
   id: string; // its address
   title: string;
   about: string; // where it is
+  section: string; // tells apart pages of one name, not enough to find one
   words: string; // what else it is found by
   done: false;
 }
@@ -18,6 +19,7 @@ const page = (
 ): Page => ({
   ...{ kind: 'page', id, title, done: false },
   about: `${section} → ${title}`,
+  section: section.toLowerCase(),
   words: `${title} ${words}`.toLowerCase(),
 });
 
@@ -41,16 +43,23 @@ export const PAGES: Page[] = [
   {
     ...{ kind: 'page', id: PATHS.insights, title: 'Insights', done: false },
     about: 'Plan and fact, time, goals and habits over a period',
+    section: '',
     words: 'insights reports statistics planned vs actual',
   },
 ];
 
-// By the beginning of a word, and last in the list: a task matters more.
+// By the beginning of a word, and last in the list: a task matters more. The section
+// counts next to a word of the page: “gym templates”, but not “gym” alone.
 export function pagesFor(query: string): Page[] {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (query.trim().length < 3) return [];
+  const words = query
+    .toLowerCase()
+    .split(/[\s→]+/)
+    .filter(Boolean);
+  const has = (text: string, word: string) => ` ${text}`.includes(` ${word}`);
   return PAGES.filter(
     (one) =>
-      query.trim().length > 2 &&
-      words.every((word) => ` ${one.words}`.includes(` ${word}`)),
+      words.some((word) => has(one.words, word)) &&
+      words.every((word) => has(`${one.section} ${one.words}`, word)),
   );
 }
