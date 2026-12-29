@@ -116,6 +116,26 @@
     "minutes": 22
   },
   {
+    "id": "maersk-hapag-lloyd-earnings-fleets-terminals",
+    "title": "Maersk and Hapag-Lloyd Behind the Numbers",
+    "description": "Trace EBITDA to net profit, separate owned ships from chartered tonnage and follow the money behind terminal investments in Rotterdam, Egypt and India.",
+    "language": "en",
+    "category": "engineering",
+    "level": "Advanced",
+    "tags": [
+      "maritime-logistics",
+      "maersk",
+      "hapag-lloyd",
+      "corporate-finance",
+      "terminals"
+    ],
+    "createdAt": "2026-12-29",
+    "updatedAt": "2026-12-29",
+    "path": "engineering/maersk-hapag-lloyd-earnings-fleets-terminals.md",
+    "words": 4755,
+    "minutes": 24
+  },
+  {
     "id": "python-core-001",
     "title": "Python Core — интенсив №1 для TypeScript-разработчика",
     "description": "120 минут. От первого запуска через uv до отчёта по заказам. Модель объектов, типизация, декораторы, Pydantic, практика с тестами и вопросы для собеседования.",
