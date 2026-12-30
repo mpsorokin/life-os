@@ -96,6 +96,26 @@
     "minutes": 24
   },
   {
+    "id": "engine-evolution-since-the-1990s",
+    "title": "How Car Engines Have Changed Since the 1990s",
+    "description": "Three generations of Golf GTI tell the story of turbocharging. Honda, Toyota, Alfa Romeo and Ford show how valve timing and injection changed the way engines use fuel.",
+    "language": "en",
+    "category": "engineering",
+    "level": "Advanced",
+    "tags": [
+      "automotive",
+      "engines",
+      "turbocharging",
+      "fuel-injection",
+      "efficiency"
+    ],
+    "createdAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "path": "engineering/engine-evolution-since-the-1990s.md",
+    "words": 5026,
+    "minutes": 26
+  },
+  {
     "id": "how-an-internal-combustion-engine-works",
     "title": "How an Internal Combustion Engine Works",
     "description": "Follow one cylinder through forty milliseconds of driving, then use a real Toyota engine to work out how pressure becomes torque and why a lower gear helps on a hill.",
