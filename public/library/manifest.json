@@ -96,6 +96,26 @@
     "minutes": 24
   },
   {
+    "id": "how-an-internal-combustion-engine-works",
+    "title": "How an Internal Combustion Engine Works",
+    "description": "Follow one cylinder through forty milliseconds of driving, then use a real Toyota engine to work out how pressure becomes torque and why a lower gear helps on a hill.",
+    "language": "en",
+    "category": "engineering",
+    "level": "Advanced",
+    "tags": [
+      "automotive",
+      "engines",
+      "mechanics",
+      "thermodynamics",
+      "engineering"
+    ],
+    "createdAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "path": "engineering/how-an-internal-combustion-engine-works.md",
+    "words": 5033,
+    "minutes": 26
+  },
+  {
     "id": "how-maersk-and-hapag-lloyd-make-money",
     "title": "How Maersk and Hapag-Lloyd Make Money",
     "description": "Follow a container of coffee machines from Vietnam to Europe and discover why two shipping rivals share ships, compete for cargo and invest billions in ports.",
