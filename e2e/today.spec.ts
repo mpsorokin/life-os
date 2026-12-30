@@ -35,6 +35,156 @@ async function customize(page: Page) {
 }
 const save = (page: Page) => saveToday(page);
 
+test('week controls keep their position across dates and both looks', async ({
+  page,
+  isMobile,
+}) => {
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto('/');
+  const week = page.getByRole('group', { name: 'Week', exact: true });
+  const current = week.locator('[aria-current="date"]');
+  const reset = button(page, 'Back to today');
+  await expect(week).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const positions = () =>
+    page
+      .locator('.hero-week button, .hero-date :is(button, a)')
+      .evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const { x, y, width, height } = node.getBoundingClientRect();
+          return [x, y, width, height];
+        }),
+      );
+  const initial = await positions();
+  for (const look of ['Compact', 'Usual']) {
+    if (look === 'Usual') {
+      await customize(page);
+      await button(page, look).click();
+      await save(page);
+      await expect(week).toBeVisible();
+    }
+    await expect(reset).toBeDisabled();
+    await button(page, 'Wednesday, 23 December').click();
+    await expect(
+      page.getByRole('link', { name: 'Open in Planner' }),
+    ).toHaveAttribute('href', '/planner?day=2026-12-23');
+    expect(await positions()).toEqual(initial);
+    await current.press('End');
+    await expect(current).toHaveAccessibleName('Sunday, 27 December');
+    await current.press('ArrowRight');
+    await expect(current).toHaveAccessibleName('Monday, 28 December');
+    await expect(current).toBeFocused();
+    await current.press('ArrowLeft');
+    await button(page, 'Next week').click();
+    await expect(page).toHaveURL(/day=2027-01-03/);
+    await expect(button(page, 'Plan this day')).toBeVisible();
+    expect(await positions()).toEqual(initial);
+    await button(page, 'Previous week').click();
+    await current.press('Home');
+    await expect(current).toHaveAccessibleName('Monday, 21 December');
+    await reset.click();
+    await expect(current).toHaveAccessibleName('Thursday, 24 December, today');
+    await expect(reset).toBeDisabled();
+    expect(await positions()).toEqual(initial);
+    expect(await noSideScroll(page)).toBe(true);
+  }
+});
+
+test('screen and look switches stay put while editing both layouts', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/planner');
+  await page.goto('/?day=2026-12-23');
+  await customize(page);
+  const controls = page.locator(
+    '.today-editor .head-actions button, .edit-bar button',
+  );
+  const positions = () =>
+    controls.evaluateAll((nodes) =>
+      nodes.map((node) => node.getBoundingClientRect().toJSON()),
+    );
+  await page.evaluate(() => document.fonts.ready);
+  const before = await positions();
+  await button(page, 'Preview').click();
+  await expect(page.locator('.edit-top')).toBeVisible();
+  await button(page, 'Usual').click();
+  expect(await positions()).toEqual(before);
+  await button(page, isMobile ? 'Computer' : 'Phone').click();
+  await expect(button(page, 'Compact')).toHaveAttribute('aria-pressed', 'true');
+  await button(page, 'Usual').click();
+  await expect(button(page, 'Save Computer and Phone')).toBeEnabled();
+  expect(await positions()).toEqual(before);
+  await button(page, 'Restore defaults').click();
+  await expect(button(page, 'Compact')).toHaveAttribute('aria-pressed', 'true');
+  await button(page, isMobile ? 'Phone' : 'Computer').click();
+  await expect(button(page, 'Usual')).toHaveAttribute('aria-pressed', 'true');
+  expect(await positions()).toEqual(before);
+  await save(page);
+  await expect(button(page, 'Customize Today')).toBeFocused();
+  await expect(page).toHaveURL(/\?day=2026-12-23$/);
+  await page.reload();
+  await expect(page.locator('.today-top')).toBeVisible();
+  await expect(page.locator('.today-top')).not.toHaveAttribute('data-compact');
+  await page.goBack();
+  await expect(page).toHaveURL(/\/planner$/);
+});
+
+test('mini calendar holds six rows and follows the selected day after browsing', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await customize(page);
+  await button(page, 'Add: Mini calendar').click();
+  await save(page);
+  const calendar = region(page, 'Mini calendar');
+  const heading = calendar.getByRole('heading');
+  const next = calendar.getByRole('button', { name: 'Next month' });
+  await expect(heading).toHaveText('December 2026');
+  const height = await calendar.evaluate(
+    (el) => el.getBoundingClientRect().height,
+  );
+  await next.click();
+  await next.click();
+  await expect(heading).toHaveText('February 2027');
+  expect(
+    await calendar.evaluate((el) => el.getBoundingClientRect().height),
+  ).toBe(height);
+  await calendar.getByRole('button', { name: 'Previous month' }).click();
+  await calendar.getByRole('button', { name: 'Friday, 1 January' }).click();
+  await expect(page).toHaveURL(/day=2027-01-01/);
+  await calendar.getByRole('button', { name: 'Previous month' }).click();
+  await calendar.getByRole('button', { name: 'Friday, 1 January' }).click();
+  await expect(heading).toHaveText('January 2027');
+  await button(page, 'Back to today').click();
+  await expect(heading).toHaveText('December 2026');
+  await expect(calendar.locator('[aria-current]')).toHaveAccessibleName(
+    'Thursday, 24 December, today',
+  );
+});
+
+test('task page controls do not follow the length of the list', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await button(page, 'Add a task').click();
+  await page.getByLabel('What to do').fill('Review the next steps');
+  await page.keyboard.press('Enter');
+  await showAllTasks(page);
+  const pages = page.getByRole('group', { name: 'Pages of the list' }).first();
+  const next = pages.getByRole('button', { name: 'Next page' });
+  const previous = pages.getByRole('button', { name: 'Previous page' });
+  await expect(previous).toBeDisabled();
+  await pages.scrollIntoViewIfNeeded();
+  const before = await pages.boundingBox();
+  await next.click();
+  await expect(next).toBeDisabled();
+  expect(await pages.boundingBox()).toEqual(before);
+  await previous.click();
+  await expect(previous).toBeDisabled();
+  expect(await pages.boundingBox()).toEqual(before);
+});
+
 test('the order is kept for this screen only', async ({ page, isMobile }) => {
   await page.goto('/');
   await expect(headings(page).first()).toHaveText('Tasks');
@@ -215,8 +365,10 @@ test('every card can be added and works', async ({ page }) => {
   await button(page, 'My account').click();
   await page.getByRole('link', { name: 'Customize Today' }).click();
   const add = page.getByRole('button', { name: /^Add: / });
-  await expect(add).toHaveCount(17);
-  for (let left = 17; left > 0; left--) await add.first().click();
+  await expect(button(page, 'Add: Python course')).toBeVisible();
+  await expect(add).toHaveCount(18);
+  for (let left = await add.count(); left > 0; left--)
+    await add.first().click();
   await expect(add).toHaveCount(0);
   await button(page, 'Settings: Coming up').click();
   await button(page, '3 days').click();

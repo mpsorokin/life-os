@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
 import {
-  isFiltered,
   noRules,
   placeOf,
   rulesIn,
@@ -26,10 +25,7 @@ interface Props {
 }
 
 const isAt = (params: URLSearchParams, rules: Rules) =>
-  !params.has('shelf') &&
-  !params.has('tab') &&
-  !params.get('q') &&
-  isSame(rulesIn(params), rules);
+  !params.has('shelf') && !params.has('tab') && isSame(rulesIn(params), rules);
 
 export function ShelfLinks({ params, shelves, count, onNewShelf }: Props) {
   return (
@@ -56,44 +52,90 @@ export function ShelfLinks({ params, shelves, count, onNewShelf }: Props) {
   );
 }
 
-// On the left of a wide screen
-export function LibraryNav(props: Props & { languages: readonly Option[] }) {
-  const { params, count, languages, goalCount } = props;
-  const places: [IconName, string, Rules][] = [
-    ['library', 'All books', noRules],
-    ['play', 'Reading', READING],
-    ['star', 'Favorites', FAVORITES],
-    ['circle-check', 'Completed', COMPLETED],
+// Both layouts use the same destinations. A search narrows the current collection.
+function destinations(
+  { params, shelves, count, goalCount }: Props,
+  compact: boolean,
+) {
+  const rules = rulesIn(params);
+  const tab = params.get('tab');
+  const onShelf = params.has('shelf');
+  const personal = !onShelf && !tab;
+  const status = rules.status.length === 1 ? rules.status[0] : undefined;
+  const favorite = personal && rules.favorites;
+  const reading = personal && !favorite && status === 'Reading';
+  const completed = personal && !favorite && status === 'Completed';
+  const language =
+    !compact &&
+    rules.language.length === 1 &&
+    isAt(params, { ...noRules, language: rules.language });
+  const links: [IconName, string, URLSearchParams, boolean, number][] = [
+    [
+      'library',
+      compact ? 'Library' : 'All books',
+      placeOf(params, {}),
+      personal && !reading && !favorite && !completed && !language,
+      count(noRules),
+    ],
+    [
+      'play',
+      'Reading',
+      placeOf(params, { rules: READING }),
+      reading,
+      count(READING),
+    ],
+    [
+      'star',
+      'Favorites',
+      placeOf(params, { rules: FAVORITES }),
+      favorite,
+      count(FAVORITES),
+    ],
+    [
+      'circle-check',
+      'Completed',
+      placeOf(params, { rules: COMPLETED }),
+      completed,
+      count(COMPLETED),
+    ],
   ];
+  if (goalCount > 0)
+    links.push([
+      'target',
+      'Goal related',
+      placeOf(params, { tab: 'goals' }),
+      tab === 'goals',
+      goalCount,
+    ]);
+  links.push([
+    'bookmark',
+    'Shelves',
+    placeOf(params, { tab: 'shelves' }),
+    tab === 'shelves' || (compact && onShelf),
+    shelves.length,
+  ]);
+  return links.map(([icon, name, next, current, total]) => {
+    const link = (
+      <Link
+        key={name}
+        to={{ search: next.toString() }}
+        aria-current={current ? 'page' : undefined}
+      >
+        <Icon name={icon} />
+        <span>{name}</span>
+        {!compact && <small>{total.toLocaleString('en')}</small>}
+      </Link>
+    );
+    return compact ? link : <li key={name}>{link}</li>;
+  });
+}
+
+export function LibraryNav(props: Props & { languages: readonly Option[] }) {
+  const { params, count, languages } = props;
   return (
     <nav className="library-nav" aria-label="Library">
       <h2>Library</h2>
-      <ul>
-        {places.map(([icon, name, rules]) => (
-          <li key={name}>
-            <Link
-              to={{ search: placeOf(params, { rules }).toString() }}
-              aria-current={isAt(params, rules) ? 'page' : undefined}
-            >
-              <Icon name={icon} />
-              <span>{name}</span>
-              <small>{count(rules).toLocaleString('en')}</small>
-            </Link>
-          </li>
-        ))}
-        {goalCount > 0 && (
-          <li>
-            <Link
-              to={{ search: placeOf(params, { tab: 'goals' }).toString() }}
-              aria-current={params.get('tab') === 'goals' ? 'page' : undefined}
-            >
-              <Icon name="target" />
-              <span>Goal related</span>
-              <small>{goalCount.toLocaleString('en')}</small>
-            </Link>
-          </li>
-        )}
-      </ul>
+      <ul>{destinations(props, false)}</ul>
       <h2>Languages</h2>
       <ul>
         {languages.map(([code, name]) => {
@@ -121,56 +163,10 @@ export function LibraryNav(props: Props & { languages: readonly Option[] }) {
   );
 }
 
-// At the top of a narrow one: the bottom belongs to the menu of the app
-export function LibraryTabs({
-  params,
-  goalCount,
-}: Pick<Props, 'params' | 'goalCount'>) {
-  const inShelves = params.get('tab') === 'shelves' || params.has('shelf');
-  const inGoals = params.get('tab') === 'goals';
-  const tabs: [IconName, string, URLSearchParams, boolean][] = [
-    [
-      'book-open',
-      'Library',
-      placeOf(params, {}),
-      !inShelves &&
-        !inGoals &&
-        (!isFiltered(params) ||
-          !(isAt(params, FAVORITES) || isAt(params, READING))),
-    ],
-    ['library', 'Shelves', placeOf(params, { tab: 'shelves' }), inShelves],
-    [
-      'star',
-      'Favorites',
-      placeOf(params, { rules: FAVORITES }),
-      isAt(params, FAVORITES),
-    ],
-    [
-      'play',
-      'Reading',
-      placeOf(params, { rules: READING }),
-      isAt(params, READING),
-    ],
-  ];
-  if (goalCount > 0)
-    tabs.push([
-      'target',
-      'Goal related',
-      placeOf(params, { tab: 'goals' }),
-      inGoals,
-    ]);
+export function LibraryTabs(props: Props) {
   return (
     <nav className="library-tabs" aria-label="Library">
-      {tabs.map(([icon, name, next, isHere]) => (
-        <Link
-          key={name}
-          to={{ search: next.toString() }}
-          aria-current={isHere ? 'page' : undefined}
-        >
-          <Icon name={icon} />
-          {name}
-        </Link>
-      ))}
+      {destinations(props, true)}
     </nav>
   );
 }

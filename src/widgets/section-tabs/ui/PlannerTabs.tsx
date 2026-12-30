@@ -1,8 +1,9 @@
-import { NavLink, useLocation } from 'react-router';
+import { NavLink } from 'react-router';
 import { inboxTasks, type Planner } from '@/entities/planner/index.ts';
 import { PATHS } from '@/shared/config/index.ts';
 import { counted } from '@/shared/lib/index.ts';
 import { Icon } from '@/shared/ui/index.ts';
+import { usePlannerLink } from './usePlannerLink.ts';
 import './plannerTabs.css';
 
 const SCALES = [
@@ -12,60 +13,42 @@ const SCALES = [
   { to: PATHS.year, label: 'Year' },
 ];
 
-// The scales of the plan, the inbox, the review of a week and the templates. The
-// selected day goes along with the link. `isBrief`: the review and the templates stand
-// elsewhere on the page.
-export function PlannerTabs({
-  planner,
-  isBrief,
-}: {
-  planner: Planner;
-  isBrief?: boolean;
-}) {
-  const { search } = useLocation();
+export function PlannerTabs({ planner }: { planner: Planner }) {
+  const link = usePlannerLink();
   const waiting = inboxTasks(planner).length;
   return (
-    <>
-      <nav className="segment planner-scales" aria-label="Planner view">
+    <nav className="planner-tabs" aria-label="Planner view" data-noprint="">
+      <div className="segment planner-scales">
         {SCALES.map(({ to, label }) => (
-          <NavLink key={to} end to={{ pathname: to, search }}>
+          <NavLink key={to} end to={link(to)}>
             {label}
           </NavLink>
         ))}
-      </nav>
-      <div className="planner-links">
+      </div>
+      <div className="segment planner-links">
+        <NavLink to={link(PATHS.work)}>
+          <Icon name="briefcase" />
+          <span>Work</span>
+        </NavLink>
         <NavLink
-          className="planner-link"
-          to={{ pathname: PATHS.inbox, search }}
+          to={link(PATHS.inbox)}
           aria-label={
             waiting > 0 ? `Inbox, ${counted(waiting, 'open task')}` : 'Inbox'
           }
         >
           <Icon name="inbox" />
           <span>Inbox</span>
-          {waiting > 0 && <b>{waiting}</b>}
+          {waiting > 0 && <b>{waiting > 99 ? '99+' : waiting}</b>}
         </NavLink>
-        {!isBrief && (
-          <>
-            <NavLink
-              className="planner-link"
-              to={{ pathname: PATHS.review, search }}
-              aria-label="Weekly review"
-            >
-              <Icon name="clipboard-check" />
-              <span>Review</span>
-            </NavLink>
-            <NavLink
-              className="planner-link"
-              to={{ pathname: PATHS.templates, search }}
-              aria-label="Templates"
-            >
-              <Icon name="file-text" />
-              <span>Templates</span>
-            </NavLink>
-          </>
-        )}
+        <NavLink to={link(PATHS.review)} aria-label="Weekly review">
+          <Icon name="clipboard-check" />
+          <span>Review</span>
+        </NavLink>
+        <NavLink to={link(PATHS.templates)}>
+          <Icon name="file-text" />
+          <span>Templates</span>
+        </NavLink>
       </div>
-    </>
+    </nav>
   );
 }

@@ -302,29 +302,16 @@
 }
 
 /* The field is narrow next to the sections: the keys would leave no room to type. */
-@media (max-width: 1360px) {
+@media (max-width: 1160px) {
   .quick kbd {
     display: none;
   }
 }
 
-@media (min-width: 1001px) and (max-width: 1300px) {
+@media (min-width: 1001px) and (max-width: 1160px) {
   .main-nav a {
     padding-inline: 8px;
     gap: 5px;
-  }
-}
-
-/* Keep quick add usable when the seven sections need a row of their own. */
-@media (min-width: 1001px) and (max-width: 1160px) {
-  .bar {
-    flex-wrap: wrap;
-    row-gap: 12px;
-  }
-
-  .main-nav {
-    flex-basis: 100%;
-    justify-content: space-between;
   }
 }
 
@@ -371,7 +358,7 @@
     min-height: 54px;
     padding: 0 2px;
     color: var(--nav-ink);
-    font-size: min(calc(12px * var(--text)), 3.1vw);
+    font-size: min(calc(13px * var(--text)), 3.5vw);
     letter-spacing: -0.01em;
   }
 
@@ -385,7 +372,7 @@
   }
 
   .main-nav .icon {
-    font-size: calc(17px * var(--text));
+    font-size: calc(19px * var(--text));
   }
 }
 

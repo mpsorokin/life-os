@@ -1,0 +1,142 @@
+@media screen {
+  html:has(.lifestyle-head) {
+    scrollbar-gutter: stable;
+  }
+
+  .lifestyle-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    margin: 10px 0 calc(20px * var(--space));
+  }
+
+  .lifestyle-heading {
+    container: lifestyle-title / inline-size;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    min-height: 52px;
+  }
+
+  .lifestyle-views,
+  .lifestyle-controls {
+    min-width: 0;
+  }
+
+  .lifestyle-controls {
+    justify-self: end;
+    width: min(100%, calc(336px * var(--text)));
+  }
+
+  .lifestyle-head .segment {
+    align-items: center;
+    min-height: 52px;
+  }
+
+  .lifestyle-head .section-tabs a {
+    flex: 1 0 auto;
+  }
+
+  .lifestyle-controls .segment > button {
+    flex: none;
+    padding-inline: 4px;
+  }
+
+  .lifestyle-controls .segment > button:nth-child(2) {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .lifestyle-day {
+    position: relative;
+  }
+
+  .lifestyle-date {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    color: var(--soft);
+  }
+
+  .lifestyle-date:hover {
+    color: var(--ink);
+  }
+
+  .lifestyle-date:has(:focus-visible:not([data-typing], [aria-invalid])) {
+    border-radius: 99px;
+    outline: 3px solid var(--accent-ink);
+  }
+
+  /* The field covers the calendar icon. Show it between the arrows while typing. */
+  .lifestyle-date input {
+    position: absolute;
+    right: 48px;
+    width: 44px;
+    min-width: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .lifestyle-date input:is([data-typing], [aria-invalid]) {
+    width: calc(100% - 96px);
+    padding-inline: 8px;
+    border-radius: 99px;
+    border-color: var(--accent-ink);
+    text-align: center;
+    opacity: 1;
+  }
+
+  /* Leave room for the archive switch and creation actions at larger text sizes. */
+  @container lifestyle-title (max-width: 430px) {
+    .lifestyle-heading h1 {
+      font-size: calc(min(32px, 9cqi) * var(--text));
+    }
+
+    .lifestyle-heading .btn,
+    .lifestyle-heading .segment button {
+      padding-inline: 8px;
+      font-size: var(--size-s);
+    }
+  }
+}
+
+@media screen and (max-width: 1160px) {
+  .lifestyle-head {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lifestyle-heading {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+
+  .lifestyle-controls {
+    width: 100%;
+  }
+}
+
+@media screen and (max-width: 800px) {
+  .lifestyle-head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin: 8px 0 12px;
+  }
+
+  .lifestyle-heading {
+    gap: 6px;
+  }
+
+  .lifestyle-controls .segment > button {
+    font-size: var(--size-s);
+  }
+
+  .lifestyle-head .section-tabs {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}

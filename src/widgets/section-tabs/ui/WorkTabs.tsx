@@ -1,5 +1,6 @@
 import { PATHS } from '@/shared/config/index.ts';
 import { SectionTabs } from './SectionTabs.tsx';
+import { usePlannerLink } from './usePlannerLink.ts';
 
 const TABS = [
   [PATHS.work, 'Board'],
@@ -8,4 +9,12 @@ const TABS = [
   [PATHS.invoices, 'Invoices'],
 ] as const;
 
-export const WorkTabs = () => <SectionTabs label="Work view" tabs={TABS} />;
+export function WorkTabs() {
+  const link = usePlannerLink();
+  return (
+    <SectionTabs
+      label="Work view"
+      tabs={TABS.map(([path, label]) => [link(path), label])}
+    />
+  );
+}

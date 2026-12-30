@@ -1,21 +1,28 @@
 import { useState } from 'react';
 import {
+  addDays,
   fromDay,
   longDate,
   monthStart,
   monthTitle,
-  monthWeeks,
+  mondayOf,
   WEEKDAY_LABELS,
 } from '@/shared/lib/index.ts';
 import { IconButton } from '@/shared/ui/index.ts';
 import type { CardProps } from './props.ts';
 
-export default function MiniCalendar({ day, today, onOpen }: CardProps) {
-  // Leafing lasts until another day is chosen.
-  const [leafed, setLeafed] = useState({ day, month: monthStart(day) });
-  const month = leafed.day === day ? leafed.month : monthStart(day);
+export default function MiniCalendar(props: CardProps) {
+  return <Month key={props.day} {...props} />;
+}
+
+// Browsing lasts until a day is chosen, even if we later revisit that date.
+function Month({ day, today, onOpen }: CardProps) {
+  const [month, setMonth] = useState(() => monthStart(day));
   const leaf = (offset: number) =>
-    setLeafed({ day, month: monthStart(month, offset) });
+    setMonth((current) => monthStart(current, offset));
+  const first = mondayOf(month);
+  // Six full weeks keep the cards below the calendar in place.
+  const days = Array.from({ length: 42 }, (_, i) => addDays(first, i));
   return (
     <section className="card" aria-label="Mini calendar">
       <div className="card-top">
@@ -37,21 +44,22 @@ export default function MiniCalendar({ day, today, onOpen }: CardProps) {
             {label}
           </small>
         ))}
-        {monthWeeks(month)
-          .flat()
-          .map((d) => (
-            <button
-              type="button"
-              key={d}
-              aria-label={`${longDate(d)}${d === today ? ', today' : ''}`}
-              aria-current={d === day ? 'date' : undefined}
-              data-today={d === today || undefined}
-              data-other={d.slice(0, 7) !== month.slice(0, 7) || undefined}
-              onClick={() => onOpen(d)}
-            >
-              {fromDay(d).getDate()}
-            </button>
-          ))}
+        {days.map((d) => (
+          <button
+            type="button"
+            key={d}
+            aria-label={`${longDate(d)}${d === today ? ', today' : ''}`}
+            aria-current={d === day ? 'date' : undefined}
+            data-today={d === today || undefined}
+            data-other={d.slice(0, 7) !== month.slice(0, 7) || undefined}
+            onClick={() => {
+              if (d === day) setMonth(monthStart(day));
+              else onOpen(d);
+            }}
+          >
+            {fromDay(d).getDate()}
+          </button>
+        ))}
       </div>
     </section>
   );

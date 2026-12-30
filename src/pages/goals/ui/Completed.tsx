@@ -6,8 +6,8 @@ import {
 } from '@/entities/planner/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
 import { useToday } from '@/shared/lib/index.ts';
-import { color, EmptyCard, PageHead } from '@/shared/ui/index.ts';
-import { GoalsTabs } from '@/widgets/section-tabs/index.ts';
+import { color, EmptyCard } from '@/shared/ui/index.ts';
+import { GoalsHead } from '@/widgets/section-tabs/index.ts';
 import GoalBar from './GoalBar.tsx';
 
 export default function Completed() {
@@ -19,9 +19,9 @@ export default function Completed() {
     );
   return (
     <>
-      <PageHead title="Completed goals">
-        <GoalsTabs />
-      </PageHead>
+      <GoalsHead title="Completed goals">
+        <p className="muted">Reopen a goal to work on it again.</p>
+      </GoalsHead>
       {goals.length === 0 && (
         <EmptyCard icon="flag">
           Nothing here yet. A goal comes here when you complete it on its page.

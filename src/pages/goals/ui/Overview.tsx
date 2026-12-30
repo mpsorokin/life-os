@@ -9,8 +9,8 @@ import {
 } from '@/entities/planner/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
 import { useToday } from '@/shared/lib/index.ts';
-import { EmptyCard, PageHead, Segment } from '@/shared/ui/index.ts';
-import { GoalsTabs } from '@/widgets/section-tabs/index.ts';
+import { EmptyCard, Segment } from '@/shared/ui/index.ts';
+import { GoalsHead } from '@/widgets/section-tabs/index.ts';
 import GoalCard from './GoalCard.tsx';
 import GoalEditor, { type GoalDraft } from './GoalEditor.tsx';
 
@@ -75,11 +75,18 @@ export default function Overview() {
 
   return (
     <>
-      <PageHead
-        title={<>Goals for {year}</>}
-        about="How far each goal is and what to do next."
+      <GoalsHead
+        title={`Goals for ${year}`}
+        action={
+          <button
+            type="button"
+            className="btn"
+            onClick={() => setEdited(newGoal())}
+          >
+            Add goal
+          </button>
+        }
       >
-        <GoalsTabs />
         <Segment
           label="Year"
           options={years.map((y) => {
@@ -91,14 +98,7 @@ export default function Overview() {
           value={year}
           onChange={setYear}
         />
-        <button
-          type="button"
-          className="btn"
-          onClick={() => setEdited(newGoal())}
-        >
-          Add goal
-        </button>
-      </PageHead>
+      </GoalsHead>
       {active.length === 0 && (
         <EmptyCard icon="target">
           No active goals for {year}. Two or three are enough.

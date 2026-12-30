@@ -16,13 +16,12 @@ import {
   DragGhost,
   Icon,
   IconButton,
-  PageHead,
 } from '@/shared/ui/index.ts';
+import { PlannerHead } from '@/widgets/section-tabs/index.ts';
 import { cardColor } from '../model/cardColor.ts';
 import { useCardDrag, type DraggedCard } from '../model/useCardDrag.ts';
 import BoardLane from './BoardLane.tsx';
 import ColumnsEditor from './ColumnsEditor.tsx';
-import { WorkTabs } from '@/widgets/section-tabs/index.ts';
 import './board.css';
 
 const ALL = 'all';
@@ -69,15 +68,14 @@ export default function BoardView() {
   const [isHelp, setHelp] = useState(false);
   const { dragged, grab } = useCardDrag(today);
 
-  const show = (value: string) =>
-    void setParams(
-      value === ALL
-        ? {}
-        : value === LANES
-          ? { [LANES]: '' }
-          : { project: value },
-      { replace: true },
-    );
+  const show = (value: string) => {
+    const next = new URLSearchParams(params);
+    next.delete(LANES);
+    next.delete('project');
+    if (value === LANES) next.set(LANES, '');
+    else if (value !== ALL) next.set('project', value);
+    void setParams(next, { replace: true, preventScrollReset: true });
+  };
   const editColumns = (of: Project) => (
     <button
       type="button"
@@ -93,9 +91,12 @@ export default function BoardView() {
 
   return (
     <>
-      <PageHead
+      <PlannerHead
+        planner={planner}
+        work
         title={project ? project.name : 'Board'}
-        beside={
+        about={planner.projects.length === 0 ? 'All tasks together' : undefined}
+        action={
           <IconButton
             icon="info"
             label="How to move cards"
@@ -108,25 +109,26 @@ export default function BoardView() {
           />
         }
       >
-        {project && editColumns(project)}
-        <WorkTabs />
         {planner.projects.length > 0 && (
-          <select
-            className="work-select"
-            aria-label="Project"
-            value={project?.id ?? (byLanes ? LANES : ALL)}
-            onChange={(event) => show(event.target.value)}
-          >
-            <option value={ALL}>All tasks together</option>
-            <option value={LANES}>Lanes by project</option>
-            {planner.projects.map(({ id, name }) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-          </select>
+          <>
+            <select
+              className="work-select"
+              aria-label="Project"
+              value={project?.id ?? (byLanes ? LANES : ALL)}
+              onChange={(event) => show(event.target.value)}
+            >
+              <option value={ALL}>All tasks together</option>
+              <option value={LANES}>Lanes by project</option>
+              {planner.projects.map(({ id, name }) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
+            {project && editColumns(project)}
+          </>
         )}
-      </PageHead>
+      </PlannerHead>
       {/* Every card is described by it. */}
       <p id="board-help" hidden>
         {HELP}

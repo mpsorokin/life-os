@@ -12,8 +12,8 @@ import {
   newCountdown,
 } from '@/features/edit-countdown/index.ts';
 import { addDays, fullDate, useToday } from '@/shared/lib/index.ts';
-import { EmptyCard, Icon, PageHead } from '@/shared/ui/index.ts';
-import { GoalsTabs } from '@/widgets/section-tabs/index.ts';
+import { EmptyCard, Icon } from '@/shared/ui/index.ts';
+import { GoalsHead } from '@/widgets/section-tabs/index.ts';
 import { newMilestone, type MilestoneDraft } from '../model/milestoneDraft.ts';
 import MilestoneEditor from './MilestoneEditor.tsx';
 import { STATUS } from '../model/labels.ts';
@@ -38,12 +38,23 @@ export default function Milestones() {
 
   return (
     <>
-      <PageHead
+      <GoalsHead
         title="Milestones"
-        about="Results to check on a day. The day itself completes nothing."
+        action={
+          first && (
+            <button
+              type="button"
+              className="btn"
+              onClick={() =>
+                setEdited(newMilestone(first.id, addDays(today, 30)))
+              }
+            >
+              Add milestone
+            </button>
+          )
+        }
       >
-        <GoalsTabs />
-        {goals.length > 1 && (
+        {goals.length > 1 ? (
           <select
             className="goal-filter"
             aria-label="Goal"
@@ -57,19 +68,10 @@ export default function Milestones() {
               </option>
             ))}
           </select>
+        ) : (
+          <p className="muted">Mark each result when you reach it.</p>
         )}
-        {first && (
-          <button
-            type="button"
-            className="btn"
-            onClick={() =>
-              setEdited(newMilestone(first.id, addDays(today, 30)))
-            }
-          >
-            Add milestone
-          </button>
-        )}
-      </PageHead>
+      </GoalsHead>
       {shown.length === 0 && (
         <EmptyCard icon="flag">
           {first

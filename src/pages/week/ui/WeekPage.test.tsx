@@ -94,10 +94,18 @@ it('brings the chosen day back into sight when the week opens and folds', () => 
   expect(days).toEqual(['Thursday, 31 December', 'Thursday, 31 December']);
 });
 
-it('has the review, the templates and the print in the menu of a phone alone', () => {
+it('keeps every planner link and print directly available on a phone', () => {
   open();
-  expect(screen.queryByRole('link', { name: 'Weekly review' })).toBeNull();
-  expect(screen.queryByRole('button', { name: 'Print or PDF' })).toBeNull();
+  const views = within(
+    screen.getByRole('navigation', { name: 'Planner view' }),
+  );
+  expect(views.getAllByRole('link')).toHaveLength(8);
+  for (const name of ['Work', 'Weekly review', 'Templates']) {
+    expect(views.getByRole('link', { name }).getAttribute('href')).toContain(
+      `?day=${day}`,
+    );
+  }
+  expect(button('Print or PDF')).toBeTruthy();
 });
 
 it('keeps them in the head of a wide screen', () => {

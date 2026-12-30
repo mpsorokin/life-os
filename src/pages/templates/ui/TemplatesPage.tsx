@@ -9,8 +9,8 @@ import {
 } from '@/entities/planner/index.ts';
 import { SaveDay, StartDay } from '@/features/start-day/index.ts';
 import { counted, useDayParam } from '@/shared/lib/index.ts';
-import { Fold, Icon, PageHead } from '@/shared/ui/index.ts';
-import { PlannerTabs } from '@/widgets/section-tabs/index.ts';
+import { Fold, Icon } from '@/shared/ui/index.ts';
+import { PlannerHead } from '@/widgets/section-tabs/index.ts';
 import ApplyWeek from './ApplyWeek.tsx';
 import DayEditor from './DayEditor.tsx';
 import TemplateCard from './TemplateCard.tsx';
@@ -56,13 +56,12 @@ export default function TemplatesPage() {
 
   return (
     <>
-      <PageHead
+      <PlannerHead
+        planner={planner}
         title="Templates"
         focusable
-        about="Days and weeks to start from. A change here touches nothing that is planned already."
-      >
-        <PlannerTabs planner={planner} />
-      </PageHead>
+        about="Edits here leave existing plans unchanged."
+      />
       <section aria-label="Templates of days">
         <div className="templates-head">
           <h2>Days</h2>

@@ -1,5 +1,6 @@
-export { GoalsTabs } from './ui/GoalsTabs.tsx';
+export { GoalsHead } from './ui/GoalsHead.tsx';
 export { GymTabs } from './ui/GymTabs.tsx';
-export { LifestyleTabs } from './ui/LifestyleTabs.tsx';
-export { PlannerTabs } from './ui/PlannerTabs.tsx';
-export { WorkTabs } from './ui/WorkTabs.tsx';
+export { LifestyleDay } from './ui/LifestyleDay.tsx';
+export { LifestyleHead } from './ui/LifestyleHead.tsx';
+export { PlannerHead } from './ui/PlannerHead.tsx';
+export { usePlannerLink } from './ui/usePlannerLink.ts';

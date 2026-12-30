@@ -1,3 +1,19 @@
+.time-period {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 12px;
+  color: var(--soft);
+  font-size: var(--size-m);
+}
+
+@media screen and (max-width: 480px) {
+  .time-period {
+    flex-direction: column;
+    gap: 0;
+  }
+}
+
 .time-start {
   display: flex;
   gap: 10px;

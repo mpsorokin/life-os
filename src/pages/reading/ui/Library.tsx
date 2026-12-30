@@ -166,32 +166,41 @@ export default function Library({ docs }: { docs: DocumentInfo[] }) {
     <div className="library">
       <LibraryNav {...nav} languages={languages} />
       <div className="library-main">
-        <LibraryTabs params={params} goalCount={goals.length} />
+        <LibraryTabs {...nav} />
         <header className="library-head">
-          <div className="library-title">
+          <div className="library-title" data-shelf={shelf ? true : undefined}>
             {shelf && (
               <Link
                 className="reading-link library-back"
+                aria-label="Back to shelves"
+                title="Back to shelves"
                 to={{ search: placeOf(params, { tab: 'shelves' }).toString() }}
               >
                 <Icon name="chevron-left" />
-                Shelves
               </Link>
             )}
             {inGoals ? (
-              <div className="library-goal">
+              <>
                 <h1>Goal related</h1>
                 {plan ? (
-                  <Link className="reading-link" to={pathTo.goal('python-ai')}>
+                  <Link
+                    className="reading-link library-goal"
+                    to={pathTo.goal('python-ai')}
+                    title="Python AI Engineer"
+                    aria-label="Python AI Engineer"
+                  >
                     <Icon name="target" />
-                    Python AI Engineer
+                    <span>
+                      Python AI<span> Engineer</span>
+                    </span>
                   </Link>
-                ) : (
-                  <span className="muted">Python AI Engineer</span>
-                )}
-              </div>
+                ) : null}
+              </>
             ) : (
-              <h1>{shelf?.name ?? 'Reading Library'}</h1>
+              <h1 title={shelf?.name}>
+                {shelf?.name ??
+                  (inShelves ? 'Saved shelves' : 'Reading Library')}
+              </h1>
             )}
             {shelf && (
               <span className="library-saved" data-changed={isChanged}>
@@ -224,10 +233,10 @@ export default function Library({ docs }: { docs: DocumentInfo[] }) {
                 aria-keyshortcuts="Control+K Meta+K"
                 placeholder={
                   inGoals
-                    ? 'Search goal materials'
+                    ? 'Search goal texts'
                     : shelf
                       ? 'Search this shelf'
-                      : 'Search titles, topics, tags'
+                      : 'Search your library'
                 }
                 value={text}
                 onChange={(event) =>
@@ -255,13 +264,6 @@ export default function Library({ docs }: { docs: DocumentInfo[] }) {
           </section>
         ) : (
           <>
-            {!inGoals && !active && books.length > 0 && (
-              <ContinueShelf
-                books={books}
-                folded={state.shelfFolded}
-                target={target}
-              />
-            )}
             <section className="library-section" aria-label="Documents">
               <div className="reading-row library-order">
                 <h2>
@@ -403,6 +405,13 @@ export default function Library({ docs }: { docs: DocumentInfo[] }) {
                     Clear filters
                   </button>
                 </div>
+              )}
+              {!inGoals && !active && books.length > 0 && (
+                <ContinueShelf
+                  books={books}
+                  folded={state.shelfFolded}
+                  target={target}
+                />
               )}
               {!items.length ? (
                 <Nothing params={params} rules={rules} />

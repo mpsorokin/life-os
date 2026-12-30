@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { useLocation, useSearchParams } from 'react-router';
+import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import {
   isCompact as isCompactOn,
   newCard,
@@ -22,7 +22,6 @@ import {
   useReveal,
   useStoredValue,
 } from '@/shared/lib/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
 import { isSummaryBeside, tasksInSight, WIDE } from '../model/compact.ts';
 import { fitRows } from '../model/fitRows.ts';
 import { useDevice } from '../model/useDevice.ts';
@@ -34,6 +33,7 @@ import './today.css';
 
 // ?customize opens the editor, so the account menu can lead to it from any page.
 const EDITING = 'customize';
+const FROM_TODAY = 'customize-from-today';
 // ?note comes from search. The note is shown even if its card is not on Today.
 const NOTE = 'note';
 
@@ -41,6 +41,8 @@ export default function TodayPage() {
   const now = useNow();
   const { today, day, openDay } = useDayParam();
   const [params, setParams] = useSearchParams();
+  const location = useLocation();
+  const navigate = useNavigate();
   const editing = params.has(EDITING);
   const planner = usePlanner(today);
   const device = useDevice();
@@ -52,7 +54,7 @@ export default function TodayPage() {
     params.has(NOTE) && !chosen.some(({ key }) => key === 'notes')
       ? [newCard('notes'), ...chosen]
       : chosen;
-  useReveal(params.has(NOTE) ? `note-${day}` : null, useLocation().key);
+  useReveal(params.has(NOTE) ? `note-${day}` : null, location.key);
   const customize = useRef<HTMLButtonElement>(null);
   const edited = useRef(editing);
   useEffect(() => {
@@ -64,10 +66,15 @@ export default function TodayPage() {
   const [starting, setStarting] = useState(false);
 
   const setEditing = (on: boolean) => {
+    // Close the editor without leaving two copies of the same day in history.
+    if (!on && location.state === FROM_TODAY) {
+      void navigate(-1);
+      return;
+    }
     const next = new URLSearchParams(params);
     if (on) next.set(EDITING, '');
     else next.delete(EDITING);
-    void setParams(next, { replace: !on });
+    void setParams(next, { replace: !on, state: on ? FROM_TODAY : null });
   };
   const context = { planner, day, today, now, onOpen: openDay };
 
@@ -105,6 +112,7 @@ export default function TodayPage() {
           isCompact ? tasksInSight(shown, tasksOn(planner, day), now) : []
         }
         onStart={() => setStarting(true)}
+        customize={{ ref: customize, open: () => setEditing(true) }}
       />
       <div className="today-cards" data-compact={isCompact || undefined}>
         {shown.map((card, i) => (
@@ -120,15 +128,6 @@ export default function TodayPage() {
           </Fragment>
         ))}
       </div>
-      <button
-        type="button"
-        className="add"
-        ref={customize}
-        onClick={() => setEditing(true)}
-      >
-        <Icon name="layers" />
-        Customize Today
-      </button>
       <InstallCard />
       <CountdownEditor />
       {starting && (

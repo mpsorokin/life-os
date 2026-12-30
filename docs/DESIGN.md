@@ -42,11 +42,11 @@ Look here before writing a new style. The classes are in `src/app/styles`: they 
 
 ## Widths
 
-A layout changes at 640px (a phone), 800px (what needs two wide columns), 1000px (one column, the menu goes to the bottom) and 1240px. A new style takes one of these. The header alone has 1160 and 1300, where its seven sections stop fitting, and 430 and 350 are for the narrowest phones.
+A layout changes at 640px (a phone), 800px (what needs two wide columns), 1000px (one column, the menu goes to the bottom) and 1240px. A new style takes one of these. The header tightens at 1160px. The narrowest phones have adjustments at 430px and 350px.
 
 ## Header
 
-Seven sections, the quick entry field that takes the rest of the width, search and the avatar: a picture, initials or a neutral figure. The theme switch and the settings are behind the avatar. Search opens at the top of the screen, so the field does not move while the list below it changes. A page says where it is, “Lifestyle → Nutrition”, and the section can be typed too: “gym templates”. In Reading the texts are the first group, one outside the open shelf says In all documents, and Search the library stands above Create the task.
+Five sections share the header with quick entry, search and the avatar. Work opens from Planner next to Inbox. Gym opens from Lifestyle next to Habits. The parent stays highlighted while the local tabs switch views. The avatar opens the theme switch and settings. Search accepts a section and page together, such as “gym templates”, and shows the path “Lifestyle → Gym → Templates”. In Reading the texts come first. A result outside the open shelf says In all documents, and Search the library stands above Create the task.
 
 The empty quick entry says Add a task, and an example of what to type stands under it only while it is in use: an example inside the field looks like a task that is there already. Its button names the place the task goes to.
 
@@ -54,13 +54,15 @@ Under the text are two quiet rows, Plan for and Deadline, each with its value on
 
 ## Phone
 
-One column. Quick entry, search and the avatar at the top, seven equal buttons at the bottom. The on-screen keyboard covers the menu, while dialogs and the message stay above it. The inbox is an icon with a number, hidden at zero. The names in the menu are 12px, the one text under 13px: at 13 “Lifestyle” does not fit a seventh of 390px. The usual order on Today: header, day summary, day line, tasks, habits, focus, then the rest. The user may change it for the phone alone. Unfinished items go above finished ones.
+Quick entry, search and the avatar sit above one column of content. Five equal buttons form the bottom menu. The on-screen keyboard covers the menu, while dialogs and the message stay above it. The inbox icon shows a count when there are waiting tasks. Today starts with the header, day summary, day line, tasks, habits and focus. The user can set a different order for the phone. Unfinished items go above finished ones.
 
 What comes next today is in the red card, so that it is seen without scrolling. If it is the main task, only its hour is added to it. Next to Done of the main task is a quieter Focus, on a phone an icon alone, so that the name keeps its room. During the session it shows the time left, and in a pause the word Paused in a dashed outline. The heading of the timer says Focus paused too, over a paler clock. The arrows of the week stand under the days, with the dates between them, and a swipe does the same. Of the day summary the ring, the three numbers and the load are shown, and Details has the rest. The year begins with an index of its months, and the week with its dates.
 
 ## Week on a phone
 
-The head takes three lines: the short period between its arrows with a menu (review, templates, print), how much is done with This week, the scales with the inbox. Under it is a line with the days of the week, a dot where something is planned. It stays at the top while the page scrolls, so a held task can be taken to any day; the days get a dashed outline meanwhile, and the page does not scroll under a finger that is on them. The top three and the tasks of the week are one line each with their number. One day is shown, Show the whole week opens the others and leaves the chosen day in sight, right under the dates. What is folded is only hidden by the styles: a print has the whole week.
+The period and the print button sit above two rows of links. Days, Hours, Month and Year share the first row. Work, Inbox, Review and Templates share the second. The links keep their positions across Planner, including the four Work views. The period arrows and progress sit below them. Year opens at the top, with a month index for jumping to a specific month.
+
+A dot under a date marks a day with plans. The dates stay in view when scrolling. While a task is held, the dates get dashed outlines and accept the task without scrolling. The top three and the tasks of the week each take one line with their count. The phone shows the selected day. Show the whole week expands the other days and keeps the selected day just below the dates. Printing includes the whole week.
 
 ## Compact look of Today
 
@@ -156,7 +158,7 @@ In the targets the numbers from the body are folded above the form, with the res
 
 A dark room of its own in both themes: graphite `#171816`, surfaces `#212320`, cream text, a mint accent `#9ed9b9`. The values are in `src/pages/reading/ui/library.css`, and the dialogs opened from it take them too. Titles are set in a book serif, `--book`, everything that is pressed in Onest. The reader keeps the colours of the planner. A block of code has a quiet copy button in its top right corner, which turns into a tick for two seconds and stays in place while a long line is scrolled.
 
-On the left are the places with their numbers: all books, reading, favorites, completed, the languages, the saved shelves. From 1000px down they are four tabs at the top, because the bottom belongs to the menu of the app. The search and the filters stay in sight above a long list.
+The sidebar lists All books, Reading, Favorites, Completed, Goal related, languages and saved shelves with their counts. At 1000px and below the library uses tabs above the list. Goal related appears when linked texts are visible. It follows roadmap order and opens from the goal as well. A library search also finds these texts. The search and filters stay in sight above a long list.
 
 Started books stand on one wooden board with their covers to the reader, at most six, the last opened first. The board is gone while something is looked for. The catalogue is a list with a small cover, or a grid. Where the list itself has less than 760px a row is a cover, a title of up to three lines and one line about it.
 

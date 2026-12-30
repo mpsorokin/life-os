@@ -25,8 +25,8 @@ import {
   useReveal,
   useToday,
 } from '@/shared/lib/index.ts';
-import { Icon, PageHead, showToast } from '@/shared/ui/index.ts';
-import { GymTabs } from '@/widgets/section-tabs/index.ts';
+import { Icon, showToast } from '@/shared/ui/index.ts';
+import { GymTabs, LifestyleHead } from '@/widgets/section-tabs/index.ts';
 import { WorkoutTemplateEditor } from '@/widgets/workout-template-editor/index.ts';
 import { chartJournal } from '../model/journal.ts';
 import Dashboard from './Dashboard.tsx';
@@ -129,9 +129,9 @@ export default function GymPage() {
 
   return (
     <>
-      <PageHead title="Gym">
+      <LifestyleHead title="Gym">
         <GymTabs />
-      </PageHead>
+      </LifestyleHead>
       <div ref={root}>
         {isStart ? (
           <Dashboard

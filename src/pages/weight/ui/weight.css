@@ -22,17 +22,8 @@
   font-weight: 500;
 }
 
-.weight-now > input {
-  width: 100%;
-  margin-top: 12px;
-}
-
-.weight-now > input[aria-invalid] {
-  border-color: var(--accent-ink);
-}
-
 .weight-hint {
-  margin-top: 6px;
+  margin-bottom: 10px;
   color: var(--accent-ink);
   font-size: var(--size-s);
 }

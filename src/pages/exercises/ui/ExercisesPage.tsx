@@ -7,8 +7,7 @@ import {
 } from '@/entities/planner/index.ts';
 import { PATHS, pathTo } from '@/shared/config/index.ts';
 import { useFilters, useReveal, useToday } from '@/shared/lib/index.ts';
-import { PageHead } from '@/shared/ui/index.ts';
-import { GymTabs } from '@/widgets/section-tabs/index.ts';
+import { GymTabs, LifestyleHead } from '@/widgets/section-tabs/index.ts';
 import { readMetric } from '../model/filters.ts';
 import ExerciseCard, { NoExercise } from './ExerciseCard.tsx';
 import ExerciseEditor from './ExerciseEditor.tsx';
@@ -34,16 +33,20 @@ export default function ExercisesPage() {
 
   return (
     <>
-      <PageHead title="Exercises">
+      <LifestyleHead
+        title="Exercises"
+        action={
+          <button
+            type="button"
+            className="btn"
+            onClick={() => setEditing({ name: '' })}
+          >
+            New exercise
+          </button>
+        }
+      >
         <GymTabs />
-        <button
-          type="button"
-          className="btn"
-          onClick={() => setEditing({ name: '' })}
-        >
-          New exercise
-        </button>
-      </PageHead>
+      </LifestyleHead>
       {asked === null ? (
         <ExerciseList
           planner={planner}

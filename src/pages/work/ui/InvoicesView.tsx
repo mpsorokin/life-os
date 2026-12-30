@@ -14,19 +14,20 @@ import {
 } from '@/entities/planner/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
 import { dayAndMonth, toDay, useToday } from '@/shared/lib/index.ts';
-import { color, EmptyCard, Icon, PageHead } from '@/shared/ui/index.ts';
+import { color, EmptyCard, Icon } from '@/shared/ui/index.ts';
+import { PlannerHead, usePlannerLink } from '@/widgets/section-tabs/index.ts';
 import { addInvoice } from '../model/addInvoice.ts';
 import NewInvoice from './NewInvoice.tsx';
-import { WorkTabs } from '@/widgets/section-tabs/index.ts';
 import './invoices.css';
 
 export default function InvoicesView() {
+  const link = usePlannerLink();
   const today = useToday();
   const planner = useWholePlanner(today);
   const navigate = useNavigate();
   const [billed, setBilled] = useState<Project | null>(null);
   const createBlank = () =>
-    void navigate(pathTo.invoice(addInvoice(toDay(Date.now()))));
+    void navigate(link(pathTo.invoice(addInvoice(toDay(Date.now())))));
 
   const waiting = moneyTotal(
     planner.invoices
@@ -42,15 +43,17 @@ export default function InvoicesView() {
 
   return (
     <>
-      <PageHead
+      <PlannerHead
+        planner={planner}
+        work
         title="Invoices"
         about={waiting ? `Awaiting payment: ${waiting}` : 'Everything is paid.'}
-      >
-        <WorkTabs />
-        <button type="button" className="btn" onClick={createBlank}>
-          Blank invoice
-        </button>
-      </PageHead>
+        action={
+          <button type="button" className="btn" onClick={createBlank}>
+            Blank invoice
+          </button>
+        }
+      />
       {ready.length > 0 && (
         <section className="invoice-ready" aria-label="Ready to bill">
           {ready.map((project) => {
@@ -87,7 +90,7 @@ export default function InvoicesView() {
             const overdue = isOverdue(invoice, today);
             return (
               <li key={invoice.id}>
-                <Link to={pathTo.invoice(invoice.id)}>
+                <Link to={link(pathTo.invoice(invoice.id))}>
                   <span>
                     <b>{invoice.number || 'No number'}</b>
                     {[dayAndMonth(invoice.date), invoice.to.split('\n')[0]]

@@ -56,13 +56,14 @@ test('the selected day goes from the week to the month and the year', async ({
   await expect(heading(page, 'Good afternoon')).toBeVisible();
 });
 
-test('seven sections fit 360px and leave the end of the page free', async ({
+test('five sections fit 360px and leave the end of the page free', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   for (const path of [
     '/',
     '/planner',
+    '/work',
     '/goals',
     '/lifestyle/weight',
     '/gym',
@@ -72,7 +73,13 @@ test('seven sections fit 360px and leave the end of the page free', async ({
   ]) {
     await page.goto(path);
     await expect(page.locator('h1')).toBeVisible();
-    await expect(sections(page).getByRole('link')).toHaveCount(7);
+    await expect(sections(page).getByRole('link')).toHaveText([
+      'Today',
+      'Planner',
+      'Goals',
+      'Lifestyle',
+      'Reading',
+    ]);
     for (const link of await sections(page).getByRole('link').all()) {
       const box = await link.boundingBox();
       expect(box?.x).toBeGreaterThanOrEqual(0);
@@ -93,21 +100,182 @@ test('seven sections fit 360px and leave the end of the page free', async ({
   }
 });
 
-test('Gym has its own section and keeps old workout links', async ({
+test('Work opens from Planner and keeps its tabs and saved links', async ({
+  page,
+}) => {
+  await page.goto('/planner?day=2027-01-13');
+  await page.getByRole('link', { name: 'Work', exact: true }).click();
+  await expect(page).toHaveURL('/work?day=2027-01-13');
+  const work = page.getByRole('navigation', { name: 'Work view' });
+  await work.getByRole('link', { name: 'Projects' }).click();
+  await expect(page).toHaveURL('/work/projects?day=2027-01-13');
+  await expect(sections(page).locator('[aria-current]')).toHaveText('Planner');
+  await expect(work.locator('[aria-current]')).toHaveText('Projects');
+  await scales(page).getByRole('link', { name: 'Days' }).click();
+  await expect(page).toHaveURL('/planner?day=2027-01-13');
+});
+
+test('Planner and Work keep their tabs in place across all views', async ({
+  page,
+  isMobile,
+}) => {
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto('/planner?day=2026-12-23');
+  const planner = scales(page);
+  const work = page.getByRole('navigation', { name: 'Work view' });
+  const positions = () =>
+    planner
+      .getByRole('link')
+      .evaluateAll((links) =>
+        links.map((link) => link.getBoundingClientRect().toJSON()),
+      );
+  await expect(planner.getByRole('link')).toHaveCount(8);
+  await page.evaluate(() => document.fonts.ready);
+  const initial = await positions();
+  for (const name of [
+    'Hours',
+    'Month',
+    'Year',
+    /^Inbox/,
+    'Weekly review',
+    'Templates',
+    'Work',
+  ]) {
+    const link = planner.getByRole('link', { name, exact: true });
+    await link.click();
+    await expect(link).toHaveAttribute('aria-current', 'page');
+    await expect.poll(positions).toEqual(initial);
+    await expect(page).toHaveURL(/\?day=2026-12-23$/);
+    expect(await noSideScroll(page)).toBe(true);
+  }
+  const board = await work.boundingBox();
+  for (const name of ['Projects', 'Time', 'Invoices', 'Board']) {
+    await work.getByRole('link', { name, exact: true }).click();
+    await expect(work.locator('[aria-current]')).toHaveText(name);
+    await expect(planner.locator('[aria-current]')).toHaveText('Work');
+    await expect.poll(positions).toEqual(initial);
+    await expect.poll(() => work.boundingBox()).toEqual(board);
+    await expect(page).toHaveURL(/\?day=2026-12-23$/);
+    expect(await noSideScroll(page)).toBe(true);
+  }
+});
+
+test('year arrows keep a valid date and This year resets it', async ({
+  page,
+}) => {
+  await page.goto('/planner/year?day=2024-02-29');
+  await button(page, 'Next year').click();
+  await expect(page).toHaveURL('/planner/year?day=2025-02-28');
+  await button(page, 'Previous year').click();
+  await expect(page).toHaveURL('/planner/year?day=2024-02-28');
+  await button(page, 'This year').click();
+  await expect(page).toHaveURL('/planner/year');
+  await expect(heading(page, '2026')).toBeVisible();
+});
+
+test('Time moves by the displayed period and shares its day with Planner', async ({
+  page,
+}) => {
+  await page.goto('/work/time');
+  const now = button(page, 'Now');
+  await expect(now).toBeVisible();
+  const position = await now.boundingBox();
+  for (const view of ['Month', 'By hour', 'Week']) {
+    await button(page, view).click();
+    await expect(button(page, view)).toHaveAttribute('aria-pressed', 'true');
+    const unit = view === 'Month' ? 'month' : 'week';
+    await button(page, 'Previous ' + unit).click();
+    await expect(page).toHaveURL(
+      '/work/time?day=' + (view === 'Month' ? '2026-11-01' : '2026-12-17'),
+    );
+    await button(page, 'Next ' + unit).click();
+    await expect(page).toHaveURL(
+      view === 'Month' ? '/work/time?day=2026-12-01' : '/work/time',
+    );
+    await now.click();
+    await expect(page).toHaveURL('/work/time');
+    await expect.poll(() => now.boundingBox()).toEqual(position);
+  }
+  await button(page, 'Previous week').click();
+  await scales(page).getByRole('link', { name: 'Days' }).click();
+  await expect(page).toHaveURL('/planner?day=2026-12-17');
+});
+
+test('Lifestyle keeps its switcher in place across journals and Gym views', async ({
+  page,
+}) => {
+  await page.goto('/lifestyle/habits');
+  const lifestyle = page.getByRole('navigation', { name: 'Lifestyle view' });
+  const gym = page.getByRole('navigation', { name: 'Gym view' });
+  await expect(lifestyle).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const position = await lifestyle.boundingBox();
+  for (const [tab, title] of [
+    ['Weight', 'Weight'],
+    ['Nutrition', 'Nutrition'],
+    ['Gym', 'Gym'],
+    ['Exercises', 'Exercises'],
+    ['Templates', 'Templates'],
+    ['Journal', 'Gym'],
+    ['Habits', 'Habits'],
+  ] as const) {
+    const subview = ['Journal', 'Exercises', 'Templates'].includes(tab);
+    await (subview ? gym : lifestyle)
+      .getByRole('link', { name: tab, exact: true })
+      .click();
+    await expect(heading(page, title)).toBeVisible();
+    await expect(lifestyle.locator('[aria-current]')).toHaveText(
+      subview ? 'Gym' : tab,
+    );
+    if (subview) await expect(gym.locator('[aria-current]')).toHaveText(tab);
+    await expect.poll(() => lifestyle.boundingBox()).toEqual(position);
+    expect(await noSideScroll(page)).toBe(true);
+  }
+});
+
+test('Lifestyle journals move by week or day and stop at today', async ({
+  page,
+}) => {
+  await page.goto('/lifestyle/habits');
+  await expect(button(page, 'Next week')).toBeDisabled();
+  await button(page, 'Previous week').click();
+  await expect(page).toHaveURL('/lifestyle/habits?day=2026-12-17');
+  await button(page, 'Next week').click();
+  await expect(page).toHaveURL('/lifestyle/habits');
+
+  const views = page.getByRole('navigation', { name: 'Lifestyle view' });
+  for (const journal of ['Weight', 'Nutrition']) {
+    await views.getByRole('link', { name: journal }).click();
+    const url = '/lifestyle/' + journal.toLowerCase();
+    await expect(button(page, 'Next day')).toBeDisabled();
+    await button(page, 'Previous day').click();
+    await expect(page).toHaveURL(url + '?day=2026-12-23');
+    await button(page, 'Next day').click();
+    await expect(page).toHaveURL(url);
+    await page.getByLabel(/^Day of /).fill('2026-11-18');
+    await expect(page).toHaveURL(url + '?day=2026-11-18');
+    await page.getByTitle('Back to today').click();
+    await expect(page).toHaveURL(url);
+    await expect(button(page, 'Next day')).toBeDisabled();
+  }
+});
+
+test('Gym opens from Lifestyle and keeps old workout links', async ({
   page,
 }) => {
   await page.goto('/lifestyle/habits');
   const lifestyle = page.getByRole('navigation', { name: 'Lifestyle view' });
   await expect(lifestyle.getByRole('link')).toHaveText([
     'Habits',
+    'Gym',
     'Weight',
     'Nutrition',
   ]);
-  const gym = sections(page).getByRole('link', { name: 'Gym', exact: true });
+  const gym = lifestyle.getByRole('link', { name: 'Gym', exact: true });
   await gym.click();
   await expect(page).toHaveURL('/gym');
   await expect(heading(page, 'Gym')).toBeVisible();
-  await expect(lifestyle).toHaveCount(0);
+  await expect(gym).toHaveAttribute('aria-current', 'page');
   await page.locator('.gym-log a').first().click();
   const id = await region(page, 'Workout').evaluate((element) => element.id);
   expect(id).toBeTruthy();
@@ -116,8 +284,9 @@ test('Gym has its own section and keeps old workout links', async ({
   await expect(page).toHaveURL(`/gym${search}#details`);
   await expect(region(page, 'Workout')).toBeFocused();
   await expect(region(page, 'Workout')).toHaveAttribute('id', id);
-  await expect(gym).toHaveAttribute('aria-current', 'page');
-  await expect(sections(page).locator('[aria-current]')).toHaveCount(1);
+  await expect(sections(page).locator('[aria-current]')).toHaveText(
+    'Lifestyle',
+  );
 });
 
 test('Back from a workout keeps the filters and the place in the journal', async ({

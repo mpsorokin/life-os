@@ -10,10 +10,10 @@ interface Props {
   tasks: Task[];
   now: Date;
   nextId?: string;
-  children?: ReactNode; // a button under the list, in one row with the pages
+  children?: ReactNode; // the add button goes beside the page controls
 }
 
-// A list of tasks by pages, in the order it was given. A short list has no pages.
+// Page controls stay above the rows so a short last page cannot move them.
 export default function PagedTasks(props: Props) {
   const { planner, tasks, now, nextId, children } = props;
   const [chosen, setChosen] = useState(0);
@@ -22,39 +22,36 @@ export default function PagedTasks(props: Props) {
   const page = Math.min(chosen, last);
   return (
     <>
+      {last > 0 && (
+        <div className="paged-foot">
+          {children}
+          <div className="pages" role="group" aria-label="Pages of the list">
+            <IconButton
+              icon="chevron-left"
+              label="Previous page"
+              disabled={page === 0}
+              onClick={() => setChosen(page - 1)}
+            />
+            <span role="status" aria-label={`Page ${page + 1} of ${last + 1}`}>
+              {page + 1} / {last + 1}
+            </span>
+            <IconButton
+              icon="chevron-right"
+              label="Next page"
+              disabled={page === last}
+              onClick={() => setChosen(page + 1)}
+            />
+          </div>
+        </div>
+      )}
       <TaskList
         planner={planner}
         tasks={tasks.slice(page * PAGE, (page + 1) * PAGE)}
         now={now}
         nextId={nextId}
       />
-      {(children || last > 0) && (
-        <div className="paged-foot">
-          {children}
-          {last > 0 && (
-            <div className="pages" role="group" aria-label="Pages of the list">
-              <IconButton
-                icon="chevron-left"
-                label="Previous page"
-                disabled={page === 0}
-                onClick={() => setChosen(page - 1)}
-              />
-              <span
-                role="status"
-                aria-label={`Page ${page + 1} of ${last + 1}`}
-              >
-                {page + 1} / {last + 1}
-              </span>
-              <IconButton
-                icon="chevron-right"
-                label="Next page"
-                disabled={page === last}
-                onClick={() => setChosen(page + 1)}
-              />
-            </div>
-          )}
-        </div>
-      )}
+
+      {last === 0 && children && <div className="paged-foot">{children}</div>}
     </>
   );
 }

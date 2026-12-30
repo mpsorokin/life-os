@@ -8,10 +8,9 @@ import {
   type Meal,
 } from '@/entities/planner/index.ts';
 import { fullDate, useDayParam, useFocusNext } from '@/shared/lib/index.ts';
-import { PageHead, PrintButton } from '@/shared/ui/index.ts';
-import { LifestyleTabs } from '@/widgets/section-tabs/index.ts';
+import { PrintButton } from '@/shared/ui/index.ts';
+import { LifestyleDay, LifestyleHead } from '@/widgets/section-tabs/index.ts';
 import AddFood, { type Step } from './AddFood.tsx';
-import DaySwitch from './DaySwitch.tsx';
 import DaySummary from './DaySummary.tsx';
 import EditEntry from './EditEntry.tsx';
 import EditMeal from './EditMeal.tsx';
@@ -48,11 +47,18 @@ export default function NutritionPage() {
   const logs = foodOn(planner, day);
   return (
     <>
-      <PageHead title="Nutrition" noPrint>
-        <LifestyleTabs />
-        <DaySwitch day={day} today={today} onDay={openDay} />
-        <PrintButton name={`Nutrition, ${fullDate(day)}`} />
-      </PageHead>
+      <LifestyleHead
+        title="Nutrition"
+        noPrint
+        action={<PrintButton name={`Nutrition, ${fullDate(day)}`} />}
+      >
+        <LifestyleDay
+          label="Day of the journal"
+          day={day}
+          today={today}
+          onDay={openDay}
+        />
+      </LifestyleHead>
       <div className="nutrition" ref={root} data-noprint="">
         <DaySummary
           logs={logs}

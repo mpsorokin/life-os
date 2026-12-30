@@ -121,55 +121,6 @@
   text-align: center;
 }
 
-/* The day of the page */
-.segment.food-day {
-  align-items: center;
-  padding: 2px;
-  border: 1.5px solid var(--field);
-  background: none;
-}
-
-.food-day > button:nth-of-type(2) {
-  padding: 0 4px;
-}
-
-.food-date {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 44px;
-  border-radius: 99px;
-  color: var(--soft);
-}
-
-.food-date:hover {
-  color: var(--ink);
-}
-
-.food-date:has(:focus-visible) {
-  outline: 3px solid var(--accent-ink);
-}
-
-/* The field lies over the icon. The day is written next to it. */
-.food-date input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.food-date input::-webkit-calendar-picker-indicator {
-  position: absolute;
-  inset: 0;
-  width: auto;
-  height: auto;
-  cursor: pointer;
-}
-
 /* The day */
 .food-summary .card-top {
   position: relative;
@@ -793,28 +744,7 @@ dialog:has(.food-steps) {
   }
 }
 
-/* The name and the sections in one row, the day under them */
 @media (max-width: 640px) {
-  .page-head:has(.food-day) {
-    align-items: center;
-    gap: 10px 8px;
-    margin: 8px 0 12px;
-  }
-
-  .page-head:has(.food-day) .head-actions {
-    display: contents;
-  }
-
-  /* The printer stands beside it. */
-  .segment.food-day {
-    flex: 1 0 calc(100% - 52px);
-  }
-
-  .food-day > button:nth-of-type(2) {
-    flex: 1;
-    padding-left: 40px; /* the name stays in the middle */
-  }
-
   .nutrition > .card {
     padding: calc(12px * var(--space)) calc(16px * var(--space));
     border-radius: calc(23px * var(--round));

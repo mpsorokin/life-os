@@ -169,7 +169,7 @@ test('the catalogue shows the last results and keeps its place', async ({
     page
       .getByRole('navigation', { name: 'Sections' })
       .locator('[aria-current]'),
-  ).toHaveText('Gym');
+  ).toHaveText('Lifestyle');
 
   const list = region(page, 'Catalogue');
   await expect(region(page, 'Exercise')).toHaveCount(0);

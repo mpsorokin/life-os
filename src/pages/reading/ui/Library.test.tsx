@@ -104,8 +104,8 @@ it('keeps the goal collection while searching, filtering and opening a document'
   });
   expect(titles()).toEqual(['python-ai-module-1', 'python-ai-module-2']);
   expect(
-    within(screen.getAllByRole('article')[0]!)
-      .getByRole('link')
+    screen
+      .getByRole('link', { name: /python-ai-module-1/ })
       .getAttribute('href'),
   ).toBe('/reading/python-ai-module-1?view=grid&tab=goals&q=module');
   press('Clear filters');

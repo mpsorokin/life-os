@@ -1,4 +1,5 @@
-import { useRef, type TouchEvent } from 'react';
+import { useRef, type KeyboardEvent, type Ref, type TouchEvent } from 'react';
+import { Link } from 'react-router';
 import {
   changePlanner,
   shareOf,
@@ -11,9 +12,11 @@ import {
 import { profileStore } from '@/entities/account/index.ts';
 import { editEvent, editTask } from '@/features/edit-task/index.ts';
 import { FocusButton } from '@/features/focus-timer/index.ts';
+import { pathTo } from '@/shared/config/index.ts';
 import {
   addDays,
   counted,
+  dayAndMonthShort,
   fromDay,
   longDate,
   minuteIn,
@@ -42,6 +45,7 @@ interface Props {
   isCompact: boolean;
   inSight?: Task[]; // what stands right below, so it is not named here
   onOpen: (day: string) => void;
+  customize?: { ref: Ref<HTMLButtonElement>; open: () => void };
   onStart?: () => void; // plan the day by a template
 }
 
@@ -70,6 +74,7 @@ export default function DayHero({
   inSight = [],
   onOpen,
   onStart,
+  customize,
 }: Props) {
   const { name, location, message } = useStoredValue(profileStore);
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -87,8 +92,33 @@ export default function DayHero({
       ? timed
       : null;
   const isMainNext = main !== undefined && ahead?.task?.id === main.id;
+  const days = weekOf(day);
+  const year = fromDay(day).getFullYear();
   const previous = () => onOpen(addDays(day, -7));
   const next = () => onOpen(addDays(day, 7));
+
+  const moveDay = (event: KeyboardEvent<HTMLButtonElement>, date: string) => {
+    const target = {
+      ArrowLeft: addDays(date, -1),
+      ArrowRight: addDays(date, 1),
+      Home: days[0],
+      End: days.at(-1),
+    }[event.key];
+    if (
+      !target ||
+      event.shiftKey ||
+      event.altKey ||
+      event.metaKey ||
+      event.ctrlKey
+    )
+      return;
+    event.preventDefault();
+    const group = event.currentTarget.parentElement;
+    onOpen(target);
+    group
+      ?.querySelector<HTMLButtonElement>('[aria-current="date"]')
+      ?.focus({ preventScroll: true });
+  };
 
   // On a phone a swipe changes the week too.
   const onTouchStart = (event: TouchEvent) => {
@@ -113,19 +143,97 @@ export default function DayHero({
 
   return (
     <section className="hero" data-compact={isCompact || undefined}>
+      <div
+        className="hero-week"
+        role="group"
+        aria-label="Week"
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+        onTouchCancel={() => {
+          touch.current = null;
+        }}
+      >
+        <button
+          type="button"
+          className="hero-arrow"
+          aria-label="Previous week"
+          onClick={previous}
+        >
+          <Icon name="chevron-left" />
+        </button>
+        <div className="hero-days">
+          {days.map((d) => (
+            <button
+              type="button"
+              key={d}
+              className="hero-day"
+              aria-current={d === day ? 'date' : undefined}
+              aria-label={`${longDate(d)}${d === today ? ', today' : ''}`}
+              onClick={() => onOpen(d)}
+              onKeyDown={(event) => moveDay(event, d)}
+            >
+              {weekdayShort(d)}
+              <b data-today={d === today || undefined}>
+                {fromDay(d).getDate()}
+              </b>
+              <i
+                style={shareStyle(d > today ? 0 : (shareOf(planner, d) ?? 0))}
+              />
+            </button>
+          ))}
+        </div>
+        <span className="hero-range">{weekLabel(day, dayAndMonthShort)}</span>
+        <button
+          type="button"
+          className="hero-arrow"
+          aria-label="Next week"
+          onClick={next}
+        >
+          <Icon name="chevron-right" />
+        </button>
+        <button
+          type="button"
+          className="hero-today"
+          title="Back to today"
+          aria-label="Back to today"
+          disabled={day === today}
+          onClick={() => onOpen(today)}
+        >
+          Today
+        </button>
+        <button
+          type="button"
+          className="hero-customize"
+          aria-label="Customize Today"
+          title="Customize Today"
+          ref={customize?.ref}
+          onClick={customize?.open}
+        >
+          <Icon name="layers" />
+          <span>Customize</span>
+        </button>
+      </div>
       <div className="hero-top">
-        <div className="hero-number">{fromDay(day).getDate()}</div>
+        <div className="hero-number">
+          {fromDay(day).getDate()}
+          <span>{year}</span>
+        </div>
         <div className="hero-text">
           <div className="hero-date">
             <p>
               {weekdayName(day)}, {monthName(day)}
               {location && ` · ${location}`}
             </p>
-            {day >= today && (
+            {day >= today ? (
               <button type="button" onClick={onStart}>
                 <Icon name="play" />
                 {day === today ? 'Start my day' : 'Plan this day'}
               </button>
+            ) : (
+              <Link to={pathTo.week(day, today)}>
+                <Icon name="calendar-days" />
+                Open in Planner
+              </Link>
             )}
           </div>
           <h1>{titleFor(day, today, Math.floor(minuteOf(now) / 60), name)}</h1>
@@ -169,45 +277,6 @@ export default function DayHero({
             <b>{ahead.title}</b>
           </button>
         )}
-      </div>
-      <div
-        className="hero-week"
-        role="group"
-        aria-label="Week"
-        onTouchStart={onTouchStart}
-        onTouchEnd={onTouchEnd}
-      >
-        <button
-          type="button"
-          className="hero-arrow"
-          aria-label="Previous week"
-          onClick={previous}
-        >
-          <Icon name="chevron-left" />
-        </button>
-        {weekOf(day).map((d) => (
-          <button
-            type="button"
-            key={d}
-            className="hero-day"
-            aria-current={d === day ? 'date' : undefined}
-            aria-label={`${longDate(d)}${d === today ? ', today' : ''}`}
-            onClick={() => onOpen(d)}
-          >
-            {weekdayShort(d)}
-            <b data-today={d === today || undefined}>{fromDay(d).getDate()}</b>
-            <i style={shareStyle(d > today ? 0 : (shareOf(planner, d) ?? 0))} />
-          </button>
-        ))}
-        <span className="hero-range">{weekLabel(day)}</span>
-        <button
-          type="button"
-          className="hero-arrow"
-          aria-label="Next week"
-          onClick={next}
-        >
-          <Icon name="chevron-right" />
-        </button>
       </div>
     </section>
   );

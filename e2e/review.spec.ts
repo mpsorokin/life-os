@@ -58,6 +58,23 @@ const thirtyOne = Array.from({ length: 31 }, (_, i) =>
   task(`t${i}`, `Task ${i + 1}`, { done: i < 24 }),
 );
 const offer = (page: Page) => region(page, 'Weekly review');
+
+test('the review reminder sits below Planner and leaves navigation in place in Work', async ({
+  page,
+}) => {
+  await seed(page, MONDAY, { tasks: [task('banner', 'Think')] });
+  await page.goto('/planner');
+  await expect(offer(page)).toBeVisible();
+  const planner = page.getByRole('navigation', { name: 'Planner view' });
+  await page.evaluate(() => document.fonts.ready);
+  const before = await planner.boundingBox();
+  expect((await offer(page).boundingBox())?.y).toBeGreaterThan(before?.y ?? 0);
+  await planner.getByRole('link', { name: 'Work' }).click();
+  await expect(heading(page, 'Board')).toBeVisible();
+  await expect(offer(page)).toHaveCount(0);
+  await expect.poll(() => planner.boundingBox()).toEqual(before);
+});
+
 const what = (page: Page, title: string) =>
   page.getByLabel(`What to do: ${title}`, { exact: true });
 const step = (page: Page, name: string) =>

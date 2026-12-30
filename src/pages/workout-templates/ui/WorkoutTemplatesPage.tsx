@@ -22,8 +22,8 @@ import {
   uid,
   useToday,
 } from '@/shared/lib/index.ts';
-import { Fold, PageHead, showToast } from '@/shared/ui/index.ts';
-import { GymTabs } from '@/widgets/section-tabs/index.ts';
+import { Fold, showToast } from '@/shared/ui/index.ts';
+import { GymTabs, LifestyleHead } from '@/widgets/section-tabs/index.ts';
 import { WorkoutTemplateEditor } from '@/widgets/workout-template-editor/index.ts';
 import ReadyPrograms from './ReadyPrograms.tsx';
 import TemplateCard from './TemplateCard.tsx';
@@ -98,10 +98,9 @@ export default function WorkoutTemplatesPage() {
 
   return (
     <>
-      <PageHead title="Templates">
+      <LifestyleHead title="Templates" action={active.length > 0 && create}>
         <GymTabs />
-        {active.length > 0 && create}
-      </PageHead>
+      </LifestyleHead>
       {draft && (
         <section className="card program-draft" aria-label="Unfinished workout">
           <p>

@@ -5,12 +5,10 @@ import {
   quantityLabel,
   type Invoice,
 } from '@/entities/planner/index.ts';
-import { fullDate, usePrintName } from '@/shared/lib/index.ts';
+import { fullDate } from '@/shared/lib/index.ts';
 
 // White paper in any theme: it looks the same on the screen and in print.
 export default function InvoiceSheet({ invoice }: { invoice: Invoice }) {
-  const client = invoice.to.trim().split('\n')[0];
-  usePrintName(`Invoice ${invoice.number}${client ? `, ${client}` : ''}`);
   const amounts = lineAmounts(invoice.lines);
   const sum = (cents: number) => money(cents, invoice.currency);
   return (

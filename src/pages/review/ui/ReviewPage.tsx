@@ -19,8 +19,8 @@ import {
   useNow,
   weekLabel,
 } from '@/shared/lib/index.ts';
-import { Icon, PageHead, WeekSwitch } from '@/shared/ui/index.ts';
-import { PlannerTabs } from '@/widgets/section-tabs/index.ts';
+import { Icon, WeekSwitch } from '@/shared/ui/index.ts';
+import { PlannerHead } from '@/widgets/section-tabs/index.ts';
 import { STEPS } from '../model/labels.ts';
 import Draft from './Draft.tsx';
 import Finished from './Finished.tsx';
@@ -47,7 +47,10 @@ export default function ReviewPage() {
   const focusTop = () => focusNext('.review h2');
 
   const openWeek = (day: string) =>
-    void setParams({ day }, { replace: true, preventScrollReset: true });
+    void setParams(
+      { day },
+      { replace: true, preventScrollReset: true, flushSync: true },
+    );
   const start = async () => {
     await beginReview(monday);
     focusTop();
@@ -124,8 +127,11 @@ export default function ReviewPage() {
 
   return (
     <div ref={page}>
-      <PageHead title="Weekly review" about={weekLabel(monday)}>
-        <PlannerTabs planner={planner} />
+      <PlannerHead
+        planner={planner}
+        title="Weekly review"
+        about={weekLabel(monday)}
+      >
         <WeekSwitch
           label={usual === thisWeek ? 'This week' : 'Last week'}
           nextDisabled={monday >= thisWeek}
@@ -133,7 +139,7 @@ export default function ReviewPage() {
           onReset={() => openWeek(usual)}
           onNext={() => openWeek(addDays(monday, 7))}
         />
-      </PageHead>
+      </PlannerHead>
       <div className="review">{content()}</div>
       {monday <= thisWeek && (
         <Link className="add" to={pathTo.insights('week', monday)}>

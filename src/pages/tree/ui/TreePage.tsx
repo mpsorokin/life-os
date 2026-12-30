@@ -16,14 +16,8 @@ import {
   usePicked,
   useToday,
 } from '@/shared/lib/index.ts';
-import {
-  color,
-  Icon,
-  IconButton,
-  PageHead,
-  Segment,
-} from '@/shared/ui/index.ts';
-import { GoalsTabs } from '@/widgets/section-tabs/index.ts';
+import { color, Icon, IconButton, Segment } from '@/shared/ui/index.ts';
+import { GoalsHead } from '@/widgets/section-tabs/index.ts';
 import SkillEditor from './SkillEditor.tsx';
 import SkillList from './SkillList.tsx';
 import SkillPanel from './SkillPanel.tsx';
@@ -87,17 +81,25 @@ export default function TreePage() {
 
   return (
     <>
-      <PageHead title="Roadmaps">
-        <GoalsTabs />
+      <GoalsHead
+        title="Roadmaps"
+        action={
+          <button
+            type="button"
+            className="btn"
+            onClick={() => setEditing('new-tree')}
+          >
+            New roadmap
+          </button>
+        }
+      >
         {listed.length > 0 && (
-          <div className="tree-tabs">
-            <Segment
-              label="Roadmap"
-              options={listed.map((t) => [t.id, t.name] as const)}
-              value={tree?.id}
-              onChange={openTree}
-            />
-          </div>
+          <Segment
+            label="Roadmap"
+            options={listed.map((t) => [t.id, t.name] as const)}
+            value={tree?.id}
+            onChange={openTree}
+          />
         )}
         {tree && (
           <IconButton
@@ -106,14 +108,7 @@ export default function TreePage() {
             onClick={() => setEditing('edit-tree')}
           />
         )}
-        <button
-          type="button"
-          className="btn soft"
-          onClick={() => setEditing('new-tree')}
-        >
-          New roadmap
-        </button>
-      </PageHead>
+      </GoalsHead>
 
       {tree ? (
         <div

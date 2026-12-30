@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import {
   formatWeight,
   weightChange,
@@ -16,7 +16,6 @@ import {
   counted,
   dayAndMonthShort,
   fullDate,
-  isDay,
 } from '@/shared/lib/index.ts';
 import { Segment } from '@/shared/ui/index.ts';
 
@@ -34,20 +33,13 @@ interface Props {
   units: WeightUnit;
   day: string;
   today: string;
+  invalidDay: boolean;
   onDay: (day: string) => void;
 }
 
 // The weight of the chosen day to write down, the last one and the average
 export default function WeightNow(props: Props) {
   const { planner, units, day, today } = props;
-  const hintId = useId();
-  // A date that is not finished or is ahead stays in its field, and nothing can be
-  // saved until it is a day again.
-  const [draft, setDraft] = useState<{ day: string; text: string } | null>(
-    null,
-  );
-  const wrong = draft?.day === day ? draft.text : null;
-
   const [weeks, setWeeks] = useState<(typeof WEEKS_AGO)[number][0]>(4);
   const last = lastWeighing(planner);
   const now = weightWeek(planner, today);
@@ -56,31 +48,13 @@ export default function WeightNow(props: Props) {
   return (
     <section className="card weight-now" aria-label="Weight">
       <h2>{day === today ? 'Today' : fullDate(day)}</h2>
-      <input
-        type="date"
-        aria-label="Day of weighing"
-        aria-invalid={wrong !== null || undefined}
-        aria-describedby={wrong === null ? undefined : hintId}
-        max={today}
-        value={wrong ?? day}
-        onChange={({ target: { value } }) => {
-          const isTaken = isDay(value) && value <= today;
-          setDraft(isTaken ? null : { day, text: value });
-          if (isTaken) props.onDay(value);
-        }}
-      />
-      {wrong !== null && (
-        <p className="weight-hint" id={hintId}>
-          Choose a day up to today.
-        </p>
-      )}
       <WeightForm
         key={`${day}:${units}`}
         id={props.fieldId}
         day={day}
         saved={planner.weights[day]}
         units={units}
-        disabled={wrong !== null}
+        disabled={props.invalidDay}
         canDelete
       />
       {day !== today && (

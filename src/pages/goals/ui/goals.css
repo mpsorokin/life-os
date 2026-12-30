@@ -184,6 +184,15 @@ p.goal-next {
   opacity: 0.45;
 }
 
+.goal-course .btn {
+  padding-inline: 14px;
+  font-size: var(--size-m);
+}
+.goal-course .btn.soft {
+  background: var(--c-wash);
+  color: var(--c-ink);
+}
+
 .goal-notice {
   margin-top: 14px;
 }
@@ -242,12 +251,44 @@ p.goal-next {
   margin-bottom: 8px;
 }
 
-.goal-steps details {
+.goal-skill {
+  --read-width: calc(80px * var(--text));
+  position: relative;
   border-bottom: 1px solid var(--line);
 }
 
-.goal-steps details:last-child {
+.goal-skill:last-child {
   border: 0;
+}
+
+/* The module link remains accessible while the list is closed. */
+.goal-skill:has(> .course-read) summary {
+  padding-right: calc(var(--read-width) + 10px);
+}
+
+.goal-skill > .course-read {
+  position: absolute;
+  top: 4px;
+  right: 0;
+}
+
+.goal-skill .course-read {
+  flex: none;
+  width: var(--read-width);
+  justify-content: center;
+  gap: 6px;
+  border-radius: 99px;
+  font-size: var(--size-m);
+  color: var(--c-ink);
+}
+
+.goal-skill a.course-read:hover {
+  background: var(--c-wash);
+}
+
+.goal-skill .course-read:disabled {
+  color: var(--soft);
+  opacity: 0.45;
 }
 
 .goal-steps summary {
@@ -266,6 +307,7 @@ p.goal-next {
 .goal-steps summary b {
   flex: 1;
   min-width: 0;
+  overflow-wrap: anywhere;
   font-weight: 560;
 }
 
@@ -501,6 +543,30 @@ div.goal-warning p {
 
 /* On a phone the step text gets its own line */
 @media (max-width: 640px) {
+  .goal-skill:has(> .course-read) summary {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 8px;
+    padding-block: 6px;
+  }
+
+  .goal-skill summary .icon {
+    grid-row: span 2;
+  }
+
+  .goal-skill details li {
+    flex-wrap: nowrap;
+    padding-bottom: 0;
+  }
+
+  .goal-skill .goal-step {
+    flex-basis: 0;
+  }
+
+  .goal-course .btn {
+    flex: 1 0 auto;
+  }
+
   .goal-steps li {
     flex-wrap: wrap;
     padding-bottom: 8px;

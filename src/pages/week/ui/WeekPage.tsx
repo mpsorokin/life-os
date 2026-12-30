@@ -25,12 +25,11 @@ import {
   weekNumber,
   weekOf,
 } from '@/shared/lib/index.ts';
-import { PageHead, PeriodSwitch, PrintButton } from '@/shared/ui/index.ts';
-import { PlannerTabs } from '@/widgets/section-tabs/index.ts';
+import { PeriodSwitch, PrintButton } from '@/shared/ui/index.ts';
+import { PlannerHead } from '@/widgets/section-tabs/index.ts';
 import DaysView from './DaysView.tsx';
 import HoursView from './HoursView.tsx';
 import MonthView from './MonthView.tsx';
-import PhoneHead from './PhoneHead.tsx';
 import './week.css';
 import './weekPhone.css';
 
@@ -77,30 +76,20 @@ export default function WeekPage() {
 
   return (
     <>
-      {isPhone ? (
-        <PhoneHead
-          planner={planner}
-          title={month ? title : weekLabel(day, dayAndMonthShort)}
-          about={about}
-          printed={`Plan, ${printed}`}
-          isMonth={month}
+      <PlannerHead
+        planner={planner}
+        title={isPhone && !month ? weekLabel(day, dayAndMonthShort) : title}
+        about={about}
+        action={<PrintButton name={`Plan, ${printed}`} />}
+      >
+        <PeriodSwitch
+          label={month ? 'This month' : 'This week'}
+          monthly={month}
           day={day}
           today={today}
           onOpen={openDay}
         />
-      ) : (
-        <PageHead title={title} about={about}>
-          <PlannerTabs planner={planner} />
-          <PeriodSwitch
-            label={month ? 'This month' : 'This week'}
-            monthly={month}
-            day={day}
-            today={today}
-            onOpen={openDay}
-          />
-          <PrintButton name={`Plan, ${printed}`} />
-        </PageHead>
-      )}
+      </PlannerHead>
       {month ? (
         <MonthView {...props} />
       ) : view === 'hours' ? (

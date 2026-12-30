@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router';
 import {
   habitDates,
@@ -11,11 +11,10 @@ import {
   fromDay,
   monthName,
   pad2,
-  PHONE,
   useDayParam,
 } from '@/shared/lib/index.ts';
-import { color, Icon, PageHead, Segment } from '@/shared/ui/index.ts';
-import { PlannerTabs } from '@/widgets/section-tabs/index.ts';
+import { color, Icon, WeekSwitch, Segment } from '@/shared/ui/index.ts';
+import { PlannerHead } from '@/widgets/section-tabs/index.ts';
 import MonthCard from './MonthCard.tsx';
 import './year.css';
 
@@ -30,6 +29,7 @@ export default function YearPage() {
   const thisYear = fromDay(today).getFullYear();
   const year = fromDay(day).getFullYear();
   const months = useRef<HTMLDivElement>(null);
+  const options = useRef<HTMLDivElement>(null);
   const habit = planner.habits.find((h) => h.id === params.get(HABIT));
   const setOnly = (id: string | null) => {
     const next = new URLSearchParams(params);
@@ -59,32 +59,42 @@ export default function YearPage() {
     openDay(dateInMonth(month, fromDay(day).getDate()));
   };
 
-  // On a phone the months are stacked: scroll to the selected one.
-  useEffect(() => {
-    if (window.matchMedia(PHONE).matches)
-      months.current
-        ?.querySelector('[data-current]')
-        ?.scrollIntoView({ block: 'center' });
-  }, []);
+  // Keep the selected year visible without scrolling the calendar itself.
+  useLayoutEffect(() => {
+    const strip = options.current;
+    const selected = strip?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (strip && selected)
+      strip.scrollLeft =
+        selected.offsetLeft - (strip.clientWidth - selected.offsetWidth) / 2;
+  }, [year, first]);
 
   return (
     <>
-      <PageHead title={year} titleClass="year-number">
-        <PlannerTabs planner={planner} />
-        <button
-          type="button"
-          className="btn soft"
-          onClick={() => newTask(today)}
-        >
-          Add a task
-        </button>
-        <Segment
-          label="Year"
-          options={years.map((y) => [y, String(y)] as const)}
-          value={year}
-          onChange={openYear}
+      <PlannerHead
+        title={String(year)}
+        planner={planner}
+        action={
+          <button type="button" className="btn" onClick={() => newTask(day)}>
+            Add a task
+          </button>
+        }
+      >
+        <WeekSwitch
+          names={['Previous year', 'Next year']}
+          label="This year"
+          onPrevious={() => openYear(year - 1)}
+          onReset={() => openDay(today)}
+          onNext={() => openYear(year + 1)}
         />
-      </PageHead>
+        <div className="year-options" ref={options}>
+          <Segment
+            label="Year"
+            options={years.map((y) => [y, String(y)] as const)}
+            value={year}
+            onChange={openYear}
+          />
+        </div>
+      </PlannerHead>
       <div className="chips" role="group" aria-label="What to show">
         <button
           type="button"

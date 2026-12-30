@@ -15,7 +15,8 @@ import {
 } from '@/entities/planner/index.ts';
 import { PATHS } from '@/shared/config/index.ts';
 import { useToday } from '@/shared/lib/index.ts';
-import { Icon, PageHead } from '@/shared/ui/index.ts';
+import { PrintButton } from '@/shared/ui/index.ts';
+import { PlannerHead, usePlannerLink } from '@/widgets/section-tabs/index.ts';
 import InvoiceForm from './InvoiceForm.tsx';
 import InvoiceSheet from './InvoiceSheet.tsx';
 import RemoveLine from './RemoveLine.tsx';
@@ -23,11 +24,14 @@ import './invoices.css';
 
 // The form on the left, the sheet that goes to print on the right
 export default function InvoicePage({ id }: { id: string }) {
+  const link = usePlannerLink();
   const planner = usePlanner(useToday());
   const navigate = useNavigate();
   const [removing, setRemoving] = useState<InvoiceLine | null>(null);
   const invoice = planner.invoices.find((item) => item.id === id);
-  if (!invoice) return <Navigate to={PATHS.invoices} replace />;
+  if (!invoice) return <Navigate to={link(PATHS.invoices)} replace />;
+  const title = `Invoice ${invoice.number}`;
+  const client = invoice.to.trim().split('\n')[0];
 
   // Always change the saved invoice: the one here may be a moment old.
   const patch = (change: Partial<Invoice>) =>
@@ -58,24 +62,22 @@ export default function InvoicePage({ id }: { id: string }) {
       (p) => removeInvoice(p, id),
       `Invoice ${invoice.number} deleted, its time can be billed again`,
     );
-    void navigate(PATHS.invoices);
+    void navigate(link(PATHS.invoices));
   };
 
   return (
     <>
-      <PageHead title={<>Invoice {invoice.number}</>} noPrint>
-        <Link className="btn soft invoice-back" to={PATHS.invoices}>
+      <PlannerHead
+        planner={planner}
+        work
+        title={title}
+        noPrint
+        action={<PrintButton name={client ? `${title}, ${client}` : title} />}
+      >
+        <Link className="btn soft invoice-back" to={link(PATHS.invoices)}>
           All invoices
         </Link>
-        <button
-          type="button"
-          className="btn invoice-print"
-          onClick={() => window.print()}
-        >
-          <Icon name="printer" />
-          Print or PDF
-        </button>
-      </PageHead>
+      </PlannerHead>
       <div className="invoice">
         <InvoiceForm
           invoice={invoice}

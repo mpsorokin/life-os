@@ -2,6 +2,8 @@
 import type { ReactNode } from 'react';
 
 export const ICONS = {
+  maximize: <path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6" />,
+  minimize: <path d="M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3" />,
   sun: (
     <>
       <circle cx="12" cy="12" r="4" />

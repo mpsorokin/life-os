@@ -5,17 +5,6 @@
   gap: calc(16px * var(--space));
 }
 
-.tree-tabs {
-  max-width: 100%;
-  overflow-x: auto;
-  border-radius: 99px;
-  scrollbar-width: none;
-}
-
-.tree-tabs .segment {
-  width: max-content;
-}
-
 .tree-scroll {
   position: relative;
   overflow-x: auto;

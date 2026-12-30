@@ -7,9 +7,9 @@ import {
   markdown,
   type Content,
 } from '@/entities/reading/index.ts';
-import { PATHS } from '@/shared/config/index.ts';
 import { useStoredValue } from '@/shared/lib/index.ts';
 import { keepSeen } from '../model/place.ts';
+import { useLibraryBack } from '../model/useLibraryBack.ts';
 import './reading.css'; // before the styles of the library, which build on it
 import Library from './Library.tsx';
 
@@ -19,14 +19,20 @@ const loading = (
     Loading reading material…
   </p>
 );
+function BackToLibrary() {
+  const back = useLibraryBack();
+  return (
+    <Link className="reading-link" {...back.link}>
+      Back to library
+    </Link>
+  );
+}
 function Missing() {
   return (
     <section className="card">
       <h1>Document not found</h1>
       <p className="muted">This material may have moved or been removed.</p>
-      <Link className="reading-link" to={PATHS.reading}>
-        Back to library
-      </Link>
+      <BackToLibrary />
     </section>
   );
 }
@@ -74,9 +80,7 @@ function Resource<T>({
           >
             Try again
           </button>
-          {path !== 'manifest.json' && (
-            <Link to={PATHS.reading}>Back to library</Link>
-          )}
+          {path !== 'manifest.json' && <BackToLibrary />}
         </div>
       </section>
     );

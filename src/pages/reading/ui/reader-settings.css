@@ -344,7 +344,7 @@ dialog:has(.reader-settings) {
     gap: 6px;
   }
   .reader-controls > .segment button {
-    min-height: 40px;
+    min-height: 44px;
     font-size: min(var(--size-s), 3.45vw);
   }
   .reader-choice {

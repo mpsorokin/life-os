@@ -48,7 +48,7 @@ export const router = createBrowserRouter(
         },
         {
           path: 'work/:view?/:id?',
-          ...inSection('work'),
+          ...inSection('planner'),
           lazy: page(() => import('@/pages/work/index.ts')),
         },
         {
@@ -77,7 +77,7 @@ export const router = createBrowserRouter(
         },
         {
           path: 'gym',
-          ...inSection('gym'),
+          ...inSection('lifestyle'),
           children: [
             { index: true, lazy: page(() => import('@/pages/gym/index.ts')) },
             {

@@ -9,11 +9,11 @@ Data is stored only on the device, in this browser. Clearing the browser data de
 ## Sections
 
 - **Today**: the day at a glance, a day ribbon with draggable tasks, habits and a focus timer. The cards can be arranged, see below. Free windows of the day and how full it is are shown too.
-- **Planner**: the week by days, the week by hours, the month and the year, where every day is coloured by the share done. The selected day stays when the scale changes. Above the days stand the three results of the week. A phone shows one day at a time under a line with the dates, and Show the whole week opens the rest. The inbox holds tasks without a day or a week.
-- **Work**: a kanban board, projects, time tracking and invoices.
+- **Planner**: the week by days, the week by hours, the month and the year, where every day is coloured by the share done. The selected day stays when you change the scale or switch between Planner and Work. Above the days stand the three results of the week. A phone shows one day at a time under a line with the dates, and Show the whole week opens the rest. The inbox holds tasks without a day or a week.
+  - **Work** opens the kanban board, projects, time tracking and invoices from Planner.
 - **Goals**: goals with their progress and next step, roadmaps (skills that open one after another), milestones and completed goals. A Python course comes with the app: a goal, a roadmap of 60 lessons on two levels with an interview between them, and its texts in Reading.
 - **Lifestyle** tracks habits, body weight and food, see below.
-- **Gym** has three pages: Journal with the workout log, the current session and the weekly training goal, Exercises with the catalogue, and Templates with the programs to train by.
+  - **Gym** opens the workout journal, exercises and training templates from Lifestyle.
 - **Reading** opens the library and reader. The headphones read a text aloud up to its vocabulary, with a voice of the device or the browser. Some of those voices need a connection. A block of code has a button that copies it.
 
 ## Today
@@ -187,6 +187,10 @@ Each goal is counted in one way:
 
 ### Python course
 
+From the Python AI Engineer goal, **Open course** leads to the next available lesson. You can jump to its row to mark theory or practice and open the lesson text or the module it belongs to.
+
+**Reading materials** opens **Reading → Goal related**. The program comes first, followed by texts in roadmap order. Shared texts appear once. Search includes these materials alongside the general catalog. The standalone Python Core intensive stays in **All books**.
+
 **Goals → Python** shows thirty topics on two levels. A lesson has two marks, theory and practice, and its step in the roadmap is done once both are. Ticking the step, or closing its task, marks both.
 
 - **Measures:** Knowledge is the share of lessons with the theory done, Implementation the same for the practice, Retention the average of your marks at the repeats (knew it 100%, partly 50%, not yet 0), Interview readiness the result of the last finished interview.
@@ -213,7 +217,7 @@ Overlapping tasks are highlighted while you drag, and every move can be undone f
 
 ## Printing and PDF
 
-The plan, the time report, Insights, Nutrition and invoices have a print button. Nutrition prints the chosen day with its journal, and its week. To print a day with its tasks, open **Day report** on Today and press the printer there. On a phone the plan is printed from the menu next to its dates. Choose "Save as PDF" in the browser's dialog. Printing always uses the light theme.
+The plan, the time report, Insights, Nutrition and invoices have a print button. Nutrition prints the chosen day with its journal, and its week. To print a day with its tasks, open **Day report** on Today and press the printer there. On a phone, tap the printer next to the dates in Planner. Choose "Save as PDF" in the browser's dialog. Printing always uses the light theme.
 
 ## My account
 

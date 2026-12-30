@@ -56,10 +56,11 @@ export function useLayoutDraft(
       isSame(cards, DEFAULT_TODAY[device]) && isCompact(layout, device),
     isCompact: isCompact(layout, device),
     setCompact: (on: boolean) => {
+      if (on === isCompact(layout, device)) return;
       const next = setCompact(layout, device, on);
       setLayout(next);
       setMessage(
-        `${on ? 'Compact' : 'Usual'} look${next[device] === cards ? ', your order of the cards stays' : ''}`,
+        `${on ? 'Compact' : 'Usual'} look${next[device] === cards ? ', same card order' : ''}`,
       );
     },
     openDevice: (next: Device) => {
@@ -99,7 +100,7 @@ export function useLayoutDraft(
           true,
         ),
       );
-      setMessage('The usual cards are back, the entries stay');
+      setMessage('Default layout restored');
     },
     save: () => {
       // The other list may have been changed in another tab.

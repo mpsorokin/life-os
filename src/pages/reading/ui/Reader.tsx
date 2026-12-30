@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import type { Root, Element } from 'hast';
-import { courseStore, courseTextOrder } from '@/entities/planner/index.ts';
 import {
   changeDocument,
   contentUrl,
@@ -12,13 +11,14 @@ import {
   updateAppearance,
   type DocumentInfo,
 } from '@/entities/reading/index.ts';
-import { PATHS } from '@/shared/config/index.ts';
+import { pathTo } from '@/shared/config/index.ts';
 import { usePrintName, useStoredValue } from '@/shared/lib/index.ts';
 import { Dialog, Icon, IconButton } from '@/shared/ui/index.ts';
 import { sheetProps, webFont } from '../model/appearance.ts';
 import { highlightCode } from '../model/highlight.ts';
 import { anchorOf, resumeAt, spokenParts } from '../model/speech.ts';
 import { usePosition } from '../model/usePosition.ts';
+import { useLibraryBack } from '../model/useLibraryBack.ts';
 import { canSpeak, useSpeech } from '../model/useSpeech.ts';
 import { CodeBlock } from './CodeBlock.tsx';
 import { Details, Favorite } from './Details.tsx';
@@ -85,7 +85,15 @@ function excerpt(article: HTMLElement | null): Excerpt {
   };
 }
 
-function MarkdownBody({ doc, body }: { doc: DocumentInfo; body: string }) {
+function MarkdownBody({
+  doc,
+  body,
+  back,
+}: {
+  doc: DocumentInfo;
+  body: string;
+  back: ReturnType<typeof useLibraryBack>;
+}) {
   const url = new URL(contentUrl(doc.path), window.location.origin);
   const content = body.replace(
     /^#\s+([^\n]+)\r?\n/,
@@ -97,6 +105,22 @@ function MarkdownBody({ doc, body }: { doc: DocumentInfo; body: string }) {
       remarkPlugins={[remarkGfm]}
       rehypePlugins={[proseGroups, highlightCode]}
       components={{
+        a: ({ href, title, children }) => {
+          const id = href?.match(/^(?:\.\/|\/reading\/)?([a-z0-9-]+)$/)?.[1];
+          return id ? (
+            <Link
+              to={{ pathname: pathTo.document(id), search: back.search }}
+              state={back.next}
+              title={title}
+            >
+              {children}
+            </Link>
+          ) : (
+            <a href={href} title={title}>
+              {children}
+            </a>
+          );
+        },
         img: ({ src, alt, title }) => {
           if (!src || typeof src !== 'string' || !URL.canParse(src, url))
             return null;
@@ -162,16 +186,10 @@ export default function Reader({
   >(null);
   const [focus, setFocus] = useState(false);
   const [outline, setOutline] = useState<HTMLElement[]>([]);
-  const { search } = useLocation();
-  const { texts } = useStoredValue(courseStore);
-  // Direct links from a lesson have no library filters to restore.
-  const back =
-    !search && texts && courseTextOrder(id) !== undefined
-      ? PATHS.goalReading
-      : { pathname: PATHS.reading, search };
-  const navigate = useNavigate();
+  const back = useLibraryBack();
   const close = () => setPanel(null);
   const complete = info.status === 'Completed';
+  const focusLabel = focus ? 'Exit focus' : 'Focus';
   useEffect(() => {
     if (!focus || panel) return;
     const exit = (e: KeyboardEvent) => {
@@ -194,31 +212,20 @@ export default function Reader({
   }
   return (
     <div className="reader" data-focus={focus}>
-      <div className="reader-toolbar">
-        <Link to={back} className="reading-link" aria-label="Back to library">
+      <nav className="reader-toolbar" aria-label="Reader">
+        <Link
+          {...back.link}
+          className="reading-link"
+          aria-label="Back to library"
+          title="Back to library"
+        >
           <Icon name="chevron-left" />
           <span>Library</span>
         </Link>
         <div className="reader-progress">
           <progress aria-label="Reading progress" max={1} value={read} />
-          {percent(read)}
+          <span>{percent(read)}</span>
         </div>
-        {canSpeak && (
-          <IconButton
-            icon="headphones"
-            label="Listen"
-            className="reader-listen"
-            title="Listen"
-            aria-pressed={listening}
-            onClick={() => {
-              if (listening) speech.close();
-              else if (article.current) {
-                const next = spokenParts(article.current, doc.language);
-                speech.open(next, resumeAt(next, info.heard));
-              }
-            }}
-          />
-        )}
         {!focus && (
           <>
             <IconButton
@@ -248,14 +255,33 @@ export default function Reader({
             />
           </>
         )}
+        {canSpeak && (
+          <IconButton
+            icon="headphones"
+            label="Listen"
+            className="reader-listen"
+            title="Listen"
+            aria-pressed={listening}
+            onClick={() => {
+              if (listening) speech.close();
+              else if (article.current) {
+                const next = spokenParts(article.current, doc.language);
+                speech.open(next, resumeAt(next, info.heard));
+              }
+            }}
+          />
+        )}
         <button
           className="pill reader-focus"
+          title={focusLabel}
+          aria-label={focusLabel}
           aria-pressed={focus}
           onClick={() => setFocus(!focus)}
         >
-          {focus ? 'Exit focus' : 'Focus'}
+          <Icon name={focus ? 'minimize' : 'maximize'} />
+          <span>{focusLabel}</span>
         </button>
-      </div>
+      </nav>
       {fontUrl && (
         <link rel="stylesheet" href={fontUrl} referrerPolicy="no-referrer" />
       )}
@@ -273,7 +299,7 @@ export default function Reader({
             />
           )}
         </header>
-        <MarkdownBody doc={doc} body={body} />
+        <MarkdownBody doc={doc} body={body} back={back} />
       </article>
       <footer className="reading-row">
         <button
@@ -299,12 +325,12 @@ export default function Reader({
               read: 0,
               heard: undefined,
             });
-            void navigate(back, { replace: true });
+            back.goBack();
           }}
         >
           Mark as unread
         </button>
-        <Link className="reading-link" to={back}>
+        <Link className="reading-link" {...back.link}>
           Back to library
         </Link>
       </footer>

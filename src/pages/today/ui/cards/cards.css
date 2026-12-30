@@ -1,4 +1,4 @@
-/* Pages of a long list, in one row with the button under it */
+/* Page controls share a row with the add button */
 .paged-foot {
   display: flex;
   flex-wrap: wrap;
@@ -17,6 +17,7 @@
 
 .pages span {
   min-width: 2.6em;
+  white-space: nowrap;
   text-align: center;
 }
 
@@ -204,6 +205,16 @@
   display: block;
   color: var(--ink);
   font-weight: 560;
+}
+
+.card-top:has(+ .mini-days) {
+  container-type: inline-size;
+  gap: 4px;
+}
+
+.card-top:has(+ .mini-days) h2 {
+  /* Leave room for both month arrows, even for September. */
+  font-size: min(calc(18px * var(--text)), (100cqi - 96px) / 8.5);
 }
 
 .mini-days {

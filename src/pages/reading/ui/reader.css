@@ -26,8 +26,22 @@
   font-variant-numeric: tabular-nums;
   font-size: var(--size-s);
 }
+.reader-progress span {
+  min-width: 5ch;
+  text-align: right;
+}
 .reader-focus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   margin-left: 8px;
+  min-width: calc(132px * var(--text));
+  white-space: nowrap;
+}
+.reader-focus[aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--accent-ink);
 }
 .reader-listen[aria-pressed='true'] {
   background: var(--tint);
@@ -130,35 +144,48 @@
 .reader-outline > * {
   border-bottom: 1px solid var(--line);
 }
+/* Keep the top of the text in place while hiding the app navigation. */
 .app:has(.reader[data-focus='true']) > .bar,
 .app:has(.reader[data-focus='true']) main > :not(.reader, .unsaved) {
-  display: none;
+  visibility: hidden;
 }
-.reader[data-focus='true'] .reader-toolbar {
-  max-width: 750px;
-}
-@media (max-width: 640px) {
+@media (max-width: 740px) {
   .reader-toolbar {
     padding: 4px;
     justify-content: space-between;
+    flex-wrap: wrap;
   }
   .reader-toolbar .reading-link {
     justify-content: center;
     min-width: 44px;
   }
-  .reader-toolbar .reading-link span {
+  .reader-toolbar .reading-link span,
+  .reader-focus span {
     display: none;
   }
   .reader-progress {
-    margin: 0 4px;
-    gap: 4px;
-    justify-content: center;
+    order: 1;
+    flex: 1 0 100%;
+    margin: 0;
+    padding-inline: 10px;
+    gap: 6px;
+    font-size: 13px;
   }
   .reader-focus {
+    min-width: 44px;
     margin: 0;
-    padding: 0 9px;
-    font-size: 14px;
+    padding: 0;
   }
+  .reader[data-focus='true'] .reader-listen {
+    margin-left: auto;
+  }
+}
+@media (max-width: 350px) {
+  .reader-toolbar {
+    margin-inline: -10px;
+  }
+}
+@media (max-width: 640px) {
   article.reader-sheet {
     --inset: min(var(--pad), 6vw);
     --binding: 32px;
@@ -166,32 +193,6 @@
   }
   article.reader-sheet h1 {
     font-size: calc(1.55em * var(--heading));
-  }
-}
-@media (max-width: 430px) {
-  .reader:not([data-focus='true']) .reader-progress progress {
-    display: none;
-  }
-  .reader-progress {
-    font-size: 13px;
-  }
-  /* The percentage takes a row of its own when there is no room beside */
-  .reader:not([data-focus='true']) .reader-toolbar {
-    flex-wrap: wrap;
-  }
-  .reader:not([data-focus='true']) .reader-progress {
-    order: 1;
-    flex: 1 0 34px;
-    margin: 0;
-  }
-}
-@media (max-width: 350px) {
-  .reader-toolbar {
-    flex-wrap: wrap;
-  }
-  .reader-progress {
-    order: 1;
-    flex-basis: 100%;
   }
 }
 .reader-recording {

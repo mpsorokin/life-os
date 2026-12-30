@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router';
 import {
   changePlanner,
   COURSE_MODULES,
@@ -11,7 +12,7 @@ import {
   type LessonState,
   type Planner,
 } from '@/entities/planner/index.ts';
-import { shortDate } from '@/shared/lib/index.ts';
+import { shortDate, useReveal } from '@/shared/lib/index.ts';
 import { CheckButton, color, Icon } from '@/shared/ui/index.ts';
 import { percent } from '../model/percent.ts';
 
@@ -65,11 +66,17 @@ const doneLabel = (lessons: LessonState[]) =>
 
 // Thirty topics by module, the two levels side by side
 export default function Topics({ planner, today }: Props) {
+  const { hash, key } = useLocation();
+  const current = hash.startsWith('#topic-') ? hash.slice(1) : null;
+  useReveal(current, key);
   const lessons = lessonsOf(planner);
   const reviews = reviewsOf(planner, today); // the earliest first
   return (
     <section className="card course-topics" aria-label="Topics">
       <h2>Topics</h2>
+      <p className="muted">
+        Complete both theory and practice to finish a lesson.
+      </p>
       <table className="tinted" style={color(DIRECTIONS.python.color)}>
         <thead>
           <tr>
@@ -101,6 +108,7 @@ export default function Topics({ planner, today }: Props) {
               </tr>
               {topics.map((title, i) => {
                 const topic = numbers[i];
+                const id = `topic-${topic}`;
                 const both = lessons.filter((one) => one.topic === topic);
                 const review = reviews.find(
                   ({ lesson }) => lesson.topic === topic,
@@ -109,7 +117,12 @@ export default function Topics({ planner, today }: Props) {
                 const retention = retentionOf(both.map(({ record }) => record));
                 const isDone = both.some(({ step }) => step.done);
                 return (
-                  <tr key={title}>
+                  <tr
+                    key={title}
+                    id={id}
+                    tabIndex={-1}
+                    aria-current={current === id ? 'location' : undefined}
+                  >
                     <th scope="row">{title}</th>
                     <td data-name="Intermediate">
                       <Marks

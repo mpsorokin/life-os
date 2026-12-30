@@ -4,13 +4,14 @@ import { isArchived, usePlanner } from '@/entities/planner/index.ts';
 import { newHabit } from '@/features/edit-habit/index.ts';
 import {
   addDays,
+  dayAndMonthShort,
   useDayParam,
   useReveal,
   weekLabel,
   weekOf,
 } from '@/shared/lib/index.ts';
-import { Icon, PageHead, Segment, WeekSwitch } from '@/shared/ui/index.ts';
-import { LifestyleTabs } from '@/widgets/section-tabs/index.ts';
+import { Icon, Segment, WeekSwitch } from '@/shared/ui/index.ts';
+import { LifestyleHead } from '@/widgets/section-tabs/index.ts';
 import HabitCard from './HabitCard.tsx';
 import HabitWeek from './HabitWeek.tsx';
 import './habits.css';
@@ -48,24 +49,24 @@ export default function HabitsPage() {
 
   return (
     <>
-      <PageHead
+      <LifestyleHead
         title="Habits"
-        about="A missed day resets nothing: we count days, not streaks."
+        action={
+          archived.length > 0 && (
+            <Segment
+              label="Which habits"
+              options={[
+                ['active', 'Active'],
+                [ARCHIVED, 'Archived'],
+              ]}
+              value={isOld ? ARCHIVED : 'active'}
+              onChange={show}
+            />
+          )
+        }
       >
-        <LifestyleTabs />
-        {archived.length > 0 && (
-          <Segment
-            label="Which habits"
-            options={[
-              ['active', 'Active'],
-              [ARCHIVED, 'Archived'],
-            ]}
-            value={isOld ? ARCHIVED : 'active'}
-            onChange={show}
-          />
-        )}
         <WeekSwitch
-          label={weekLabel(day)}
+          label={weekLabel(day, dayAndMonthShort)}
           onPrevious={() => openDay(addDays(day, -7))}
           onReset={() => openDay(today)}
           onNext={() => {
@@ -74,7 +75,7 @@ export default function HabitsPage() {
           }}
           nextDisabled={last >= today}
         />
-      </PageHead>
+      </LifestyleHead>
       <div ref={table}>
         {habits.length > 0 && (
           <HabitWeek
@@ -85,6 +86,9 @@ export default function HabitsPage() {
           />
         )}
       </div>
+      <p className="muted">
+        Each day counts. Missing one keeps your previous progress.
+      </p>
       <div className="habit-cards">
         {habits.map((habit) => (
           <HabitCard

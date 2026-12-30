@@ -1,10 +1,11 @@
+import { useId, useState } from 'react';
 import { useLocation, useSearchParams, type Location } from 'react-router';
 import { profileStore } from '@/entities/account/index.ts';
 import { usePlanner, weighings, weightLine } from '@/entities/planner/index.ts';
 import { PATHS } from '@/shared/config/index.ts';
 import { useReveal, useStoredValue, useToday } from '@/shared/lib/index.ts';
-import { PageHead, Segment } from '@/shared/ui/index.ts';
-import { LifestyleTabs } from '@/widgets/section-tabs/index.ts';
+import { Segment } from '@/shared/ui/index.ts';
+import { LifestyleDay, LifestyleHead } from '@/widgets/section-tabs/index.ts';
 import { WeightChart } from '@/widgets/weight-chart/index.ts';
 import { PERIODS, rangeOf, readQuery, USUAL } from '../model/weight.ts';
 import Measurements from './Measurements.tsx';
@@ -28,6 +29,12 @@ export default function WeightPage() {
   const { key, state } = useLocation() as Location<Choice | null>;
   const { day, period } = readQuery(params, today);
   const range = rangeOf(period, today);
+  const hintId = useId();
+  // An incomplete or future date must never save a measurement to the previous day.
+  const [draft, setDraft] = useState<{ day: string; text: string } | null>(
+    null,
+  );
+  const wrong = draft?.day === day ? draft.text : null;
 
   // A link with a day moves the focus to the field. After a choice on the page it stays
   // where it is.
@@ -44,6 +51,10 @@ export default function WeightPage() {
       state: { isChoice: true } satisfies Choice,
     });
   };
+  const openDay = (next: string) => {
+    setDraft(null);
+    choose('day', next === today ? null : next);
+  };
   const linkTo = (date: string) => {
     const next = new URLSearchParams(params);
     next.set('day', date);
@@ -52,9 +63,24 @@ export default function WeightPage() {
 
   return (
     <>
-      <PageHead title="Weight">
-        <LifestyleTabs />
-      </PageHead>
+      <LifestyleHead title="Weight">
+        <LifestyleDay
+          label="Day of weighing"
+          day={day}
+          today={today}
+          onDay={openDay}
+          validation={{
+            wrong,
+            hintId,
+            onInvalid: (text) => setDraft({ day, text }),
+          }}
+        />
+      </LifestyleHead>
+      {wrong !== null && (
+        <p className="weight-hint" id={hintId}>
+          Choose a day up to today.
+        </p>
+      )}
       <div className="weight">
         <div>
           <WeightNow
@@ -63,7 +89,8 @@ export default function WeightPage() {
             units={units}
             day={day}
             today={today}
-            onDay={(next) => choose('day', next === today ? null : next)}
+            invalidDay={wrong !== null}
+            onDay={openDay}
           />
           <WeightGoals planner={planner} units={units} />
         </div>

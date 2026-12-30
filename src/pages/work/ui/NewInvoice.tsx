@@ -17,6 +17,7 @@ import {
 import { pathTo } from '@/shared/config/index.ts';
 import { counted, dayAndMonth, toDay, useNow } from '@/shared/lib/index.ts';
 import { Check, Dialog, Fold } from '@/shared/ui/index.ts';
+import { usePlannerLink } from '@/widgets/section-tabs/index.ts';
 import { billTime } from '../model/addInvoice.ts';
 import './invoices.css';
 
@@ -30,6 +31,7 @@ interface Props {
 // the time can still be billed.
 export default function NewInvoice({ planner, project, onClose }: Props) {
   const navigate = useNavigate();
+  const link = usePlannerLink();
   const today = toDay(useNow());
   const [out, setOut] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -51,7 +53,7 @@ export default function NewInvoice({ planner, project, onClose }: Props) {
       return;
     }
     onClose();
-    void navigate(pathTo.invoice(answer.id));
+    void navigate(link(pathTo.invoice(answer.id)));
   };
   return (
     <Dialog title={`Invoice for “${project.name}”`} onClose={onClose}>

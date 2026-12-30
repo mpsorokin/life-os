@@ -15,7 +15,8 @@ import {
 import { GradeButtons } from '@/features/review-lesson/index.ts';
 import { PATHS } from '@/shared/config/index.ts';
 import { counted, useToday } from '@/shared/lib/index.ts';
-import { PageHead, ShareBar } from '@/shared/ui/index.ts';
+import { ShareBar } from '@/shared/ui/index.ts';
+import { GoalsHead } from '@/widgets/section-tabs/index.ts';
 import { QUESTIONS } from '../model/questions.ts';
 
 // The first question without an answer from the place on, then from the beginning
@@ -55,14 +56,18 @@ function Questions({ interview }: { interview: Interview }) {
   const number = at + 1; // the answers go by it
   return (
     <>
-      <PageHead
+      <GoalsHead
         title="Interview"
-        about="Answer aloud, without notes, then mark how well you knew it."
+        action={
+          <Link className="btn soft" to={PATHS.course}>
+            Pause
+          </Link>
+        }
       >
-        <Link className="btn soft" to={PATHS.course}>
-          Pause
-        </Link>
-      </PageHead>
+        <p className="muted">
+          Answer aloud without notes, then grade your answer.
+        </p>
+      </GoalsHead>
       <section className="card course-question" aria-label="Question">
         <div className="card-top">
           <span>{module}</span>

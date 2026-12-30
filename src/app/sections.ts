@@ -6,10 +6,8 @@ import type { IconName } from '@/shared/ui/index.ts';
 export const SECTIONS = {
   today: { to: PATHS.today, icon: 'sun', label: 'Today' },
   planner: { to: PATHS.planner, icon: 'calendar-days', label: 'Planner' },
-  work: { to: PATHS.work, icon: 'briefcase', label: 'Work' },
   goals: { to: PATHS.goals, icon: 'target', label: 'Goals' },
   lifestyle: { to: PATHS.habits, icon: 'heart', label: 'Lifestyle' },
-  gym: { to: PATHS.gym, icon: 'dumbbell', label: 'Gym' },
   reading: { to: PATHS.reading, icon: 'book-open', label: 'Reading' },
 } satisfies Record<string, { to: string; icon: IconName; label: string }>;
 

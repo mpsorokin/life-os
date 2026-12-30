@@ -12,7 +12,7 @@ interface Props {
 export function WeekSwitch(props: Props) {
   const [previous, next] = props.names ?? ['Previous week', 'Next week'];
   return (
-    <div className="segment">
+    <div className="segment period-switch">
       <button type="button" aria-label={previous} onClick={props.onPrevious}>
         <Icon name="chevron-left" />
       </button>

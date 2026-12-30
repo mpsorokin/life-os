@@ -148,7 +148,7 @@ export * from './model/work/time.ts';
 export type * from './model/types.ts';
 export { useEditor, type Draft } from './model/data/useEditor.ts';
 export { ColorPicker } from './ui/ColorPicker.tsx';
-export { CourseHint, CourseText } from './ui/CourseText.tsx';
+export { CourseHint, CourseStepText, CourseText } from './ui/CourseText.tsx';
 export { DirectionPicker } from './ui/DirectionPicker.tsx';
 export { HourGrid } from './ui/HourGrid.tsx';
 export { blockStyle, spotAt } from './ui/hourPlaces.ts';

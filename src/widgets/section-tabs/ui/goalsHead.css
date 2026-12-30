@@ -1,0 +1,151 @@
+@media screen {
+  html:has(.goals-head) {
+    scrollbar-gutter: stable;
+  }
+
+  .goals-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px 24px;
+    align-items: center;
+    margin: 10px 0 calc(20px * var(--space));
+  }
+
+  .goals-title,
+  .goals-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: max(52px, calc(44px * var(--text)));
+  }
+
+  .goals-title {
+    container: goals-title / inline-size;
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+
+  .goals-title .btn {
+    white-space: nowrap;
+  }
+
+  .goals-views {
+    min-width: 0;
+  }
+
+  .goals-controls {
+    justify-content: flex-end;
+  }
+
+  .goals-controls .muted {
+    margin: 0;
+  }
+
+  .goals-controls .add {
+    flex: none;
+    margin-left: 10px;
+    color: var(--accent-ink);
+    font-size: var(--size-m);
+  }
+
+  /* Long roadmap names and additional years scroll inside their own control. */
+  .goals-controls .segment {
+    position: relative;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .goals-controls .segment button {
+    flex: none;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+  }
+
+  @container goals-title (max-width: 460px) {
+    .goals-title h1 {
+      font-size: min(calc(32px * var(--text)), 8.3cqi);
+    }
+
+    .goals-title .btn {
+      padding-inline: 10px;
+      font-size: var(--size-s);
+    }
+  }
+}
+
+@media screen and (max-width: 1120px) {
+  .goals-head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin: 8px 0 12px;
+  }
+
+  .goals-views .section-tabs a {
+    flex: 1 0 auto;
+  }
+
+  .goals-controls {
+    justify-content: flex-start;
+  }
+
+  .goals-controls .add {
+    margin-left: auto;
+  }
+}
+
+@media screen and (max-width: 640px) {
+  .goals-views {
+    container: goals-views / inline-size;
+  }
+
+  .goals-views .section-tabs {
+    flex-wrap: wrap;
+    border-radius: calc(24px * var(--round));
+  }
+
+  .goals-views .section-tabs:has(> :nth-child(5)) a {
+    padding-inline: 5px;
+    font-size: var(--size-xs);
+  }
+
+  /* Match the available width and text scale. Avoid a single tab on a second row. */
+  @container goals-views (max-width: 22.25em) {
+    .section-tabs:has(> :nth-child(5)) a {
+      flex-basis: 30%;
+    }
+  }
+
+  @container goals-views (max-width: 20.25em) {
+    .section-tabs:not(:has(> :nth-child(5))) a {
+      flex-basis: 45%;
+    }
+  }
+
+  .goals-controls .segment,
+  .goals-controls select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .goals-controls .segment button {
+    flex: 1 0 auto;
+    padding-inline: 10px;
+  }
+
+  .goals-controls :is(.muted, .add, .segment button) {
+    font-size: var(--size-s);
+  }
+
+  .goals-controls .add {
+    gap: 6px;
+  }
+
+  .goals-controls .muted {
+    text-wrap: balance;
+  }
+}

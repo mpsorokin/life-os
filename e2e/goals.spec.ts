@@ -15,6 +15,71 @@ test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(NOW);
 });
 
+const views = (page: Page) =>
+  page.getByRole('navigation', { name: 'Goals view' });
+
+test('Goals keeps all five links in place across pages and the interview', async ({
+  page,
+}) => {
+  await page.goto('/goals/course');
+  const tabs = views(page);
+  const current = tabs.locator('[aria-current]');
+  await expect(current).toHaveText('Python');
+  await page.evaluate(() => document.fonts.ready);
+  const positions = () =>
+    tabs
+      .getByRole('link')
+      .evaluateAll((links) =>
+        links.map((link) => link.getBoundingClientRect().toJSON()),
+      );
+  const initial = await positions();
+  expect(initial).toHaveLength(5);
+  for (const name of [
+    'Milestones',
+    'Completed',
+    'Overview',
+    'Roadmaps',
+    'Python',
+  ]) {
+    await tabs.getByRole('link', { name, exact: true }).click();
+    await expect(current).toHaveText(name);
+    await expect.poll(positions).toEqual(initial);
+    expect(await noSideScroll(page)).toBe(true);
+  }
+  await button(page, 'Start the interview').click();
+  await expect(heading(page, 'Interview')).toBeVisible();
+  await expect(current).toHaveText('Python');
+  await expect.poll(positions).toEqual(initial);
+  const skip = button(page, 'Skip');
+  const before = await skip.boundingBox();
+  await skip.click();
+  await expect(button(page, 'Previous')).toBeEnabled();
+  await expect.poll(() => skip.boundingBox()).toEqual(before);
+  await page.getByRole('link', { name: 'Pause' }).click();
+  await expect(heading(page, 'Python course')).toBeVisible();
+  await expect.poll(positions).toEqual(initial);
+});
+
+test('the course opens its topic and Back restores the course header', async ({
+  page,
+}) => {
+  await page.goto('/goals/course');
+  await page.getByRole('link', { name: 'Go to topic' }).click();
+  await expect(page.locator('#topic-1')).toBeFocused();
+  await expect(page.locator('#topic-1')).toHaveAttribute(
+    'aria-current',
+    'location',
+  );
+  await expect(page.locator('#topic-1')).toBeInViewport();
+  await page.goBack();
+  await expect(page).toHaveURL('/goals/course');
+  await expect(page.locator('#topic-1')).not.toHaveAttribute(
+    'aria-current',
+    'location',
+  );
+  await expect(views(page)).toBeInViewport();
+});
+
 const addGoal = async (page: Page, title: string) => {
   await page.goto('/goals');
   await button(page, 'Add goal').click();

@@ -1,6 +1,9 @@
 /* The library is a dark room of its own in both themes of the planner. The dialogs it
    opens stand inside it and take the same colours. */
 @media screen {
+  html:has(.library, .reader) {
+    scrollbar-gutter: stable;
+  }
   .library {
     color-scheme: dark;
     --ink: #f1e8d8;
@@ -60,6 +63,7 @@
   min-width: 0;
 }
 .library-main {
+  grid-template-columns: minmax(0, 1fr);
   gap: calc(22px * var(--space));
   padding: 0 calc(30px * var(--space)) calc(34px * var(--space));
 }
@@ -71,6 +75,7 @@
   align-self: start;
   max-height: 100dvh;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   padding: 24px 12px;
   border-right: 1px solid var(--line);
   scrollbar-width: thin;
@@ -146,21 +151,57 @@
 }
 .library-title {
   display: flex;
-  flex: 1 1 260px;
+  flex: 1 1 280px;
+  min-width: 0;
+  min-height: 48px;
   align-items: center;
   gap: 8px;
-  min-width: 0;
+  container: library-title / inline-size;
 }
-.library a.library-back {
-  display: none;
+.library-title h1 {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-size: min(calc(34px * var(--text)), 11cqi);
 }
-.library-goal {
-  display: grid;
-  justify-items: start;
-  gap: 4px;
-}
-.library-goal a.reading-link {
+.library a.library-back,
+.library a.library-goal {
+  flex: none;
+  min-width: 44px;
+  justify-content: center;
+  border-radius: 50%;
   color: var(--accent-ink);
+}
+.library a.library-goal {
+  margin-left: auto;
+  font-size: var(--size-s);
+}
+@container library-title (max-width: 455px) {
+  .library-goal span span {
+    display: none;
+  }
+  .library a.library-goal {
+    font-size: min(var(--size-s), 4.65cqi);
+    gap: 5px;
+  }
+  .library-title:has(.library-goal) h1 {
+    font-size: min(calc(32px * var(--text)), 9.5cqi);
+  }
+  .library-saved:not([data-changed='true']) {
+    display: none;
+  }
+  .library a.library-back {
+    background: var(--tint);
+  }
+}
+@container library-title (max-width: 550px) {
+  .library-title[data-shelf] h1 {
+    font-size: min(20px, 7cqi);
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
 }
 .library-saved {
   color: var(--accent-ink);
@@ -170,7 +211,7 @@
 }
 .library-tools {
   display: flex;
-  flex: 1 1 380px;
+  flex: 1 1 350px;
   gap: 8px;
   min-width: 0;
 }
@@ -188,6 +229,7 @@
 .library-query .field {
   width: 100%;
   padding: 0 14px 0 44px;
+  font-size: 16px;
 }
 .library-query .field::placeholder {
   color: var(--soft);
@@ -234,6 +276,7 @@
 
 /* Continue reading: books on one board */
 .library-section {
+  grid-template-columns: minmax(0, 1fr);
   container: documents / inline-size;
   gap: calc(14px * var(--space));
 }
@@ -342,6 +385,14 @@
 /* The catalogue */
 .library-order {
   gap: 10px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.library-view {
+  flex: none;
+}
+.library-order h2 {
+  white-space: nowrap;
 }
 .library-order > span {
   margin-right: auto;
@@ -376,6 +427,7 @@
   cursor: pointer;
 }
 .library-order select {
+  width: calc(176px * var(--text));
   max-width: 100%;
 }
 .library-view {
@@ -435,7 +487,7 @@
 }
 
 .library-table {
-  --columns: minmax(0, 1fr) 96px 88px 88px 132px;
+  --columns: minmax(0, 1fr) 96px 7em 88px 132px;
 }
 .library-columns {
   display: grid;
@@ -628,15 +680,18 @@
   }
   .library-tabs {
     display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     margin: 14px 0 -8px;
     padding: 4px;
     border-radius: calc(16px * var(--round));
     background: var(--card);
   }
+  .library-tabs:not(:has(> :nth-child(6))) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
   .library-tabs a {
     display: flex;
+    white-space: nowrap;
     align-items: center;
     justify-content: center;
     gap: 7px;
@@ -650,20 +705,31 @@
     background: var(--tint);
     color: var(--accent-ink);
   }
-  .library a.library-back {
-    display: flex;
-    flex-basis: 100%;
+}
+@media (min-width: 641px) and (max-width: 900px) {
+  .library-tabs a {
+    flex-direction: column;
+    padding-block: 6px;
     gap: 4px;
-    margin: 0 0 -6px -5px;
-    color: var(--accent-ink);
-  }
-  .library-title {
-    flex-wrap: wrap;
-  }
-  .library-title h1 {
-    flex: 1;
+    font-size: min(var(--size-s), 2vw);
   }
 }
+
+/* Make room for active filter counts without moving sort or view controls. */
+@container documents (max-width: 965px) {
+  .library-order h2 {
+    display: none;
+  }
+  .library-menus,
+  .library-menus .library-button {
+    gap: 6px;
+  }
+  .library-menus .library-button {
+    padding-inline: 8px;
+    font-size: var(--size-s);
+  }
+}
+
 /* By the room of the list itself: the places on the left take a part of the screen */
 @container documents (max-width: 760px) {
   /* A row becomes a cover, the title with one line about it, and the star */
@@ -747,28 +813,31 @@
     gap: 16px;
     padding: 0 16px 8px;
   }
-  .library-tabs {
+  .library-tabs,
+  .library-tabs:not(:has(> :nth-child(6))) {
     margin-bottom: 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .library-tabs:not(:has(> :nth-child(6))) a:last-child {
+    grid-column: span 2;
   }
   .library-tabs a {
     gap: 5px;
-    font-size: var(--size-xs);
+    font-size: min(var(--size-s), 3.65vw);
   }
-  .library-tabs:has(> :nth-child(5)) a {
-    flex-direction: column;
-    padding-block: 6px;
-    text-align: center;
-    line-height: 1.15;
+  .library-tabs .icon {
+    font-size: 16px;
   }
   /* The title goes with the page, the search stays */
   .library-head {
     display: contents;
   }
-  .library h1 {
-    font-size: calc(29px * var(--text));
-  }
   .library-title {
     flex: none;
+    min-height: 44px;
+  }
+  .library-title h1 {
+    font-size: min(calc(29px * var(--text)), 10cqi);
   }
   .library-tools {
     position: sticky;
@@ -779,13 +848,15 @@
     background: var(--page);
   }
   .library-order {
-    flex-wrap: nowrap;
+    gap: 8px;
   }
-  .library-order h2 {
-    display: none;
+  .library-order > span {
+    font-size: var(--size-s);
+    overflow-wrap: normal;
   }
   .library-order select {
-    flex: 0 1 134px;
+    flex: 0 0 min(41%, 165px);
+    font-size: min(var(--size-s), 3.7vw);
     min-width: 0;
     padding: 0 8px;
   }
@@ -799,7 +870,15 @@
     scroll-padding-inline: 16px;
   }
   .shelf-arrows {
-    display: none;
+    gap: 4px;
+  }
+  .shelf-head {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .shelf-head h2 button {
+    font-size: min(calc(21px * var(--text)), 5.3vw);
+    gap: 4px;
   }
   /* The filters come up from the bottom */
   .library dialog {
@@ -812,5 +891,21 @@
   .library-sheet-end {
     margin: 0 -16px -20px;
     padding: 12px 16px max(16px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 359px) {
+  .library-tabs .icon {
+    display: none;
+  }
+  .library-tabs a {
+    font-size: 13px;
+  }
+}
+@container documents (max-width: 365px) {
+  .library-order > span {
+    font-size: min(var(--size-s), 3.6vw);
+    min-width: 0;
+    text-wrap: balance;
   }
 }

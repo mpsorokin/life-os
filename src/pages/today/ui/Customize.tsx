@@ -6,6 +6,7 @@ import { unsavedStore, useMedia } from '@/shared/lib/index.ts';
 import {
   Dialog,
   DragGhost,
+  Icon,
   PageHead,
   Segment,
   showToast,
@@ -55,6 +56,7 @@ export default function Customize({ context, start, onClose }: Props) {
   // Any way out asks first while something is not saved, Cancel and Back included.
   const isSaved = useRef(false);
   const blocker = useBlocker(() => names !== '' && !isSaved.current);
+  const [preview, setPreview] = useState(false);
   const [opened, setOpened] = useState<CardKey | null>(null);
   const { dragged, grab } = useCardDrag(draft.moveOver);
   const noCountdown = shownCountdown(context.planner) === null;
@@ -76,27 +78,31 @@ export default function Customize({ context, start, onClose }: Props) {
   };
 
   return (
-    <div ref={page}>
+    <div ref={page} className="today-editor">
       <PageHead
         title="Customize Today"
         titleRef={title}
-        about="Drag the cards or use the arrows. The date and the day summary always stay on top. A computer and a phone have their own order."
+        about="Drag cards or use the arrows. Each screen keeps its own layout."
       >
         <Segment
           label="Which screen"
-          options={DEVICES.map(
-            ([kind, name]) =>
-              [
-                kind,
-                draft.changed.includes(kind) ? `${name}, changed` : name,
-              ] as const,
-          )}
+          options={DEVICES}
           value={device}
           onChange={(next) => {
+            if (next === device) return;
+            setPreview(false);
             draft.openDevice(next);
             setOpened(null);
           }}
         />
+        <Segment
+          label="Look"
+          options={LOOKS}
+          value={isCompact ? 'compact' : 'usual'}
+          onChange={(look) => draft.setCompact(look === 'compact')}
+        />
+      </PageHead>
+      <section className="edit-bar" aria-label="Changes">
         <button
           type="button"
           className="btn soft"
@@ -108,34 +114,44 @@ export default function Customize({ context, start, onClose }: Props) {
         >
           Restore defaults
         </button>
-      </PageHead>
-      <section className="edit-bar" aria-label="Changes">
         <p role="status">
           {message || (names ? `${names}: not saved yet` : 'No changes yet')}
         </p>
         <button type="button" className="btn soft" onClick={onClose}>
           Cancel
         </button>
-        <button type="button" className="btn" disabled={!names} onClick={save}>
-          {names ? `Save ${names}` : 'Save'}
+        <button
+          type="button"
+          className="btn"
+          disabled={!names}
+          aria-label={names ? `Save ${names}` : undefined}
+          onClick={save}
+        >
+          Save
         </button>
       </section>
-      <section className="card edit-look" aria-label="Look">
-        <Segment
-          label="Look"
-          options={LOOKS}
-          value={isCompact ? 'compact' : 'usual'}
-          onChange={(look) => draft.setCompact(look === 'compact')}
-        />
+      <section className="edit-look" aria-label="Look">
         <p className="muted">
           {!isCompact
-            ? 'The compact look has a lower date and a shorter summary, so the tasks are seen without scrolling.'
+            ? 'Full summary and task list.'
             : device === 'phone'
-              ? 'The summary is one line that opens, and Tasks shows the first three.'
-              : 'The summary stands next to Tasks while that card is the first one and small, or else in one line under the date.'}
+              ? 'Short summary and three open tasks.'
+              : 'Summary beside tasks or in one line.'}
         </p>
-        {/* The other screen has another width, so it is not shown here. */}
-        {device === start && (
+        <button
+          type="button"
+          className="add"
+          aria-expanded={preview}
+          disabled={device !== start}
+          title={
+            device !== start ? 'Preview on the selected device' : undefined
+          }
+          onClick={() => setPreview(!preview)}
+        >
+          <Icon name={preview ? 'chevron-up' : 'chevron-down'} />
+          Preview
+        </button>
+        {preview && device === start && (
           <div className="edit-top" inert>
             <TodayTop
               {...context}

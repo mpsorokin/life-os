@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
 import {
   byTime,
+  CourseStepText,
   findProject,
   goalEntries,
   goalTasksInWeek,
+  isCourse,
   isGoalActive,
   lengthLabel,
   nextPart,
@@ -45,7 +47,18 @@ function NextStep({ goal, planner, today }: SectionProps) {
   if (!next) return null;
   return (
     <section className="card goal-now" aria-label="Next step">
-      <h2>Next step</h2>
+      {isCourse(goal.id) && next.link.kind === 'skill' ? (
+        <div className="card-top">
+          <h2>Next step</h2>
+          <CourseStepText
+            step={next.link.step}
+            skill={next.link.owner}
+            name={next.text}
+          />
+        </div>
+      ) : (
+        <h2>Next step</h2>
+      )}
       <p>
         <b>{next.text}</b>
         {next.of && <span>{next.of}</span>}
@@ -149,15 +162,16 @@ export default function GoalPage({ id }: { id: string }) {
       a.date.localeCompare(b.date),
   );
   const props = { goal, planner, today };
+  const course = isCourse(goal.id);
   return (
     <div className="goal-page tinted" style={color(goal.color)}>
       <GoalHead {...props} onEdit={() => setEditing(true)} />
       <div>
-        <GoalSteps {...props} />
+        {course ? <NextStep {...props} /> : <GoalSteps {...props} />}
         <GoalSkills {...props} />
       </div>
       <div>
-        <NextStep {...props} />
+        {course ? <GoalSteps {...props} /> : <NextStep {...props} />}
         <GoalRecords goal={goal} today={today} />
         <section className="card milestones" aria-label="Milestones">
           <h2>Milestones</h2>

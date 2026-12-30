@@ -22,16 +22,10 @@ import {
 } from '@/features/track-time/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
 import { counted, useStoredValue, useToday } from '@/shared/lib/index.ts';
-import {
-  color,
-  EmptyCard,
-  Icon,
-  IconButton,
-  PageHead,
-} from '@/shared/ui/index.ts';
+import { color, EmptyCard, Icon, IconButton } from '@/shared/ui/index.ts';
+import { PlannerHead, usePlannerLink } from '@/widgets/section-tabs/index.ts';
 import NewInvoice from './NewInvoice.tsx';
 import ProjectEditor, { type ProjectDraft } from './ProjectEditor.tsx';
-import { WorkTabs } from '@/widgets/section-tabs/index.ts';
 import './projects.css';
 
 const aboutOf = ({ archived, client, rate, currency }: Project) =>
@@ -40,6 +34,7 @@ const aboutOf = ({ archived, client, rate, currency }: Project) =>
     .join(', ') || 'No client';
 
 export default function ProjectsView() {
+  const link = usePlannerLink();
   const today = useToday();
   const planner = usePlanner(today);
   const running = runningName(planner);
@@ -69,31 +64,33 @@ export default function ProjectsView() {
 
   return (
     <>
-      <PageHead
+      <PlannerHead
+        planner={planner}
+        work
         title="Projects"
-        about="Tasks, time and invoices of one order or of your own idea."
-      >
-        <WorkTabs />
-        <button
-          type="button"
-          className="btn"
-          onClick={() =>
-            setEdited({
-              name: '',
-              client: '',
-              color: nextColor(planner.projects.length),
-              rate: null,
-              currency:
-                currency ??
-                planner.projects.at(-1)?.currency ??
-                DEFAULT_CURRENCY,
-              archived: false,
-            })
-          }
-        >
-          New project
-        </button>
-      </PageHead>
+        about="Project tasks, time and invoices."
+        action={
+          <button
+            type="button"
+            className="btn"
+            onClick={() =>
+              setEdited({
+                name: '',
+                client: '',
+                color: nextColor(planner.projects.length),
+                rate: null,
+                currency:
+                  currency ??
+                  planner.projects.at(-1)?.currency ??
+                  DEFAULT_CURRENCY,
+                archived: false,
+              })
+            }
+          >
+            New project
+          </button>
+        }
+      />
       {projects.length === 0 && (
         <EmptyCard icon="briefcase">
           No projects yet. Add the first one to link tasks and time to it.
@@ -143,7 +140,10 @@ export default function ProjectsView() {
                 )}
               </dl>
               <div className="project-actions">
-                <Link className="btn soft" to={pathTo.project(project.id)}>
+                <Link
+                  className="btn soft"
+                  to={link(pathTo.project(project.id))}
+                >
                   Board
                 </Link>
                 {!project.archived && (

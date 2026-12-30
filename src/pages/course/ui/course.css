@@ -1,3 +1,28 @@
+.course-next,
+.course-next-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 18px;
+}
+
+.course-next {
+  margin-bottom: calc(16px * var(--space));
+}
+
+.course-next h2 {
+  margin-top: 4px;
+}
+
+.course-topics tr[id] {
+  scroll-margin-top: 72px;
+}
+
+.course-topics tr[aria-current] {
+  background: var(--c-wash);
+}
+
 .course-measures {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -6,6 +31,7 @@
 
 .course-measures h2 {
   font-size: calc(16px * var(--text));
+  overflow-wrap: anywhere;
 }
 
 .course-measures b {
@@ -152,13 +178,29 @@
 
 .course-question {
   max-width: 720px;
+  container: interview / inline-size;
 }
 
+/* Leave the answer buttons in place when a longer question follows a short one. */
 .course-question h2 {
   margin: 22px 0 18px;
-  font-size: calc(26px * var(--text));
+  font-size: min(calc(26px * var(--text)), 8cqi);
   font-weight: 400;
   line-height: 1.25;
+  min-height: 2lh;
+}
+
+@container interview (max-width: 27em) {
+  .course-question h2 {
+    min-height: 3lh;
+  }
+}
+
+@container interview (max-width: 18em) {
+  .course-question .grades button,
+  .course-question .form-actions .btn {
+    padding-inline: 8px;
+  }
 }
 
 .course-question h2:focus-visible {
@@ -209,7 +251,7 @@
 
   .course-topics td {
     display: grid;
-    grid-template-columns: 104px minmax(0, 1fr);
+    grid-template-columns: calc(104px * var(--text)) minmax(0, 1fr);
     align-items: center;
     min-height: 32px;
   }
@@ -234,5 +276,38 @@
 @media (max-width: 800px) {
   .course-pair {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .course-next-actions {
+    flex: 1 1 100%;
+    gap: 4px;
+  }
+
+  .course-next-actions :is(.add, .btn) {
+    font-size: var(--size-m);
+  }
+
+  .course-next-actions .btn {
+    padding-inline: 14px;
+  }
+}
+
+@media (max-width: 430px) {
+  .course-measures {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.9em), 1fr));
+    gap: 10px;
+  }
+
+  .course-measures .card {
+    padding-inline: 12px;
+  }
+
+  .course-next-actions :is(.add, .btn) {
+    gap: 6px;
+    font-size: var(--size-s);
+  }
+
+  .course-next-actions .btn {
+    padding-inline: 10px;
   }
 }

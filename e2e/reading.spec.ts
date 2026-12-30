@@ -11,6 +11,121 @@ const PHUKET = 'Deux semaines sous le soleil de Phuket';
 const MALTA = 'Malta in January: An Island Worth Discovering Beyond Summer';
 const TICKET = 'Le billet dans le vieux livre';
 
+test('library navigation and search stay put across collections and shelves', async ({
+  page,
+  isMobile,
+}) => {
+  if (isMobile) await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/reading');
+  const nav = page.getByRole('navigation', { name: 'Library', exact: true });
+  const search = page.getByRole('searchbox');
+  const grid = button(page, 'Grid');
+  await expect(search).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const controls = async () =>
+    Promise.all([search.boundingBox(), button(page, 'Filters').boundingBox()]);
+  const initial = await controls();
+  const view = await grid.boundingBox();
+  for (const name of [
+    'Reading',
+    'Favorites',
+    'Completed',
+    'Shelves',
+    'Goal related',
+    isMobile ? 'Library' : 'All books',
+  ]) {
+    const link = nav.getByRole('link', { name: new RegExp('^' + name) });
+    await link.click();
+    await expect(link).toHaveAttribute('aria-current', 'page');
+    await expect.poll(controls).toEqual(initial);
+    if (name === 'Shelves') {
+      await region(page, 'Saved shelves').getByRole('link').first().click();
+      await expect(button(page, 'Edit shelf')).toBeVisible();
+      await expect.poll(controls).toEqual(initial);
+      await page.getByRole('link', { name: 'Back to shelves' }).click();
+      await expect(link).toHaveAttribute('aria-current', 'page');
+    } else {
+      await expect.poll(() => grid.boundingBox()).toEqual(view);
+      await grid.click();
+      await expect(grid).toHaveAttribute('aria-pressed', 'true');
+      await button(page, 'List').click();
+    }
+    expect(await noSideScroll(page)).toBe(true);
+  }
+});
+
+test('reader returns to the filtered course, with no second trip through the text on Back', async ({
+  page,
+}) => {
+  await page.goto('/reading');
+  const nav = page.getByRole('navigation', { name: 'Library', exact: true });
+  const goal = nav.getByRole('link', { name: /^Goal related/ });
+  await goal.click();
+  await page.getByRole('searchbox').fill('Python');
+  await button(page, 'Grid').click();
+  const url = page.url();
+  const first = region(page, 'Documents').getByRole('link').first();
+  await first.click();
+  await page
+    .locator('article.reader-sheet a[href*="python-ai-module-1"]')
+    .click();
+  await expect(page).toHaveURL(/\/reading\/python-ai-module-1\?.*tab=goals/);
+  const toolbar = page.getByRole('navigation', { name: 'Reader', exact: true });
+  await toolbar.getByRole('link', { name: 'Back to library' }).click();
+  await expect(page).toHaveURL(url);
+  await expect(goal).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('searchbox')).toHaveValue('Python');
+  await expect(button(page, 'Grid')).toHaveAttribute('aria-pressed', 'true');
+  await page.goBack();
+  await expect(page).toHaveURL('/reading');
+  await page.goto('/reading/python-ai-program');
+  await toolbar.getByRole('link', { name: 'Back to library' }).click();
+  await expect(page).toHaveURL('/reading?tab=goals');
+  await page.goto('/reading/unknown-id?tab=goals&view=grid');
+  await page.getByRole('link', { name: 'Back to library' }).click();
+  await expect(page).toHaveURL('/reading?tab=goals&view=grid');
+});
+
+test('Focus and the reading controls keep the text and the toolbar in place', async ({
+  page,
+  isMobile,
+}) => {
+  await page.route('https://fonts.googleapis.com/**', (route) =>
+    route.fulfill({ contentType: 'text/css', body: '' }),
+  );
+  if (isMobile) await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/reading/malta-in-january');
+  const text = page.locator('article.reader-sheet');
+  const toolbar = page.getByRole('navigation', { name: 'Reader', exact: true });
+  await expect(text).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  for (const y of [0, 1200]) {
+    await page.evaluate((top) => window.scrollTo(0, top), y);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(y);
+    const position = await text.boundingBox();
+    const controls = await toolbar.boundingBox();
+    const focus = await button(page, 'Focus').boundingBox();
+    await button(page, 'Focus').click();
+    await expect
+      .poll(() => button(page, 'Exit focus').boundingBox())
+      .toEqual(focus);
+    await expect.poll(() => toolbar.boundingBox()).toEqual(controls);
+    await expect.poll(() => text.boundingBox()).toEqual(position);
+    await page.keyboard.press('Escape');
+    await expect(button(page, 'Focus')).toBeVisible();
+    await expect.poll(() => text.boundingBox()).toEqual(position);
+  }
+  await button(page, 'Reader settings').click();
+  const settings = page.getByRole('group', { name: 'Appearance settings' });
+  const initial = await settings.boundingBox();
+  for (const tab of ['Paper', 'Fonts', 'Text', 'Layout', 'Styles']) {
+    await settings.getByRole('button', { name: tab, exact: true }).click();
+    await expect.poll(() => settings.boundingBox()).toEqual(initial);
+  }
+  await button(page, 'Done').click();
+  expect(await noSideScroll(page)).toBe(true);
+});
+
 test('browse metadata before loading a single document', async ({ page }) => {
   const requests: string[] = [];
   page.on('request', (req) => {

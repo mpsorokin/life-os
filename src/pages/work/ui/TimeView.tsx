@@ -23,18 +23,13 @@ import {
   weekLabel,
   weekOf,
 } from '@/shared/lib/index.ts';
-import {
-  PageHead,
-  PeriodSwitch,
-  PrintButton,
-  Segment,
-} from '@/shared/ui/index.ts';
+import { PeriodSwitch, PrintButton, Segment } from '@/shared/ui/index.ts';
+import { PlannerHead } from '@/widgets/section-tabs/index.ts';
 import EntryEditor, { type EntryDraft } from './EntryEditor.tsx';
 import EntryList from './EntryList.tsx';
 import ProjectReport from './ProjectReport.tsx';
 import SlotsView from './SlotsView.tsx';
 import StartForm from './StartForm.tsx';
-import { WorkTabs } from '@/widgets/section-tabs/index.ts';
 import './time.css';
 
 const VIEWS = [
@@ -103,16 +98,16 @@ export default function TimeView() {
 
   return (
     <>
-      <PageHead
+      <PlannerHead
+        planner={planner}
+        work
         title="Time"
-        about={
-          <>
-            {period}: {lengthLabel(total)}
-            {earned && `, ${earned}`}
-          </>
+        action={
+          <PrintButton
+            name={`Time, ${monthly ? period : rangeLabel({ from, to })}`}
+          />
         }
       >
-        <WorkTabs />
         <Segment
           label="Time view"
           options={VIEWS}
@@ -126,10 +121,14 @@ export default function TimeView() {
           today={today}
           onOpen={openDay}
         />
-        <PrintButton
-          name={`Time, ${monthly ? period : rangeLabel({ from, to })}`}
-        />
-      </PageHead>
+      </PlannerHead>
+      <p className="time-period">
+        <span>{period}</span>
+        <span>
+          {lengthLabel(total)}
+          {earned && `, ${earned}`}
+        </span>
+      </p>
       <StartForm
         running={running !== undefined}
         projects={activeProjects(planner)}

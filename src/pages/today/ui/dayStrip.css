@@ -69,7 +69,38 @@
 
 @media (max-width: 640px) {
   .day-strip > button {
-    flex-wrap: wrap;
-    gap: 4px 14px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) 20px;
+    gap: 4px;
+    padding-inline: 10px;
+  }
+
+  .day-strip > button:has(.day-strip-ring) {
+    grid-template-columns: 50px repeat(2, minmax(0, 1fr)) minmax(0, 1.3fr) 20px;
+    column-gap: clamp(4px, 2vw, 14px);
+  }
+
+  .day-strip > button > .icon {
+    grid-column: -2;
+    grid-row: 1;
+  }
+
+  .day-strip-none,
+  .day-strip em {
+    grid-column: 1 / -1;
+  }
+
+  .day-strip-none {
+    grid-column-end: -2;
+  }
+
+  .day-strip > button > span {
+    font-size: min(var(--size-s), 4.2vw);
+  }
+
+  .day-strip > button b {
+    font-size: min(calc(17px * var(--text)), 4.4vw);
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }

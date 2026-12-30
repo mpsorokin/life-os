@@ -34,12 +34,14 @@ function Piece({
   count,
   height,
   startsShown,
+  keepShown,
   children,
 }: {
   className: string;
   count: number;
   height: number;
   startsShown: boolean;
+  keepShown: boolean;
   children: () => ReactNode;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -48,7 +50,7 @@ function Piece({
   });
   useEffect(() => {
     const element = box.current;
-    if (!element) return;
+    if (!element || keepShown) return;
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries.at(-1);
@@ -67,14 +69,15 @@ function Piece({
     );
     observer.observe(element);
     return () => observer.disconnect();
-  }, [count]);
+  }, [count, keepShown]);
+  const visible = keepShown || shown;
   return (
     <div
       ref={box}
       className={className}
-      style={shown ? undefined : { height: (own ?? height) * count }}
+      style={visible ? undefined : { height: (own ?? height) * count }}
     >
-      {shown && children()}
+      {visible && children()}
     </div>
   );
 }
@@ -149,6 +152,9 @@ export function DocumentList({
     (_, i) => items.slice(i * PIECE, (i + 1) * PIECE),
   );
   const startPiece = Math.floor(start / PIECE);
+  // Both pieces are already mounted on entry. Keep them available for tabbing
+  // and avoid replacing a short final row with an estimated height.
+  const keepShown = pieces.length <= 2;
   return (
     <div className="library-documents" ref={list}>
       {pieces.map((piece, i) => (
@@ -158,6 +164,7 @@ export function DocumentList({
           count={piece.length}
           height={height}
           startsShown={i === 0 || Math.abs(i - startPiece) <= 1}
+          keepShown={keepShown}
         >
           {() =>
             piece.map(({ doc }, j) => (

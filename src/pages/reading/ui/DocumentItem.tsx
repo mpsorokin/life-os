@@ -34,9 +34,17 @@ export function DocumentItem({
     >
       <Link
         to={to}
-        onClick={(event) =>
-          onOpen(doc, index, event.currentTarget.getBoundingClientRect().top)
-        }
+        state={{ libraryDepth: 1 }}
+        onClick={(event) => {
+          if (
+            event.button === 0 &&
+            !event.metaKey &&
+            !event.ctrlKey &&
+            !event.shiftKey &&
+            !event.altKey
+          )
+            onOpen(doc, index, event.currentTarget.getBoundingClientRect().top);
+        }}
       >
         <BookCover doc={doc} size={grid ? 'full' : 'small'} />
         <span className="item-name">

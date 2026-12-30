@@ -102,8 +102,7 @@
   color: var(--card);
 }
 
-.invoice-back,
-.invoice-print {
+.invoice-back {
   display: flex;
   align-items: center;
   gap: 9px;

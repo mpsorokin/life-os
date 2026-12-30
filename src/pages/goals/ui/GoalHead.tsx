@@ -82,9 +82,13 @@ export default function GoalHead({ goal, planner, today, onEdit }: Props) {
       <h1>{goal.title}</h1>
       {goal.why && <p className="hand">{goal.why}</p>}
       {isCourse(goal.id) && (
-        <>
+        <div className="goal-actions goal-course">
+          <Link className="btn" to={PATHS.course}>
+            <Icon name="clipboard-check" />
+            Open course
+          </Link>
           {texts ? (
-            <Link className="add" to={PATHS.goalReading}>
+            <Link className="btn soft" to={PATHS.goalReading}>
               <Icon name="book-open" />
               Reading materials
             </Link>
@@ -95,11 +99,7 @@ export default function GoalHead({ goal, planner, today, onEdit }: Props) {
               label="Read the program"
             />
           )}
-          <Link className="add" to={PATHS.course}>
-            <Icon name="clipboard-check" />
-            Lessons, repeats and the interview
-          </Link>
-        </>
+        </div>
       )}
       <GoalBar planner={planner} goal={goal} />
       <p
@@ -139,7 +139,7 @@ export default function GoalHead({ goal, planner, today, onEdit }: Props) {
         ) : (
           <button
             type="button"
-            className="btn"
+            className={isCourse(goal.id) ? 'btn soft' : 'btn'}
             onClick={() => setCompleting(true)}
           >
             Complete

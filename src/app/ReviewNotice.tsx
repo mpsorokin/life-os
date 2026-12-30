@@ -1,6 +1,5 @@
-import { useLocation, useMatches, useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { offerFor, offerStore } from '@/app/reviewOffer.ts';
-import { sectionOf } from '@/app/sections.ts';
 import { beginReview, usePlanner } from '@/entities/planner/index.ts';
 import { PATHS, pathTo } from '@/shared/config/index.ts';
 import {
@@ -11,22 +10,16 @@ import {
   weekLabel,
 } from '@/shared/lib/index.ts';
 
-// A line above Today and the planner. It covers nothing and takes two answers
-// besides “start”: not now and not at all.
+// On Today and below the planner controls so the tabs stay in place.
 export default function ReviewNotice() {
   const now = useNow();
   const today = planDay(now);
   const planner = usePlanner(today);
   const answer = useStoredValue(offerStore);
-  const section = sectionOf(useMatches());
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const offer = offerFor(planner, answer, today, minuteOf(now));
-  if (
-    !offer ||
-    (section !== 'today' && section !== 'planner') ||
-    pathname === PATHS.review
-  )
+  if (!offer || pathname.startsWith(PATHS.work) || pathname === PATHS.review)
     return null;
   const { monday, review } = offer;
 

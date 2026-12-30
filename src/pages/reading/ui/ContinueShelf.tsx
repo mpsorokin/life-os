@@ -80,6 +80,7 @@ export function ContinueShelf({
             <li key={doc.id}>
               <Link
                 to={target(doc)}
+                state={{ libraryDepth: 1 }}
                 title={doc.title}
                 aria-label={`${doc.title}, ${percent(record.read)} read`}
               >

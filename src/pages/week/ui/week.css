@@ -118,10 +118,6 @@
   color: var(--note-ink);
 }
 
-.page-head h1::first-letter {
-  text-transform: uppercase;
-}
-
 .week-tip {
   margin: 14px 4px;
 }

@@ -3,15 +3,30 @@ h1[tabindex='-1'] {
   outline: none;
 }
 
-/* The look with the top of the page in it */
-.edit-look {
+/* Both switches and the save actions keep their size while editing. */
+.today-editor .head-actions .segment {
   display: grid;
-  gap: 10px;
-  margin-top: calc(16px * var(--space));
+  grid-template-columns: repeat(2, 1fr);
 }
 
-.edit-look > .segment {
-  width: fit-content;
+.edit-look {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.edit-look > p {
+  margin-left: 4px;
+}
+
+.edit-look > button:disabled {
+  opacity: 0.5;
+}
+
+.edit-top {
+  grid-column: 1 / -1;
 }
 
 /* The day summary next to the tasks: it cannot be moved */
@@ -27,7 +42,7 @@ h1[tabindex='-1'] {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 8px 8px 20px;
+  padding: 8px;
   border-radius: calc(28px * var(--round));
   background: var(--card);
   box-shadow: 0 10px 30px #0002;
@@ -36,7 +51,9 @@ h1[tabindex='-1'] {
 .edit-bar p {
   flex: 1;
   min-width: 0;
+  padding-inline: 8px;
   color: var(--soft);
+  font-size: var(--size-s);
   line-height: 1.25;
 }
 
@@ -149,11 +166,51 @@ h1[tabindex='-1'] {
   font-size: var(--size-s);
 }
 
-@media (max-width: 640px) {
-  .edit-bar {
-    padding-left: 16px;
+@media (max-width: 760px) {
+  .today-editor .head-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
   }
 
+  .today-editor .head-actions button {
+    padding-inline: 4px;
+  }
+
+  .edit-bar {
+    display: grid;
+    grid-template-columns: 1.75fr 1fr 1fr;
+    gap: 2px 6px;
+  }
+
+  .edit-bar p {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    min-height: 2lh;
+    padding: 0;
+    place-items: center;
+    text-align: center;
+  }
+
+  .edit-bar .btn {
+    padding-inline: 4px;
+    font-size: min(var(--size-m), 4.2vw);
+  }
+
+  .edit-look > p {
+    min-height: 2lh;
+    align-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .today-editor .head-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
   .edit-cell {
     padding-inline: 8px;
   }

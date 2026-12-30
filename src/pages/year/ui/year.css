@@ -1,9 +1,13 @@
-.year-number {
-  padding-right: 10px;
-  font-size: 144px;
-  font-weight: 200;
-  line-height: 0.82;
-  letter-spacing: -0.075em;
+.year-options {
+  position: relative;
+  min-width: 0;
+  overflow-x: auto;
+  border-radius: 99px;
+  scrollbar-width: none;
+}
+
+.year-options .segment {
+  width: max-content;
 }
 
 .year-tip {
@@ -103,16 +107,10 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .year-number {
-    font-size: 88px;
-  }
-
   .month a {
     height: 44px;
   }
-}
 
-@media (max-width: 640px) {
   .year-index {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));

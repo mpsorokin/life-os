@@ -63,7 +63,7 @@
 }
 .player-row {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(44px, 1fr) auto minmax(max-content, 1fr);
   align-items: center;
 }
 .player-row > div {
@@ -163,5 +163,23 @@
   }
   .player-speed .icon {
     right: 7px;
+  }
+}
+
+@media (max-width: 375px) {
+  .player {
+    padding-inline: 6px;
+  }
+  .player-row,
+  .player-row > div {
+    gap: 4px;
+  }
+  .player-play,
+  .player-play:hover:enabled {
+    width: 48px;
+  }
+  .player-speed select {
+    padding-inline: 6px 22px;
+    font-size: 14px;
   }
 }

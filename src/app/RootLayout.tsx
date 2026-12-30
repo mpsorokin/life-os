@@ -1,5 +1,5 @@
 import { Fragment, type CSSProperties } from 'react';
-import { Outlet, ScrollRestoration } from 'react-router';
+import { Outlet, ScrollRestoration, useMatches } from 'react-router';
 import { ACCENTS, accentStore } from '@/app/accent.ts';
 import AccountButton from '@/app/AccountButton.tsx';
 import ExampleNotice from '@/app/ExampleNotice.tsx';
@@ -9,6 +9,7 @@ import QuickAdd from '@/app/QuickAdd.tsx';
 import Reminders from '@/app/reminders/Reminders.tsx';
 import ReviewNotice from '@/app/ReviewNotice.tsx';
 import SearchButton from '@/app/SearchButton.tsx';
+import { sectionOf } from '@/app/sections.ts';
 import UnsavedNotice from '@/app/UnsavedNotice.tsx';
 import { usePlannerProblem } from '@/entities/planner/index.ts';
 import { HabitEditor } from '@/features/edit-habit/index.ts';
@@ -19,6 +20,7 @@ import { formatsStore, useStoredValue } from '@/shared/lib/index.ts';
 import { Toast } from '@/shared/ui/index.ts';
 
 export default function RootLayout() {
+  const section = sectionOf(useMatches());
   const accent = ACCENTS[useStoredValue(accentStore)];
   // Labels read the formats while rendering, so a change draws everything anew.
   // The account stays outside: its dialog must not close or lose the focus.
@@ -44,9 +46,13 @@ export default function RootLayout() {
         <main>
           <UnsavedNotice />
           <ExampleNotice />
-          <ReviewNotice />
+          {section === 'today' && <ReviewNotice />}
           <TimerBar />
-          <Outlet />
+          <Outlet
+            context={{
+              plannerNotice: section === 'planner' && <ReviewNotice />,
+            }}
+          />
         </main>
         <TaskEditor extra={(task) => <TaskTime task={task} />} />
         <MoveTask />

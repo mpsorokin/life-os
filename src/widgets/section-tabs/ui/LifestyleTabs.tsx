@@ -3,6 +3,7 @@ import { SectionTabs } from './SectionTabs.tsx';
 
 const TABS = [
   [PATHS.habits, 'Habits'],
+  [PATHS.gym, 'Gym'],
   [PATHS.weight, 'Weight'],
   [PATHS.nutrition, 'Nutrition'],
 ] as const;

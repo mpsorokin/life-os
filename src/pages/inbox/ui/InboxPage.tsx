@@ -11,8 +11,8 @@ import {
 } from '@/entities/planner/index.ts';
 import { moveTask, newTask } from '@/features/edit-task/index.ts';
 import { counted, planDay, useFocusNext, useNow } from '@/shared/lib/index.ts';
-import { Check, Icon, PageHead } from '@/shared/ui/index.ts';
-import { PlannerTabs } from '@/widgets/section-tabs/index.ts';
+import { Check, Icon } from '@/shared/ui/index.ts';
+import { PlannerHead } from '@/widgets/section-tabs/index.ts';
 import InboxList from './InboxList.tsx';
 import InboxTools from './InboxTools.tsx';
 import MoveDialog from './MoveDialog.tsx';
@@ -56,13 +56,12 @@ export default function InboxPage() {
 
   return (
     <div ref={page}>
-      <PageHead
+      <PlannerHead
+        planner={planner}
         title="Inbox"
         focusable
-        about="Tasks without a day or a week. Decide when to do each one, or put it off."
-      >
-        <PlannerTabs planner={planner} />
-      </PageHead>
+        about="Plan or postpone tasks without a date."
+      />
       <InboxTools
         order={order}
         filters={filters}
