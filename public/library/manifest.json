@@ -349,6 +349,82 @@
     "minutes": 12
   },
   {
+    "id": "python-ai-05-architecture-intermediate",
+    "title": "05. Architecture — Intermediate",
+    "description": "Как разнести API обращений по слоям routes, services и repositories, собрать их через Depends и вынести настройки в окружение.",
+    "language": "ru",
+    "category": "engineering",
+    "level": "Intermediate",
+    "tags": [
+      "python",
+      "fastapi",
+      "architecture",
+      "ai-engineer"
+    ],
+    "createdAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "path": "engineering/python/python-ai-05-architecture-intermediate.md",
+    "words": 2054,
+    "minutes": 11
+  },
+  {
+    "id": "python-ai-06-sqlalchemy-intermediate",
+    "title": "06. SQLAlchemy — Intermediate",
+    "description": "Как перенести обращения магазина в базу данных: модели, AsyncSession, CRUD, связи и join без изменения API.",
+    "language": "ru",
+    "category": "engineering",
+    "level": "Intermediate",
+    "tags": [
+      "python",
+      "sqlalchemy",
+      "databases",
+      "ai-engineer"
+    ],
+    "createdAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "path": "engineering/python/python-ai-06-sqlalchemy-intermediate.md",
+    "words": 1984,
+    "minutes": 10
+  },
+  {
+    "id": "python-ai-07-transactions-intermediate",
+    "title": "07. Transactions — Intermediate",
+    "description": "Как сохранять связанные изменения целиком, отменять их при ошибке и менять структуру базы через миграции Alembic.",
+    "language": "ru",
+    "category": "engineering",
+    "level": "Intermediate",
+    "tags": [
+      "python",
+      "databases",
+      "alembic",
+      "ai-engineer"
+    ],
+    "createdAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "path": "engineering/python/python-ai-07-transactions-intermediate.md",
+    "words": 1836,
+    "minutes": 10
+  },
+  {
+    "id": "python-ai-08-authentication-intermediate",
+    "title": "08. Authentication — Intermediate",
+    "description": "Как хранить пароли, выдавать и проверять JWT, узнавать текущего пользователя и ограничивать доступ по роли в FastAPI.",
+    "language": "ru",
+    "category": "engineering",
+    "level": "Intermediate",
+    "tags": [
+      "python",
+      "fastapi",
+      "security",
+      "ai-engineer"
+    ],
+    "createdAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "path": "engineering/python/python-ai-08-authentication-intermediate.md",
+    "words": 1943,
+    "minutes": 10
+  },
+  {
     "id": "python-ai-final-project",
     "title": "Commerce Copilot — финальный проект и защита",
     "description": "Что спроектировать самостоятельно после Advanced и как проходит защита.",
@@ -400,7 +476,7 @@
     "createdAt": "2026-12-30",
     "updatedAt": "2026-12-30",
     "path": "engineering/python/python-ai-module-1.md",
-    "words": 166,
+    "words": 168,
     "minutes": 1
   },
   {
@@ -420,7 +496,7 @@
     "createdAt": "2026-12-30",
     "updatedAt": "2026-12-30",
     "path": "engineering/python/python-ai-module-2.md",
-    "words": 138,
+    "words": 151,
     "minutes": 1
   },
   {

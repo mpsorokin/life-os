@@ -27,6 +27,8 @@ updatedAt: 2026-12-30
 | 09  | Redis            | Cache-aside, TTL, invalidation, background jobs  | Cache stampede, distributed coordination, queues, idempotency, delivery guarantees |
 | 10  | Testing & Docker | pytest, fixtures, mocks, Docker Compose          | Integration testing, test isolation, CI/CD, coverage, contract testing             |
 
+Планы занятий Intermediate доступны для тем [06. SQLAlchemy](python-ai-06-sqlalchemy-intermediate), [07. Transactions](python-ai-07-transactions-intermediate) и [08. Authentication](python-ai-08-authentication-intermediate).
+
 ## Результат Intermediate
 
 Работающий backend с PostgreSQL, Redis, авторизацией, базовыми тестами и Docker.

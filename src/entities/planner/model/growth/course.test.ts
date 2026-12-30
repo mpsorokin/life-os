@@ -85,6 +85,22 @@ it('links the first four Intermediate lessons in course order', () => {
   expect(asyncOrder).toBeLessThan(courseTextOrder(fastapi)!);
 });
 
+it('links lessons 05 to 08 in order after FastAPI', () => {
+  const lessons = {
+    'python-ai-i1-5': 'python-ai-05-architecture-intermediate',
+    'python-ai-i2-1': 'python-ai-06-sqlalchemy-intermediate',
+    'python-ai-i2-2': 'python-ai-07-transactions-intermediate',
+    'python-ai-i2-3': 'python-ai-08-authentication-intermediate',
+  };
+  const ids = Object.values(lessons);
+  expect(Object.keys(lessons).map(courseText)).toEqual(ids);
+  const order = ['python-ai-04-fastapi-intermediate', ...ids].map(
+    (id) => courseTextOrder(id) ?? -1,
+  );
+  expect(order).toEqual([...order].sort((a, b) => a - b));
+  expect(order).not.toContain(-1);
+});
+
 it('hides the course texts but keeps the standalone Python Core intensive', () => {
   const docs = JSON.parse(
     readFileSync('public/library/manifest.json', 'utf8'),
