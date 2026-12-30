@@ -276,6 +276,26 @@
     "minutes": 25
   },
   {
+    "id": "thailand-battery-supply-chains",
+    "title": "How Much of an Electric Car Battery Is Made in Thailand?",
+    "description": "Follow a battery through Thai factories and a bus depot to see what changes when manufacturers bring pack assembly, cell production and engineering closer to home.",
+    "language": "en",
+    "category": "engineering",
+    "level": "Advanced",
+    "tags": [
+      "thailand",
+      "batteries",
+      "supply-chains",
+      "electric-vehicles",
+      "manufacturing"
+    ],
+    "createdAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "path": "engineering/thailand-battery-supply-chains.md",
+    "words": 5039,
+    "minutes": 26
+  },
+  {
     "id": "two-and-four-hour-flight-economics",
     "title": "How Airlines Make Money on Cheap Tickets and Why Four Hours Can Beat Two",
     "description": "Follow one Airbus A321neo through two competing schedules, work out what a €19.99 booking earns, and see how a nearly full flight can lose money.",
