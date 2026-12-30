@@ -697,6 +697,26 @@
     "minutes": 11
   },
   {
+    "id": "gulf-islands-and-surat-thani",
+    "title": "Four Islands in the Gulf of Thailand and the World Around Surat Thani",
+    "description": "Visit Koh Si Chang, Koh Larn, Koh Kham and Koh Samet, then follow rivers, monsoon winds and fishing boats through Surat Thani and its five neighbouring provinces.",
+    "language": "en",
+    "category": "general",
+    "level": "B2–C1",
+    "tags": [
+      "thailand",
+      "islands",
+      "surat-thani",
+      "geography",
+      "nature"
+    ],
+    "createdAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "path": "general/gulf-islands-and-surat-thani.md",
+    "words": 4812,
+    "minutes": 25
+  },
+  {
     "id": "living-to-one-hundred",
     "title": "Living to One Hundred: The Science of Longevity",
     "description": "What research into ageing really shows about genes, prevention, exercise and new biotechnology, and how to tell evidence from exaggerated promises.",
