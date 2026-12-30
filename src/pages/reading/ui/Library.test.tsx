@@ -30,6 +30,12 @@ const docs = [
   make('journal', { category: 'newspapers' }),
   make('rain', { language: 'zh', level: 'HSK 1–2', minutes: 3 }),
 ];
+const python = [
+  make('python-ai-module-2', {}),
+  make('python-core-001', {}),
+  make('python-ai-module-1', {}),
+  make('python-ai-program', {}),
+];
 
 beforeEach(() => {
   const Observer = class {
@@ -54,6 +60,73 @@ const titles = () =>
   screen.queryAllByRole('article').map((item) => item.dataset.id);
 const press = (name: string | RegExp) =>
   fireEvent.click(screen.getByRole('button', { name }));
+
+it('keeps linked materials out of the catalog and finds them by search', () => {
+  changeDocument('python-ai-module-1', { status: 'Reading', favorite: true });
+  open('/reading', python);
+  expect(titles()).toEqual(['python-core-001']);
+  expect(screen.queryByRole('region', { name: 'Continue reading' })).toBeNull();
+  screen.getByRole('link', { name: /^All books ?1$/ });
+  screen.getByRole('link', { name: /^French ?1$/ });
+  fireEvent.change(screen.getByRole('searchbox'), {
+    target: { value: 'python' },
+  });
+  expect(titles()).toEqual(python.map(({ id }) => id));
+  press('Clear filters');
+  expect(titles()).toEqual(['python-core-001']);
+  fireEvent.click(screen.getByRole('link', { name: /^Favorites ?1$/ }));
+  expect(titles()).toEqual(['python-ai-module-1']);
+  fireEvent.click(screen.getByRole('link', { name: /^Reading ?1$/ }));
+  expect(titles()).toEqual(['python-ai-module-1']);
+});
+
+it('keeps the goal collection while searching, filtering and opening a document', () => {
+  const router = open('/reading?view=grid&sort=title', python);
+  fireEvent.click(screen.getByRole('link', { name: /^Goal related ?3$/ }));
+  expect(router.state.location.search).toBe('?view=grid&tab=goals');
+  expect(titles()).toEqual([
+    'python-ai-program',
+    'python-ai-module-1',
+    'python-ai-module-2',
+  ]);
+  expect(
+    screen
+      .getByRole('link', { name: 'Goal related' })
+      .getAttribute('aria-current'),
+  ).toBe('page');
+  expect(
+    screen
+      .getByRole('link', { name: 'Python AI Engineer' })
+      .getAttribute('href'),
+  ).toBe('/goals/python-ai');
+  fireEvent.change(screen.getByRole('searchbox'), {
+    target: { value: 'module' },
+  });
+  expect(titles()).toEqual(['python-ai-module-1', 'python-ai-module-2']);
+  expect(
+    within(screen.getAllByRole('article')[0]!)
+      .getByRole('link')
+      .getAttribute('href'),
+  ).toBe('/reading/python-ai-module-1?view=grid&tab=goals&q=module');
+  press('Clear filters');
+  expect(titles()).toHaveLength(3);
+  expect(router.state.location.search).toBe('?view=grid&tab=goals');
+  fireEvent.change(screen.getByRole('combobox', { name: 'Sort documents' }), {
+    target: { value: 'newest' },
+  });
+  expect(titles()[0]).toBe('python-ai-module-2');
+  fireEvent.click(screen.getByRole('link', { name: 'Library' }));
+  expect(router.state.location.search).toBe('?view=grid');
+  expect(titles()).toEqual(['python-core-001']);
+});
+
+it('leaves Goal related when no linked documents are visible', async () => {
+  const router = open('/reading?tab=goals');
+  await screen.findByRole('heading', { name: 'Reading Library' });
+  expect(router.state.location.search).toBe('');
+  expect(screen.queryByRole('link', { name: /^Goal related/ })).toBeNull();
+  expect(titles()).toHaveLength(docs.length);
+});
 
 it('shows started books only while nothing is looked for', () => {
   changeDocument('phuket', { status: 'Reading', read: 0.4, openedAt: 5 });

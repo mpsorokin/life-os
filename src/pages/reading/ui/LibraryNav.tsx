@@ -19,6 +19,7 @@ const COMPLETED: Rules = { ...noRules, status: ['Completed'] };
 
 interface Props {
   params: URLSearchParams;
+  goalCount: number;
   shelves: readonly Shelf[];
   count: (rules: Rules) => number;
   onNewShelf: () => void;
@@ -57,7 +58,7 @@ export function ShelfLinks({ params, shelves, count, onNewShelf }: Props) {
 
 // On the left of a wide screen
 export function LibraryNav(props: Props & { languages: readonly Option[] }) {
-  const { params, count, languages } = props;
+  const { params, count, languages, goalCount } = props;
   const places: [IconName, string, Rules][] = [
     ['library', 'All books', noRules],
     ['play', 'Reading', READING],
@@ -80,6 +81,18 @@ export function LibraryNav(props: Props & { languages: readonly Option[] }) {
             </Link>
           </li>
         ))}
+        {goalCount > 0 && (
+          <li>
+            <Link
+              to={{ search: placeOf(params, { tab: 'goals' }).toString() }}
+              aria-current={params.get('tab') === 'goals' ? 'page' : undefined}
+            >
+              <Icon name="target" />
+              <span>Goal related</span>
+              <small>{goalCount.toLocaleString('en')}</small>
+            </Link>
+          </li>
+        )}
       </ul>
       <h2>Languages</h2>
       <ul>
@@ -109,14 +122,19 @@ export function LibraryNav(props: Props & { languages: readonly Option[] }) {
 }
 
 // At the top of a narrow one: the bottom belongs to the menu of the app
-export function LibraryTabs({ params }: { params: URLSearchParams }) {
-  const inShelves = params.has('tab') || params.has('shelf');
+export function LibraryTabs({
+  params,
+  goalCount,
+}: Pick<Props, 'params' | 'goalCount'>) {
+  const inShelves = params.get('tab') === 'shelves' || params.has('shelf');
+  const inGoals = params.get('tab') === 'goals';
   const tabs: [IconName, string, URLSearchParams, boolean][] = [
     [
       'book-open',
       'Library',
       placeOf(params, {}),
       !inShelves &&
+        !inGoals &&
         (!isFiltered(params) ||
           !(isAt(params, FAVORITES) || isAt(params, READING))),
     ],
@@ -134,6 +152,13 @@ export function LibraryTabs({ params }: { params: URLSearchParams }) {
       isAt(params, READING),
     ],
   ];
+  if (goalCount > 0)
+    tabs.push([
+      'target',
+      'Goal related',
+      placeOf(params, { tab: 'goals' }),
+      inGoals,
+    ]);
   return (
     <nav className="library-tabs" aria-label="Library">
       {tabs.map(([icon, name, next, isHere]) => (

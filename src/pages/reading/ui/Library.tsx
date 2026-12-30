@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, Navigate, useSearchParams } from 'react-router';
+import { courseStore } from '@/entities/planner/index.ts';
 import {
   hasRules,
   indexOf,
@@ -22,7 +23,15 @@ import { pathTo } from '@/shared/config/index.ts';
 import { isSame, useNow, useStoredValue } from '@/shared/lib/index.ts';
 import { Icon, IconButton } from '@/shared/ui/index.ts';
 import { chipsOf, lengthNames } from '../model/chips.ts';
-import { countOf, found, sortIn, sorts, startedBooks } from '../model/found.ts';
+import {
+  countOf,
+  found,
+  goalSorts,
+  libraryLists,
+  sortIn,
+  sorts,
+  startedBooks,
+} from '../model/found.ts';
 import { inWords } from '../model/labels.ts';
 import { optionsOf } from '../model/options.ts';
 import { CheckMenu } from './CheckMenu.tsx';
@@ -64,25 +73,31 @@ function Nothing({ params, rules }: { params: URLSearchParams; rules: Rules }) {
 
 export default function Library({ docs }: { docs: DocumentInfo[] }) {
   const state = useStoredValue(readingStore);
+  const { plan } = useStoredValue(courseStore);
   const [params, setParams] = useSearchParams();
   const [dialog, setDialog] = useState<'filters' | 'new' | 'edit' | null>(null);
   const field = useRef<HTMLInputElement>(null);
   const now = useNow().getTime();
 
   const index = indexOf(docs);
-  const options = optionsOf(index);
+  const { general, goals, listFor } = libraryLists(index);
   const rules = rulesIn(params);
   const text = params.get('q') ?? '';
-  const sort = sortIn(params);
+  const inGoals = params.get('tab') === 'goals';
+  const list = inGoals ? goals : text.trim() ? index : listFor(rules);
+  const options = optionsOf(list);
+  const languages =
+    list === general ? options.language : optionsOf(general).language;
+  const sort = sortIn(params, inGoals);
   const grid = params.get('view') === 'grid';
   const search = params.toString();
-  const items = found(index, state, { rules, text, sort, now });
-  const count = (some: Rules) => countOf(index, state, some, now);
+  const items = found(list, state, { rules, text, sort, now });
+  const count = (some: Rules) => countOf(listFor(some), state, some, now);
   const shelf = state.shelves.find(({ id }) => id === params.get('shelf'));
   const isChanged = !!shelf && !isSame(shelf.rules, rules);
   const inShelves = params.get('tab') === 'shelves' && !shelf;
   const active = isFiltered(params);
-  const books = startedBooks(index, state);
+  const books = startedBooks(general, state);
 
   // The same place, looked at in another way: no new step in the history.
   const show = (next: URLSearchParams) =>
@@ -92,6 +107,8 @@ export default function Library({ docs }: { docs: DocumentInfo[] }) {
       flushSync: true,
     });
   const change = (next: Rules) => show(withRules(params, next));
+  const filter = (next: URLSearchParams) =>
+    show(inGoals ? next : withValue(next, 'tab', ''));
   const go = (place: { rules?: Rules; shelf?: Shelf }) =>
     setParams(placeOf(params, place));
   const target = (doc: DocumentInfo) => ({
@@ -135,17 +152,21 @@ export default function Library({ docs }: { docs: DocumentInfo[] }) {
         </div>
       </div>
     );
+  // The user can hide course materials while this tab is open.
+  if (inGoals && !goals.length)
+    return <Navigate to={{ search: placeOf(params, {}).toString() }} replace />;
   const nav = {
     params,
+    goalCount: goals.length,
     shelves: state.shelves,
     count,
     onNewShelf: () => setDialog('new'),
   };
   return (
     <div className="library">
-      <LibraryNav {...nav} languages={options.language} />
+      <LibraryNav {...nav} languages={languages} />
       <div className="library-main">
-        <LibraryTabs params={params} />
+        <LibraryTabs params={params} goalCount={goals.length} />
         <header className="library-head">
           <div className="library-title">
             {shelf && (
@@ -157,7 +178,21 @@ export default function Library({ docs }: { docs: DocumentInfo[] }) {
                 Shelves
               </Link>
             )}
-            <h1>{shelf?.name ?? 'Reading Library'}</h1>
+            {inGoals ? (
+              <div className="library-goal">
+                <h1>Goal related</h1>
+                {plan ? (
+                  <Link className="reading-link" to={pathTo.goal('python-ai')}>
+                    <Icon name="target" />
+                    Python AI Engineer
+                  </Link>
+                ) : (
+                  <span className="muted">Python AI Engineer</span>
+                )}
+              </div>
+            ) : (
+              <h1>{shelf?.name ?? 'Reading Library'}</h1>
+            )}
             {shelf && (
               <span className="library-saved" data-changed={isChanged}>
                 <Icon name="bookmark" />
@@ -179,20 +214,24 @@ export default function Library({ docs }: { docs: DocumentInfo[] }) {
                 ref={field}
                 type="search"
                 className="field"
-                aria-label={shelf ? 'Search this shelf' : 'Search your library'}
+                aria-label={
+                  inGoals
+                    ? 'Search goal materials'
+                    : shelf
+                      ? 'Search this shelf'
+                      : 'Search your library'
+                }
                 aria-keyshortcuts="Control+K Meta+K"
                 placeholder={
-                  shelf ? 'Search this shelf' : 'Search titles, topics, tags'
+                  inGoals
+                    ? 'Search goal materials'
+                    : shelf
+                      ? 'Search this shelf'
+                      : 'Search titles, topics, tags'
                 }
                 value={text}
                 onChange={(event) =>
-                  show(
-                    withValue(
-                      withValue(params, 'q', event.target.value),
-                      'tab',
-                      '',
-                    ),
-                  )
+                  filter(withValue(params, 'q', event.target.value))
                 }
               />
               {!text && (
@@ -216,7 +255,7 @@ export default function Library({ docs }: { docs: DocumentInfo[] }) {
           </section>
         ) : (
           <>
-            {!active && books.length > 0 && (
+            {!inGoals && !active && books.length > 0 && (
               <ContinueShelf
                 books={books}
                 folded={state.shelfFolded}
@@ -225,7 +264,9 @@ export default function Library({ docs }: { docs: DocumentInfo[] }) {
             )}
             <section className="library-section" aria-label="Documents">
               <div className="reading-row library-order">
-                <h2>{active ? 'Results' : 'Catalog'}</h2>
+                <h2>
+                  {active ? 'Results' : inGoals ? 'Materials' : 'Catalog'}
+                </h2>
                 <span role="status">{inWords(items.length)}</span>
                 <div className="library-menus">
                   <CheckMenu
@@ -261,16 +302,18 @@ export default function Library({ docs }: { docs: DocumentInfo[] }) {
                       withValue(
                         params,
                         'sort',
-                        value === 'newest' ? '' : value,
+                        value === (inGoals ? 'course' : 'newest') ? '' : value,
                       ),
                     )
                   }
                 >
-                  {Object.entries(sorts).map(([key, name]) => (
-                    <option key={key} value={key}>
-                      {name}
-                    </option>
-                  ))}
+                  {Object.entries(inGoals ? goalSorts : sorts).map(
+                    ([key, name]) => (
+                      <option key={key} value={key}>
+                        {name}
+                      </option>
+                    ),
+                  )}
                 </select>
                 <div
                   className="library-view"
@@ -340,7 +383,7 @@ export default function Library({ docs }: { docs: DocumentInfo[] }) {
                       </button>
                     </>
                   )}
-                  {!shelf && hasRules(rules) && (
+                  {!inGoals && !shelf && hasRules(rules) && (
                     <button
                       className="reading-link"
                       onClick={() => setDialog('new')}
@@ -349,7 +392,14 @@ export default function Library({ docs }: { docs: DocumentInfo[] }) {
                       Save as shelf
                     </button>
                   )}
-                  <button className="reading-link" onClick={() => go({})}>
+                  <button
+                    className="reading-link"
+                    onClick={() =>
+                      setParams(
+                        placeOf(params, inGoals ? { tab: 'goals' } : {}),
+                      )
+                    }
+                  >
                     Clear filters
                   </button>
                 </div>
@@ -390,9 +440,7 @@ export default function Library({ docs }: { docs: DocumentInfo[] }) {
           rules={rules}
           options={options}
           count={items.length}
-          onChange={(next) =>
-            show(withValue(withRules(params, next), 'tab', ''))
-          }
+          onChange={(next) => filter(withRules(params, next))}
           onClose={close}
         />
       )}

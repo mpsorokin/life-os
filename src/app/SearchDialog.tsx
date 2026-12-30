@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router';
 import {
   DIRECTIONS,
   EVENT_KINDS,
+  courseTextOrder,
   eventDay,
   eventLabel,
   findProject,
@@ -182,10 +183,12 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
     ...{ kind: 'document', id: doc.id, title: doc.title, done: false },
     minutes: doc.minutes,
     isOutside:
-      hasRules(rules) &&
-      !indexOf([doc]).some((one) =>
-        fits(one, stateOf(reading, doc.id), rules, Date.now()),
-      ),
+      (params.get('tab') === 'goals' &&
+        courseTextOrder(doc.id) === undefined) ||
+      (hasRules(rules) &&
+        !indexOf([doc]).some((one) =>
+          fits(one, stateOf(reading, doc.id), rules, Date.now()),
+        )),
   });
   const found: Item[] = [
     ...searchPlanner(planner, query, today),

@@ -1,3 +1,4 @@
+import { courseTextOrder } from '@/entities/planner/index.ts';
 import {
   fits,
   hasWords,
@@ -14,11 +15,32 @@ export const sorts = {
   short: 'Shortest first',
   long: 'Longest first',
 } as const;
-export type Sort = keyof typeof sorts;
-export const sortIn = (params: URLSearchParams): Sort => {
+export const goalSorts = { course: 'Course order', ...sorts } as const;
+export type Sort = keyof typeof goalSorts;
+export const sortIn = (params: URLSearchParams, inGoals: boolean): Sort => {
   const sort = params.get('sort') ?? '';
-  return Object.hasOwn(sorts, sort) ? (sort as Sort) : 'newest';
+  return Object.hasOwn(sorts, sort)
+    ? (sort as Sort)
+    : inGoals
+      ? 'course'
+      : 'newest';
 };
+
+// Personal lists still include a course text the reader saved or started.
+// The general catalog, its language counts and Continue reading stay separate.
+export function libraryLists(index: IndexedDocument[]) {
+  const general: IndexedDocument[] = [];
+  const goals: IndexedDocument[] = [];
+  for (const item of index) {
+    if (courseTextOrder(item.doc.id) === undefined) general.push(item);
+    else goals.push(item);
+  }
+  const listFor = (rules: Rules) =>
+    rules.favorites || rules.rested || rules.status.some((s) => s !== 'Unread')
+      ? index
+      : general;
+  return { general, goals, listFor };
+}
 
 // One for all: making it anew for every pair takes most of the time of a long list.
 const byName = new Intl.Collator('en', { numeric: true });
@@ -39,6 +61,11 @@ export function found(
     )
     .sort((a, b) => {
       switch (sort) {
+        case 'course':
+          return (
+            (courseTextOrder(a.doc.id) ?? Infinity) -
+            (courseTextOrder(b.doc.id) ?? Infinity)
+          );
         case 'title':
           return byName.compare(a.doc.title, b.doc.title);
         case 'short':

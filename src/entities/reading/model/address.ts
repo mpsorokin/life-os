@@ -40,10 +40,16 @@ export function withValue(
 // Another place of the library. How the list looks stays, what was looked for goes.
 export function placeOf(
   params: URLSearchParams,
-  place: { rules?: Rules; shelf?: Shelf; tab?: 'shelves' },
+  place: { rules?: Rules; shelf?: Shelf; tab?: 'shelves' | 'goals' },
 ): URLSearchParams {
   let next = new URLSearchParams();
   for (const key of ['sort', 'view']) {
+    // The roadmap has its own default order, independent of the catalog.
+    if (
+      key === 'sort' &&
+      (params.get('tab') === 'goals') !== (place.tab === 'goals')
+    )
+      continue;
     const value = params.get(key);
     if (value) next.set(key, value);
   }

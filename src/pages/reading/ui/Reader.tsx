@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import type { Root, Element } from 'hast';
+import { courseStore, courseTextOrder } from '@/entities/planner/index.ts';
 import {
   changeDocument,
   contentUrl,
@@ -162,7 +163,12 @@ export default function Reader({
   const [focus, setFocus] = useState(false);
   const [outline, setOutline] = useState<HTMLElement[]>([]);
   const { search } = useLocation();
-  const back = { pathname: PATHS.reading, search };
+  const { texts } = useStoredValue(courseStore);
+  // Direct links from a lesson have no library filters to restore.
+  const back =
+    !search && texts && courseTextOrder(id) !== undefined
+      ? PATHS.goalReading
+      : { pathname: PATHS.reading, search };
   const navigate = useNavigate();
   const close = () => setPanel(null);
   const complete = info.status === 'Completed';
