@@ -282,6 +282,8 @@ const TEXTS: Record<string, string> = {
       ]),
     ),
   ),
+  [`${ID}-i1-1`]: `${ID}-01-python-core-intermediate`,
+  [`${ID}-i1-2`]: `${ID}-02-advanced-python-intermediate`,
   [`${ID}-i1-3`]: `${ID}-03-async-intermediate`,
   [`${ID}-a1-3`]: `${ID}-03-async-advanced`,
   [`${ID}-interview`]: `${ID}-intermediate-interview`,

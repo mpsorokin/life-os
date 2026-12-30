@@ -6,6 +6,7 @@ import { planText, readPlanner } from '../data/migrate.ts';
 import {
   courseStore,
   courseText,
+  courseTextOrder,
   isCourse,
   withoutCourse,
   withoutCourseTexts,
@@ -67,6 +68,16 @@ it('is shown until it is hidden', () => {
     plan: false,
     texts: true,
   });
+});
+
+it('links the first two lessons in order before Async Python', () => {
+  const core = 'python-ai-01-python-core-intermediate';
+  const advanced = 'python-ai-02-advanced-python-intermediate';
+  expect(courseText('python-ai-i1-1')).toBe(core);
+  expect(courseText('python-ai-i1-2')).toBe(advanced);
+  const asyncOrder = courseTextOrder('python-ai-03-async-intermediate');
+  expect(courseTextOrder(core)).toBeLessThan(courseTextOrder(advanced)!);
+  expect(courseTextOrder(advanced)).toBeLessThan(asyncOrder!);
 });
 
 it('hides the course texts but keeps the standalone Python Core intensive', () => {

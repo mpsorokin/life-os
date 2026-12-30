@@ -256,6 +256,44 @@
     "minutes": 25
   },
   {
+    "id": "python-ai-01-python-core-intermediate",
+    "title": "01. Python Core — Intermediate",
+    "description": "Как собрать очередь обращений магазина на Python, отделить ошибки данных от правил отбора и запустить проект через uv.",
+    "language": "ru",
+    "category": "engineering",
+    "level": "Intermediate",
+    "tags": [
+      "python",
+      "collections",
+      "uv",
+      "ai-engineer"
+    ],
+    "createdAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "path": "engineering/python/python-ai-01-python-core-intermediate.md",
+    "words": 1859,
+    "minutes": 10
+  },
+  {
+    "id": "python-ai-02-advanced-python-intermediate",
+    "title": "02. Advanced Python — Intermediate",
+    "description": "Как превратить словари в модели заказов и обращений, выделить правила очереди и добавить журналирование через декоратор.",
+    "language": "ru",
+    "category": "engineering",
+    "level": "Intermediate",
+    "tags": [
+      "python",
+      "dataclasses",
+      "decorators",
+      "ai-engineer"
+    ],
+    "createdAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "path": "engineering/python/python-ai-02-advanced-python-intermediate.md",
+    "words": 1912,
+    "minutes": 10
+  },
+  {
     "id": "python-ai-03-async-advanced",
     "title": "03. Async Python — Advanced",
     "description": "Занятие на 90 минут: event loop, TaskGroup, cancellation, backpressure и обработка 100 000 документов.",
@@ -343,7 +381,7 @@
     "createdAt": "2026-12-30",
     "updatedAt": "2026-12-30",
     "path": "engineering/python/python-ai-module-1.md",
-    "words": 151,
+    "words": 164,
     "minutes": 1
   },
   {
