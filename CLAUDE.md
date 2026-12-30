@@ -8,6 +8,8 @@ Before working, read `docs/VISION.md` (what is taken and what is left out), `doc
 
 For new reading material, use [the standalone formatting guide and templates](docs/reading-content-guide.md) and follow [public/library/AGENTS.md](public/library/AGENTS.md).
 
+Lessons of the Python AI Engineer course have their own standard, [docs/course-lessons.md](docs/course-lessons.md): theory tied to interviews first, a 10-minute practice. Read it before writing or changing a lesson.
+
 ## Stack
 
 - Vite, React with React Compiler, TypeScript (strict), React Router

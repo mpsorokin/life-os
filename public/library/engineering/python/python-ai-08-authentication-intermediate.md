@@ -22,16 +22,24 @@ updatedAt: 2026-12-30
 
 Научимся хранить пароли так, чтобы утечка базы не раскрыла их сразу, выдавать JWT, находить текущего пользователя через `Depends` и закрывать адреса по роли.
 
+### На собеседовании: два термина
+
+**What is the difference between authentication and authorization?**
+
+> Authentication verifies who the user is, for example with a password or a token. Authorization decides what this user may do. Authentication comes first. If it fails I return 401, and if the user is known but not allowed I return 403.
+
+Вопрос входит в банк программы и часто открывает тему безопасности. Свяжи определение с кодами ответов: это сразу показывает практику. Удобный пример: пропуск на входе в офис подтверждает личность, а доступ в серверную определяется правами.
+
 ## Распределение времени
 
 | Минуты | Тема                     |
 | ------ | ------------------------ |
 | 00–05  | Active Recall            |
-| 05–11  | Password hashing         |
-| 11–19  | JWT                      |
-| 19–28  | Current user             |
-| 28–35  | Basic RBAC               |
-| 35–55  | Самостоятельная практика |
+| 05–14  | Password hashing         |
+| 14–25  | JWT и сессии             |
+| 25–35  | Current user             |
+| 35–45  | Basic RBAC               |
+| 45–55  | Самостоятельная практика |
 | 55–60  | Контрольные вопросы      |
 
 ## Active Recall
@@ -68,6 +76,60 @@ True False
 В Node.js ты мог использовать пакеты `bcrypt` или `argon2`, принцип тот же.
 
 **Типичная ошибка.** Вычислить хеш введённого пароля и сравнить его со строкой в базе. Из-за новой соли они никогда не совпадут. Проверяй только через `verify`.
+
+### Хеширование, шифрование, кодирование
+
+Эти слова путают, хотя задачи у них разные.
+
+| Приём                     | Обратим       | Для чего                        |
+| ------------------------- | ------------- | ------------------------------- |
+| Encoding, например Base64 | да, без ключа | передать данные в другом виде   |
+| Encryption                | да, с ключом  | скрыть данные и потом прочитать |
+| Hashing                   | нет           | проверить совпадение            |
+
+Пароль незачем читать обратно, поэтому его хешируют. Если пароли зашифрованы, кража ключа раскрывает их все сразу. Номер паспорта, который нужно показать сотруднику, наоборот, шифруют.
+
+### От каких атак защищает соль
+
+Без соли злоумышленник заранее вычисляет хеши популярных паролей и ищет совпадения в украденной базе. Такие заготовки называют rainbow tables. Уникальная соль делает их бесполезными: перебирать придётся отдельно для каждого пользователя. Соль не секретна, её задача в уникальности.
+
+Pepper добавляет общий секрет, который хранится вне базы. При утечке только базы он усложняет перебор. Это дополнение, а не замена соли.
+
+Стоимость вычисления настраивают. У bcrypt это число раундов, у Argon2 время, память и параллельность. Память важна, потому что видеокарты умеют считать быстро, но память на каждый поток у них ограничена. Когда компьютеры ускоряются, параметры повышают. Метод `verify_and_update` из pwdlib при удачном входе возвращает новый хеш, если старый посчитан со слабыми настройками.
+
+Медленная проверка имеет обратную сторону: вход нагружает процессор. Поэтому количество попыток ограничивают. Простой счётчик на Redis появится в занятии 09.
+
+### На собеседовании: пароли
+
+**How do you store passwords?**
+
+> I store only a salted hash made with a slow algorithm such as Argon2 or bcrypt. The library generates a unique salt and keeps it inside the hash string. On login I verify the password against the stored hash. I never log passwords and never encrypt them instead of hashing.
+
+**Why not SHA-256?**
+
+> It is designed to be fast. An attacker with a GPU can try billions of guesses per second. Password algorithms are slow and memory-hard on purpose.
+
+**What is the purpose of a salt?**
+
+> It makes equal passwords produce different hashes, so precomputed tables do not work and one cracked hash does not reveal the others.
+
+Ловушка: «соль нужно хранить в секрете». Нет, она лежит рядом с хешем. Секретным бывает pepper.
+
+**How do you migrate users from an old weak hash?**
+
+> I cannot recompute the hash without the password. So I verify the old hash at the next successful login and save a new one. Accounts that never log in can be asked to reset the password.
+
+**How would you protect the login endpoint?**
+
+> Rate limiting per account and per address, the same error for every failure, HTTPS, and multi-factor authentication for sensitive roles. I log failed attempts, but never the passwords.
+
+Ограничение только по адресу обходят через множество адресов, а только по учётной записи позволяет намеренно заблокировать чужой вход. Поэтому используют оба счётчика.
+
+### Сброс пароля
+
+Прислать старый пароль сервер не может, он его не знает. Если сайт отправляет пароль письмом, значит, хранит его в обратимом виде. При сбросе пользователь получает одноразовую ссылку со случайным токеном и коротким сроком. В базе хранят хеш этого токена, а после смены пароля завершают остальные сессии.
+
+Ответ на запрос сброса одинаков для существующего и неизвестного email. Иначе форма сброса раскроет то, что скрыла форма входа.
 
 ## JWT
 
@@ -113,6 +175,106 @@ InvalidSignatureError
 Сервер не хранит выданные токены, поэтому проверка быстрая. Обратная сторона: украденный токен работает до конца срока. Срок делают коротким. Отзыв и обновление токенов разберём на Advanced.
 
 **Типичная ошибка.** Вызвать `decode` с `verify_signature: False` в рабочем коде, чтобы «просто достать id». Любой сможет подставить чужой номер. В примере так сделано только для того, чтобы показать открытые данные.
+
+### Что внутри токена
+
+Убедимся, что данные токена может прочитать любой. Вторая часть закодирована в Base64, ключ для этого не нужен.
+
+```python
+import base64
+import json
+
+import jwt
+
+secret = "demo-secret-only-for-this-lesson-42"
+token = jwt.encode({"sub": "7", "role": "reader"}, secret, algorithm="HS256")
+header, payload, signature = token.split(".")
+padded = payload + "=" * (-len(payload) % 4)
+print(json.loads(base64.urlsafe_b64decode(padded)))
+
+forged = base64.urlsafe_b64encode(b'{"sub": "7", "role": "admin"}')
+fake = f"{header}.{forged.decode().rstrip('=')}.{signature}"
+try:
+    jwt.decode(fake, secret, algorithms=["HS256"])
+except jwt.InvalidSignatureError:
+    print("signature does not match")
+```
+
+```text
+{'sub': '7', 'role': 'reader'}
+signature does not match
+```
+
+Подменить роль удалось, а подделать подпись нет. Подпись гарантирует целостность и источник данных, но не их секретность.
+
+Алгоритм HS256 использует один ключ и для подписи, и для проверки. Он подходит, когда токены выдаёт и проверяет одно приложение. RS256 подписывает закрытым ключом, а проверяет открытым. Так удобнее нескольким сервисам: проверить токен могут все, а выпустить только один.
+
+### JWT или серверная сессия
+
+При обычной сессии сервер хранит запись о входе, а клиент получает случайный идентификатор. При JWT состояние лежит в самом токене.
+
+| Критерий            | Session               | JWT                                      |
+| ------------------- | --------------------- | ---------------------------------------- |
+| Хранение на сервере | нужно                 | не нужно                                 |
+| Проверка            | запрос к хранилищу    | проверка подписи                         |
+| Немедленный выход   | удалить запись        | нужен отдельный список или короткий срок |
+| Где удобно          | сайт с одним сервером | API и несколько сервисов                 |
+
+JWT не безопаснее сессии, у него другие компромиссы. Если выход должен срабатывать мгновенно, сессия проще.
+
+### Где клиент хранит токен
+
+`localStorage` доступен любому скрипту страницы. При XSS, то есть внедрении чужого скрипта, токен украдут. Cookie с флагом `HttpOnly` из JavaScript не читается, `Secure` разрешает отправку только по HTTPS. Зато браузер прикладывает cookie сам, и появляется риск CSRF: чужой сайт может вызвать действие от имени пользователя. Его снижает флаг `SameSite` и отдельный токен в форме.
+
+Срок access token обычно составляет минуты. Чтобы не просить пароль снова, выдают второй токен, refresh token, с большим сроком и строгим хранением. Его замена и отзыв относятся к Advanced.
+
+### На собеседовании: JWT
+
+**How does a JWT-based authentication system work?**
+
+> The user sends credentials, the server verifies them and returns a signed token with the user id and expiration time. The client sends it in the Authorization header. On each request the server checks the signature and expiration, loads the user and then checks permissions. The server does not need to store the token.
+
+Вопрос из банка программы. Структура ответа: вход, выдача, передача, проверка, права. Последний шаг часто забывают.
+
+**Is the data inside a JWT secret?**
+
+> No. It is only encoded and signed. Anyone who has the token can read it, so I never put passwords or personal data there.
+
+**How do you log a user out with JWT?**
+
+> The token stays valid until it expires. I keep access tokens short-lived and revoke the refresh token. If immediate logout is required, I store token ids in a denylist or use server-side sessions.
+
+**Sessions or JWT: which one would you choose?**
+
+> For a classic web app with one backend I would use sessions, because revocation is simple. For an API used by several services or mobile clients, JWT is convenient.
+
+Интервьюер ждёт выбора с условием, а не заявления «JWT современнее».
+
+**What is the difference between HS256 and RS256?**
+
+> HS256 uses one shared secret for signing and verification. RS256 uses a private key to sign and a public key to verify. I choose RS256 when several services verify tokens but only one issues them.
+
+**Where would you store a token in a browser?**
+
+> I prefer an HttpOnly, Secure cookie with SameSite, because JavaScript cannot read it. Then I also think about CSRF. Local storage is simpler, but any injected script can steal the token.
+
+**What happens if the signing key leaks?**
+
+> An attacker can issue a valid token for any user. I replace the key immediately, which invalidates all existing tokens, and investigate the leak.
+
+Замена ключа выводит из системы всех сразу. Чтобы плановая смена проходила незаметно, сервер некоторое время принимает два ключа, а подписывает только новым.
+
+**What is a refresh token and why do you need it?**
+
+> The access token is short-lived, so a stolen one is useful only for minutes. The refresh token lives longer, is sent only to one endpoint and can be revoked. It lets the user stay logged in without entering the password again.
+
+Уточнение обычно такое: почему не сделать один токен на месяц? Потому что украденный токен будет работать месяц, а отозвать его без хранения состояния нельзя.
+
+**Is a signed token enough without HTTPS?**
+
+> No. The signature protects against changes, not against interception. Without HTTPS someone can copy the token and use it as is.
+
+Bearer переводится как «предъявитель»: доступ получает любой, у кого токен на руках. Поэтому его не пишут в журналы и не передают в адресе страницы, который остаётся в истории браузера.
 
 ## Current user
 
@@ -205,6 +367,52 @@ if __name__ == "__main__":
 
 **Типичная ошибка.** Отвечать «нет такого email» и «неверный пароль» разными сообщениями. По ответам легко собрать список зарегистрированных клиентов. Для обеих причин возвращай один текст и код 401.
 
+### Почему проверка идёт в базу
+
+Подпись доказывает, что токен выдал сервер. Она ничего не говорит о том, что случилось потом: пользователя могли удалить или заблокировать. Поэтому `get_current_user` загружает запись. Это запрос на каждое обращение, зато решение принимается по свежим данным. Если нагрузка велика, запись кешируют на короткое время.
+
+Проверка токена идёт в определённом порядке. Есть ли заголовок. Совпадает ли подпись и разрешён ли алгоритм. Не истёк ли срок. Существует ли пользователь. Любой отказ даёт 401 с одинаковым текстом: подробности помогут только тому, кто подбирает токен.
+
+По стандарту вместе с 401 сервер отправляет заголовок `WWW-Authenticate`, который называет способ входа. В примере его добавляет `OAuth2PasswordBearer`, когда заголовка нет. В своих ответах укажи его через `headers={"WWW-Authenticate": "Bearer"}`.
+
+### OAuth2 и OpenID Connect
+
+Названия легко перепутать. OAuth2 описывает, как приложение получает доступ к чужому API от имени пользователя, не узнавая его пароль. OpenID Connect добавляет поверх него вход: приложение получает подтверждение личности. Кнопка «Войти через Google» использует OpenID Connect.
+
+Наш `/login` берёт из OAuth2 только формат формы и ответа. Полного сценария с перенаправлением на другой сервис в нём нет. Говори об этом прямо, если спросят про `OAuth2PasswordBearer`.
+
+### На собеседовании: текущий пользователь
+
+**How do you protect an endpoint in FastAPI?**
+
+> I write a dependency that reads the bearer token, validates it and returns the current user. Endpoints declare it with Annotated and Depends. For a group of endpoints I attach the dependency to the router, so nobody forgets it.
+
+**What would you check when validating a token?**
+
+> The signature with a fixed list of algorithms, the expiration, and that the user still exists and is active. In a larger system I also check the issuer and audience.
+
+**Why return the same message for a wrong email and a wrong password?**
+
+> Different messages let an attacker find out which emails are registered.
+
+Дополнительный балл даёт замечание о времени ответа. Если для неизвестного email хеш не считается, сервер отвечает заметно быстрее, и адрес всё равно можно угадать. Для выравнивания проверяют пароль по заранее созданному фиктивному хешу.
+
+### Ключ API и пользовательский токен
+
+Не каждый клиент является человеком. Склад, который отправляет статусы заказов, использует API key: длинную случайную строку, выданную программе. У неё нет пароля и формы входа, зато должны быть собственные ограниченные права, владелец и возможность отзыва. Хранят её тоже в виде хеша, а показывают один раз при создании.
+
+**When would you use an API key instead of a user login?**
+
+> For communication between services or scripts, where there is no human to log in. The key identifies the application, has limited permissions and can be revoked. For actions on behalf of a user I still need the user's identity.
+
+### CORS и авторизация
+
+CORS часто принимают за защиту API. Он только указывает браузеру, каким сайтам разрешено читать ответы. Запрос из `curl`, скрипта или другого сервера CORS не остановит. Доступ по-прежнему проверяет код, а не заголовки CORS.
+
+**Does CORS protect my API?**
+
+> No. It is a browser rule about reading cross-origin responses. It does not authenticate anyone, and non-browser clients ignore it.
+
 ## Basic RBAC
 
 RBAC (role-based access control) выдаёт права роли, а роль назначает пользователю. Правило «отчёт видят операторы» проще проверять и менять, чем список имён. Напишем функцию, которая принимает нужную роль и возвращает зависимость. Приём знаком по декораторам: внутренняя функция помнит аргумент внешней.
@@ -252,56 +460,105 @@ print(client.delete("/articles/5", headers=editor).json())
 
 **Типичная ошибка.** Спрятать кнопку в интерфейсе и считать адрес закрытым. Запрос можно отправить без интерфейса, а AI-агент кнопок вообще не видит. Право проверяет сервер.
 
+### От ролей к правам
+
+Проверка `role == "editor"` быстро становится неудобной. Появится администратор, и условие придётся менять во всех местах. Устойчивее проверять право, а роли сопоставить с наборами прав.
+
+```python
+PERMISSIONS: dict[str, set[str]] = {
+    "reader": {"article:read"},
+    "editor": {"article:read", "article:delete"},
+}
+
+def can(role: str, permission: str) -> bool:
+    return permission in PERMISSIONS.get(role, set())
+
+print(can("editor", "article:delete"), can("reader", "article:delete"))
+print(can("unknown", "article:read"))
+```
+
+```text
+True False
+False
+```
+
+Неизвестная роль получает пустой набор и отказ. Правило «запрещено всё, что не разрешено» называют deny by default. Обратная схема опасна: забытая роль открыла бы доступ.
+
+RBAC отвечает на вопрос «может ли оператор читать отчёты». Он не отвечает на вопрос «может ли Анна читать именно это обращение». Во втором случае решение зависит от владельца записи. Модель, которая учитывает свойства пользователя, записи и обстоятельств, называется ABAC.
+
+### Чужие записи
+
+Самая частая ошибка доступа в API: пользователь вошёл, меняет номер в адресе и видит чужие данные. Её называют IDOR или broken object level authorization. Проверка роли тут не поможет, нужно сравнить владельца. Удобно включить условие прямо в запрос: искать обращение по номеру и `user_id`. Тогда чужая запись просто не найдётся.
+
+Для чужой записи часто возвращают 404, а не 403. Ответ 403 подтвердил бы, что запись с таким номером существует.
+
+### Права AI-агента
+
+Агент действует от имени пользователя и не должен получать больше прав, чем у него. Инструкция «не показывай чужие заказы» в prompt не является защитой: модель можно уговорить. Проверка находится в коде инструмента и использует личность из токена, а не номер клиента, который предложила модель. Принцип минимальных прав называется least privilege.
+
+### На собеседовании: доступ
+
+**What is RBAC?**
+
+> Role-based access control assigns permissions to roles and roles to users. An operator can read reports, a customer can create tickets. It is easy to audit. When access depends on ownership or context, I add object-level checks.
+
+**When do you return 401, 403 and 404?**
+
+> 401 when the user is not authenticated, 403 when the user is known but lacks permission, and 404 when the resource does not exist or I do not want to reveal it.
+
+**A user changes the id in the URL and sees another customer's order. What is wrong?**
+
+> Object-level authorization is missing. The endpoint checks that the user is logged in but not that the order belongs to them. I filter the query by the owner and add a test for it.
+
+**How would you limit what an AI agent can do?**
+
+> The agent uses the permissions of the current user, tools check access on the server, and dangerous actions require confirmation. I never rely on the prompt for security.
+
+Последний вопрос всё чаще задают на позицию AI Engineer. Ответ, в котором права проверяет сервер, а не модель, считается обязательным минимумом.
+
+### Как рассказать о безопасности проекта
+
+> Users log in with a password that is stored as an Argon2 hash. The API returns a short-lived signed token. A dependency validates it and loads the user, so role changes apply immediately. Reports are available only to operators, and the check runs on the server. The AI agent uses the same service and the same permissions. The next step is checking ownership of individual tickets.
+
+Последнее предложение честно называет пробел. Интервьюер почти наверняка спросит о чужих записях, и лучше поднять эту тему самому.
+
+**What is the difference between RBAC and ABAC?**
+
+> RBAC decides by role, ABAC decides by attributes of the user, the resource and the context. RBAC is simpler to understand and audit. I start with roles and add attribute checks, such as ownership or department, where roles are not enough.
+
+**Can you hide a button instead of checking permissions?** Скрытая кнопка улучшает интерфейс, но не защищает. Запрос к API можно отправить вручную, поэтому каждое действие проверяет сервер.
+
 ## Практика
 
-За 20 минут добавь вход и роли в `support-assistant`. Отправная точка: проект с миграциями из занятия 07. Клиент создаёт обращения, отчёт открывает только оператор.
+За 10 минут закрой API `support-assistant`: обращение создаёт вошедший пользователь, отчёт открывает только оператор.
 
-1. За четыре минуты добавь модель `User`: `id`, уникальный `email`, `password_hash`, `role` со значением `customer` по умолчанию на стороне базы. Создай и примени миграцию `0003`.
-2. За четыре минуты добавь настройки `jwt_secret` без значения по умолчанию и `token_minutes`. Создай ключ командой `uv run python -c "import secrets; print(secrets.token_urlsafe(32))"` и запиши его в `.env` как `SUPPORT_JWT_SECRET`. Подключи файл через `env_file` и проверь, что `.env` указан в `.gitignore`.
-3. За две минуты напиши `create_users.py`. Он добавляет клиента `anna@shop.test` с паролем `anna-pass` и оператора `oleg@shop.test` с паролем `oleg-pass` и ролью `operator`. В базу попадают только хеши.
-4. За семь минут создай `auth.py`: `POST /login`, `GET /me`, `CurrentUser` и `require_role`. Пользователя ищи через `AsyncSession`. Маршруты в отдельном файле объявляют на `router = APIRouter()` из `fastapi` и подключают в `main.py` вызовом `app.include_router(router)`.
-5. За три минуты закрой `POST /tickets` для анонимных запросов, а `GET /report` для всех, кроме оператора. Запусти проверку.
+1. За четыре минуты добавь модель `User` с уникальным `email`, `password_hash` и `role`, примени миграцию `0002`. В `create_users.py` создай клиента `anna@shop.test` с паролем `anna-pass` и ролью `customer` и оператора `oleg@shop.test` с паролем `oleg-pass` и ролью `operator`.
+2. За шесть минут перенеси `/login`, `CurrentUser` и `require_role` из примеров в `auth.py`, заменив словарь запросом к базе. Ключ возьми из обязательной настройки `jwt_secret`, значение запиши в `.env`. Закрой `POST /tickets` и `GET /report`.
+
+Если маршрут входа лежит в `auth.py`, объяви его на `router = APIRouter()` и подключи через `app.include_router(router)`. Проверка `check_auth.py`.
 
 ```python
 from fastapi.testclient import TestClient
 
 from main import app
 
-ANNA = {"username": "anna@shop.test", "password": "anna-pass"}
-OLEG = {"username": "oleg@shop.test", "password": "oleg-pass"}
-
-def login(client: TestClient, form: dict[str, str]) -> dict[str, str]:
-    token = client.post("/login", data=form).json()["access_token"]
-    return {"Authorization": f"Bearer {token}"}
-
 with TestClient(app) as client:
     body = {"order_id": 43, "text": "Нужен трек"}
     print("no token", client.post("/tickets", json=body).status_code)
-    wrong = {**ANNA, "password": "guess"}
-    print("wrong password", client.post("/login", data=wrong).status_code)
-    anna = login(client, ANNA)
-    oleg = login(client, OLEG)
-    print(client.get("/me", headers=anna).json())
-    print("customer report", client.get("/report", headers=anna).status_code)
-    print("operator report", client.get("/report", headers=oleg).status_code)
-    broken = {"Authorization": anna["Authorization"] + "x"}
-    print("broken token", client.get("/me", headers=broken).status_code)
+    for name in ["anna", "oleg"]:
+        form = {"username": f"{name}@shop.test", "password": f"{name}-pass"}
+        token = client.post("/login", data=form).json()["access_token"]
+        headers = {"Authorization": f"Bearer {token}"}
+        print(name, client.get("/report", headers=headers).status_code)
 ```
-
-Запись `{**ANNA, "password": "guess"}` копирует словарь и заменяет одно поле, как spread в TypeScript. Сохрани файл как `check_auth.py`. Ожидаемый вывод.
 
 ```text
 no token 401
-wrong password 401
-{'email': 'anna@shop.test', 'role': 'customer'}
-customer report 403
-operator report 200
-broken token 401
+anna 403
+oleg 200
 ```
 
-Старый `check.py` теперь получит 401 на создание обращений. Добавь в него вход Анны и передавай заголовок. Затем открой `/docs`, войди через Authorize и создай обращение оттуда.
-
-Пока любой клиент может прочитать чужое обращение по номеру. Доступ к отдельным записям зависит от их владельца, к этому вернёмся на Advanced. Для рабочей системы текущего уровня недостаточно.
+В старом `check.py` перед созданием обращений теперь нужен вход.
 
 ## Что нужно уметь после занятия
 
@@ -316,8 +573,8 @@ broken token 401
 
 1. What is the difference between authentication and authorization?
 2. How does a JWT-based authentication system work?
-3. Why should passwords be hashed with a slow algorithm?
-4. What is the purpose of a salt?
-5. Is the data inside a JWT secret?
-6. When would you return 401 and when 403?
-7. Why is hiding a button not enough to protect an endpoint?
+3. Why should passwords be hashed with a slow algorithm and a salt?
+4. Is the data inside a JWT secret?
+5. How would you log a user out when using JWT?
+6. When would you return 401, 403 and 404?
+7. Why is a prompt not enough to restrict an AI agent?
