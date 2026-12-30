@@ -697,6 +697,26 @@
     "minutes": 11
   },
   {
+    "id": "cheese-in-sixteenth-century-europe",
+    "title": "The Business of Cheese in Sixteenth-Century Europe",
+    "description": "A cheese merchant’s house in Strasbourg opens a trail through Alpine dairies, Dutch weighing halls and English accounts. Follow a consignment to market and find out who could afford to wait for it to ripen.",
+    "language": "en",
+    "category": "general",
+    "level": "C1–C2",
+    "tags": [
+      "history",
+      "europe",
+      "trade",
+      "economics",
+      "food"
+    ],
+    "createdAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "path": "general/cheese-in-sixteenth-century-europe.md",
+    "words": 4867,
+    "minutes": 25
+  },
+  {
     "id": "gulf-islands-and-surat-thani",
     "title": "Four Islands in the Gulf of Thailand and the World Around Surat Thani",
     "description": "Visit Koh Si Chang, Koh Larn, Koh Kham and Koh Samet, then follow rivers, monsoon winds and fishing boats through Surat Thani and its five neighbouring provinces.",
