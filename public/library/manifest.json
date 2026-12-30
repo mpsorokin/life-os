@@ -216,6 +216,26 @@
     "minutes": 39
   },
   {
+    "id": "rayong-and-chonburi",
+    "title": "Inside Thailand’s Industrial East, from Rayong to Chonburi",
+    "description": "Where should a plastics supplier put its next factory? Follow resin, returnable crates and export cargo through Map Ta Phut, Pluak Daeng, Amata City and Laem Chabang.",
+    "language": "en",
+    "category": "engineering",
+    "level": "Advanced",
+    "tags": [
+      "thailand",
+      "rayong",
+      "chonburi",
+      "industrial-estates",
+      "logistics"
+    ],
+    "createdAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "path": "engineering/rayong-and-chonburi.md",
+    "words": 5037,
+    "minutes": 26
+  },
+  {
     "id": "takeoff-climb-wizz-air-passenger-cost",
     "title": "How Much Fuel Does Takeoff Use, and What Does Wizz Air Spend per Passenger?",
     "description": "Follow an Airbus from brake release to 35,000 feet, then use Wizz Air’s 2026 accounts to work out what a seat costs and how a €19.99 fare can make sense.",
