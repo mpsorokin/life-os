@@ -1,0 +1,238 @@
+.course-measures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(16px * var(--space));
+}
+
+.course-measures h2 {
+  font-size: calc(16px * var(--text));
+}
+
+.course-measures b {
+  display: block;
+  font-size: calc(44px * var(--text));
+  font-weight: 200;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.course-measures .row-note {
+  margin-top: 8px;
+}
+
+.course-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: calc(16px * var(--space));
+  margin: calc(16px * var(--space)) 0;
+}
+
+.course-interview .form-actions {
+  margin: 14px 0;
+}
+
+.course-interview h3 {
+  margin: 18px 0 4px;
+  font-size: calc(16px * var(--text));
+  font-weight: 600;
+}
+
+.course-modules {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.course-modules li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 10px;
+}
+
+.course-modules .share-bar {
+  grid-column: 1 / -1;
+}
+
+.course-modules b {
+  font-weight: 560;
+}
+
+.course-modules [data-weak] {
+  color: var(--accent-ink);
+}
+
+:is(.course-conditions, .course-tries) li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  border-bottom: 1px solid var(--line);
+}
+
+:is(.course-conditions, .course-tries) li:last-child {
+  border: 0;
+}
+
+:is(.course-conditions, .course-tries) li > span {
+  flex: 1;
+  min-width: 0;
+}
+
+:is(.course-conditions, .course-tries) b {
+  font-weight: 560;
+}
+
+.course-conditions .icon {
+  flex: none;
+  color: var(--soft);
+}
+
+.course-conditions [data-met] .icon {
+  color: var(--accent-ink);
+}
+
+.course-topics table {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+}
+
+.course-topics :is(th, td) {
+  padding: 6px 12px 6px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 450;
+  text-align: left;
+}
+
+.course-topics thead th {
+  color: var(--soft);
+  font-size: var(--size-m);
+}
+
+.course-topics .course-module th {
+  padding-top: calc(22px * var(--space));
+  font-size: calc(17px * var(--text));
+  font-weight: 600;
+}
+
+.course-module span {
+  margin-left: 12px;
+  color: var(--soft);
+  font-size: var(--size-s);
+  font-weight: 450;
+}
+
+.course-marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 18px;
+}
+
+.course-marks > span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.course-marks i,
+.course-lock {
+  color: var(--soft);
+  font-size: var(--size-s);
+  font-style: normal;
+}
+
+.course-lock {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.course-question {
+  max-width: 720px;
+}
+
+.course-question h2 {
+  margin: 22px 0 18px;
+  font-size: calc(26px * var(--text));
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.course-question h2:focus-visible {
+  outline-offset: 6px;
+}
+
+.course-question .form-actions {
+  margin-top: 16px;
+}
+
+.course-days {
+  display: grid;
+  gap: 8px;
+}
+
+.course-days b {
+  display: block;
+  font-weight: 560;
+}
+
+@media (max-width: 1000px) {
+  .course-measures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* A topic is a block of its own, the names of the columns stand in it. */
+  .course-topics :is(table, tbody, tr, th, td) {
+    display: block;
+  }
+
+  .course-topics thead {
+    display: none;
+  }
+
+  .course-topics tbody tr {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .course-topics tbody :is(th, td) {
+    padding: 0;
+    border: 0;
+  }
+
+  .course-topics tbody tr:not(.course-module) th {
+    font-weight: 560;
+  }
+
+  .course-topics td {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    align-items: center;
+    min-height: 32px;
+  }
+
+  /* On a phone nothing is said about what is not there yet. */
+  .course-topics td[data-empty] {
+    display: none;
+  }
+
+  .course-topics td::before {
+    content: attr(data-name);
+    color: var(--soft);
+    font-size: var(--size-s);
+  }
+
+  .course-module span {
+    display: block;
+    margin: 2px 0 0;
+  }
+}
+
+@media (max-width: 800px) {
+  .course-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -6,6 +6,7 @@ import { inboxTasks, saveTask, tasksOfWeek, tasksOn } from '../planner.ts';
 import { findTask } from './repeats.ts';
 import { placeTask } from './schedule.ts';
 import { stepItem, taskOfStep, type StepLink } from './steps.ts';
+import { shownTrees } from '../growth/course.ts';
 import { statusOf } from '../growth/skills.ts';
 import type { Planner, Task } from '../types.ts';
 
@@ -228,7 +229,7 @@ export function priorityCandidates(
             items: stepsToTake(
               planner,
               'skill',
-              planner.trees.flatMap(({ skills }) =>
+              shownTrees(planner).flatMap(({ skills }) =>
                 skills.filter((skill) => statusOf(skill, skills) !== 'locked'),
               ),
             ),

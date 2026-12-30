@@ -31,6 +31,7 @@ import {
   withSets,
   withSuggestion,
 } from './migrate.ts';
+import { healCourse } from '../growth/courseProgress.ts';
 import { withExercises } from '../growth/catalogue.ts';
 import {
   applyRows,
@@ -57,6 +58,9 @@ export const exampleOn = (today: string): Planner => {
     example = { today, planner: examplePlanner(today) };
   return example.planner;
 };
+// Put together from two tabs, the roadmap of the course and its lessons may differ.
+const together = (planner: Planner, changes: RowChanges): Planner =>
+  healCourse(applyRows(planner, changes), planDay(Date.now()));
 const shown = (planner: Planner | null) =>
   planner ?? exampleOn(planDay(Date.now()));
 
@@ -241,8 +245,13 @@ const decideOn =
       return { text: after && planText(after), planner: after, changes };
     const now = readText(stored);
     if (now.problem) return null;
-    const planner = applyRows(shown(now.planner), changes);
-    return { text: planText(planner), planner, changes };
+    const there = shown(now.planner);
+    const planner = together(there, changes);
+    return {
+      text: planText(planner),
+      planner,
+      changes: rowsBetween(there, planner),
+    };
   };
 
 async function writeChanges(): Promise<boolean> {
@@ -269,7 +278,7 @@ async function writeChanges(): Promise<boolean> {
       current === after ? null : rowsBetween(shown(after), shown(current));
     seen = { text, planner, problem: null };
     if (planner !== after) {
-      current = later ? applyRows(shown(planner), later) : planner;
+      current = later ? together(shown(planner), later) : planner;
       notify();
     }
     markSaved(PLANNER_KEY, true);
@@ -520,7 +529,7 @@ async function addLate(keys: string[]): Promise<void> {
   const notes = keys.map((key) => ({ key, text: writtenText(key) }));
   const changes = notes.flatMap(({ text }) => changesIn(text) ?? []);
   const before = shown(current);
-  const after = withExercises(changes.reduce(applyRows, before));
+  const after = withExercises(changes.reduce(together, before));
   waiting = [...waiting, ...changes.flatMap(({ history }) => history ?? [])];
   if (!isNothing(rowsBetween(before, after))) planStore.set(after);
   if (!(await flush())) return;

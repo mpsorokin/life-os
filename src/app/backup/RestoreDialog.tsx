@@ -33,6 +33,7 @@ const PART_NAMES: Record<keyof typeof SETTINGS_STORES, string> = {
   calendar: 'the calendar',
   focus: 'focus',
   notifications: 'notifications',
+  course: 'the Python course',
   today: 'the cards of Today',
 };
 const TIMERS = [

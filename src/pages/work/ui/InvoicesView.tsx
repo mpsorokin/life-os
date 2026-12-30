@@ -9,7 +9,7 @@ import {
   sumMinutes,
   unbilledAmount,
   unbilledOf,
-  usePlanner,
+  useWholePlanner,
   type Project,
 } from '@/entities/planner/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
@@ -22,7 +22,7 @@ import './invoices.css';
 
 export default function InvoicesView() {
   const today = useToday();
-  const planner = usePlanner(today);
+  const planner = useWholePlanner(today);
   const navigate = useNavigate();
   const [billed, setBilled] = useState<Project | null>(null);
   const createBlank = () =>

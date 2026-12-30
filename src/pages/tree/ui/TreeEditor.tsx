@@ -1,5 +1,7 @@
 import {
+  CourseHint,
   DirectionPicker,
+  isCourse,
   removeTree,
   saveTree,
   useEditor,
@@ -42,7 +44,12 @@ export default function TreeEditor({ tree, onClose, onSaved }: Props) {
           />
         </label>
         <DirectionPicker value={value.dir} onChange={(dir) => patch({ dir })} />
-        <FormActions ready={editor.ready} onRemove={editor.remove} />
+        {isCourse(tree?.id) && <CourseHint />}
+        <FormActions
+          ready={editor.ready}
+          isSaved={tree !== undefined}
+          onRemove={isCourse(tree?.id) ? undefined : editor.remove}
+        />
       </form>
     </Dialog>
   );

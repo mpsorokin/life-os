@@ -289,7 +289,10 @@ describe('a workout and goals', () => {
     },
     'often',
   );
-  const start = [roadmap('one'), roadmap('two'), often].reduce(saveGoal, empty);
+  const start = [roadmap('one'), roadmap('two'), often].reduce(saveGoal, {
+    ...empty,
+    goals: [],
+  });
   const workout = {
     id: 'w',
     date: TODAY,

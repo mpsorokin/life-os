@@ -136,6 +136,7 @@ const OPTIONAL = [
 const ADDED_IN_4 = ['exercises'];
 const ADDED_IN_5 = ['meals', 'foodTargets'];
 const ADDED_IN_6 = ['habitDays'];
+const ADDED_IN_7 = ['lessons', 'interviews'];
 
 function plannerFrom(raw: unknown, format: number): Planner {
   // Before the conversion: it puts empty lists in place of what is not there.
@@ -145,6 +146,7 @@ function plannerFrom(raw: unknown, format: number): Planner {
     ...(format < 4 ? ADDED_IN_4 : []),
     ...(format < 5 ? ADDED_IN_5 : []),
     ...(format < 6 ? ADDED_IN_6 : []),
+    ...(format < 7 ? ADDED_IN_7 : []),
   ]);
   if (part)
     throw new Error(`The file is damaged. “${part}” is missing or damaged.`);

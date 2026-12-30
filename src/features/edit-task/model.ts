@@ -1,5 +1,6 @@
 import {
   changeWithUndo,
+  courseMinutes,
   DEFAULT_MINUTES,
   minutesOf,
   placeTask,
@@ -52,6 +53,12 @@ export function newTaskLength(time: string | null): Pick<Task, 'minutes'> {
 export const lengthOnGrid = (task: Task) =>
   task.minutes ?? calendarStore.get().taskMinutes;
 
+// A lesson of the course says how long it takes.
+function lessonLength(step: Task['step']): Pick<Task, 'minutes'> {
+  const minutes = step && courseMinutes(step.step);
+  return minutes ? { minutes } : {};
+}
+
 export const newTask = (
   date: string | null,
   extra: Partial<TaskRequest> = {},
@@ -63,6 +70,7 @@ export const newTask = (
     dir: 'life',
     done: false,
     ...newTaskLength(extra.time ?? null),
+    ...lessonLength(extra.step),
     ...extra,
   });
 

@@ -106,6 +106,11 @@ const LIST = {
     about: 'Up to three goals, each with its next step',
     sizes: ['S', 'M', 'L'],
   },
+  course: {
+    name: 'Python course',
+    about: 'Lessons to repeat today and the next one',
+    sizes: ['S', 'M', 'L'],
+  },
   focusStats: {
     name: 'Focus statistics',
     about: 'Minutes of the day and sessions of the week',

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router';
+import { courseStore, withoutCourseTexts } from '@/entities/planner/index.ts';
 import {
   catalog,
   loadContent,
@@ -7,6 +8,7 @@ import {
   type Content,
 } from '@/entities/reading/index.ts';
 import { PATHS } from '@/shared/config/index.ts';
+import { useStoredValue } from '@/shared/lib/index.ts';
 import { keepSeen } from '../model/place.ts';
 import './reading.css'; // before the styles of the library, which build on it
 import Library from './Library.tsx';
@@ -91,6 +93,7 @@ function Resource<T>({
 }
 export default function ReadingPage() {
   const { id } = useParams();
+  const { texts } = useStoredValue(courseStore);
   // Opened from the search over everything, not from a row of the list
   useEffect(() => {
     if (id) keepSeen();
@@ -98,7 +101,9 @@ export default function ReadingPage() {
   return (
     <Resource path="manifest.json" parse={catalog}>
       {(docs) => {
-        if (!id) return <Library docs={docs} />;
+        // A hidden text still opens by its address, from the roadmap or a link.
+        if (!id)
+          return <Library docs={texts ? docs : withoutCourseTexts(docs)} />;
         const doc = docs.find((item) => item.id === id);
         if (!doc) return <Missing />;
         return (

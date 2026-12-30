@@ -1,7 +1,7 @@
 import type { IconName } from '@/shared/ui/index.ts';
 import type { StepLink } from './tasks/steps.ts';
 
-export type Direction = 'alg' | 'front' | 'gym' | 'life';
+export type Direction = 'alg' | 'front' | 'python' | 'gym' | 'life';
 
 // The latest moment to finish by. It is not the day the task is planned for.
 export interface Deadline {
@@ -314,6 +314,25 @@ export interface Tree {
   name: string;
   dir: Direction;
   skills: Skill[];
+}
+
+// How well something was known, marked by the user
+export type Grade = 'yes' | 'partly' | 'no';
+
+// What was done of a lesson of the Python course, see growth/courseProgress.ts
+export interface Lesson {
+  id: string; // of its step in the roadmap
+  theory?: string; // the day it was done
+  practice?: string;
+  reviews?: { day: string; grade: Grade }[]; // one a day at most
+}
+
+// A try at the 60 questions of the course
+export interface Interview {
+  id: string;
+  date: string;
+  answers: Record<string, Grade>; // by the number of the question
+  finished?: string; // the day, not set: it goes on
 }
 
 export interface GoalStep {
@@ -651,6 +670,8 @@ export interface Planner {
   exercises: ExerciseDefinition[]; // the user's own, and changes of the built-in ones
   trees: Tree[];
   goals: Goal[];
+  lessons: Lesson[];
+  interviews: Interview[];
   focus: FocusSession[];
   projects: Project[];
   time: TimeEntry[];

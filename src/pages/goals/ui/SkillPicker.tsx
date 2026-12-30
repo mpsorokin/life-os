@@ -2,6 +2,7 @@ import {
   isLearned,
   loopOf,
   missingFor,
+  shownTrees,
   type Planner,
   type Skill,
 } from '@/entities/planner/index.ts';
@@ -17,6 +18,7 @@ const names = (skills: Skill[]) => skills.map(({ name }) => name).join(', ');
 
 // Skills the goal needs. A skill stays in its roadmap and may serve several goals.
 export default function SkillPicker({ planner, chosen, onChange }: Props) {
+  const shown = shownTrees(planner);
   const all = planner.trees.flatMap(({ skills }) =>
     skills.map((skill) => ({ skill, skills })),
   );
@@ -48,7 +50,13 @@ export default function SkillPicker({ planner, chosen, onChange }: Props) {
       {() => (
         <>
           {planner.trees
-            .filter(({ skills }) => skills.length > 0)
+            .filter(
+              // A hidden one stays while the goal needs something of it.
+              (tree) =>
+                shown.includes(tree)
+                  ? tree.skills.length > 0
+                  : tree.skills.some(({ id }) => chosen.includes(id)),
+            )
             .map((tree) => (
               <fieldset key={tree.id}>
                 <legend>{tree.name}</legend>

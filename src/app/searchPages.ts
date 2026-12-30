@@ -1,3 +1,4 @@
+import { courseStore } from '@/entities/planner/index.ts';
 import { PATHS } from '@/shared/config/index.ts';
 
 // A page inside a section of the menu, or without a place there
@@ -35,6 +36,7 @@ export const PAGES: Page[] = [
   page(PATHS.invoices, 'Work', 'Invoices', 'bills'),
   page(PATHS.roadmaps, 'Goals', 'Roadmaps', 'skills tree'),
   page(PATHS.milestones, 'Goals', 'Milestones'),
+  page(PATHS.course, 'Goals', 'Python course', 'lessons repeats interview'),
   page(PATHS.habits, 'Lifestyle', 'Habits'),
   page(PATHS.weight, 'Lifestyle', 'Weight', 'body'),
   page(PATHS.nutrition, 'Lifestyle', 'Nutrition', 'food calories meals'),
@@ -57,8 +59,10 @@ export function pagesFor(query: string): Page[] {
     .split(/[\s→]+/)
     .filter(Boolean);
   const has = (text: string, word: string) => ` ${text}`.includes(` ${word}`);
+  const hasCourse = courseStore.get().plan;
   return PAGES.filter(
     (one) =>
+      (one.id !== PATHS.course || hasCourse) &&
       words.some((word) => has(one.words, word)) &&
       words.every((word) => has(`${one.section} ${one.words}`, word)),
   );

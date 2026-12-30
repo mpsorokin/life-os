@@ -5,6 +5,7 @@ import { exercisesOf } from './growth/catalogue.ts';
 import { goalShare } from './growth/progress.ts';
 import { nextOccurrences } from './tasks/repeats.ts';
 import { isLearned } from './growth/skills.ts';
+import { shownTrees } from './growth/course.ts';
 import type {
   CalendarEvent,
   ExerciseDefinition,
@@ -137,7 +138,7 @@ function everything(planner: Planner, today: string): Found[] {
         milestone,
       })),
     ),
-    ...planner.trees.flatMap((tree) =>
+    ...shownTrees(planner).flatMap((tree) =>
       tree.skills.map((skill) => ({
         kind: 'skill' as const,
         id: skill.id,
@@ -147,7 +148,7 @@ function everything(planner: Planner, today: string): Found[] {
         skill,
       })),
     ),
-    ...planner.trees.flatMap((tree) =>
+    ...shownTrees(planner).flatMap((tree) =>
       tree.skills.flatMap((skill) =>
         skill.steps.map((step) => ({
           kind: 'skill-step' as const,

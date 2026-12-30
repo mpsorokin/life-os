@@ -1,6 +1,7 @@
 // Skill trees. A skill is learned when all its steps are done, and open when all
 // skills in `requires` are learned.
 import { upsert } from '@/shared/lib/index.ts';
+import { isStrict } from './course.ts';
 import { withDone } from '../tasks/done.ts';
 import type { Planner, Skill, Task, Tree } from '../types.ts';
 
@@ -18,8 +19,31 @@ export const isLearned = (skill: Skill) =>
 export const missingFor = (skill: Skill, skills: Skill[]) =>
   skills.filter((s) => skill.requires.includes(s.id) && !isLearned(s));
 
+// What to learn now for the skill to open. For a strict one everything below it counts,
+// and of that only what can be started is named.
+export function lockedBy(skill: Skill, skills: Skill[]): Skill[] {
+  const missing = missingFor(skill, skills);
+  if (!isStrict(skill.id)) return missing;
+  const below = new Set<Skill>();
+  const queue = [skill];
+  for (let next = queue.pop(); next; next = queue.pop())
+    for (const other of skills)
+      if (next.requires.includes(other.id) && !below.has(other)) {
+        below.add(other);
+        queue.push(other);
+      }
+  const first = skills.filter(
+    (other) =>
+      below.has(other) &&
+      !isLearned(other) &&
+      missingFor(other, skills).length === 0,
+  );
+  return first.length > 0 ? first : missing;
+}
+
 export function statusOf(skill: Skill, skills: Skill[]): SkillStatus {
   if (isLearned(skill)) return 'learned';
+  if (isStrict(skill.id) && lockedBy(skill, skills).length > 0) return 'locked';
   if (skill.steps.some((step) => step.done)) return 'started';
   return missingFor(skill, skills).length > 0 ? 'locked' : 'open';
 }
@@ -59,7 +83,18 @@ const mapSkills = (
   })),
 });
 
-// A step and the tasks that point to it are closed together.
+// A strict skill whose time has not come
+export function isShut(planner: Planner, skillId: string): boolean {
+  if (!isStrict(skillId)) return false;
+  const tree = planner.trees.find(({ skills }) =>
+    skills.some(({ id }) => id === skillId),
+  );
+  const skill = tree?.skills.find(({ id }) => id === skillId);
+  return !!tree && !!skill && lockedBy(skill, tree.skills).length > 0;
+}
+
+// A step and the tasks that point to it are closed together. A step of a skill that is
+// shut stays open, even if its task is done.
 export const setStep = (
   planner: Planner,
   skillId: string,
@@ -67,7 +102,7 @@ export const setStep = (
   done: boolean,
 ): Planner => ({
   ...mapSkills(planner, (skill) =>
-    skill.id === skillId
+    skill.id === skillId && !(done && isShut(planner, skillId))
       ? {
           ...skill,
           steps: skill.steps.map((s) => (s.id === stepId ? { ...s, done } : s)),
@@ -143,6 +178,9 @@ export function removeSkill(
   return saveTree(planner, { ...tree, skills });
 }
 
+const isBegun = (planner: Planner, id: string) =>
+  findSkill(planner, id)?.steps.some(({ done }) => done);
+
 const openIds = (planner: Planner) =>
   new Map(
     planner.trees.flatMap((tree) =>
@@ -152,12 +190,13 @@ const openIds = (planner: Planner) =>
     ),
   );
 
-// Names of skills that were locked before the change and are open after it
+// Names of skills that were locked before the change and are open after it. One that has
+// a step done needs no announcement: that step is what opened it.
 export function openedBetween(before: Planner, after: Planner): string[] {
   const was = openIds(before);
   const existed = new Set(allSkills(before).map((s) => s.id));
   return [...openIds(after)]
-    .filter(([id]) => existed.has(id) && !was.has(id))
+    .filter(([id]) => existed.has(id) && !was.has(id) && !isBegun(after, id))
     .map(([, name]) => name);
 }
 

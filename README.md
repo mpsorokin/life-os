@@ -11,7 +11,7 @@ Data is stored only on the device, in this browser. Clearing the browser data de
 - **Today**: the day at a glance, a day ribbon with draggable tasks, habits and a focus timer. The cards can be arranged, see below. Free windows of the day and how full it is are shown too.
 - **Planner**: the week by days, the week by hours, the month and the year, where every day is coloured by the share done. The selected day stays when the scale changes. Above the days stand the three results of the week. A phone shows one day at a time under a line with the dates, and Show the whole week opens the rest. The inbox holds tasks without a day or a week.
 - **Work**: a kanban board, projects, time tracking and invoices.
-- **Goals**: goals with their progress and next step, roadmaps (skills that open one after another), milestones and completed goals.
+- **Goals**: goals with their progress and next step, roadmaps (skills that open one after another), milestones and completed goals. A Python course comes with the app: a goal, a roadmap of 60 lessons on two levels with an interview between them, and its texts in Reading.
 - **Lifestyle** tracks habits, body weight and food, see below.
 - **Gym** has three pages: Journal with the workout log, the current session and the weekly training goal, Exercises with the catalogue, and Templates with the programs to train by.
 - **Reading** opens the library and reader. The headphones read a text aloud up to its vocabulary, with a voice of the device or the browser. Some of those voices need a connection. A block of code has a button that copies it.
@@ -185,6 +185,17 @@ Each goal is counted in one way:
 - **Completing:** always by hand, with a date and a result, at any percentage. A completed goal keeps its history and can be reopened. A paused goal leaves Today, the calendar and Countdown.
 - **Roadmaps:** a map or a list of stages, on a phone the list comes first. "Show dependencies" adds what each stage comes after and what it opens.
 
+### Python course
+
+**Goals → Python** shows thirty topics on two levels. A lesson has two marks, theory and practice, and its step in the roadmap is done once both are. Ticking the step, or closing its task, marks both.
+
+- **Measures:** Knowledge is the share of lessons with the theory done, Implementation the same for the practice, Retention the average of your marks at the repeats (knew it 100%, partly 50%, not yet 0), Interview readiness the result of the last finished interview.
+- **Repeats:** a finished lesson comes back 1, 3, 7, 14 and 30 days after it. A late repeat stands for the ones missed before it. The theory of the advanced lesson counts as a repeat of the intermediate one.
+- **Interview:** the 60 questions one by one. You answer aloud and mark yourself, nothing is sent anywhere. It can be paused. A question without a mark counts as not known. The result is shown by module with the weak topics, and those can be asked again alone.
+- **The advanced level** opens when the theory and the practice of all 30 lessons are done, an interview reached 80% in all and 70% in every module, and you have confirmed the prototype and the explanation of its architecture. The two thresholds are marked by the interview only. Before that an advanced lesson can be planned but not marked as done. The skills of the course, their order and their own steps cannot be removed, while names and notes can be changed and steps of your own added.
+- **Plan lessons** spreads the open lessons over the chosen weekdays by the time you have in one day, and shows the days before anything is stored. What is planned already stays on its day, except for an interview or advanced lessons that would come before what opens them: those move behind it, and the dialog says so. An intermediate lesson takes 60 minutes, an advanced one 90, the interview 120.
+- **Today** has a card for the course, added like any other card.
+
 ## Dragging tasks
 
 - **Mouse:** drag a task to another hour or day. Drag its edge to change the length. Esc cancels.
@@ -212,6 +223,7 @@ The avatar opens a menu with the dark theme, the profile and the settings. There
 - **Appearance:** light, dark or as in the system, and eight palettes: Terracotta, Raspberry, Forest, Lavender, Ocean, Espresso, Graphite and Sakura. Spacing, text size, corners, handwriting, the colours of weekdays and motion are here too, with a reset.
 - **Calendar:** the view the planner opens with, the hours on the screen, the length of a new task, the step of dragging, working hours, week numbers, and whether to show empty weekends, completed tasks, overlaps and how full the days are. When a day ends, the days and hours for plans, a pause around them and the shortest free window are here too.
 - **Focus:** three lengths, the one chosen at first, a break and a sound. A running session is not affected.
+- **Python course** lets you hide the goal “Become a Python AI engineer” with its page and roadmap, or hide the course materials in Reading independently. Standalone Python texts stay in the library. Your progress is saved, and other goals still count any linked course skills.
 - **Data and backup:** see below.
 - **Keyboard shortcuts, About:** the keys, the version, updates and installing.
 

@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import {
+  lockedBy,
   loopOf,
-  missingFor,
   statusOf,
   type Skill,
 } from '@/entities/planner/index.ts';
@@ -68,7 +68,7 @@ export default function SkillList(props: Props) {
                 <span>
                   <b>{skill.name}</b>
                   {status === 'locked' && !withLinks
-                    ? `First: ${names(missingFor(skill, skills))}`
+                    ? `First: ${names(lockedBy(skill, skills))}`
                     : `${done} of ${counted(skill.steps.length, 'step')}, ${STATUS[status]}`}
                 </span>
               </button>

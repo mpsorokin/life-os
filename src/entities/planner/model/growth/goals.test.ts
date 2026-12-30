@@ -3,6 +3,7 @@ import { cleanStart, examplePlanner } from '../data/example.ts';
 import { focusOn, saveFocus } from './focus.ts';
 import { goalYear, removeGoal, saveGoal } from './goals.ts';
 import { goalShare } from './progress.ts';
+import { isCourse } from './course.ts';
 import { saveTask, toggleTask } from '../planner.ts';
 
 const TODAY = '2026-12-24';
@@ -51,5 +52,5 @@ it('a focus session saved twice counts once', () => {
   expect(focusOn(twice, TODAY)).toBe(75);
   const clean = cleanStart(twice, TODAY);
   expect(focusOn(clean, TODAY)).toBe(50);
-  expect(clean.goals).toEqual([]);
+  expect(clean.goals.filter(({ id }) => !isCourse(id))).toEqual([]);
 });

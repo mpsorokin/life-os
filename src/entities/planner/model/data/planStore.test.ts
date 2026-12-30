@@ -268,7 +268,7 @@ describe('a plan of version 0.24', () => {
     add(tab, task('a'));
     await settled();
     expect(JSON.parse(localStorage.getItem(KEY) ?? '')).toMatchObject({
-      format: 6,
+      format: 7,
     });
     expect(setsIn(await openTab())).toEqual(sets);
   });
@@ -316,7 +316,7 @@ it('does not write over a format that comes later', async () => {
   const tab = await openTab();
   add(tab, task('a'));
   await settled();
-  const later = JSON.stringify({ format: 7, plan: plan(tab) });
+  const later = JSON.stringify({ format: 8, plan: plan(tab) });
   localStorage.setItem(KEY, later);
   add(tab, task('b'));
   await settled();
@@ -476,4 +476,57 @@ it('keeps the marks of this device apart from the settings', async () => {
     planMoved: 'true',
   });
   expect(besidePlan({ planMoved: 'true' })).toEqual({});
+});
+
+describe('the course in two tabs', () => {
+  const lesson = (n: number) => `python-ai-i1-${n}`;
+  type Part = 'theory' | 'practice';
+  const mark = async (tab: Tab, n: number, parts: Part[]) => {
+    const { setLessonPart, syncCourse } =
+      await import('../growth/courseProgress.ts');
+    const day = '2026-12-24';
+    const before = plan(tab);
+    const after = parts.reduce(
+      (p, part) => setLessonPart(p, lesson(n), part, day),
+      before,
+    );
+    tab.planStore.set(syncCourse(before, after, day));
+  };
+  const both: Part[] = ['theory', 'practice'];
+  const state = (tab: Tab) => ({
+    steps: plan(tab)
+      .trees.flatMap(({ skills }) => skills)
+      .flatMap(({ steps }) => steps)
+      .flatMap(({ id, done }) =>
+        done && id.startsWith('python-ai') ? id : [],
+      ),
+    lessons: plan(tab)
+      .lessons.flatMap(({ id, theory, practice }) =>
+        theory && practice ? id : [],
+      )
+      .sort(),
+  });
+
+  it('keeps the lessons that were finished in each of them', async () => {
+    const [one, two] = [await openTab(), await openTab()];
+    await mark(one, 1, both);
+    await mark(two, 2, both); // it has not heard of the first one
+    await settled();
+    const three = await openTab();
+    await mark(three, 3, both);
+    await settled();
+    const all = [lesson(1), lesson(2), lesson(3)];
+    expect(state(three)).toEqual({ steps: all, lessons: all });
+    expect(state(await openTab())).toEqual({ steps: all, lessons: all });
+  });
+
+  it('puts the two halves of one lesson together', async () => {
+    const [one, two] = [await openTab(), await openTab()];
+    await mark(one, 1, ['theory']);
+    await settled();
+    await mark(two, 1, ['practice']);
+    await settled();
+    expect(state(two)).toEqual({ steps: [lesson(1)], lessons: [lesson(1)] });
+    expect(state(await openTab())).toEqual(state(two));
+  });
 });

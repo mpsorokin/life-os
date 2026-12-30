@@ -7,7 +7,7 @@ import { useExport } from '@/app/backup/useExport.ts';
 import FoodImportGroup from '@/app/food-import/FoodImportGroup.tsx';
 import GymImportGroup from '@/app/gym-import/GymImportGroup.tsx';
 import StartFresh from '@/app/StartFresh.tsx';
-import { readHistory, usePlanner } from '@/entities/planner/index.ts';
+import { readHistory, useWholePlanner } from '@/entities/planner/index.ts';
 import {
   counted,
   fullDate,
@@ -62,7 +62,7 @@ interface Props {
 
 export default function DataSection({ onOpen, onClose }: Props) {
   const today = useToday();
-  const planner = usePlanner(today);
+  const planner = useWholePlanner(today);
   const unsaved = useStoredValue(unsavedStore).length > 0;
   const lastExport = useStoredValue(lastExportStore);
   const history = useHistoryFacts();

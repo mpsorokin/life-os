@@ -26,6 +26,8 @@ The main difference from the planners it was modelled on: the parts are connecte
 | Cards of Today to choose and arrange | The first screen shows what matters to its user, not everything at once |
 | A backup, a restore and a history of changes | The plan survives a lost browser, and reports will have facts |
 | Search by title | Opens a task on its day, a goal or a step among its neighbours |
+| A Python course that comes with the app and can be hidden | The goal, its roadmap and the texts to read are in one place |
+| Repeats, an interview and measures of the course, marked by the user | What was learned stays known, and the advanced level starts on a firm base |
 | Focus timer for 25, 50 and 90 minutes, with a task | Interview preparation without distractions |
 | Tasks for a day, for a week and with a deadline | Not everything is tied to an hour, and deadlines do not get lost |
 | Repeating tasks | Write it down once. Habits remain for what matters not to miss |

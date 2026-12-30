@@ -27,6 +27,8 @@ export function summaryOf(planner: Planner): Summary {
       ['Events', planner.events.length],
       ['Goals', planner.goals.length],
       ['Roadmaps', planner.trees.length],
+      ['Lessons of the course', planner.lessons.length],
+      ['Interviews', planner.interviews.length],
       ['Habits', planner.habits.length],
       ['Days with habits', Object.keys(planner.marks).length],
       ['Days with planned habits', Object.keys(planner.habitDays).length],

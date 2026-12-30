@@ -1,9 +1,11 @@
 // Validates stored data and converts older shapes to the current one.
-import { isRecord } from '@/shared/lib/index.ts';
+import { isRecord, planDay } from '@/shared/lib/index.ts';
 import { EXAMPLE_TREES } from './exampleTrees.ts';
 import { examplePlanner } from './example.ts';
 import { withCurrentTexts } from './legacyTexts.ts';
 import { nameKey, withExercises } from '../growth/catalogue.ts';
+import { withCourse, withPythonArea } from '../growth/course.ts';
+import { healCourse } from '../growth/courseProgress.ts';
 import { BY_DAY, BY_HABIT, LISTS } from './rows.ts';
 import { STARTER_TEMPLATES } from '../templates/starters.ts';
 import { CURRENCY_IDS, DEFAULT_CURRENCY } from '../work/projects.ts';
@@ -111,7 +113,8 @@ export function damagedPart(raw: unknown, optional?: string[]): string | null {
 // events (added in 0.18), templates and starts of days (added in 0.19), the
 // catalogue of exercises (added in 0.26), imports (added in 0.27), templates of
 // workouts (added in 1.1), products and the journal of food (added in 1.7), meals
-// and targets of a day (added in 1.8), habits planned for a day (added in 1.9).
+// and targets of a day (added in 1.8), habits planned for a day (added in 1.9), lessons and interviews
+// (added in 1.35).
 const withNewParts = ({
   interview,
   ...planner
@@ -123,6 +126,8 @@ const withNewParts = ({
   events: planner.events ?? [],
   repeats: planner.repeats ?? [],
   goals: planner.goals ?? [],
+  lessons: planner.lessons ?? [],
+  interviews: planner.interviews ?? [],
   focus: planner.focus ?? [],
   projects: planner.projects ?? [],
   time: planner.time ?? [],
@@ -234,10 +239,11 @@ export const withSuggestion = (raw: unknown): unknown =>
 // Grows when an older app could no longer read the plan, on the device as in a
 // backup, or would spoil it. 2: countdowns in place of the date of the interview.
 // 3: sets with weights. 4: the catalogue of exercises. 5: meals in the journal of food.
-// 6: rules of habits.
-export const PLAN_FORMAT = 6;
+// 6: rules of habits. 7: the area of Python, lessons and interviews of its course.
+export const PLAN_FORMAT = 7;
 const FIRST_STORED = 3; // before it the plan stood alone
 const FIRST_RULES = 6;
+const FIRST_PYTHON = 7;
 
 // The plan as it is stored. It stands under its format, so a tab with an older
 // version finds no plan in it and says so, and does not write over it.
@@ -249,6 +255,16 @@ const FIRST_RECORDS = ['marks', 'weights'];
 
 // Takes what planText makes, or a plan alone, as it was stored before format 3.
 export function readPlanner(raw: unknown): Planner | null {
+  const planner = readFormat(raw);
+  const isNow = isRecord(raw) && Number(raw.format) >= FIRST_PYTHON;
+  // A step may be done with no lesson behind it: before format 7 there were none.
+  return (
+    planner &&
+    healCourse(isNow ? planner : withPythonArea(planner), planDay(Date.now()))
+  );
+}
+
+function readFormat(raw: unknown): Planner | null {
   if (!isRecord(raw)) return null;
   if (raw.format !== undefined)
     return Number.isInteger(raw.format) &&
@@ -286,7 +302,11 @@ function readOldHabits(raw: unknown): Planner | null {
 
 // The names of exercises are looked up last, after the texts are up to date.
 const withCurrentParts = (planner: Planner, old = false) =>
-  withExercises(withCurrentMoney(withCurrentTexts(withNewParts(planner), old)));
+  withCourse(
+    withExercises(
+      withCurrentMoney(withCurrentTexts(withNewParts(planner), old)),
+    ),
+  );
 
 function readPlan(raw: unknown): Planner | null {
   if (damagedPart(raw)) return null;

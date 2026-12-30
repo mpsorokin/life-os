@@ -9,6 +9,7 @@ A light, warm planner: a large thin date, white cards, handwritten notes.
 | Accent: header, "now", algorithms | `#b8432b`, or one of the palettes below |
 | Green: the Gym area, days of events in the year | `#22604f` |
 | Ochre: frontend | `#a8701a` |
+| Blue: Python | `#3f7fb5` |
 | Lilac: personal | `#75628f` |
 | Peach tiles | `#fae3d8` |
 | Menu | `#f7dfd2` |

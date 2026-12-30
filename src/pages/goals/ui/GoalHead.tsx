@@ -11,6 +11,9 @@ import {
   changePlanner,
   changeWithUndo,
   countGoal,
+  courseStore,
+  CourseText,
+  isCourse,
   isGoalActive,
   lostSources,
   pauseGoal,
@@ -54,6 +57,7 @@ function noticeOf(planner: Planner, goal: Goal): string | null {
 export default function GoalHead({ goal, planner, today, onEdit }: Props) {
   const [completing, setCompleting] = useState(false);
   const layout = useStoredValue(todayStore);
+  const { texts } = useStoredValue(courseStore);
   const pinned = isGoalPinned(layout, goal.id);
   const open = planner.goals.filter(isGoalActive).map(({ id }) => id);
   const canPin = pinned || canPinGoal(layout, open);
@@ -77,6 +81,26 @@ export default function GoalHead({ goal, planner, today, onEdit }: Props) {
       </Link>
       <h1>{goal.title}</h1>
       {goal.why && <p className="hand">{goal.why}</p>}
+      {isCourse(goal.id) && (
+        <>
+          {texts ? (
+            <Link className="add" to={PATHS.goalReading}>
+              <Icon name="book-open" />
+              Reading materials
+            </Link>
+          ) : (
+            <CourseText
+              id={goal.id}
+              name={goal.title}
+              label="Read the program"
+            />
+          )}
+          <Link className="add" to={PATHS.course}>
+            <Icon name="clipboard-check" />
+            Lessons, repeats and the interview
+          </Link>
+        </>
+      )}
       <GoalBar planner={planner} goal={goal} />
       <p
         className="goal-due"

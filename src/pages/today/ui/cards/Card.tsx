@@ -7,6 +7,7 @@ import Countdown from '../Countdown.tsx';
 import DayRibbon from '../DayRibbon.tsx';
 import HabitList from '../HabitList.tsx';
 import Unlocks from '../Unlocks.tsx';
+import Course from './Course.tsx';
 import Food from './Food.tsx';
 import FreeTime from './FreeTime.tsx';
 import MiniCalendar from './MiniCalendar.tsx';
@@ -58,6 +59,7 @@ const VIEWS: Record<CardKey, ComponentType<CardProps>> = {
   notes: DayNote,
   week: WeekProgress,
   goals: Goals,
+  course: Course,
   focusStats: FocusStats,
   weight: WeightTrend,
   food: Food,

@@ -16,6 +16,8 @@ export const PATHS = {
   goals: '/goals',
   newWeightGoal: '/goals?new=weight',
   roadmaps: '/goals/roadmaps',
+  course: '/goals/course',
+  courseInterview: '/goals/course/interview',
   milestones: '/goals/milestones',
   completedGoals: '/goals/completed',
   habits: '/lifestyle/habits',
@@ -25,6 +27,7 @@ export const PATHS = {
   weight: '/lifestyle/weight',
   nutrition: '/lifestyle/nutrition',
   reading: '/reading',
+  goalReading: '/reading?tab=goals',
   insights: '/insights',
 } as const;
 

@@ -16,6 +16,7 @@ import {
   type Profile,
   type TodayLayout,
 } from '@/entities/account/index.ts';
+import { courseStore, type CourseSettings } from '@/entities/planner/index.ts';
 import {
   focusSettings,
   lengthsError,
@@ -38,6 +39,7 @@ export interface Draft {
   calendar: CalendarSettings;
   focus: FocusSettings;
   notifications: NotificationSettings;
+  course: CourseSettings;
   today: TodayLayout; // changed on Today itself, here only for the backup
 }
 
@@ -51,6 +53,7 @@ export const SETTINGS_STORES: { [K in keyof Draft]: DeviceValue<Draft[K]> } = {
   calendar: calendarStore,
   focus: focusSettings,
   notifications: notificationStore,
+  course: courseStore,
   today: todayStore,
 };
 
@@ -115,4 +118,5 @@ export function saveDraft(draft: Draft, before: Draft): void {
   save('calendar', calendarStore.set);
   save('focus', saveFocusSettings);
   save('notifications', notificationStore.set);
+  save('course', courseStore.set);
 }

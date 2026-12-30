@@ -22,7 +22,23 @@ export {
 export { BASE_MEALS, BASE_PRODUCTS } from './model/growth/baseFood.ts';
 export * from './model/growth/bodyWeight.ts';
 export * from './model/growth/countdowns.ts';
+export {
+  COURSE_MODULES,
+  courseMinutes,
+  courseStore,
+  courseText,
+  courseTextOrder,
+  isCourse,
+  isCourseSkill,
+  isCourseStep,
+  isMarkedByInterview,
+  isStrict,
+  shownTrees,
+  withoutCourseTexts,
+  type CourseSettings,
+} from './model/growth/course.ts';
 export * from './model/tasks/events.ts';
+export * from './model/growth/courseProgress.ts';
 export * from './model/growth/exercises.ts';
 export * from './model/growth/focus.ts';
 export * from './model/growth/food.ts';
@@ -111,6 +127,7 @@ export {
   readLatest,
   usePlanner,
   usePlannerProblem,
+  useWholePlanner,
   writtenPlanner,
 } from './model/data/store.ts';
 export {
@@ -131,6 +148,7 @@ export * from './model/work/time.ts';
 export type * from './model/types.ts';
 export { useEditor, type Draft } from './model/data/useEditor.ts';
 export { ColorPicker } from './ui/ColorPicker.tsx';
+export { CourseHint, CourseText } from './ui/CourseText.tsx';
 export { DirectionPicker } from './ui/DirectionPicker.tsx';
 export { HourGrid } from './ui/HourGrid.tsx';
 export { blockStyle, spotAt } from './ui/hourPlaces.ts';

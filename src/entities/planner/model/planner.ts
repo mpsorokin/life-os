@@ -26,6 +26,7 @@ import type { Deadline, Direction, Habit, Planner, Task } from './types.ts';
 export const DIRECTIONS: Record<Direction, { name: string; color: string }> = {
   alg: { name: 'Algorithms', color: 'var(--accent)' },
   front: { name: 'Frontend', color: '#a8701a' },
+  python: { name: 'Python', color: '#3f7fb5' },
   gym: { name: 'Gym', color: '#22604f' },
   life: { name: 'Personal', color: 'var(--life)' },
 };

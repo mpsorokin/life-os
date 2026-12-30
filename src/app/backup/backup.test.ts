@@ -81,7 +81,7 @@ describe('refuses', () => {
       expect(error(fileOf({ format }))).toContain('not a backup');
   });
   it('a newer format', () => {
-    expect(error(fileOf({ format: 7, version: '9.1.0' }))).toContain('9.1.0');
+    expect(error(fileOf({ format: 8, version: '9.1.0' }))).toContain('9.1.0');
   });
 });
 
@@ -157,7 +157,7 @@ describe('sets', () => {
         },
       ]);
       const again = backup.readBackup(JSON.stringify(first));
-      expect(again.format).toBe(6);
+      expect(again.format).toBe(7);
       expect(again.planner).toEqual(first.planner);
     }
   });

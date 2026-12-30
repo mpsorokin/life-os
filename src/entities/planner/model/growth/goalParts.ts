@@ -1,6 +1,7 @@
 // What a goal is made of: its own steps and the steps of the skills it needs.
 // A skill is only linked, so one result shows in every goal that needs it.
-import { missingFor, statusOf, type SkillStatus } from './skills.ts';
+import { isCourse } from './course.ts';
+import { lockedBy, statusOf, type SkillStatus } from './skills.ts';
 import type { StepLink } from '../tasks/steps.ts';
 import type { Direction, Goal, Planner, Skill, Tree } from '../types.ts';
 
@@ -33,7 +34,7 @@ export const linkedSkills = (planner: Planner, goal: Goal): LinkedSkill[] =>
           tree,
           skill,
           status,
-          waits: status === 'locked' ? missingFor(skill, tree.skills) : [],
+          waits: status === 'locked' ? lockedBy(skill, tree.skills) : [],
         };
       }),
   );
@@ -78,7 +79,8 @@ export const countedParts = (planner: Planner, goal: Goal): GoalPart[] =>
     : ownParts(goal).filter(({ optional }) => !optional);
 
 // Open steps in the order to take them: what the goal is counted by goes first,
-// then the earlier month, a started skill before a new one, optional ones last.
+// then the earlier month, a started skill before a new one, optional ones last. The
+// course keeps its own order, whatever was started early.
 function openParts(planner: Planner, goal: Goal): GoalPart[] {
   const started = new Set(
     linkedSkills(planner, goal).flatMap(({ skill, status }) =>
@@ -90,10 +92,12 @@ function openParts(planner: Planner, goal: Goal): GoalPart[] {
       Number(a.optional) - Number(b.optional) ||
       (a.month ?? 13) - (b.month ?? 13),
   );
-  const skills = skillParts(planner, goal).sort(
-    (a, b) =>
-      Number(started.has(b.link.owner)) - Number(started.has(a.link.owner)),
-  );
+  const skills = skillParts(planner, goal);
+  if (!isCourse(goal.id))
+    skills.sort(
+      (a, b) =>
+        Number(started.has(b.link.owner)) - Number(started.has(a.link.owner)),
+    );
   return (
     goal.progress?.kind === 'roadmap'
       ? [...skills, ...own]

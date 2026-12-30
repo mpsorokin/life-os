@@ -7,6 +7,7 @@ import {
   mondayOf,
   weekdayOf,
 } from '@/shared/lib/index.ts';
+import { isCourse, withCourse } from '../growth/course.ts';
 import { EXAMPLE_TREES } from './exampleTrees.ts';
 import { goalYear } from '../growth/goals.ts';
 import { restartHabit } from '../growth/habits.ts';
@@ -388,6 +389,8 @@ export function examplePlanner(today: string): Planner {
     exercises: [],
     trees: EXAMPLE_TREES,
     goals: exampleGoals(today),
+    lessons: [],
+    interviews: [],
     focus: [{ id: 'f1', date: today, minutes: 25 }],
     projects: EXAMPLE_PROJECTS,
     time: exampleTime(today),
@@ -440,7 +443,7 @@ export function examplePlanner(today: string): Planner {
       });
     }
   }
-  return planner;
+  return withCourse(planner);
 }
 
 // Example entries have short ids, the user's own entries have long ones.
@@ -524,10 +527,12 @@ export function ownInExample(planner: Planner): OwnInExample {
     return own.length > 0 ? [[date, Object.fromEntries(own)] as const] : [];
   });
   const lists = CHANGEABLE.flatMap((part) =>
-    planner[part].map((entry) => ({
-      entry,
-      was: example?.[part].find(({ id }) => id === entry.id),
-    })),
+    planner[part]
+      .filter(({ id }) => !isCourse(id)) // it is not made up and stays
+      .map((entry) => ({
+        entry,
+        was: example?.[part].find(({ id }) => id === entry.id),
+      })),
   );
   return {
     weights: Object.fromEntries(
@@ -634,6 +639,8 @@ export function cleanStart(planner: Planner, today: string): Planner {
             }
           : goal,
       ),
+    lessons: planner.lessons,
+    interviews: planner.interviews,
     focus: planner.focus.filter((f) => !isExampleId(f.id)),
     projects: planner.projects.filter((p) => !isExampleId(p.id)),
     time: planner.time

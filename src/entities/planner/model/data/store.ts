@@ -8,6 +8,8 @@ import {
 import { hideToast, showToast } from '@/shared/ui/index.ts';
 import { eventsBetween, type PlanChange } from './history.ts';
 import { exampleOn, planStore, storeOrNothing } from './planStore.ts';
+import { courseStore, withoutCourse } from '../growth/course.ts';
+import { syncCourse } from '../growth/courseProgress.ts';
 import { openedBetween } from '../growth/skills.ts';
 import { startReview } from '../review/review.ts';
 import type { Planner } from '../types.ts';
@@ -16,8 +18,15 @@ type Change = (planner: Planner) => Planner;
 
 // Nothing is stored until the first change: then we show the example relative to
 // today. Data that is there but was not read is another matter: see usePlannerProblem.
-export const usePlanner = (today: string): Planner =>
+export const useWholePlanner = (today: string): Planner =>
   useStoredValue(planStore) ?? exampleOn(today);
+
+// What the pages show: without the course if the settings hide it. It is not the plan
+// that is stored, so a change made on it with changeOrNothing needs the whole one.
+export function usePlanner(today: string): Planner {
+  const planner = useWholePlanner(today);
+  return useStoredValue(courseStore).plan ? planner : withoutCourse(planner);
+}
 
 // The plan on the screen: the stored one or the example
 export const currentPlanner = () =>
@@ -94,6 +103,10 @@ export async function readLatest(count: number): Promise<PlanChange[]> {
 
 /* Changes of the plan */
 
+// The steps of the course and the days of its lessons are kept the same.
+const made = (before: Planner, change: Change) =>
+  syncCourse(before, change(before), planDay(Date.now()));
+
 // What was done and the skills it opened
 function messageOf(before: Planner, after: Planner, done: string): string {
   const opened = openedBetween(before, after);
@@ -105,7 +118,7 @@ function messageOf(before: Planner, after: Planner, done: string): string {
 // Changes the planner and announces opened skills. `done` is an extra message.
 export function changePlanner(change: Change, done = ''): void {
   const before = currentPlanner();
-  const after = change(before);
+  const after = made(before, change);
   save(after, recordOf(before, after));
   const text = messageOf(before, after, done);
   if (text) showToast(text);
@@ -122,7 +135,7 @@ export const changeOrNothing = (before: Planner, after: Planner) =>
 export function changeWithUndo(change: Change, done: string): void {
   const stored = planStore.get();
   const before = currentPlanner();
-  const after = change(before);
+  const after = made(before, change);
   const record = recordOf(before, after);
   save(after, record);
   const stop = planStore.subscribe(() => {

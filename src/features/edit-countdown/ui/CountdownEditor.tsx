@@ -4,6 +4,7 @@ import {
   saveCountdown,
   useEditor,
   usePlanner,
+  shownTrees,
   type Countdown,
 } from '@/entities/planner/index.ts';
 import { isDay, useStoredValue, useToday } from '@/shared/lib/index.ts';
@@ -30,6 +31,7 @@ function CountdownForm({ draft }: { draft: CountdownDraft }) {
   });
   const { value: event, patch } = editor;
 
+  const shown = shownTrees(planner);
   const groups: [
     name: string,
     kind: NonNullable<Countdown['link']>['kind'],
@@ -43,7 +45,13 @@ function CountdownForm({ draft }: { draft: CountdownDraft }) {
         name: `${goal.title}, ${goal.year}`,
       })),
     ],
-    ['Roadmaps', 'tree', planner.trees],
+    [
+      'Roadmaps',
+      'tree',
+      planner.trees.filter(
+        (tree) => shown.includes(tree) || tree.id === event.link?.id,
+      ),
+    ],
     ['Projects', 'project', projectChoices(planner, event.link?.id)],
   ];
   const choose = (value: string) => {

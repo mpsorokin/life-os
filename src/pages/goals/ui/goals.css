@@ -221,7 +221,7 @@ p.goal-next {
   overflow-wrap: anywhere;
 }
 
-.goal-head > .add {
+.goal-head > .add:first-child {
   margin-left: -4px;
 }
 

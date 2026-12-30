@@ -4,6 +4,7 @@ import {
   DIRECTIONS,
   nextInTree,
   planOfPart,
+  shownTrees,
   statusOf,
   usePlanner,
 } from '@/entities/planner/index.ts';
@@ -53,10 +54,13 @@ export default function TreePage() {
   const [chosen, setChosen] = useState<View | null>(null);
   const view = chosen ?? (isPhone ? 'list' : 'map');
 
+  const shown = shownTrees(planner);
   const tree =
     planner.trees.find((t) => t.skills.some(({ id }) => id === asked)) ??
     planner.trees.find((t) => t.id === params.get('tree')) ??
-    planner.trees[0];
+    shown[0];
+  // A hidden one is opened by a link from a goal that needs it.
+  const listed = planner.trees.filter((t) => shown.includes(t) || t === tree);
   const skills = tree?.skills ?? [];
   const skill =
     skills.find((s) => s.id === skillId) ??
@@ -85,11 +89,11 @@ export default function TreePage() {
     <>
       <PageHead title="Roadmaps">
         <GoalsTabs />
-        {planner.trees.length > 0 && (
+        {listed.length > 0 && (
           <div className="tree-tabs">
             <Segment
               label="Roadmap"
-              options={planner.trees.map((t) => [t.id, t.name] as const)}
+              options={listed.map((t) => [t.id, t.name] as const)}
               value={tree?.id}
               onChange={openTree}
             />

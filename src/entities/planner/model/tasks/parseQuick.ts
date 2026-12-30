@@ -133,6 +133,8 @@ function directionOf(title: string): Direction {
   const text = title.toLowerCase();
   if (/(^|\s)(gym|workout|training|pull-?ups|running)/.test(text)) return 'gym';
   if (/problem|leetcode|algorithm/.test(text)) return 'alg';
+  if (/python|fastapi|sqlalchemy|langchain|langgraph/.test(text))
+    return 'python';
   if (/react|css|typescript|frontend/.test(text)) return 'front';
   return 'life';
 }

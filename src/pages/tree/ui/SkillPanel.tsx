@@ -1,7 +1,9 @@
 import { useState, type SubmitEvent } from 'react';
 import {
   changePlanner,
-  missingFor,
+  CourseText,
+  isStrict,
+  lockedBy,
   saveSkill,
   statusOf,
   type Planner,
@@ -72,12 +74,13 @@ export default function SkillPanel(props: Props) {
         />
       </div>
       {skill.note && <p className="muted">{skill.note}</p>}
+      <CourseText id={skill.id} name={skill.name} />
       {locked && (
         <p className="box skill-lock">
           <Icon name="lock" />
           <span>
             First:
-            {missingFor(skill, tree.skills).map(({ id, name }) => (
+            {lockedBy(skill, tree.skills).map(({ id, name }) => (
               <button
                 type="button"
                 key={id}
@@ -88,7 +91,9 @@ export default function SkillPanel(props: Props) {
               </button>
             ))}
             <small>
-              If you know some of it already, tick its steps: that opens it.
+              {isStrict(skill.id)
+                ? 'It opens once everything before it is done.'
+                : 'If you know some of it already, tick its steps: that opens it.'}
             </small>
           </span>
         </p>
@@ -97,6 +102,7 @@ export default function SkillPanel(props: Props) {
         {(step) => (
           <div>
             <b>{step.text}</b>
+            <CourseText id={step.id} name={step.text} />
             {!step.done && plan(step)}
           </div>
         )}

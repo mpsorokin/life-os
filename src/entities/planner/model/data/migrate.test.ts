@@ -4,6 +4,7 @@ import { plannerError } from './check.ts';
 import { PLAN_FORMAT, planText, readPlanner } from './migrate.ts';
 import { itemOf } from '../growth/sets.ts';
 import { findSkill } from '../growth/skills.ts';
+import { isCourse } from '../growth/course.ts';
 import type { Planner } from '../types.ts';
 
 const planner = examplePlanner('2026-12-24');
@@ -36,7 +37,7 @@ it('converts data of version 0.1', () => {
 
 it('adds goals and focus to data of version 0.3', () => {
   const next = readPlanner({ ...planner, goals: undefined, focus: undefined });
-  expect(next?.goals).toEqual([]);
+  expect(next?.goals.filter(({ id }) => !isCourse(id))).toEqual([]);
   expect(next?.focus).toEqual([]);
   expect(next?.tasks).toEqual(planner.tasks);
 });

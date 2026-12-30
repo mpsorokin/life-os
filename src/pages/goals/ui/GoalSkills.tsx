@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import {
+  CourseText,
   linkedSkills,
   type Goal,
   type Planner,
@@ -48,12 +49,14 @@ export default function GoalSkills(props: { goal: Goal; planner: Planner }) {
               </p>
             )}
             <SkillSteps skill={skill}>
-              {({ text }) => (
+              {({ id, text }) => (
                 <div className="goal-step">
                   <span>{text}</span>
+                  <CourseText id={id} name={text} />
                 </div>
               )}
             </SkillSteps>
+            <CourseText id={skill.id} name={skill.name} />
             <Link className="add" to={pathTo.skill(skill.id)}>
               <Icon name="network" />
               Open in the roadmap

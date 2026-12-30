@@ -1,6 +1,8 @@
 import {
   ColorPicker,
   countGoal,
+  CourseHint,
+  isCourse,
   percentOf,
   progressOf,
   removeGoal,
@@ -134,7 +136,12 @@ export default function GoalEditor({ draft, onClose, onSaved }: Props) {
           value={goal.color}
           onChange={(color) => patch({ color })}
         />
-        <FormActions ready={editor.ready} onRemove={editor.remove} />
+        {isCourse(goal.id) && <CourseHint />}
+        <FormActions
+          ready={editor.ready}
+          isSaved={goal.id !== undefined}
+          onRemove={isCourse(goal.id) ? undefined : editor.remove}
+        />
       </form>
     </Dialog>
   );

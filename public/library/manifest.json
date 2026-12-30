@@ -256,6 +256,211 @@
     "minutes": 25
   },
   {
+    "id": "python-ai-03-async-advanced",
+    "title": "03. Async Python — Advanced",
+    "description": "Занятие на 90 минут: event loop, TaskGroup, cancellation, backpressure и обработка 100 000 документов.",
+    "language": "ru",
+    "category": "engineering",
+    "level": "Advanced",
+    "tags": [
+      "python",
+      "async",
+      "ai-engineer"
+    ],
+    "createdAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "path": "engineering/python/python-ai-03-async-advanced.md",
+    "words": 264,
+    "minutes": 2
+  },
+  {
+    "id": "python-ai-03-async-intermediate",
+    "title": "03. Async Python — Intermediate",
+    "description": "Занятие на 60 минут: async/await, gather, HTTPX и сравнение последовательных и конкурентных запросов.",
+    "language": "ru",
+    "category": "engineering",
+    "level": "Intermediate",
+    "tags": [
+      "python",
+      "async",
+      "ai-engineer"
+    ],
+    "createdAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "path": "engineering/python/python-ai-03-async-intermediate.md",
+    "words": 200,
+    "minutes": 1
+  },
+  {
+    "id": "python-ai-final-project",
+    "title": "Commerce Copilot — финальный проект и защита",
+    "description": "Что спроектировать самостоятельно после Advanced и как проходит защита.",
+    "language": "ru",
+    "category": "engineering",
+    "level": "Advanced",
+    "tags": [
+      "python",
+      "project",
+      "interview",
+      "ai-engineer"
+    ],
+    "createdAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "path": "engineering/python/python-ai-final-project.md",
+    "words": 101,
+    "minutes": 1
+  },
+  {
+    "id": "python-ai-intermediate-interview",
+    "title": "Intermediate Technical Interview — 60 вопросов",
+    "description": "По 10 вопросов на каждый модуль и условия перехода на Advanced.",
+    "language": "ru",
+    "category": "engineering",
+    "level": "Intermediate",
+    "tags": [
+      "python",
+      "interview",
+      "ai-engineer"
+    ],
+    "createdAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "path": "engineering/python/python-ai-intermediate-interview.md",
+    "words": 426,
+    "minutes": 3
+  },
+  {
+    "id": "python-ai-module-1",
+    "title": "Модуль 1. Python & FastAPI Foundations",
+    "description": "Темы 01–05 программы Python AI Engineer на двух уровнях.",
+    "language": "ru",
+    "category": "engineering",
+    "level": "Intermediate",
+    "tags": [
+      "python",
+      "fastapi",
+      "ai-engineer"
+    ],
+    "createdAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "path": "engineering/python/python-ai-module-1.md",
+    "words": 151,
+    "minutes": 1
+  },
+  {
+    "id": "python-ai-module-2",
+    "title": "Модуль 2. Backend Engineering",
+    "description": "Темы 06–10 программы Python AI Engineer на двух уровнях.",
+    "language": "ru",
+    "category": "engineering",
+    "level": "Intermediate",
+    "tags": [
+      "python",
+      "backend",
+      "postgresql",
+      "redis",
+      "ai-engineer"
+    ],
+    "createdAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "path": "engineering/python/python-ai-module-2.md",
+    "words": 138,
+    "minutes": 1
+  },
+  {
+    "id": "python-ai-module-3",
+    "title": "Модуль 3. LLM Engineering",
+    "description": "Темы 11–15 программы Python AI Engineer на двух уровнях.",
+    "language": "ru",
+    "category": "engineering",
+    "level": "Intermediate",
+    "tags": [
+      "python",
+      "llm",
+      "ai-engineer"
+    ],
+    "createdAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "path": "engineering/python/python-ai-module-3.md",
+    "words": 134,
+    "minutes": 1
+  },
+  {
+    "id": "python-ai-module-4",
+    "title": "Модуль 4. RAG Engineering",
+    "description": "Темы 16–20 программы Python AI Engineer на двух уровнях.",
+    "language": "ru",
+    "category": "engineering",
+    "level": "Intermediate",
+    "tags": [
+      "python",
+      "rag",
+      "pgvector",
+      "ai-engineer"
+    ],
+    "createdAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "path": "engineering/python/python-ai-module-4.md",
+    "words": 145,
+    "minutes": 1
+  },
+  {
+    "id": "python-ai-module-5",
+    "title": "Модуль 5. AI Agents & LangGraph",
+    "description": "Темы 21–25 программы Python AI Engineer на двух уровнях.",
+    "language": "ru",
+    "category": "engineering",
+    "level": "Intermediate",
+    "tags": [
+      "python",
+      "agents",
+      "langgraph",
+      "ai-engineer"
+    ],
+    "createdAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "path": "engineering/python/python-ai-module-5.md",
+    "words": 127,
+    "minutes": 1
+  },
+  {
+    "id": "python-ai-module-6",
+    "title": "Модуль 6. Production AI Engineering",
+    "description": "Темы 26–30 программы Python AI Engineer на двух уровнях.",
+    "language": "ru",
+    "category": "engineering",
+    "level": "Intermediate",
+    "tags": [
+      "python",
+      "production",
+      "observability",
+      "ai-engineer"
+    ],
+    "createdAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "path": "engineering/python/python-ai-module-6.md",
+    "words": 145,
+    "minutes": 1
+  },
+  {
+    "id": "python-ai-program",
+    "title": "Python AI Engineer — двухуровневая программа",
+    "description": "Как устроен курс: два прохода по 30 темам, интервью, финальный проект и календарь на семь недель.",
+    "language": "ru",
+    "category": "engineering",
+    "level": "Intermediate",
+    "tags": [
+      "python",
+      "ai-engineer",
+      "roadmap",
+      "interview"
+    ],
+    "createdAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "path": "engineering/python/python-ai-program.md",
+    "words": 453,
+    "minutes": 3
+  },
+  {
     "id": "python-core-001",
     "title": "Python Core — интенсив №1 для TypeScript-разработчика",
     "description": "120 минут. От первого запуска через uv до отчёта по заказам. Модель объектов, типизация, декораторы, Pydantic, практика с тестами и вопросы для собеседования.",

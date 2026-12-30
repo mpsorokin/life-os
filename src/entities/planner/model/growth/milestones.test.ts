@@ -37,7 +37,10 @@ const job: Goal = {
   ],
   milestones: [interview],
 };
-const planner = saveGoal(cleanStart(examplePlanner(TODAY), TODAY), job);
+const planner = saveGoal(
+  { ...cleanStart(examplePlanner(TODAY), TODAY), goals: [] },
+  job,
+);
 const goalOf = (p: Planner) => {
   const [goal] = p.goals;
   if (!goal) throw new Error('no goal');
@@ -180,6 +183,6 @@ it('a goal from before the milestones is read as it was', () => {
   const { id, year, title, why, color, steps } = job;
   const old = { ...planner, goals: [{ id, year, title, why, color, steps }] };
   const read = readPlanner(JSON.parse(JSON.stringify(old)));
-  expect(read?.goals).toEqual(old.goals);
+  expect(read?.goals.filter(({ id: own }) => own === id)).toEqual(old.goals);
   expect(read && plannerError(read)).toBeNull();
 });

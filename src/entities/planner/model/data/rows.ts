@@ -3,6 +3,7 @@
 // of what another tab has stored meanwhile.
 import { isSame } from '@/shared/lib/index.ts';
 import type { Planner } from '../types.ts';
+import { mergeValues } from './merge.ts';
 
 // What each part of the plan is made of. A new part does not compile until it is here:
 // without it changes of the part would be lost when two tabs meet.
@@ -19,6 +20,8 @@ const PARTS = {
   exercises: 'list',
   trees: 'list',
   goals: 'list',
+  lessons: 'list',
+  interviews: 'list',
   focus: 'list',
   projects: 'list',
   time: 'list',
@@ -60,12 +63,21 @@ export const BY_DAY = partsOf('day');
 export const BY_HABIT = partsOf('habit');
 const SETTINGS = partsOf('setting');
 
+// Rows that hold the progress of many things. Two tabs may change different ones, so such
+// a row is merged with the one that is there and does not take its place.
+const MERGED: ReadonlySet<string> = new Set<List>([
+  'trees',
+  'lessons',
+  'interviews',
+]);
+
 export interface RowKey {
   table: List | PartOf<'day'> | PartOf<'habit'> | 'settings';
   key: string[]; // an id, a day, a day and a habit
 }
 export interface Row extends RowKey {
   value: unknown;
+  was?: unknown; // of a merged row: what it was changed from
 }
 
 export interface RowChanges {
@@ -105,7 +117,12 @@ export function rowsBetween(before: Planner, after: Planner): RowChanges {
     for (const [name, value] of now) {
       const was = old.get(name);
       if (was === value || (old.has(name) && isSame(was, value))) continue;
-      changes.upsert.push({ table, key: keyOf(name), value });
+      changes.upsert.push({
+        table,
+        key: keyOf(name),
+        value,
+        ...(MERGED.has(table) && was !== undefined && { was }),
+      });
     }
     for (const name of old.keys())
       if (!now.has(name)) changes.remove.push({ table, key: keyOf(name) });
@@ -158,13 +175,18 @@ function inOrder<T extends { id: string }>(rows: T[], ids: string[]): T[] {
 export function applyRows(planner: Planner, changes: RowChanges): Planner {
   const next = { ...planner } as unknown as Record<string, unknown>;
   const steps = [
-    ...changes.remove.map((row) => ({ ...row, gone: true, value: undefined })),
+    ...changes.remove.map((row) => ({
+      ...row,
+      gone: true,
+      value: undefined,
+      was: undefined,
+    })),
     ...changes.upsert.map((row) => ({ ...row, gone: false })),
   ];
   const lists = new Map<List, Map<string, unknown>>();
   const isList = (table: RowKey['table']): table is List =>
     LISTS.some((list) => list === table);
-  for (const { table, key, gone, value } of steps) {
+  for (const { table, key, gone, value, was } of steps) {
     const [first = '', second = ''] = key;
     if (table === 'settings') {
       if (!gone) next[first] = value;
@@ -174,7 +196,13 @@ export function applyRows(planner: Planner, changes: RowChanges): Planner {
         new Map<string, unknown>(planner[table].map((row) => [row.id, row]));
       lists.set(table, rows);
       if (gone) rows.delete(first);
-      else rows.set(first, value);
+      else
+        rows.set(
+          first,
+          MERGED.has(table) && rows.has(first)
+            ? mergeValues(was, value, rows.get(first))
+            : value,
+        );
     } else {
       const days = { ...(next[table] as Record<string, unknown>) };
       const inside = BY_HABIT.some((name) => name === table);

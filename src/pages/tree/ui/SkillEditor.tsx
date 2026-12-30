@@ -1,5 +1,7 @@
 import {
   descendantsOf,
+  isCourseSkill,
+  isCourseStep,
   removeSkill,
   saveSkill,
   useEditor,
@@ -45,7 +47,9 @@ export default function SkillEditor(props: Props) {
       },
     {
       isReady: ({ name, steps }) =>
-        name.trim() !== '' && filledSteps(steps).length > 0,
+        name.trim() !== '' &&
+        filledSteps(steps).length > 0 &&
+        steps.every(({ id, text }) => text.trim() || !isCourseStep(id)),
       save: (value, id) => (p) =>
         saveSkill(p, tree.id, {
           ...value,
@@ -61,6 +65,8 @@ export default function SkillEditor(props: Props) {
     },
   );
   const { value: skill, patch } = editor;
+
+  const isFixed = isCourseSkill(props.skill?.id);
 
   // A skill cannot require itself or anything that grows from it.
   const { id: ownId } = skill;
@@ -106,15 +112,17 @@ export default function SkillEditor(props: Props) {
                     })
                   }
                 />
-                <IconButton
-                  icon="x"
-                  label={`Remove step ${i + 1}`}
-                  onClick={() =>
-                    patch({
-                      steps: skill.steps.filter((s) => s.id !== step.id),
-                    })
-                  }
-                />
+                {!isCourseStep(step.id) && (
+                  <IconButton
+                    icon="x"
+                    label={`Remove step ${i + 1}`}
+                    onClick={() =>
+                      patch({
+                        steps: skill.steps.filter((s) => s.id !== step.id),
+                      })
+                    }
+                  />
+                )}
               </li>
             ))}
           </ul>
@@ -127,7 +135,13 @@ export default function SkillEditor(props: Props) {
             Add a step
           </button>
         </fieldset>
-        {parents.length > 0 && (
+        {isFixed && (
+          <p className="muted">
+            This skill belongs to the Python course. Its place and its own steps
+            stay, because the advanced level opens by them.
+          </p>
+        )}
+        {!isFixed && parents.length > 0 && (
           <fieldset>
             <legend>Opens after</legend>
             <div className="skill-parents">
@@ -165,7 +179,11 @@ export default function SkillEditor(props: Props) {
             ))}
           </div>
         </fieldset>
-        <FormActions ready={editor.ready} onRemove={editor.remove} />
+        <FormActions
+          ready={editor.ready}
+          isSaved={props.skill !== undefined}
+          onRemove={isFixed ? undefined : editor.remove}
+        />
       </form>
     </Dialog>
   );

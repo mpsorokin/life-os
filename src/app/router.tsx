@@ -63,6 +63,10 @@ export const router = createBrowserRouter(
               path: 'roadmaps',
               lazy: page(() => import('@/pages/tree/index.ts')),
             },
+            {
+              path: 'course/:view?',
+              lazy: page(() => import('@/pages/course/index.ts')),
+            },
             { path: '*', element: <Navigate to="/goals" replace /> },
           ],
         },

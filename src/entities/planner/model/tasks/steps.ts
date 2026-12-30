@@ -1,6 +1,7 @@
 // Planning of steps: a step of a goal or a skill, or getting ready for a
 // milestone, has one open task at most.
 import { saveTask } from '../planner.ts';
+import { courseMinutes } from '../growth/course.ts';
 import { placeTask, type Place } from './schedule.ts';
 import type { Direction, Planner, Task } from '../types.ts';
 
@@ -63,6 +64,7 @@ export function planItem(
   made: { id: string; created: string },
 ): Planner {
   const known = plannedTask(planner, links);
+  const minutes = links.step && courseMinutes(links.step.step);
   return known
     ? placeTask(planner, known.id, place)
     : saveTask(planner, {
@@ -71,6 +73,7 @@ export function planItem(
         dir,
         done: false,
         ...links,
+        ...(minutes && { minutes }),
         ...place,
       });
 }

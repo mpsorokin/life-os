@@ -1,0 +1,23 @@
+.grades [aria-pressed='true'] {
+  background: var(--accent);
+  color: #fff;
+}
+
+.review-lessons li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.review-lessons li:last-child {
+  border: 0;
+}
+
+.review-lessons li > div:first-child {
+  flex: 1 1 200px;
+  min-width: 0;
+}

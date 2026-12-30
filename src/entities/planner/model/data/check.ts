@@ -39,8 +39,10 @@ import type {
   HabitRule,
   Ingredient,
   IngredientLog,
+  Interview,
   Invoice,
   InvoiceLine,
+  Lesson,
   Meal,
   MealItem,
   MealLog,
@@ -569,6 +571,22 @@ const COUNTDOWN: Fields<Countdown> = {
   done: maybe(isBoolean),
 };
 
+const grade = oneOf('yes', 'partly', 'no');
+const LESSON: Fields<Lesson> = {
+  id,
+  theory: maybe(day),
+  practice: maybe(day),
+  reviews: maybe(
+    listOf(shape<(Lesson['reviews'] & {})[number]>({ day, grade })),
+  ),
+};
+const INTERVIEW: Fields<Interview> = {
+  id,
+  date: day,
+  answers: mapOf(id, grade),
+  finished: maybe(day),
+};
+
 const doneOf = shape<WeekResult['tasks']>({ done: amount, total: amount });
 const RESULT: Fields<WeekResult> = {
   tasks: doneOf,
@@ -668,6 +686,8 @@ const LISTS = {
   exercises: ['Exercise', EXERCISE],
   trees: ['Roadmap', TREE],
   goals: ['Goal', GOAL],
+  lessons: ['Lesson', LESSON],
+  interviews: ['Interview', INTERVIEW],
   focus: ['Focus session', FOCUS],
   projects: ['Project', PROJECT],
   time: ['Tracked time', TIME],

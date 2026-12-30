@@ -4,6 +4,7 @@ import { Dialog, Icon, IconButton, showToast } from '@/shared/ui/index.ts';
 import AboutSection from './AboutSection.tsx';
 import AppearanceSection from './AppearanceSection.tsx';
 import CalendarSection from './CalendarSection.tsx';
+import CourseSection from './CourseSection.tsx';
 import DataSection from './DataSection.tsx';
 import {
   draftError,
@@ -24,6 +25,7 @@ const FORMS = {
   calendar: CalendarSection,
   focus: FocusSection,
   notifications: NotificationsSection,
+  course: CourseSection,
 };
 const PAGES = {
   shortcuts: ShortcutsSection,
