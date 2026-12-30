@@ -848,6 +848,25 @@
     "minutes": 13
   },
   {
+    "id": "top-10-cognitive-biases",
+    "title": "Top 10 Cognitive Biases and How to Avoid Them",
+    "description": "Should a bookshop stay open late? A small business experiment and nine everyday dilemmas reveal how judgement goes astray and what to do while there is still time to change your mind.",
+    "language": "en",
+    "category": "general",
+    "level": "C1–C2",
+    "tags": [
+      "psychology",
+      "cognitive-biases",
+      "decision-making",
+      "critical-thinking"
+    ],
+    "createdAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "path": "general/top-10-cognitive-biases.md",
+    "words": 4936,
+    "minutes": 25
+  },
+  {
     "id": "why-modern-life-feels-so-fast",
     "title": "Why Modern Life Feels So Fast",
     "description": "An exploration of subjective time, digital attention, modern work, memory and the deliberate choice to slow down.",
