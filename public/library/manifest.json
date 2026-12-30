@@ -314,7 +314,7 @@
   {
     "id": "python-ai-03-async-intermediate",
     "title": "03. Async Python — Intermediate",
-    "description": "Занятие на 60 минут: async/await, gather, HTTPX и сравнение последовательных и конкурентных запросов.",
+    "description": "Как собрать данные о заказе через HTTPX, сравнить время двух способов запуска и сохранить ответы при отказе одного источника.",
     "language": "ru",
     "category": "engineering",
     "level": "Intermediate",
@@ -326,8 +326,27 @@
     "createdAt": "2026-12-30",
     "updatedAt": "2026-12-30",
     "path": "engineering/python/python-ai-03-async-intermediate.md",
-    "words": 200,
-    "minutes": 1
+    "words": 2007,
+    "minutes": 11
+  },
+  {
+    "id": "python-ai-04-fastapi-intermediate",
+    "title": "04. FastAPI — Intermediate",
+    "description": "Как принять обращение через REST API, проверить тело запроса в Pydantic v2 и пройти весь цикл от создания до удаления в Swagger UI.",
+    "language": "ru",
+    "category": "engineering",
+    "level": "Intermediate",
+    "tags": [
+      "python",
+      "fastapi",
+      "pydantic",
+      "ai-engineer"
+    ],
+    "createdAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "path": "engineering/python/python-ai-04-fastapi-intermediate.md",
+    "words": 2203,
+    "minutes": 12
   },
   {
     "id": "python-ai-final-project",
@@ -381,7 +400,7 @@
     "createdAt": "2026-12-30",
     "updatedAt": "2026-12-30",
     "path": "engineering/python/python-ai-module-1.md",
-    "words": 164,
+    "words": 166,
     "minutes": 1
   },
   {

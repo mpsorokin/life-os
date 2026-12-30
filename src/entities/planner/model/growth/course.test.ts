@@ -70,14 +70,19 @@ it('is shown until it is hidden', () => {
   });
 });
 
-it('links the first two lessons in order before Async Python', () => {
+it('links the first four Intermediate lessons in course order', () => {
   const core = 'python-ai-01-python-core-intermediate';
   const advanced = 'python-ai-02-advanced-python-intermediate';
+  const asyncPython = 'python-ai-03-async-intermediate';
+  const fastapi = 'python-ai-04-fastapi-intermediate';
   expect(courseText('python-ai-i1-1')).toBe(core);
   expect(courseText('python-ai-i1-2')).toBe(advanced);
-  const asyncOrder = courseTextOrder('python-ai-03-async-intermediate');
+  expect(courseText('python-ai-i1-3')).toBe(asyncPython);
+  expect(courseText('python-ai-i1-4')).toBe(fastapi);
+  const asyncOrder = courseTextOrder(asyncPython);
   expect(courseTextOrder(core)).toBeLessThan(courseTextOrder(advanced)!);
   expect(courseTextOrder(advanced)).toBeLessThan(asyncOrder!);
+  expect(asyncOrder).toBeLessThan(courseTextOrder(fastapi)!);
 });
 
 it('hides the course texts but keeps the standalone Python Core intensive', () => {

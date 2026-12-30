@@ -25,7 +25,7 @@ updatedAt: 2026-12-30
 | 04  | FastAPI         | Routing, CRUD, Pydantic, validation, Swagger                  | ASGI internals, middleware, lifespan, custom exception handling                      |
 | 05  | Architecture    | Services, repositories, Depends, configuration                | Dependency inversion, dependency lifecycle, modular architecture, testing boundaries |
 
-Планы занятий Intermediate доступны для тем [01. Python Core](python-ai-01-python-core-intermediate) и [02. Advanced Python](python-ai-02-advanced-python-intermediate). Планы занятий по теме 03 доступны для уровней [Intermediate](python-ai-03-async-intermediate) и [Advanced](python-ai-03-async-advanced).
+Планы занятий Intermediate доступны для тем [01. Python Core](python-ai-01-python-core-intermediate), [02. Advanced Python](python-ai-02-advanced-python-intermediate) и [04. FastAPI](python-ai-04-fastapi-intermediate). Планы занятий по теме 03 доступны для уровней [Intermediate](python-ai-03-async-intermediate) и [Advanced](python-ai-03-async-advanced).
 
 ## Результат Intermediate
 
