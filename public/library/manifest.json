@@ -76,6 +76,26 @@
     "minutes": 20
   },
   {
+    "id": "china-chemicals-and-oil-refining",
+    "title": "China’s Chemical Industry and the Business of Oil Refining",
+    "description": "Follow crude oil and coal through Chinese refineries, chemical plants and textile mills to discover who earns money from a barrel when demand for road fuel slows.",
+    "language": "en",
+    "category": "engineering",
+    "level": "Advanced",
+    "tags": [
+      "china",
+      "oil-refining",
+      "chemicals",
+      "manufacturing",
+      "energy"
+    ],
+    "createdAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "path": "engineering/china-chemicals-and-oil-refining.md",
+    "words": 7854,
+    "minutes": 40
+  },
+  {
     "id": "container-ship-economics",
     "title": "What It Costs to Run a Container Ship from China to Europe and Back",
     "description": "Build a voyage budget for a 12,500 TEU ship between Shenzhen and Rotterdam, compare Suez with the Cape of Good Hope and calculate the freight rate that pays the bills.",
