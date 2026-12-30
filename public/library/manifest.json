@@ -717,6 +717,26 @@
     "minutes": 25
   },
   {
+    "id": "how-visa-and-mastercard-make-money",
+    "title": "How Visa and Mastercard Make Money",
+    "description": "Follow a card payment from a Bucharest shop to the accounts of two global networks. Find out who keeps the merchant fee, who pays for cashback and why a trip abroad is so valuable.",
+    "language": "en",
+    "category": "general",
+    "level": "C1–C2",
+    "tags": [
+      "payments",
+      "business",
+      "banking",
+      "visa",
+      "mastercard"
+    ],
+    "createdAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "path": "general/how-visa-and-mastercard-make-money.md",
+    "words": 5029,
+    "minutes": 26
+  },
+  {
     "id": "living-to-one-hundred",
     "title": "Living to One Hundred: The Science of Longevity",
     "description": "What research into ageing really shows about genes, prevention, exercise and new biotechnology, and how to tell evidence from exaggerated promises.",
