@@ -292,6 +292,8 @@ const TEXTS: Record<string, string> = {
   [`${ID}-i2-3`]: `${ID}-08-authentication-intermediate`,
   [`${ID}-i2-4`]: `${ID}-09-redis-intermediate`,
   [`${ID}-i2-5`]: `${ID}-10-testing-docker-intermediate`,
+  [`${ID}-i3-1`]: `${ID}-11-llm-fundamentals-intermediate`,
+  [`${ID}-i3-2`]: `${ID}-12-llm-apis-intermediate`,
   [`${ID}-a1-3`]: `${ID}-03-async-advanced`,
   [`${ID}-interview`]: `${ID}-intermediate-interview`,
   [`${ID}-project`]: `${ID}-final-project`,

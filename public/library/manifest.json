@@ -463,6 +463,44 @@
     "minutes": 21
   },
   {
+    "id": "python-ai-11-llm-fundamentals-intermediate",
+    "title": "11. LLM Fundamentals — Intermediate",
+    "description": "Как языковая модель выбирает следующий токен, из чего складываются цена и размер запроса и почему уверенный ответ может быть неверным.",
+    "language": "ru",
+    "category": "engineering",
+    "level": "Intermediate",
+    "tags": [
+      "python",
+      "llm",
+      "tokens",
+      "ai-engineer"
+    ],
+    "createdAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "path": "engineering/python/python-ai-11-llm-fundamentals-intermediate.md",
+    "words": 3902,
+    "minutes": 20
+  },
+  {
+    "id": "python-ai-12-llm-apis-intermediate",
+    "title": "12. LLM APIs — Intermediate",
+    "description": "Как подключить языковую модель к FastAPI: сообщения и системная инструкция, учёт токенов, обработка сбоев и тесты без платных вызовов.",
+    "language": "ru",
+    "category": "engineering",
+    "level": "Intermediate",
+    "tags": [
+      "python",
+      "llm",
+      "api",
+      "ai-engineer"
+    ],
+    "createdAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "path": "engineering/python/python-ai-12-llm-apis-intermediate.md",
+    "words": 3930,
+    "minutes": 20
+  },
+  {
     "id": "python-ai-final-project",
     "title": "Commerce Copilot — финальный проект и защита",
     "description": "Что спроектировать самостоятельно после Advanced и как проходит защита.",
@@ -552,7 +590,7 @@
     "createdAt": "2026-12-30",
     "updatedAt": "2026-12-30",
     "path": "engineering/python/python-ai-module-3.md",
-    "words": 134,
+    "words": 147,
     "minutes": 1
   },
   {

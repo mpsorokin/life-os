@@ -25,6 +25,8 @@ updatedAt: 2026-12-30
 | 14  | Structured Output  | JSON Schema, Pydantic, enums, validation              | Nested schemas, semantic validation, refusal handling, constrained generation  |
 | 15  | Streaming          | SSE, async generators, token streaming                | Cancellation, backpressure, buffering, TTFT optimization, connection lifecycle |
 
+Планы занятий Intermediate доступны для тем [11. LLM Fundamentals](python-ai-11-llm-fundamentals-intermediate) и [12. LLM APIs](python-ai-12-llm-apis-intermediate).
+
 ## Результат Intermediate
 
 Собственный AI-чат с подключённой моделью, структурированными ответами и потоковой генерацией.

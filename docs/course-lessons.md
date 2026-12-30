@@ -1,6 +1,6 @@
 # Course lessons: the standard
 
-This is the standard for every Intermediate lesson of the Python AI Engineer course: `public/library/engineering/python/python-ai-NN-<topic>-intermediate.md`. Lessons 01 to 10 follow it. New lessons are written this way from the start, and an edited lesson must still meet it.
+This is the standard for every Intermediate lesson of the Python AI Engineer course: `public/library/engineering/python/python-ai-NN-<topic>-intermediate.md`. Lessons 01 to 12 follow it. New lessons are written this way from the start, and an edited lesson must still meet it.
 
 The idea: **theory tied to interviews comes first, practice is short.** The reader prepares for interviews for an AI Engineer role, knows TypeScript well and learns Python.
 

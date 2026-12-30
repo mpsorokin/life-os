@@ -85,7 +85,7 @@ it('links the first four Intermediate lessons in course order', () => {
   expect(asyncOrder).toBeLessThan(courseTextOrder(fastapi)!);
 });
 
-it('links lessons 05 to 10 in order after FastAPI', () => {
+it('links lessons 05 to 12 in order after FastAPI', () => {
   const lessons = {
     'python-ai-i1-5': 'python-ai-05-architecture-intermediate',
     'python-ai-i2-1': 'python-ai-06-sqlalchemy-intermediate',
@@ -93,6 +93,8 @@ it('links lessons 05 to 10 in order after FastAPI', () => {
     'python-ai-i2-3': 'python-ai-08-authentication-intermediate',
     'python-ai-i2-4': 'python-ai-09-redis-intermediate',
     'python-ai-i2-5': 'python-ai-10-testing-docker-intermediate',
+    'python-ai-i3-1': 'python-ai-11-llm-fundamentals-intermediate',
+    'python-ai-i3-2': 'python-ai-12-llm-apis-intermediate',
   };
   const ids = Object.values(lessons);
   expect(Object.keys(lessons).map(courseText)).toEqual(ids);
