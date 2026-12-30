@@ -5,6 +5,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PlanChange } from './history.ts';
 import type { Planner, Task } from '../types.ts';
 
+// Every tab loads the modules anew, which takes seconds on a busy CI machine.
+vi.setConfig({ testTimeout: 20_000 });
+
 const KEY = 'planner:data';
 type Tab = typeof import('./planStore.ts') &
   Pick<
