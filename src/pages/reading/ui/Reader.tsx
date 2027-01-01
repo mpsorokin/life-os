@@ -196,12 +196,6 @@ export default function Reader({
   };
   const [focus, setFocus] = useState(false);
   const [outline, setOutline] = useState<HTMLElement[]>([]);
-  useEffect(() => {
-    const frame = requestAnimationFrame(() =>
-      setOutline(headings(article.current)),
-    );
-    return () => cancelAnimationFrame(frame);
-  }, [article, body]);
   const back = useLibraryBack();
   const close = () => setPanel(null);
   const complete = info.status === 'Completed';
@@ -349,26 +343,6 @@ export default function Reader({
       </nav>
       {fontUrl && (
         <link rel="stylesheet" href={fontUrl} referrerPolicy="no-referrer" />
-      )}
-      {outline.length > 1 && (
-        <aside className="reading-contents">
-          <h2>Contents</h2>
-          {outline.map((h, i) => (
-            <button
-              type="button"
-              key={i}
-              aria-label={'Go to ' + h.textContent}
-              data-level={h.tagName}
-              onClick={() => {
-                h.tabIndex = -1;
-                h.focus({ preventScroll: true });
-                h.scrollIntoView();
-              }}
-            >
-              {h.textContent}
-            </button>
-          ))}
-        </aside>
       )}
       <article ref={article} {...sheetProps(prefs)} lang={doc.language}>
         <header>

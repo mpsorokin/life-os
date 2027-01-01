@@ -202,65 +202,10 @@
   margin-top: 16px;
 }
 
-.reading-contents {
-  display: none;
-}
 .reader-toolbar {
   border: 1px solid var(--line);
   border-radius: calc(14px * var(--round));
 }
-@media screen and (min-width: 1201px) {
-  .reader:has(.reading-contents) {
-    display: grid;
-    grid-template-columns: clamp(200px, 17vw, 265px) minmax(0, 1fr);
-    align-items: start;
-    gap: 0 20px;
-  }
-  .reader .reader-toolbar {
-    grid-column: 1/-1;
-    width: 100%;
-    max-width: none;
-  }
-  .reader .reading-contents {
-    display: grid;
-    position: sticky;
-    top: 82px;
-    max-height: calc(100dvh - 106px);
-    overflow-y: auto;
-    scrollbar-width: thin;
-    padding: 16px;
-    background: var(--card);
-    border-radius: calc(16px * var(--round));
-    border: 1px solid var(--line);
-  }
-  .reading-contents h2 {
-    font-size: var(--size-m);
-    margin: 0 8px 8px;
-  }
-  .reading-contents button {
-    font-size: var(--size-s);
-    text-align: left;
-    color: var(--soft);
-    min-height: 44px;
-    padding: 8px;
-    overflow-wrap: anywhere;
-    border-radius: calc(8px * var(--round));
-  }
-  .reading-contents button:is(:hover, :focus-visible) {
-    color: var(--accent-ink);
-    background: var(--tint);
-  }
-  .reading-contents button:not([data-level='H2'], [data-level='H1']) {
-    padding-left: 22px;
-  }
-  .reader:has(.reading-contents) > footer {
-    grid-column: 2;
-  }
-  .reader[data-focus='true'] .reading-contents {
-    visibility: hidden;
-  }
-}
-
 .reader-title {
   display: flex;
   align-items: center;
@@ -281,21 +226,6 @@
   font-family: 'Onest Variable', system-ui, sans-serif;
   font-weight: 620;
   letter-spacing: -0.04em;
-}
-.reading-contents {
-  counter-reset: heading;
-}
-.reading-contents button {
-  display: flex;
-  gap: 10px;
-  counter-increment: heading;
-}
-.reading-contents button:before {
-  white-space: nowrap;
-  flex: none;
-  content: counter(heading, decimal-leading-zero);
-  font-size: var(--size-xs);
-  opacity: 0.85;
 }
 @media screen {
   .app:has(.reader[data-workspace='false']) {
@@ -334,20 +264,6 @@
     margin: 0 auto 26px;
     box-shadow: none;
     background: var(--page);
-  }
-  .reader .reading-contents {
-    border: none;
-    background: none;
-    padding: 8px;
-  }
-  .reader .reading-contents h2 {
-    text-transform: uppercase;
-    font-size: 12px;
-    letter-spacing: 0.1em;
-    color: var(--soft);
-  }
-  .reader:has(.reading-contents) {
-    gap: 0 clamp(20px, 4vw, 80px);
   }
 }
 @media screen and (min-width: 1001px) {
