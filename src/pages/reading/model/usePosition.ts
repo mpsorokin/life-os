@@ -10,7 +10,8 @@ import { notesOf, shareRead } from './studyNotes.ts';
 // Measure the article only, leaving room for the sticky toolbar and mobile nav.
 function geometry(article: HTMLElement) {
   const top = article.getBoundingClientRect().top + window.scrollY;
-  const inset = article.previousElementSibling?.clientHeight ?? 0;
+  const toolbar = article.parentElement?.querySelector('.reader-toolbar');
+  const inset = toolbar?.clientHeight ?? 0;
   const bottom = window.innerWidth <= 1000 ? 88 : 0;
   const start = top - inset;
   const length = Math.max(

@@ -15,6 +15,8 @@ import { Dialog, Icon, type IconName } from '@/shared/ui/index.ts';
 const loadSettings = () => import('@/app/settings/SettingsDialog.tsx');
 const SettingsDialog = lazy(loadSettings);
 
+type Opened = 'menu' | { section: SectionId | null };
+
 const LINKS: [section: SectionId | null, icon: IconName, label: string][] = [
   ['profile', 'user', 'My profile'],
   [null, 'sliders', 'Settings'],
@@ -24,16 +26,21 @@ const LINKS: [section: SectionId | null, icon: IconName, label: string][] = [
 // The avatar opens a menu, the menu opens the settings. There is no sign-in yet.
 export default function AccountButton() {
   const profile = useStoredValue(profileStore);
-  const [open, setOpen] = useState<
-    'menu' | { section: SectionId | null } | null
-  >(null);
+  const [open, setOpen] = useState<Opened | null>(null);
   const close = () => setOpen(null);
+  // Safari does not focus a clicked button, and the dialog returns the focus to
+  // where it was.
+  const openFrom = (button: HTMLButtonElement, what: Opened) => {
+    button.focus();
+    void loadSettings();
+    setOpen(what);
+  };
   return (
     <>
       <div className="rail">
         <MainNav
-          settings={() => setOpen({ section: null })}
-          shortcuts={() => setOpen({ section: 'shortcuts' })}
+          settings={(button) => openFrom(button, { section: null })}
+          shortcuts={(button) => openFrom(button, { section: 'shortcuts' })}
         />
         <div className="profile-wrap">
           <button
@@ -42,13 +49,7 @@ export default function AccountButton() {
             aria-label="My account"
             aria-haspopup="dialog"
             title="My account"
-            onClick={(event) => {
-              // Safari does not focus a clicked button, and the dialog returns the
-              // focus to where it was.
-              event.currentTarget.focus();
-              void loadSettings();
-              setOpen('menu');
-            }}
+            onClick={(event) => openFrom(event.currentTarget, 'menu')}
           >
             <span className="avatar">
               <Avatar profile={profile} />

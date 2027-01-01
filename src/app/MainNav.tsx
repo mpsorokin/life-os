@@ -12,8 +12,8 @@ export default function MainNav({
   settings,
   shortcuts,
 }: {
-  settings: () => void;
-  shortcuts: () => void;
+  settings: (button: HTMLButtonElement) => void;
+  shortcuts: (button: HTMLButtonElement) => void;
 }) {
   const current = sectionOf(useMatches());
   const { view } = useStoredValue(calendarStore);
@@ -93,7 +93,7 @@ export default function MainNav({
           title="Settings"
           aria-label="Open settings"
           aria-haspopup="dialog"
-          onClick={settings}
+          onClick={(event) => settings(event.currentTarget)}
         >
           <Icon name="sliders" />
           <span>Settings</span>
@@ -105,7 +105,7 @@ export default function MainNav({
         className="shortcut keys"
         title="Keyboard shortcuts"
         aria-label="Show shortcuts"
-        onClick={shortcuts}
+        onClick={(event) => shortcuts(event.currentTarget)}
       >
         <Icon name="keyboard" />
         <span>Shortcuts</span>

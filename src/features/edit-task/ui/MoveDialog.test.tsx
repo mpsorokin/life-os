@@ -25,7 +25,13 @@ const repeat: Repeat = {
   ...{ until: null, skip: [], weekly: false },
   task: { title: 'Run', time: null, dir: 'gym' },
 };
-const now = new Date(2026, 11, 24, 9, 0);
+// Before the imports: the clock of the app reads the time as soon as it is loaded, and
+// on a slow machine the first test could still see the real day.
+const now = vi.hoisted(() => {
+  const start = new Date(2026, 11, 24, 9, 0);
+  vi.useFakeTimers({ toFake: ['Date'], now: start });
+  return start;
+});
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now });

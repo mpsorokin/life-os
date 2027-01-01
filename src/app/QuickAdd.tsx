@@ -124,8 +124,9 @@ export default function QuickAdd() {
       `Added: ${task.title}, ${[entry.when, due && dueLabel(due)].filter(Boolean).join(', ')}`,
     );
     clear();
-    // Close the on-screen keyboard and reveal the section switcher again.
-    if (window.matchMedia('(max-width: 1000px)').matches) input.current?.blur();
+    // Close the on-screen keyboard and reveal the section switcher again. With a
+    // real keyboard the next task can be typed at once.
+    if (window.matchMedia('(pointer: coarse)').matches) input.current?.blur();
   };
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.nativeEvent.isComposing) return;
