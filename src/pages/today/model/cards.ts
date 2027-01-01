@@ -79,6 +79,25 @@ export function nextTimed(planner: Planner, today: string, minute: number) {
   return null;
 }
 
+// Only promote a task from the selected day. A meeting earlier than the main
+// task still gets its own reminder, never the main task's completion button.
+export function featuredTask(
+  planner: Planner,
+  day: string,
+  today: string,
+  minute: number,
+) {
+  const tasks = tasksOn(planner, day);
+  const main = tasks.find((task) => task.main);
+  if (main || day < today) return main;
+  const next = nextTimed(planner, day, day === today ? minute : 0);
+  if (next?.day === day && next.event) return undefined;
+  return (
+    tasks.find((task) => task.id === next?.task?.id) ??
+    tasks.find((task) => !task.done)
+  );
+}
+
 // Days after today that have events or open tasks, those without a time at the end
 export const comingDays = (planner: Planner, today: string, count: number) =>
   daysAfter(today, count)

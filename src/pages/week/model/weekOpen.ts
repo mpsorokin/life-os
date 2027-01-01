@@ -1,6 +1,6 @@
 import { isRecord, storedValue } from '@/shared/lib/index.ts';
 
-// What is unfolded in the week on a phone. A wide screen shows all of it.
+// What is unfolded in the week and whether a phone shows all seven days.
 export interface WeekOpen {
   top: boolean; // the top three
   week: boolean; // the tasks for the week

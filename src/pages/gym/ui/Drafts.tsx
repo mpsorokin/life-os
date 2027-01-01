@@ -30,7 +30,7 @@ export default function Drafts({ drafts, isMain, linkTo, onDelete }: Props) {
                 aria-label={`Resume: ${name}`}
                 to={linkTo(workout.id)}
               >
-                Resume
+                {isMain && i === 0 ? 'Resume workout' : 'Resume'}
               </Link>
               <IconButton
                 icon="x"

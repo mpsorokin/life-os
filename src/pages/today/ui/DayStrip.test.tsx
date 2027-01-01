@@ -26,10 +26,11 @@ const button = () => screen.getByRole('button');
 
 it('opens the load and the reports under its line', () => {
   strip([{ ...task('a'), done: true }, task('b')]);
-  expect(button().textContent).toContain('50%');
+  expect(button().textContent).not.toContain('50%');
   expect(button().textContent).toContain('1/2 tasks');
   expect(screen.queryByText('Day report')).toBeNull();
   fireEvent.click(button());
+  expect(screen.getByText('50% done')).toBeTruthy();
   expect(button().getAttribute('aria-expanded')).toBe('true');
   expect(screen.getByText('Day report')).toBeTruthy();
 });

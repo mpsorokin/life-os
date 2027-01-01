@@ -89,6 +89,7 @@ test('planned on Sunday, moved on Tuesday, done on Wednesday', async ({
   await expect(next(page)).toContainText(
     'No workout planned for the next four weeks',
   );
+  await page.locator('.gym-more summary').click();
   await button(page, 'Plan a workout').click();
   const kind = dialog(page).getByRole('combobox', {
     name: 'Workout',

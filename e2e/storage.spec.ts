@@ -106,7 +106,7 @@ test('a plan that cannot be read is kept, in either store', async ({
   expect(await old(page)).toBe('{"tasks":[');
   await button(page, 'Start over without it').click();
   await button(page, 'Delete it and start over').click();
-  await expect(page.getByText('This is an example')).toBeVisible();
+  await expect(page.getByText('Demo data', { exact: true })).toBeVisible();
   expect(await old(page)).toBeNull();
 
   for (const damaged of ['{"tasks":[', '{"plan":[]}']) {
@@ -124,7 +124,7 @@ test('a plan that cannot be read is kept, in either store', async ({
     expect(await noSideScroll(page)).toBe(true);
     await button(page, 'Start over without it').click();
     await button(page, 'Delete it and start over').click();
-    await expect(page.getByText('This is an example')).toBeVisible();
+    await expect(page.getByText('Demo data', { exact: true })).toBeVisible();
     expect(await storedPlan(page)).toBeUndefined();
   }
 });
@@ -199,6 +199,7 @@ test('a change and its place in the queue are stored together', async ({
   expect(removed?.row).toEqual(entries[0]?.row);
   expect(removed?.id).not.toBe(entries[0]?.id); // a change of its own
   // The made-up entries are never sent.
+  await page.getByText('Demo data', { exact: true }).click();
   await button(page, 'Start fresh').click();
   await expect.poll(() => storedPlan(page)).toContain('"example":false');
   const ids = (await queue(page))

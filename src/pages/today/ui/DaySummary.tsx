@@ -49,14 +49,10 @@ export default function DaySummary({ planner, day, today }: Props) {
           focus
         </li>
       </ul>
-      {!isPhone && <p>{about}</p>}
+
       <DayLoad planner={planner} day={day} isFolded>
-        {isPhone && (
-          <>
-            <p>{about}</p>
-            {links}
-          </>
-        )}
+        <p>{about}</p>
+        {isPhone && links}
       </DayLoad>
     </section>
   );

@@ -284,3 +284,19 @@ h1[tabindex='-1'] {
     scrollbar-width: thin;
   }
 }
+.today-editor .edit-look {
+  margin: 8px 0;
+}
+.today-editor .edit-look button {
+  min-height: 44px;
+  background: var(--tint);
+  padding-inline: 12px;
+  border-radius: 12px;
+}
+.today-editor .edit-look p {
+  font-size: var(--size-s);
+  min-height: 0;
+}
+.today-editor .edit-bar p {
+  min-height: 1.3lh;
+}

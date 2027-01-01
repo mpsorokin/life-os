@@ -1,8 +1,9 @@
+import { useState } from 'react';
 import type { InboxFilter, InboxOrder } from '@/entities/planner/index.ts';
 import { Icon } from '@/shared/ui/index.ts';
 
 const ORDERS: [InboxOrder, string][] = [
-  ['due', 'The nearest deadline'],
+  ['due', 'Nearest deadline'],
   ['age', 'The oldest first'],
   ['project', 'Project'],
 ];
@@ -20,11 +21,12 @@ interface Props {
 }
 
 export default function InboxTools(props: Props) {
+  const [expanded, setExpanded] = useState(false);
   const { order, filters, onOrder, onFilters } = props;
   return (
     <div className="inbox-tools">
       <label>
-        Sort by
+        <span>Sort by</span>
         <select
           className="field"
           value={order}
@@ -39,9 +41,19 @@ export default function InboxTools(props: Props) {
           ))}
         </select>
       </label>
+      <button
+        className="btn soft"
+        type="button"
+        aria-expanded={expanded}
+        onClick={() => setExpanded(!expanded)}
+      >
+        Filters{filters.length > 0 && ' (' + filters.length + ')'}
+        <Icon name={expanded ? 'chevron-up' : 'chevron-down'} />
+      </button>
       <div className="chips" role="group" aria-label="Show only">
         {FILTERS.map(([id, name]) => {
           const on = filters.includes(id);
+          if (!expanded && !on) return null;
           return (
             <button
               type="button"
@@ -53,7 +65,7 @@ export default function InboxTools(props: Props) {
                 )
               }
             >
-              {on && <Icon name="check" />}
+              {on && <Icon name={expanded ? 'check' : 'x'} />}
               {name}
             </button>
           );

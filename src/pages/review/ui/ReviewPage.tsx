@@ -91,21 +91,14 @@ export default function ReviewPage() {
       : 0;
     return (
       <>
-        <ol className="card review-outline">
-          {STEPS.map(([id, label], i) => (
-            <li
-              key={id}
-              aria-current={i === Math.max(0, step) ? 'step' : undefined}
-            >
-              <b>{i + 1}</b>
-              {label}
-            </li>
-          ))}
-        </ol>
         <div className="review-welcome">
           <section className="card review-intro">
             <h2 tabIndex={-1}>
-              {review ? 'This review is not finished' : 'Look back and go on'}
+              {review
+                ? 'This review is not finished'
+                : result.tasks.total > result.tasks.done
+                  ? `${result.tasks.total - result.tasks.done} unfinished ${result.tasks.total - result.tasks.done === 1 ? 'task' : 'tasks'}`
+                  : 'Look back and go on'}
             </h2>
             <p>
               {review
@@ -163,6 +156,17 @@ export default function ReviewPage() {
             </p>
           </aside>
         </div>
+        <ol className="card review-outline">
+          {STEPS.map(([id, label], i) => (
+            <li
+              key={id}
+              aria-current={i === Math.max(0, step) ? 'step' : undefined}
+            >
+              <b>{i + 1}</b>
+              {label}
+            </li>
+          ))}
+        </ol>
       </>
     );
   };

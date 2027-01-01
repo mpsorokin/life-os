@@ -15,6 +15,7 @@ export interface CardProps {
     show: (active: boolean) => void;
     next: boolean;
   };
+  featuredId?: string;
   showGap?: boolean;
   isCompact?: boolean; // the look of the page
 }

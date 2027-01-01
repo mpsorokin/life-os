@@ -102,39 +102,12 @@ export default function DataSection({ onOpen, onClose }: Props) {
         </p>
       )}
       <dl className="settings-facts">
-        <dt>In the planner</dt>
-        <dd>
-          {[
-            counted(planner.tasks.length, 'task'),
-            counted(planner.goals.length, 'goal'),
-            counted(planner.workouts.length, 'workout'),
-          ].join(', ')}
-          {planner.example && ', with the made-up data of the example'}
-        </dd>
-        <dt>Takes</dt>
-        <dd>{sizeLabel(storedBytes())}</dd>
-        {history !== undefined && (
-          <>
-            <dt>History of changes, for future reports</dt>
-            <dd>{historyLabel(history)}</dd>
-          </>
-        )}
         <dt>Last backup</dt>
         <dd>
           {lastExport === null
             ? 'none from this browser'
             : `download started on ${momentLabel(lastExport)}`}
         </dd>
-        {kept !== null && (
-          <>
-            <dt>If the device runs out of space</dt>
-            <dd>
-              {kept
-                ? 'the browser keeps the planner'
-                : 'the browser may delete the planner. An installed app is safer'}
-            </dd>
-          </>
-        )}
       </dl>
       <div className="settings-group">
         <h4>Backup</h4>
@@ -172,6 +145,36 @@ export default function DataSection({ onOpen, onClose }: Props) {
         )}
         {error && <p role="alert">{error}</p>}
       </div>
+      <dl className="settings-facts">
+        <dt>In the planner</dt>
+        <dd>
+          {[
+            counted(planner.tasks.length, 'task'),
+            counted(planner.goals.length, 'goal'),
+            counted(planner.workouts.length, 'workout'),
+          ].join(', ')}
+          {planner.example && ', with the made-up data of the example'}
+        </dd>
+        <dt>Takes</dt>
+        <dd>{sizeLabel(storedBytes())}</dd>
+        {history !== undefined && (
+          <>
+            <dt>History of changes, for future reports</dt>
+            <dd>{historyLabel(history)}</dd>
+          </>
+        )}
+        {kept !== null && (
+          <>
+            <dt>If the device runs out of space</dt>
+            <dd>
+              {kept
+                ? 'the browser keeps the planner'
+                : 'the browser may delete the planner. An installed app is safer'}
+            </dd>
+          </>
+        )}
+      </dl>
+
       <GymImportGroup planner={planner} today={today} onDone={onClose} />
       <FoodImportGroup planner={planner} onDone={onClose} />
       <TablesGroup today={today} />

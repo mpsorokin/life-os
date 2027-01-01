@@ -109,7 +109,7 @@ test('a backup restores everything in an empty browser', async ({
   // What was there before can be brought back.
   await openSettings(other, DATA);
   await button(other, 'Bring it back').click();
-  await expect(heading(other, 'Good afternoon')).toBeVisible();
+  await expect(heading(other, 'Today')).toBeVisible();
   expect(await storedPlan(other)).toBeUndefined();
   expect(await history(other)).toEqual([]);
   await context.close();
@@ -261,7 +261,7 @@ test('everything can be deleted, after a warning', async ({ page }) => {
   expect(await storedPlan(page)).toContain('Dentist');
   await button(page, 'Delete all local data').click();
   await button(page, 'Delete everything').click();
-  await expect(page.getByText('This is an example')).toBeVisible();
+  await expect(page.getByText('Demo data', { exact: true })).toBeVisible();
   await expect(page.getByText('Dentist', { exact: true })).toHaveCount(0);
   expect(Object.keys(await values(page))).toEqual(['planner:today']);
   await expect.poll(async () => (await history(page)).length).toBe(0);

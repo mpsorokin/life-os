@@ -38,16 +38,18 @@ export default function UpNext({ planner, today, onSkip, actions }: Props) {
   const tools = (
     <div className="gym-tools">
       {actions}
-      <button
-        type="button"
-        className="add"
-        onClick={() =>
-          newTask(today, { title: 'Workout', dir: 'gym', training: {} })
-        }
-      >
-        <Icon name="calendar-days" />
-        Plan a workout
-      </button>
+      {(!actions || isOpen) && (
+        <button
+          type="button"
+          className="add"
+          onClick={() =>
+            newTask(today, { title: 'Workout', dir: 'gym', training: {} })
+          }
+        >
+          <Icon name="calendar-days" />
+          Plan a workout
+        </button>
+      )}
     </div>
   );
   return (

@@ -25,31 +25,36 @@ export default function GoalCard({ goal, planner, today, onEdit }: Props) {
   const next = nextPart(planner, goal);
   return (
     <section
-      className="card goal tinted"
+      className="card goal goal-card tinted"
       aria-label={goal.title}
       style={color(goal.color)}
     >
       <div className="card-top">
-        <span className="tile-symbol">
+        <div className="tile-symbol">
           <Icon name="target" />
-        </span>
-        <h2>
-          <Link to={pathTo.goal(goal.id)}>{goal.title}</Link>
-        </h2>
+        </div>
+        <div className="goal-title">
+          <h2>
+            <Link to={pathTo.goal(goal.id)}>{goal.title}</Link>
+          </h2>
+          {goal.why && <p className="row-note">{goal.why}</p>}
+        </div>
         <IconButton
           icon="pencil"
           label={`Edit: ${goal.title}`}
           onClick={onEdit}
         />
       </div>
-      {goal.why && <p className="hand">{goal.why}</p>}
-      <GoalBar planner={planner} goal={goal} />
-      <p
-        className="goal-due"
-        data-late={(goal.due ?? today) < today || undefined}
-      >
-        {goal.due ? `By ${fullDate(goal.due)}` : `During ${goal.year}`}
-      </p>
+      <div className="goal-progress">
+        <GoalBar planner={planner} goal={goal} />
+        <p
+          className="goal-due"
+          data-late={(goal.due ?? today) < today || undefined}
+        >
+          <Icon name="calendar-days" />
+          {goal.due ? `By ${fullDate(goal.due)}` : `During ${goal.year}`}
+        </p>
+      </div>
       {goal.paused ? null : share === 1 ? (
         <p className="goal-next">
           Everything is done.{' '}

@@ -68,14 +68,16 @@ export default function NutritionPage() {
           onAdd={() => setOpen({ kind: 'add', day })}
           onTargets={() => setOpen({ kind: 'targets' })}
         />
-        <Journal
-          planner={planner}
-          logs={logs}
-          day={day}
-          today={today}
-          onEdit={(log) => setOpen({ kind: 'entry', log })}
-          onRecipe={(meal) => setOpen({ kind: 'meal', meal })}
-        />
+        {logs.length > 0 && (
+          <Journal
+            planner={planner}
+            logs={logs}
+            day={day}
+            today={today}
+            onEdit={(log) => setOpen({ kind: 'entry', log })}
+            onRecipe={(meal) => setOpen({ kind: 'meal', meal })}
+          />
+        )}
         <FoodWeek
           planner={planner}
           day={day}

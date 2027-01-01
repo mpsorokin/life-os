@@ -78,6 +78,7 @@ async function choose(page: Page, files: Record<string, unknown> = FILES) {
 // A planner of one's own, with a weight on a day of the files
 async function start(page: Page) {
   await page.goto('/');
+  await page.getByText('Demo data', { exact: true }).click();
   await button(page, 'Start fresh').click();
   await page.goto('/lifestyle/weight');
   await expect.poll(() => storedPlan(page)).toBeTruthy();

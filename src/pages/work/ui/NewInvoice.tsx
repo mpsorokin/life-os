@@ -15,7 +15,13 @@ import {
   type Project,
 } from '@/entities/planner/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
-import { counted, dayAndMonth, toDay, useNow } from '@/shared/lib/index.ts';
+import {
+  counted,
+  fullDate,
+  dayAndMonth,
+  toDay,
+  useNow,
+} from '@/shared/lib/index.ts';
 import { Check, Dialog, Fold } from '@/shared/ui/index.ts';
 import { usePlannerLink } from '@/widgets/section-tabs/index.ts';
 import { billTime } from '../model/addInvoice.ts';
@@ -38,6 +44,9 @@ export default function NewInvoice({ planner, project, onClose }: Props) {
   const [error, setError] = useState('');
   const entries = unbilledOf(planner, project.id);
   const chosen = entries.filter(({ id }) => !out.includes(id));
+  const days = chosen.map((entry) => entry.date).sort();
+  const first = days[0],
+    last = days.at(-1);
   const ids = chosen.map(({ id }) => id);
   const after = createInvoice(planner, '', today, project.id, ids);
   const invoice = after === planner ? undefined : after.invoices.at(-1);
@@ -65,6 +74,13 @@ export default function NewInvoice({ planner, project, onClose }: Props) {
               .join(', ')}
             . The time below will be marked as billed.
           </p>
+          {first && last && (
+            <p className="invoice-selection" role="status">
+              {counted(chosen.length, 'entry', 'entries')} · {fullDate(first)}
+              {last !== first && ' – ' + fullDate(last)} ·{' '}
+              <b>{money(invoiceTotal(invoice), invoice.currency)}</b>
+            </p>
+          )}
           <table className="number-table invoice-preview">
             <thead>
               <tr>

@@ -322,6 +322,10 @@ it('finds products and meals in one list', () => {
   );
   type('Find food', 'oat');
   expect(names()).toEqual(['Oats']);
+  press('Clear search');
+  expect(document.activeElement).toBe(screen.getByLabelText('Find food'));
+  expect(names()).toContain('Milk');
+  expect(screen.queryByRole('option', { selected: true })).toBeNull();
   // The name is free for a meal, but not for a product.
   type('Find food', 'Oats');
   expect(screen.getByRole('button', { name: 'New product' })).toBeTruthy();
@@ -341,9 +345,9 @@ it('tells a recipe from a product of the same name', () => {
   const options = screen.getAllByRole('option').map((o) => o.textContent);
   expect(options).toEqual([
     expect.stringMatching(
-      /^Oats Recipe \d+ kcal \/ serving Oats 50 g, Milk 100 g$/,
+      /^Oats Recipe \d+ kcal per serving Oats 50 g, Milk 100 g$/,
     ),
-    expect.stringMatching(/^Oats Product \d+ kcal \/ 100 g$/),
+    expect.stringMatching(/^Oats Product \d+ kcal per 100 g$/),
   ]);
   fireEvent.click(screen.getByRole('option', { name: /Product/ }));
   expect(screen.getByLabelText('Mass, g')).toBeTruthy();

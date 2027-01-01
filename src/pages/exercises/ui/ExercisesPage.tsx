@@ -34,6 +34,7 @@ export default function ExercisesPage() {
   return (
     <>
       <LifestyleHead
+        gym
         title="Exercises"
         action={
           <button

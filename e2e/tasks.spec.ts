@@ -63,6 +63,7 @@ test('a task of the week moves to a day and back', async ({
   test.skip(isMobile, 'desktop only');
   await page.clock.setFixedTime(NOW);
   await page.goto('/planner');
+  await openWeekFold(page, 'For the week');
   const title = 'Prepare interview questions';
   const friday = region(page, 'Friday, 25 December');
   const week = region(page, 'For the week');

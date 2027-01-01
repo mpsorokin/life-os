@@ -3,6 +3,7 @@ import {
   changeWithUndo,
   finishCountdown,
   openEvents,
+  percentOf,
   readinessOf,
   removeCountdown,
   shownCountdown,
@@ -25,19 +26,11 @@ import {
   timeLabel,
   WEEKDAY_LABELS,
 } from '@/shared/lib/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
+import { Icon, IconButton, ShareBar } from '@/shared/ui/index.ts';
 
 interface Props {
   planner: Planner;
   today: string;
-}
-
-function headline({ title, date }: CountdownEvent, today: string): string {
-  const left = daysBetween(today, date);
-  if (left === 0) return `Today: ${title}`;
-  return left > 0
-    ? `${title} in ${counted(left, 'day')}`
-    : `${title} was ${counted(-left, 'day')} ago`;
 }
 
 // Which days are counted, so that the pace can be checked
@@ -70,30 +63,94 @@ function paceOf(
 export default function Countdown({ planner, today }: Props) {
   const event = shownCountdown(planner);
   if (!event) return null;
-  const passed = event.date < today;
+  const days = daysBetween(today, event.date);
+  const passed = days < 0;
   const ready = passed ? null : readinessOf(planner, event, today);
   const others = openEvents(planner).filter(({ id }) => id !== event.id);
   const { milestone, link } = event;
+  const share = ready?.total ? ready.done / ready.total : null;
+  const milestonePath =
+    milestone && link ? pathTo.goal(link.id, event.id) : null;
   return (
-    <section className="note" aria-label="Countdown">
-      <p className="hand">{headline(event, today)}</p>
-      <p>
-        {fullDate(event.date)}
-        {event.time && `, ${timeLabel(event.time)}`}
-      </p>
-      {ready && (
-        <p>
-          {ready.title}
-          {ready.total > 0 &&
-            `: ${ready.done} of ${ready.total} done, ${Math.round((ready.done / ready.total) * 100)}%`}
-          . {paceOf(event, ready, today)}
-        </p>
+    <section className="card countdown" aria-label="Countdown">
+      <div className="countdown-head">
+        <div className="countdown-days" aria-hidden="true">
+          {days === 0 ? (
+            'Today'
+          ) : (
+            <>
+              <b>{Math.abs(days)}</b>
+              {Math.abs(days) === 1 ? 'day' : 'days'}
+              {passed && ' ago'}
+            </>
+          )}
+        </div>
+        <div>
+          <h2>
+            {days === 0 && <span className="sr-only">Today: </span>}
+            {event.title}
+            {days !== 0 && (
+              <span className="sr-only">
+                {passed
+                  ? ` was ${counted(-days, 'day')} ago`
+                  : ` in ${counted(days, 'day')}`}
+              </span>
+            )}
+          </h2>
+          <time dateTime={event.date}>
+            {fullDate(event.date)}
+            {event.time && `, ${timeLabel(event.time)}`}
+          </time>
+        </div>
+        {!milestonePath && (
+          <IconButton
+            icon={passed ? 'calendar-clock' : 'pencil'}
+            label={`${passed ? 'Move' : 'Change'}: ${event.title}`}
+            title={passed ? 'Move' : 'Change'}
+            onClick={() => editCountdown(event)}
+          />
+        )}
+      </div>
+      {(milestonePath || ready) && (
+        <div className="countdown-source">
+          {milestonePath ? (
+            <Link to={milestonePath}>
+              Open the milestone <Icon name="arrow-right" />
+            </Link>
+          ) : (
+            ready && (
+              <Link to={pathTo[ready.kind](ready.id)}>
+                Open {ready.title} <Icon name="arrow-right" />
+              </Link>
+            )
+          )}
+          {share !== null && <b>{percentOf(share)}%</b>}
+        </div>
       )}
-      <div className="note-actions">
-        {passed && (
+      {share !== null && <ShareBar share={share} />}
+      {ready &&
+        (ready.perDay === null ? (
+          <p>
+            {milestone && `${ready.title} · `}
+            {paceOf(event, ready, today)}
+          </p>
+        ) : (
+          <details key={event.id}>
+            <summary>
+              {counted(ready.left, link?.kind === 'project' ? 'task' : 'step')}{' '}
+              left · {ready.perDay} a day
+              <Icon name="chevron-down" />
+            </summary>
+            <p>
+              {ready.title}: {ready.done} of {ready.total} done.{' '}
+              {paceOf(event, ready, today)}
+            </p>
+          </details>
+        ))}
+      {passed && (
+        <div className="pills countdown-actions">
           <button
             type="button"
-            className="link-button"
             onClick={() =>
               changeWithUndo(
                 (p) =>
@@ -104,43 +161,23 @@ export default function Countdown({ planner, today }: Props) {
               )
             }
           >
-            Complete
+            <Icon name="check" /> Complete
           </button>
-        )}
-        {milestone && link ? (
-          <Link className="link-button" to={pathTo.goal(link.id, event.id)}>
-            Open the milestone
-          </Link>
-        ) : (
-          <button
-            type="button"
-            className="link-button"
-            aria-label={`${passed ? 'Move' : 'Change'}: ${event.title}`}
-            onClick={() => editCountdown(event)}
-          >
-            {passed ? 'Move' : 'Change'}
-          </button>
-        )}
-        {ready && !milestone && (
-          <Link className="link-button" to={pathTo[ready.kind](ready.id)}>
-            Open {ready.title}
-          </Link>
-        )}
-        {passed && !milestone && (
-          <button
-            type="button"
-            className="link-button"
-            onClick={() =>
-              changeWithUndo(
-                (p) => removeCountdown(p, event.id),
-                `Countdown “${event.title}” deleted`,
-              )
-            }
-          >
-            Delete
-          </button>
-        )}
-      </div>
+          {!milestone && (
+            <button
+              type="button"
+              onClick={() =>
+                changeWithUndo(
+                  (p) => removeCountdown(p, event.id),
+                  `Countdown “${event.title}” deleted`,
+                )
+              }
+            >
+              Delete
+            </button>
+          )}
+        </div>
+      )}
       {others.length > 0 && (
         <ul className="event-list" aria-label="Other events">
           {others.map((other) => (
@@ -148,12 +185,18 @@ export default function Countdown({ planner, today }: Props) {
               {other.milestone && other.link ? (
                 <Link to={pathTo.goal(other.link.id, other.id)}>
                   <b>{other.title}</b>
-                  <span>{dayAndMonth(other.date)}</span>
+                  <span>
+                    {dayAndMonth(other.date)}
+                    <Icon name="chevron-right" />
+                  </span>
                 </Link>
               ) : (
                 <button type="button" onClick={() => editCountdown(other)}>
                   <b>{other.title}</b>
-                  <span>{dayAndMonth(other.date)}</span>
+                  <span>
+                    {dayAndMonth(other.date)}
+                    <Icon name="chevron-right" />
+                  </span>
                 </button>
               )}
             </li>

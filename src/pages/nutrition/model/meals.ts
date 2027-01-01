@@ -77,23 +77,29 @@ export function servingLines(planner: Planner, meal: Meal): string[] {
 
 const PARTS_SHOWN = 2;
 
-// Under a name in the search: what the calories are of, and what is in one serving. The
-// rest is said where the amount is asked for.
-export function foundLines(planner: Planner, food: FoodChoice): string[] {
+export interface FoodNote {
+  kind?: 'Product' | 'Recipe';
+  kcal?: string;
+  detail?: string;
+}
+
+// Keep the quantity and unit separate so the picker can align the calorie column.
+export function foodNote(planner: Planner, food: FoodChoice): FoodNote {
   if (food.kind === 'ingredient')
-    return [`${exactLabels(food.ingredient.per100).kcal} kcal / 100 g`];
+    return { kind: 'Product', kcal: exactLabels(food.ingredient.per100).kcal };
   const parts = servingOf(planner, food.meal);
-  if (!parts) return [NO_PRODUCT];
+  if (!parts) return { kind: 'Recipe', detail: NO_PRODUCT };
   const names = parts
     .slice(0, PARTS_SHOWN)
     .map(({ name, grams }) => `${name} ${gramsLabel(grams)}`);
   const more = parts.length - names.length;
-  return [
-    `${countedLabels(portionsTotal(parts)).kcal} kcal / serving`,
-    [names.join(', '), more > 0 && `${more} more`]
+  return {
+    kind: 'Recipe',
+    kcal: countedLabels(portionsTotal(parts)).kcal,
+    detail: [names.join(', '), more > 0 && `${more} more`]
       .filter(Boolean)
       .join(' and '),
-  ];
+  };
 }
 
 // The products of a recipe that were put away. It still counts them by their labels.

@@ -129,7 +129,7 @@ export default function GymPage() {
 
   return (
     <>
-      <LifestyleHead title="Gym">
+      <LifestyleHead gym title="Gym">
         <GymTabs />
       </LifestyleHead>
       <div ref={root}>

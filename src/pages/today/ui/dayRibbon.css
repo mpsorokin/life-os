@@ -417,3 +417,77 @@
     text-align: left;
   }
 }
+.vertical-schedule h3 {
+  margin: 18px 0 4px;
+  color: var(--soft);
+  font-size: var(--size-s);
+}
+.vertical-schedule .today-tasks {
+  margin: 0;
+}
+.vertical-schedule .next-gap {
+  display: block;
+  width: 100%;
+  margin: 0;
+  min-height: 44px;
+  border-block: 1px dashed var(--line);
+  font-size: var(--size-xs);
+}
+.vertical-schedule .today-tasks + .today-tasks {
+  border-top: 1px solid var(--line);
+}
+.ribbon-top:has(.add) {
+  justify-content: space-between;
+}
+@media (max-width: 640px) {
+  .ribbon-top:has(.add) {
+    flex-wrap: wrap;
+    gap: 2px 6px;
+  }
+  .ribbon-top .ribbon-next {
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+.agenda-conflict {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  background: var(--tint);
+  color: var(--accent-ink);
+  padding: 10px 12px;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.agenda-conflict span {
+  flex: 1;
+}
+/* Vertical rows share the task list's surface and contrast in both themes. */
+.ribbon:has(.vertical-schedule) {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: none;
+}
+.agenda .ribbon:has(.vertical-schedule) {
+  padding: 0;
+}
+.ribbon:has(.vertical-schedule) .ribbon-next {
+  background: var(--tint);
+  color: var(--accent-ink);
+  border: 0;
+}
+.ribbon:has(.vertical-schedule) :focus-visible {
+  outline-color: var(--accent-ink);
+}
+.ribbon:has(.vertical-schedule) .ribbon-alert {
+  color: var(--ink);
+  background: var(--empty);
+}
+.ribbon:not(:has(.vertical-schedule)) .ribbon-top .add {
+  color: inherit;
+}

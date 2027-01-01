@@ -13,7 +13,7 @@ import './timerBar.css';
 
 const clock = (ms: number) => {
   const seconds = Math.max(0, Math.floor(ms / 1000));
-  return `${Math.floor(seconds / 3600)}:${pad2(Math.floor(seconds / 60) % 60)}:${pad2(seconds % 60)}`;
+  return `${pad2(Math.floor(seconds / 3600))}:${pad2(Math.floor(seconds / 60) % 60)}:${pad2(seconds % 60)}`;
 };
 
 function Clock({ entry }: { entry: TimeEntry }) {
@@ -38,7 +38,9 @@ export function TimerBar() {
         <b>{entry.note || project?.name || 'No description'}</b>
         {entry.note && project && <span>{project.name}</span>}
       </Link>
-      <Clock entry={entry} />
+      <div className="track-clock">
+        Tracking <Clock entry={entry} />
+      </div>
       <button type="button" aria-label="Stop" onClick={stopTracking}>
         <Icon name="square" />
       </button>

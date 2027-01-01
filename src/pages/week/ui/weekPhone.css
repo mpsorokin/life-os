@@ -82,6 +82,9 @@ h2.week-fold,
     color: var(--ink);
   }
 
+  /* One summary per group at all widths, with the full contents in print. */
+}
+@media screen {
   /* The parts of the whole week, one line each */
   h2.week-fold {
     display: block;
@@ -127,7 +130,8 @@ h2.week-fold,
   .week-whole[data-closed] > :not(.week-fold) {
     display: none;
   }
-
+}
+@media screen and (max-width: 640px) {
   /* One day at a time, the others behind the button */
   .week[data-one] > :not([data-chosen]) {
     display: none;
@@ -140,5 +144,41 @@ h2.week-fold,
 
   .week-day {
     scroll-margin-top: 84px;
+  }
+}
+@media screen {
+  .week-whole .week-fold {
+    grid-column: 1/-1;
+    width: 100%;
+  }
+  .week-day.week-whole:has(.week-fold) {
+    min-height: 0;
+    padding-block: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .week-day.week-whole:not([data-closed]) {
+    padding-bottom: 8px;
+  }
+  .planner-head:has(.planner-action .period-switch) {
+    gap: 0;
+  }
+  .planner-head:has(.planner-action .period-switch) .planner-context {
+    min-height: 30px;
+  }
+  .planner-action:has(.period-switch) {
+    gap: 4px;
+  }
+}
+@media screen and (max-width: 640px) {
+  .planner-heading:has(.period-switch) {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .planner-heading:has(.period-switch) h1 {
+    font-size: calc(18px * var(--text));
+  }
+  .planner-action .period-switch button {
+    padding-inline: 5px;
+    font-size: var(--size-xs);
   }
 }

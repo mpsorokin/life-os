@@ -42,6 +42,7 @@ test('a task without a date is on three screens and leaves them together', async
   page,
 }) => {
   await addCard(page, 'Inbox');
+  await page.getByText('Demo data', { exact: true }).click();
   await button(page, 'Start fresh').click();
   await page.keyboard.press('Control+K');
   await expect(quick(page)).toBeFocused();
@@ -81,14 +82,14 @@ test('the inbox is sorted out one by one', async ({ page }) => {
   await page.goto('/planner/inbox');
   const inbox = region(page, 'Inbox');
   const someday = region(page, 'Someday');
-  const counter = page.getByRole('link', { name: /^Inbox/ });
-  await expect(counter).toHaveAccessibleName('Inbox, 4 open tasks');
+  const counter = page.getByRole('link', { name: /^(Open )?Inbox/ });
+  await expect(counter).toHaveAccessibleName(/^(Open )?Inbox, 4 open tasks$/);
   expect(await noSideScroll(page)).toBe(true);
 
   // The focus goes on to the next task.
   await button(page, 'Someday: Update my CV').click();
   await expect(someday.getByText('Update my CV')).toBeVisible();
-  await expect(counter).toHaveAccessibleName('Inbox, 3 open tasks');
+  await expect(counter).toHaveAccessibleName(/^(Open )?Inbox, 3 open tasks$/);
   await expect(page.locator('[data-sort]:focus')).toHaveCount(1);
   await button(page, 'Back to the inbox: Update my CV').click();
   await expect(inbox.getByText('Update my CV')).toBeVisible();
@@ -101,12 +102,12 @@ test('the inbox is sorted out one by one', async ({ page }) => {
     '2026-12-24',
   );
   await page.keyboard.press('Escape');
-  await expect(counter).toHaveAccessibleName('Inbox, 4 open tasks');
+  await expect(counter).toHaveAccessibleName(/^(Open )?Inbox, 4 open tasks$/);
   await inbox.getByRole('button', { name: /^Update my CV/ }).click();
   await form.getByRole('button', { name: 'Day', exact: true }).click();
   await form.getByLabel('Day', { exact: true }).fill('2026-12-26');
   await button(page, 'Save').click();
-  await expect(counter).toHaveAccessibleName('Inbox, 3 open tasks');
+  await expect(counter).toHaveAccessibleName(/^(Open )?Inbox, 3 open tasks$/);
 
   await box(page, 'Book a dentist appointment').click();
   await expect(inbox.getByText('Book a dentist')).toHaveCount(0);
@@ -121,6 +122,7 @@ test('the inbox: order, filters and moving several', async ({ page }) => {
   await expect(titles.first()).toHaveText('Table booking form');
   await page.getByLabel('Sort by').selectOption('age');
   await expect(titles.first()).toHaveText('Update my CV');
+  await button(page, 'Filters').click();
   await button(page, 'No project').click();
   await expect(titles).toHaveCount(2);
   await expect(inbox).toContainText('2 of 4 tasks');
@@ -230,6 +232,8 @@ test('countdowns: a pace, a pin and what has passed', async ({ page }) => {
   await page.goto('/');
   const note = region(page, 'Countdown');
   await expect(note).toContainText('Technical interview in 21 days');
+  await expect(note.locator('summary')).toContainText(/steps left/);
+  await note.locator('summary').click();
   await expect(note).toContainText(/\d+ steps left: about \d+ a day/);
   await expect(note).toContainText('from today to 13 January');
 

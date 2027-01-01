@@ -417,3 +417,12 @@
     padding: 9px;
   }
 }
+.invoice-selection {
+  padding: 10px 0;
+  color: var(--soft);
+  font-size: var(--size-s);
+}
+.invoice-selection b {
+  white-space: nowrap;
+  color: var(--ink);
+}

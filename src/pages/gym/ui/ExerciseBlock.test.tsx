@@ -73,12 +73,13 @@ it('takes the weight with a comma and lets a set be done only with reps', () => 
   expect(onMark).toHaveBeenLastCalledWith('new-0', true);
 });
 
-it('fills one set or all the empty ones with last time and marks nothing', () => {
+it('shows the previous sets once and only copies at exercise level', () => {
   start(null, null);
-  press('Bench press, set 2: use last time');
+  expect(screen.getByText('Last time 8 × 40 kg, 6 × 40 kg')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: /use last/i })).toBeNull();
   expect(sets()).toEqual([
     [null, null, false],
-    [6, 40, false],
+    [null, null, false],
   ]);
   press('Bench press: copy last time');
   expect(sets()).toEqual([

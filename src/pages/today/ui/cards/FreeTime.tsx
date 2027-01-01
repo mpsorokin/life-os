@@ -35,8 +35,7 @@ export default function FreeTime({
           className="next-gap"
           onClick={() => setChosen(first)}
         >
-          {lengthLabel(slotMinutes(first))} free ·{' '}
-          {spanOn(day, slotSpan(day, first))} +
+          Free {spanOn(day, slotSpan(day, first))} · Plan +
         </button>
         {chosen && (
           <FreeDialog

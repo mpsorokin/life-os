@@ -4,7 +4,7 @@
   gap: 6px;
 }
 
-.plan-buttons button {
+.plan-buttons :is(a, button) {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -20,4 +20,33 @@
 
 .plan-buttons button:hover {
   background: var(--c-fill, var(--field));
+}
+.plan-buttons summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  color: var(--accent-ink);
+  padding-inline: 6px;
+  min-height: 44px;
+  font-size: var(--size-s);
+  cursor: pointer;
+}
+.plan-buttons summary::-webkit-details-marker {
+  display: none;
+}
+.plan-buttons details[open] summary .icon {
+  rotate: 180deg;
+}
+.plan-buttons a {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.plan-buttons details[open] {
+  flex: 1 0 100%;
+}
+.plan-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }

@@ -49,7 +49,9 @@ test('a profile: name, picture, location and a line on Today', async ({
 
   await page.reload();
   await expect(heading(page, 'Good afternoon, Alex Morgan')).toBeVisible();
-  await expect(page.getByText('Thursday, December · Bucharest')).toBeVisible();
+  await expect(
+    page.getByRole('main').getByText('Bucharest', { exact: true }),
+  ).toBeVisible();
   await expect(page.getByText('Slow is smooth')).toBeVisible();
   const avatar = button(page, 'My account').locator('img');
   await expect(avatar).toHaveAttribute('src', /^data:image\/jpeg/);
@@ -189,6 +191,9 @@ test('the 12-hour clock and the month first', async ({ page }) => {
   await button(page, '7:00 PM').click();
   await button(page, 'December 24').click();
   await save(page);
+  await button(page, 'Timeline').click();
+  if (await button(page, 'Drag & resize').isVisible())
+    await button(page, 'Drag & resize').click();
   const line = region(page, 'Day line');
   await expect(line).toContainText('9 AM');
   await expect(
@@ -212,9 +217,14 @@ test('another time zone moves the day, not the entries', async ({ page }) => {
   await expect(page.getByText(/It is 13:10 there/)).toBeVisible();
   await page.getByLabel(/^Time zone/).selectOption('Pacific/Auckland');
   await save(page);
-  await expect(page.getByText('Friday, December')).toBeVisible();
-  await expect(heading(page, 'Good night')).toBeVisible();
+  await expect(heading(page, 'Today')).toBeVisible();
+  await expect(page.locator('.hero-day[aria-current]')).toHaveAccessibleName(
+    /Friday, 25 December/,
+  );
   await page.goto('/?day=2026-12-24');
+  await button(page, 'Timeline').click();
+  if (await button(page, 'Drag & resize').isVisible())
+    await button(page, 'Drag & resize').click();
   await expect(
     page.getByRole('button', { name: /upper body, 19:00–20:15$/ }),
   ).toBeVisible();
@@ -224,6 +234,7 @@ test('the calendar: view, hours, weekends and the new task', async ({
   page,
 }) => {
   await page.goto('/planner/hours');
+  await page.getByText('Demo data', { exact: true }).click();
   await button(page, 'Start fresh').click();
   await openSettings(page, 'Calendar');
   await button(page, 'Hours').click();

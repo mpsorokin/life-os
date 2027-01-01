@@ -1,15 +1,10 @@
 import { useState, type ReactNode } from 'react';
-import type { Planner, Task } from '@/entities/planner/index.ts';
 import { IconButton } from '@/shared/ui/index.ts';
-import TaskList from './TaskList.tsx';
+import TaskList, { type TaskListProps } from './TaskList.tsx';
 
 const PAGE = 5;
 
-interface Props {
-  planner: Planner;
-  tasks: Task[];
-  now: Date;
-  nextId?: string;
+interface Props extends TaskListProps {
   children?: ReactNode; // the add button goes beside the page controls
 }
 
@@ -46,6 +41,7 @@ export default function PagedTasks(props: Props) {
       )}
       <TaskList
         planner={planner}
+        events={page === 0 ? props.events : undefined}
         tasks={tasks.slice(page * PAGE, (page + 1) * PAGE)}
         now={now}
         nextId={nextId}

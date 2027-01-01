@@ -1,4 +1,10 @@
-import { useEffect, useRef, type CSSProperties, type MouseEvent } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+} from 'react';
 import {
   apartFrom,
   atMinute,
@@ -22,6 +28,8 @@ import {
   dayWindow,
   hourLabel,
   minuteIn,
+  PHONE,
+  useMedia,
   useStoredValue,
 } from '@/shared/lib/index.ts';
 import { DragGhost, Icon } from '@/shared/ui/index.ts';
@@ -30,6 +38,7 @@ import { minuteUnder, useRibbonDrag } from '../model/useRibbonDrag.ts';
 import RibbonBlock from './RibbonBlock.tsx';
 import RibbonFixed from './RibbonFixed.tsx';
 import RibbonTray from './RibbonTray.tsx';
+import VerticalSchedule from './VerticalSchedule.tsx';
 import './dayRibbon.css';
 
 interface Props {
@@ -43,6 +52,9 @@ interface Props {
 
 export default function DayRibbon(props: Props) {
   const { planner, tasks, day, now, isToday, showNext } = props;
+  const phone = useMedia(PHONE);
+  const [horizontal, setHorizontal] = useState(false);
+  const vertical = phone && !horizontal;
   const scroller = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
 
@@ -100,7 +112,7 @@ export default function DayRibbon(props: Props) {
     if (box) box.scrollLeft = focusAt * box.scrollWidth - box.clientWidth / 3;
     // Only when the day changes, not every minute
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [day]);
+  }, [day, vertical]);
 
   const onEmptyClick = (event: MouseEvent) => {
     if (event.target !== event.currentTarget) return;
@@ -127,90 +139,109 @@ export default function DayRibbon(props: Props) {
     <section className="ribbon" aria-label="Day line">
       <div className="ribbon-top">
         <h2>Day line</h2>
+        {phone && (
+          <button
+            type="button"
+            className="add"
+            onClick={() => setHorizontal(!horizontal)}
+          >
+            {horizontal ? 'Vertical schedule' : 'Drag & resize'}
+          </button>
+        )}
         {next && (
           <span className="ribbon-next">
             {next.title} in {lengthLabel(next.start - current)}
           </span>
         )}
       </div>
-      <div className="ribbon-scroll" ref={scroller} data-drag-scroll>
-        <div
-          className="ribbon-track"
-          ref={track}
-          style={{ '--lanes': lanes } as CSSProperties}
-          onClick={onEmptyClick}
-        >
-          {[...hours, to].map((hour) => (
-            <span
-              key={hour}
-              className="ribbon-hour"
-              style={{ left: `${share(hour)}%` }}
+      {vertical ? (
+        <VerticalSchedule
+          key={day}
+          {...{ day, planner, entries, tasks, now }}
+          nextId={next?.id}
+        />
+      ) : (
+        <>
+          <div className="ribbon-scroll" ref={scroller} data-drag-scroll>
+            <div
+              className="ribbon-track"
+              ref={track}
+              style={{ '--lanes': lanes } as CSSProperties}
+              onClick={onEmptyClick}
             >
-              {hour === DAY
-                ? dayAndMonthShort(addDays(day, 1))
-                : hourLabel(hour)}
-            </span>
-          ))}
-          {showNow && (
-            <i
-              className="ribbon-now"
-              title={`Now: ${startOn(day, current)}`}
-              style={{ left: `${share(current)}%` }}
-            />
-          )}
-          {overlaps.map(({ first, second, start, end }) => (
-            <span
-              key={`${first.id}-${second.id}`}
-              className="ribbon-overlap"
-              style={{
-                left: `${share(start)}%`,
-                width: `${share(end) - share(start)}%`,
-              }}
-            >
-              <b>{lengthLabel(end - start)}</b>
-            </span>
-          ))}
-          {fixed.map((entry) => (
-            <RibbonFixed
-              key={entry.id}
-              entry={entry}
-              day={day}
-              scale={ribbon}
-              filled={filledIn(entry, entries)}
-            />
-          ))}
-          {blocks.map(({ task, lane, ...was }) => {
-            const moving = drag?.task.id === task.id;
-            const span =
-              moving && drag.place.start !== null
-                ? {
-                    start: drag.place.start,
-                    end: drag.place.start + drag.place.minutes,
-                  }
-                : was;
-            return (
-              <RibbonBlock
-                key={task.id}
-                task={task}
-                day={day}
-                span={span}
-                lane={moving ? laneFor(span, lane, ribbon, task.id) : lane}
-                ribbon={ribbon}
-                step={step}
-                moving={moving}
-                away={moving && away}
-                onGrab={grab}
-              />
-            );
-          })}
-        </div>
-      </div>
-      <RibbonTray
-        tasks={tasks.filter((task) => !task.time && !task.done)}
-        over={away}
-        movingId={drag?.task.id}
-        onGrab={grab}
-      />
+              {[...hours, to].map((hour) => (
+                <span
+                  key={hour}
+                  className="ribbon-hour"
+                  style={{ left: `${share(hour)}%` }}
+                >
+                  {hour === DAY
+                    ? dayAndMonthShort(addDays(day, 1))
+                    : hourLabel(hour)}
+                </span>
+              ))}
+              {showNow && (
+                <i
+                  className="ribbon-now"
+                  title={`Now: ${startOn(day, current)}`}
+                  style={{ left: `${share(current)}%` }}
+                />
+              )}
+              {overlaps.map(({ first, second, start, end }) => (
+                <span
+                  key={`${first.id}-${second.id}`}
+                  className="ribbon-overlap"
+                  style={{
+                    left: `${share(start)}%`,
+                    width: `${share(end) - share(start)}%`,
+                  }}
+                >
+                  <b>{lengthLabel(end - start)}</b>
+                </span>
+              ))}
+              {fixed.map((entry) => (
+                <RibbonFixed
+                  key={entry.id}
+                  entry={entry}
+                  day={day}
+                  scale={ribbon}
+                  filled={filledIn(entry, entries)}
+                />
+              ))}
+              {blocks.map(({ task, lane, ...was }) => {
+                const moving = drag?.task.id === task.id;
+                const span =
+                  moving && drag.place.start !== null
+                    ? {
+                        start: drag.place.start,
+                        end: drag.place.start + drag.place.minutes,
+                      }
+                    : was;
+                return (
+                  <RibbonBlock
+                    key={task.id}
+                    task={task}
+                    day={day}
+                    span={span}
+                    lane={moving ? laneFor(span, lane, ribbon, task.id) : lane}
+                    ribbon={ribbon}
+                    step={step}
+                    moving={moving}
+                    away={moving && away}
+                    onGrab={grab}
+                  />
+                );
+              })}
+            </div>
+          </div>
+          <RibbonTray
+            tasks={tasks.filter((task) => !task.time && !task.done)}
+            over={away}
+            movingId={drag?.task.id}
+            onGrab={grab}
+          />
+        </>
+      )}
       {overlap && (
         <div className="ribbon-alert">
           <Icon name="triangle-alert" />

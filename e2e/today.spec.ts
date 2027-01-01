@@ -7,6 +7,7 @@ import {
   openDaySummary,
   region,
   saveToday,
+  standaloneLine,
   showAllTasks,
   storedPlan,
   taskCheckbox,
@@ -170,6 +171,9 @@ test('task page controls do not follow the length of the list', async ({
   await button(page, 'Add a task').click();
   await page.getByLabel('What to do').fill('Review the next steps');
   await page.keyboard.press('Enter');
+  await button(page, 'Add a task').click();
+  await page.getByLabel('What to do').fill('Next page');
+  await page.keyboard.press('Enter');
   await showAllTasks(page);
   const pages = page.getByRole('group', { name: 'Pages of the list' }).first();
   const next = pages.getByRole('button', { name: 'Next page' });
@@ -191,7 +195,7 @@ test('the order is kept for this screen only', async ({ page, isMobile }) => {
   await customize(page);
   await expect(button(page, 'Save')).toBeDisabled();
   await button(page, 'Move up: Habits').click();
-  await expect(status(page)).toHaveText('Habits: place 1 of 6');
+  await expect(status(page)).toHaveText('Habits: place 1 of 5');
   await expect(button(page, 'Move down: Habits')).toBeFocused();
   expect(await noSideScroll(page)).toBe(true);
   await save(page);
@@ -204,7 +208,7 @@ test('the order is kept for this screen only', async ({ page, isMobile }) => {
   expect((await frames(page)).slice(0, 3)).toEqual([
     'tasks',
     'habits',
-    'dayline',
+    'focus',
   ]);
 });
 
@@ -223,7 +227,7 @@ test('Cancel and Restore defaults delete nothing', async ({ page }) => {
   await save(page);
   await expect(button(page, 'Add a task')).toHaveCount(0);
   await page.reload();
-  await expect(heading(page, 'Good afternoon')).toBeVisible();
+  await expect(heading(page, 'Today')).toBeVisible();
   await expect(button(page, 'Add a task')).toHaveCount(0);
 
   await customize(page);
@@ -231,7 +235,7 @@ test('Cancel and Restore defaults delete nothing', async ({ page }) => {
   await save(page);
   await expect(await taskCheckbox(page, 'Pick up a parcel')).toBeVisible();
   await expect(page.getByText('3 of 8 glasses')).toBeVisible();
-  await expect(page.getByText('This is an example')).toBeVisible();
+  await expect(page.getByText('Demo data', { exact: true })).toBeVisible();
 });
 
 test('a hidden timer goes on in a strip', async ({ page }) => {
@@ -311,9 +315,9 @@ test('No task stays chosen while a task is being tracked', async ({ page }) => {
 
 test('the gym follows the chosen week, relative time does not', async ({
   page,
-  isMobile,
 }) => {
   await page.goto('/');
+  await standaloneLine(page);
   const gym = region(page, 'Gym this week');
   await expect(gym).toContainText('This week');
   await expect(gym).toContainText('1 of 3 training days');
@@ -323,12 +327,12 @@ test('the gym follows the chosen week, relative time does not', async ({
   await expect(gym).toContainText('28 December – 3 January');
   await expect(gym).toContainText('0 of 3 training days');
   const summary = region(page, 'Day summary');
-  if (isMobile) await openDaySummary(page);
+  await openDaySummary(page);
   await expect(summary).toContainText('5 things planned.');
   await expect(page.locator('.ribbon-next')).toHaveCount(0);
 
   await page.goto('/?day=2026-12-23');
-  await expect(heading(page, 'How the day went')).toBeVisible();
+  await expect(heading(page, 'Wednesday, 23 December')).toBeVisible();
   await expect(page.getByText('2 of 2 tasks done.')).toBeVisible();
 });
 
@@ -366,7 +370,7 @@ test('every card can be added and works', async ({ page }) => {
   await page.getByRole('link', { name: 'Customize Today' }).click();
   const add = page.getByRole('button', { name: /^Add: / });
   await expect(button(page, 'Add: Python course')).toBeVisible();
-  await expect(add).toHaveCount(18);
+  await expect(add).toHaveCount(19);
   for (let left = await add.count(); left > 0; left--)
     await add.first().click();
   await expect(add).toHaveCount(0);
@@ -400,13 +404,13 @@ test('a card is dragged by its handle', async ({ page, isMobile }) => {
   await page.mouse.up();
   expect((await frames(page)).slice(0, 4)).toEqual([
     'habits',
-    'dayline',
     'focus',
     'tasks',
+    'gym',
   ]);
   await button(page, 'Medium').first().click();
   await save(page);
-  await expect(headings(page).nth(3)).toHaveText('Tasks');
+  await expect(headings(page).nth(2)).toHaveText('Tasks');
   await expect(page.locator('.today-cell[data-size=M]')).toHaveCount(1);
 });
 

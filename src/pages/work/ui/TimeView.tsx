@@ -122,6 +122,12 @@ export default function TimeView() {
           onOpen={openDay}
         />
       </PlannerHead>
+      <StartForm
+        running={running !== undefined}
+        projects={activeProjects(planner)}
+        project={project}
+        onProject={setProject}
+      />
       <p className="time-period">
         <span>{period}</span>
         <span>
@@ -129,12 +135,7 @@ export default function TimeView() {
           {earned && `, ${earned}`}
         </span>
       </p>
-      <StartForm
-        running={running !== undefined}
-        projects={activeProjects(planner)}
-        project={project}
-        onProject={setProject}
-      />
+
       <div className="time" data-view={view}>
         {view === 'slots' ? (
           <div>

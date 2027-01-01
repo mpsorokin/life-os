@@ -1,6 +1,9 @@
 import { PageNavigation } from '@/shared/ui/index.ts';
 import type { ReactNode } from 'react';
-import { useOutletContext } from 'react-router';
+import { calendarStore, viewPath } from '@/entities/account/index.ts';
+import { useStoredValue } from '@/shared/lib/index.ts';
+import { usePlannerLink } from './usePlannerLink.ts';
+import { Link, useOutletContext } from 'react-router';
 import type { Planner } from '@/entities/planner/index.ts';
 import { PlannerTabs } from './PlannerTabs.tsx';
 import { WorkTabs } from './WorkTabs.tsx';
@@ -27,11 +30,18 @@ export function PlannerHead({
   work,
   noPrint,
 }: Props) {
+  const link = usePlannerLink();
+  const { view } = useStoredValue(calendarStore);
   const context = useOutletContext<{ plannerNotice?: ReactNode } | null>();
   return (
     <>
       <header className="planner-head" data-noprint={noPrint ? '' : undefined}>
         <div className="planner-heading">
+          {work && (
+            <Link className="parent-link" to={link(viewPath(view))}>
+              ‹ Planner
+            </Link>
+          )}
           <h1 title={title} tabIndex={focusable ? -1 : undefined}>
             {title}
           </h1>
@@ -42,14 +52,9 @@ export function PlannerHead({
           )}
         </div>
         <PageNavigation>
-          <PlannerTabs planner={planner} />
+          {work ? <WorkTabs /> : <PlannerTabs planner={planner} />}
         </PageNavigation>
         <div className="planner-context">
-          {work && (
-            <div className="work-views" data-noprint="">
-              <WorkTabs />
-            </div>
-          )}
           {children && (
             <div className="planner-controls" data-noprint="">
               {children}

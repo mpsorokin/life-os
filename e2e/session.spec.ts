@@ -242,6 +242,7 @@ test('a past workout and an older draft have no clock', async ({ page }) => {
   await button(page, 'Finish').click();
   await expect(region(page, 'Workout')).not.toContainText('It took');
 
+  await page.locator('.gym-more summary').click();
   await button(page, 'Log past workout').click();
   await expect(region(page, 'New workout')).toBeFocused();
   await expect(clock(page)).toHaveCount(0);

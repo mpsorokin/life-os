@@ -80,16 +80,19 @@ export default function WeekPage() {
         planner={planner}
         title={isPhone && !month ? weekLabel(day, dayAndMonthShort) : title}
         about={about}
-        action={<PrintButton name={`Plan, ${printed}`} />}
-      >
-        <PeriodSwitch
-          label={month ? 'This month' : 'This week'}
-          monthly={month}
-          day={day}
-          today={today}
-          onOpen={openDay}
-        />
-      </PlannerHead>
+        action={
+          <>
+            <PeriodSwitch
+              label={month ? 'This month' : 'This week'}
+              monthly={month}
+              day={day}
+              today={today}
+              onOpen={openDay}
+            />{' '}
+            <PrintButton name={`Plan, ${printed}`} />
+          </>
+        }
+      />
       {month ? (
         <MonthView {...props} />
       ) : view === 'hours' ? (

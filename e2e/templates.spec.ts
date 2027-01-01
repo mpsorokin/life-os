@@ -35,6 +35,7 @@ const plan = async (page: Page) =>
 async function start(page: Page, path = '/') {
   await page.clock.setFixedTime(NOW);
   await page.goto(path);
+  await page.getByText('Demo data', { exact: true }).click();
   await button(page, 'Start fresh').click();
 }
 

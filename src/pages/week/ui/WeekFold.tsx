@@ -8,7 +8,7 @@ interface Props {
   onToggle: () => void;
 }
 
-// Only on a phone: the heading of a part that is folded to one line
+// The heading of a part that is folded to one line
 export default function WeekFold(props: Props) {
   const { icon, name, count, isOpen, onToggle } = props;
   return (

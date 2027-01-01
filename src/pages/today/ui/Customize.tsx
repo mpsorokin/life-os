@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useBlocker } from 'react-router';
 import { CARDS, type CardKey, type Device } from '@/entities/account/index.ts';
 import { shownCountdown, tasksOn } from '@/entities/planner/index.ts';
-import { unsavedStore, useMedia } from '@/shared/lib/index.ts';
+import { minuteIn, unsavedStore, useMedia } from '@/shared/lib/index.ts';
 import {
   Dialog,
   DragGhost,
@@ -12,6 +12,7 @@ import {
   showToast,
 } from '@/shared/ui/index.ts';
 import { isSummaryBeside, tasksInSight, WIDE } from '../model/compact.ts';
+import { featuredTask } from '../model/cards.ts';
 import { useCardDrag } from '../model/useCardDrag.ts';
 import { useLayoutDraft } from '../model/useLayoutDraft.ts';
 import type { CardProps } from './cards/props.ts';
@@ -46,6 +47,9 @@ export default function Customize({ context, start, onClose }: Props) {
   const { device, cards, message, isCompact } = draft;
   const isWide = useMedia(WIDE);
   const { planner, day, now } = context;
+  const featured = isCompact
+    ? featuredTask(planner, day, context.today, minuteIn(day, now))
+    : undefined;
   const isBeside =
     isCompact && device === 'desktop' && isSummaryBeside(cards, isWide);
   const names = DEVICES.filter(([kind]) => draft.changed.includes(kind))
@@ -133,7 +137,7 @@ export default function Customize({ context, start, onClose }: Props) {
           {!isCompact
             ? 'Full summary and task list.'
             : device === 'phone'
-              ? 'Short summary and three open tasks.'
+              ? 'One main task and up to three more.'
               : 'Summary beside the main task or in one line.'}
         </p>
         <button
@@ -147,11 +151,12 @@ export default function Customize({ context, start, onClose }: Props) {
           onClick={() => setPreview(!preview)}
         >
           <Icon name={preview ? 'chevron-up' : 'chevron-down'} />
-          Preview
+          {preview ? 'Close preview' : 'Preview'}
         </button>
         {preview && device === start && (
           <div className="edit-top" inert>
             <TodayTop
+              featured={featured}
               {...context}
               isCompact={isCompact}
               isBeside={isBeside}
@@ -179,6 +184,7 @@ export default function Customize({ context, start, onClose }: Props) {
                 key={card.key}
                 context={{
                   ...context,
+                  featuredId: featured?.id,
                   isCompact,
                   showGap: !cards.some((c) => c.key === 'free'),
                 }}

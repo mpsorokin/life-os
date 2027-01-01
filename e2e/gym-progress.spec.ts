@@ -48,6 +48,7 @@ const HISTORY = [
 async function seed(page: Page, workouts: object[], path: string) {
   await page.clock.setFixedTime(NOW);
   await page.goto('/');
+  await page.getByText('Demo data', { exact: true }).click();
   await button(page, 'Start fresh').click();
   const plan = JSON.parse((await storedPlan(page)) ?? '{}') as object;
   await putPlan(page, JSON.stringify({ ...plan, workouts }));

@@ -8,7 +8,7 @@ import {
   type FoodChoice,
   type Planner,
 } from '@/entities/planner/index.ts';
-import { foundLines } from '../model/meals.ts';
+import { foodNote } from '../model/meals.ts';
 import PickFood from './PickFood.tsx';
 
 interface Props {
@@ -34,10 +34,7 @@ export default function PickAny({ planner, ...props }: Props) {
       {...props}
       one="food"
       found={findFood(planner, query)}
-      noteOf={(food) => ({
-        kind: food.kind === 'meal' ? 'Recipe' : 'Product',
-        lines: foundLines(planner, food),
-      })}
+      noteOf={(food) => foodNote(planner, food)}
       isTaken={ingredientNamed(planner, query) !== undefined}
       isMealTaken={mealNamed(planner, query) !== undefined}
       isArchived={isArchived}

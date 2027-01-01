@@ -50,7 +50,7 @@ it('starts a session for the task with the chosen length', () => {
   fireEvent.click(button());
   expect(timerStore.get()).toMatchObject({ task: 'a', length: 50 });
   expect(timerStore.get().endsAt).not.toBeNull();
-  expect(button().textContent).toMatch(/^(50:00|49:5\d)$/);
+  expect(button().textContent).toMatch(/^Focus · (50:00|49:5\d) left$/);
   expect(screen.getByText('Task a')).toBeTruthy();
   expect(runningEntry(currentPlanner())).toBeUndefined();
 });
@@ -61,7 +61,7 @@ it('says that the session is paused, in words', () => {
   pauseTimer();
   render(<Page />);
   const paused = screen.getByRole('button', { name: /in focus, paused$/ });
-  expect(paused.textContent).toBe('Paused');
+  expect(paused.textContent).toBe('Focus · Paused');
   expect(screen.getByText('Focus paused')).toBeTruthy();
 });
 

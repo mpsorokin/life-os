@@ -20,23 +20,23 @@ test('Today shows the local day and turns weeks over the new year', async ({
   page,
 }) => {
   await page.goto('/');
-  await expect(heading(page, 'Good evening')).toBeVisible();
-  await expect(page.getByText('Thursday, December')).toBeVisible();
+  await expect(heading(page, 'Today')).toBeVisible();
+  await expect(page.locator('.hero-day[aria-current]')).toBeVisible();
   const today = page.getByRole('button', {
     name: 'Thursday, 31 December, today',
   });
   await expect(today).toHaveAttribute('aria-current', 'date');
 
   await page.getByRole('button', { name: 'Friday, 1 January' }).click();
-  await expect(heading(page, 'Plan for the day')).toBeVisible();
+  await expect(heading(page, 'Friday, 1 January')).toBeVisible();
   await expect(page).toHaveURL(/day=2027-01-01/);
   await page.reload();
-  await expect(heading(page, 'Plan for the day')).toBeVisible();
+  await expect(heading(page, 'Friday, 1 January')).toBeVisible();
 
   await page.getByRole('button', { name: 'Next week' }).press('Enter');
   await expect(page).toHaveURL(/day=2027-01-08/);
   await nav(page).getByRole('link', { name: 'Today' }).click();
-  await expect(heading(page, 'Good evening')).toBeVisible();
+  await expect(heading(page, 'Today')).toBeVisible();
 });
 
 test('a swipe turns the week', async ({ page, isMobile }) => {
@@ -61,9 +61,9 @@ test('a swipe turns the week', async ({ page, isMobile }) => {
   await swipe(300, 100);
   await expect(page).toHaveURL(/day=2027-01-07/);
   await swipe(100, 300);
-  await expect(heading(page, 'Good evening')).toBeVisible();
+  await expect(heading(page, 'Today')).toBeVisible();
   await swipe(100, 120); // accidental finger movement
-  await expect(heading(page, 'Good evening')).toBeVisible();
+  await expect(heading(page, 'Today')).toBeVisible();
 });
 
 test('theme and colours survive a reload', async ({ page }) => {

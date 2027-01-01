@@ -307,7 +307,7 @@
   font-weight: 560;
 }
 
-/* A row for a set: its number, reps, weight, the mark and the cross. Last time is
+/* A row for a set: its number, reps, weight, the mark and the cross. A target sits
    under the fields, and beside them where the card is wide. */
 .sets {
   container-type: inline-size;
@@ -333,7 +333,6 @@
 }
 
 .set-number,
-.set-last,
 .set-head {
   color: var(--soft);
   font-size: var(--size-s);
@@ -341,6 +340,7 @@
 
 .set-number {
   grid-column: 1;
+  text-align: center;
 }
 
 .set-reps {
@@ -352,7 +352,7 @@
 }
 
 .set-head {
-  padding: 0;
+  padding: 4px 0;
   text-align: center;
 }
 
@@ -365,25 +365,11 @@
   grid-column: 5;
 }
 
-.set > .set-last {
+.set > .set-target {
   grid-row: 2;
   grid-column: 2 / -1;
-}
-
-/* What to aim at stands before last time and is the darker of the two. */
-.set-last b {
-  display: inline;
-  margin-right: 10px;
-  color: var(--ink);
-}
-
-.set-last > * {
-  display: inline-block;
-}
-
-.set-use {
-  padding: 0 10px;
-  color: var(--ink);
+  font-size: var(--size-s);
+  overflow-wrap: anywhere;
 }
 
 .set > .field-hint {
@@ -392,31 +378,31 @@
 }
 
 @container (min-width: 480px) {
-  .set {
+  .sets:has(.set-target) .set {
     grid-template-columns: var(--number, 20px) minmax(
         0,
         1fr
       ) 84px 104px 44px 44px;
   }
 
-  .set > .set-last {
+  .sets:has(.set-target) .set > .set-target {
     grid-row: 1;
     grid-column: 2;
   }
 
-  .set-reps {
+  .sets:has(.set-target) .set-reps {
     grid-column: 3;
   }
 
-  .set-load {
+  .sets:has(.set-target) .set-load {
     grid-column: 4;
   }
 
-  .set .check {
+  .sets:has(.set-target) .set .check {
     grid-column: 5;
   }
 
-  .set-remove {
+  .sets:has(.set-target) .set-remove {
     grid-column: 6;
   }
 }
@@ -652,7 +638,7 @@ div:has(> .exercises) + .form-actions {
   color: var(--accent-ink);
   font-weight: 650;
 }
-.set :is(.set-reps, .set-load) {
+.set .field:is(.set-reps, .set-load) {
   font-variant-numeric: tabular-nums;
   border: 1px solid var(--field);
   border-radius: calc(8px * var(--round));
@@ -660,5 +646,4 @@ div:has(> .exercises) + .form-actions {
 .set-head {
   color: var(--soft);
   font-size: var(--size-xs);
-  background: var(--empty);
 }

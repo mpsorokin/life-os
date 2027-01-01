@@ -17,6 +17,7 @@ import { CountdownEditor } from '@/features/edit-countdown/index.ts';
 import { StartDay } from '@/features/start-day/index.ts';
 import {
   longDate,
+  minuteIn,
   useDayParam,
   useMedia,
   useNow,
@@ -24,6 +25,7 @@ import {
   useStoredValue,
 } from '@/shared/lib/index.ts';
 import { PageNavigation, Icon } from '@/shared/ui/index.ts';
+import { featuredTask } from '../model/cards.ts';
 import { isSummaryBeside, tasksInSight, WIDE } from '../model/compact.ts';
 import { fitRows } from '../model/fitRows.ts';
 import { useDevice } from '../model/useDevice.ts';
@@ -104,7 +106,12 @@ export default function TodayPage() {
   const line = shown.find((item) => item.key === 'dayline');
   const hasTasks = shown.some((item) => item.key === 'tasks');
   const showGap = !shown.some((item) => item.key === 'free');
-  const isBeside = isCompact && isSummaryBeside(shown, isWide);
+  const timeView = timeline && hasTasks;
+  const featured =
+    isCompact && !timeView
+      ? featuredTask(planner, day, today, minuteIn(day, now))
+      : undefined;
+  const isBeside = !timeView && isCompact && isSummaryBeside(shown, isWide);
 
   return (
     <>
@@ -123,6 +130,8 @@ export default function TodayPage() {
         {...context}
         isCompact={isCompact}
         isBeside={isBeside}
+        timeView={timeView}
+        featured={featured}
         inSight={
           isCompact ? tasksInSight(shown, tasksOn(planner, day), now) : []
         }
@@ -141,6 +150,7 @@ export default function TodayPage() {
             >
               <Card
                 {...context}
+                featuredId={featured?.id}
                 showGap={showGap}
                 timeline={{
                   active: timeline,

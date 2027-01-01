@@ -1,13 +1,10 @@
+import { useRef } from 'react';
 import { tidyName, type FoundFood } from '@/entities/planner/index.ts';
 import { useCombobox } from '@/shared/lib/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
+import { Icon, IconButton } from '@/shared/ui/index.ts';
+import type { FoodNote } from '../model/meals.ts';
 
 const SHOWN = 20;
-
-export interface FoodNote {
-  kind?: string; // next to the name, in a list of several kinds
-  lines: string[]; // under it
-}
 
 interface Props<T> {
   one: 'product' | 'food'; // food: products and meals together
@@ -31,6 +28,8 @@ export default function PickFood<T extends { id: string; name: string }>(
 ) {
   const { one, found, query, onQuery, onPick, onCreate, onCreateMeal } = props;
 
+  const search = useRef<HTMLInputElement>(null);
+  const results = useRef<HTMLDivElement>(null);
   const many = one === 'food' ? 'Products and meals' : 'Products';
   const what = one === 'food' ? 'food' : 'a product';
   const name = tidyName(query);
@@ -58,82 +57,121 @@ export default function PickFood<T extends { id: string; name: string }>(
     },
   });
 
+  const updateQuery = (text: string) => {
+    onQuery(text);
+    choose(-1);
+    if (results.current) results.current.scrollTop = 0;
+  };
+
   return (
     <div className="food-pick">
-      <input
-        {...fieldProps}
-        aria-label={`Find ${what}`}
-        placeholder={`Find ${what}`}
-        autoFocus
-        data-autofocus=""
-        value={query}
-        onChange={(event) => {
-          onQuery(event.target.value);
-          choose(-1);
-        }}
-      />
-      <div id={listId} role="listbox" aria-label={many}>
-        {groups.map(({ title, list }) => (
-          <div key={title} role="group" aria-label={title}>
-            <h3 aria-hidden="true">{title}</h3>
-            {list.map((item) => {
-              const { kind, lines } = props.noteOf(item);
-              return (
-                <div
-                  {...optionProps(items.indexOf(item))}
-                  key={item.id}
-                  className="found"
-                  onClick={() => onPick(item)}
-                >
-                  {/* The spaces are for a screen reader: it reads the row as one text. */}
-                  <span className="food-found">
-                    <b className="row-title">{item.name}</b>{' '}
-                    {kind && <small className="food-kind">{kind}</small>}
-                  </span>
-                  {lines.map((line) => (
-                    <span key={line} className="row-note">
-                      {' '}
-                      {line}
-                    </span>
-                  ))}
-                </div>
-              );
-            })}
-          </div>
-        ))}
-      </div>
-      {others.length > SHOWN && (
-        <p className="muted">
-          {others.length - SHOWN} more. Add a word to narrow it down.
-        </p>
-      )}
-      <div role="status">
-        {items.length === 0 && (
-          <p className="muted">
-            {name
-              ? `Nothing was found for “${name}”.`
-              : `No ${many.toLowerCase().replace(' and ', ' or ')} yet. Enter a name to make the first one.`}
-            {props.isArchived &&
-              ' There is one in the archive: it can be brought back on the page.'}
-          </p>
+      <div className="food-search">
+        <Icon name="search" />
+        <input
+          ref={search}
+          {...fieldProps}
+          aria-label={`Find ${what}`}
+          placeholder={`Find ${what}`}
+          autoFocus
+          data-autofocus=""
+          value={query}
+          onChange={(event) => updateQuery(event.target.value)}
+        />
+        {query && (
+          <IconButton
+            icon="x"
+            label="Clear search"
+            onClick={() => {
+              updateQuery('');
+              search.current?.focus();
+            }}
+          />
         )}
       </div>
-      <button type="button" className="add" onClick={() => onCreate(newName)}>
-        <Icon name="plus" />
-        {newName
-          ? `Create ${onCreateMeal ? 'the product ' : ''}“${newName}”`
-          : 'New product'}
-      </button>
-      {onCreateMeal && (
+      <div ref={results} className="food-results">
+        <div id={listId} role="listbox" aria-label={many}>
+          {groups.map(({ title, list }) => (
+            <div key={title} role="group" aria-label={title}>
+              <h3 aria-hidden="true">{title}</h3>
+              {list.map((item) => {
+                const { kind, kcal, detail } = props.noteOf(item);
+                return (
+                  <div
+                    {...optionProps(items.indexOf(item))}
+                    key={item.id}
+                    className="found"
+                    onClick={() => onPick(item)}
+                  >
+                    {/* The spaces are for a screen reader: it reads the row as one text. */}
+                    <span className="food-found">
+                      <b className="row-title">{item.name}</b>{' '}
+                      {kind && (
+                        <small className="food-kind">
+                          <Icon
+                            name={kind === 'Recipe' ? 'utensils' : 'apple'}
+                          />
+                          {kind}
+                        </small>
+                      )}
+                    </span>
+                    {kcal !== undefined && (
+                      <span className="food-energy">
+                        {' '}
+                        {kcal} kcal
+                        <small>
+                          {' '}
+                          per {kind === 'Recipe' ? 'serving' : '100 g'}
+                        </small>
+                      </span>
+                    )}
+                    {detail && <span className="row-note"> {detail}</span>}
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+        {others.length > SHOWN && (
+          <p className="muted">
+            {others.length - SHOWN} more. Add a word to narrow it down.
+          </p>
+        )}
+        <div role="status">
+          {items.length === 0 && (
+            <p className="muted">
+              {name
+                ? `Nothing was found for “${name}”.`
+                : `No ${many.toLowerCase().replace(' and ', ' or ')} yet. Enter a name to make the first one.`}
+              {props.isArchived &&
+                ' There is one in the archive: it can be brought back on the page.'}
+            </p>
+          )}
+        </div>
+      </div>
+      <div className="food-create">
         <button
           type="button"
-          className="add"
-          onClick={() => onCreateMeal(newMeal)}
+          className="btn soft"
+          onClick={() => onCreate(newName)}
         >
           <Icon name="plus" />
-          {newMeal ? `Create the meal “${newMeal}”` : 'New meal'}
+          <span>
+            {newName
+              ? `Create ${onCreateMeal ? 'the product ' : ''}“${newName}”`
+              : 'New product'}
+          </span>
         </button>
-      )}
+        {onCreateMeal && (
+          <button
+            type="button"
+            className="btn soft"
+            onClick={() => onCreateMeal(newMeal)}
+          >
+            <Icon name="plus" />
+            <span>{newMeal ? `Create the meal “${newMeal}”` : 'New meal'}</span>
+          </button>
+        )}
+      </div>
     </div>
   );
 }

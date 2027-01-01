@@ -104,7 +104,8 @@ test('Focus and the reading controls keep the text and the toolbar in place', as
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(y);
     const position = await text.boundingBox();
     const controls = await toolbar.boundingBox();
-    const focus = await button(page, 'Focus').boundingBox();
+    const focus = await page.locator('.reader-more summary').boundingBox();
+    await page.locator('.reader-more summary').click();
     await button(page, 'Focus').click();
     await expect
       .poll(() => button(page, 'Exit focus').boundingBox())
@@ -112,7 +113,7 @@ test('Focus and the reading controls keep the text and the toolbar in place', as
     await expect.poll(() => toolbar.boundingBox()).toEqual(controls);
     await expect.poll(() => text.boundingBox()).toEqual(position);
     await page.keyboard.press('Escape');
-    await expect(button(page, 'Focus')).toBeVisible();
+    await expect(page.locator('.reader-more summary')).toBeVisible();
     await expect.poll(() => text.boundingBox()).toEqual(position);
   }
   await button(page, 'Reader settings').click();
@@ -189,9 +190,11 @@ test('read, navigate, save progress, restore and reset', async ({ page }) => {
   await expect
     .poll(async () => Number(await progress.getAttribute('value')))
     .toBeGreaterThan(0);
+  await page.locator('.reader-more summary').click();
   await button(page, 'Bookmarks').click();
   await button(page, /^Bookmark this position/).click();
   await button(page, 'Close').click();
+  await page.locator('.reader-more summary').click();
   await button(page, 'Focus').click();
   await expect(page.getByRole('navigation', { name: 'Sections' })).toBeHidden();
   await button(page, 'Exit focus').click();
@@ -203,6 +206,7 @@ test('read, navigate, save progress, restore and reset', async ({ page }) => {
   await expect
     .poll(async () => Number(await progress.getAttribute('value')))
     .toBeGreaterThan(0);
+  await page.locator('.reader-more summary').click();
   await button(page, 'Bookmarks').click();
   await expect(button(page, 'Remove bookmark 1')).toBeVisible();
   await page.getByRole('dialog').getByRole('button', { name: /% ·/ }).click();

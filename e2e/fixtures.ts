@@ -61,7 +61,9 @@ export async function taskCheckbox(page: Page, name: string) {
   const card = tasksCard(page);
   await expect(card.getByRole('heading', { name: 'Tasks' })).toBeVisible();
   await showAllTasks(page);
-  const box = card.getByRole('checkbox', { name, exact: true });
+  const box = page
+    .locator('.hero-main, .agenda')
+    .getByRole('checkbox', { name, exact: true });
   const previous = card.getByRole('button', { name: 'Previous page' });
   while ((await previous.count()) > 0 && (await previous.isEnabled()))
     await previous.click();
@@ -116,7 +118,6 @@ export async function openPlannerDay(page: Page, name: string) {
 
 export async function openWeekFold(page: Page, name: string) {
   await plannerReady(page);
-  if (!(await onPhone(page))) return;
   const fold = page
     .locator('.week-fold')
     .getByRole('button', { name: new RegExp(`^${name}`) });
@@ -228,3 +229,13 @@ export const putPlan = (page: Page, text: string) =>
       }),
     text,
   );
+export async function standaloneLine(page: Page) {
+  await button(page, 'Customize Today').click();
+  await button(page, 'Add: Day line').click();
+  await saveToday(page);
+  await expect(region(page, 'Day line')).toBeVisible();
+  await horizontalLine(page);
+}
+export async function horizontalLine(page: Page) {
+  if (await onPhone(page)) await button(page, 'Drag & resize').click();
+}

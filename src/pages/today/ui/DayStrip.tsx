@@ -6,7 +6,7 @@ import {
   type Planner,
 } from '@/entities/planner/index.ts';
 import { useStoredValue } from '@/shared/lib/index.ts';
-import { Icon, shareStyle } from '@/shared/ui/index.ts';
+import { Icon } from '@/shared/ui/index.ts';
 import { DayLoad } from '@/widgets/day-load/index.ts';
 import { summaryOf } from '../model/summary.ts';
 import SummaryLinks from './SummaryLinks.tsx';
@@ -59,12 +59,6 @@ export default function DayStrip({ planner, day, today }: Props) {
           </span>
         ) : (
           <>
-            {!isAhead && (
-              <span className="day-strip-ring" style={shareStyle(share)}>
-                <b>{Math.round(share * 100)}%</b>
-                <span className="sr-only">done</span>
-              </span>
-            )}
             {numbers.map(([value, name]) => (
               <span key={name}>
                 <b>{value}</b> {name}
@@ -78,6 +72,9 @@ export default function DayStrip({ planner, day, today }: Props) {
       {isOpen && (
         <div className="summary">
           <DayLoad planner={planner} day={day}>
+            {!isAhead && total > 0 && (
+              <strong>{Math.round(share * 100)}% done</strong>
+            )}
             <p>{about}</p>
             <SummaryLinks day={day} today={today} />
           </DayLoad>

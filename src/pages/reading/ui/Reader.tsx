@@ -1,5 +1,5 @@
 import { BookCover } from './BookCover.tsx';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -186,6 +186,14 @@ export default function Reader({
     'settings' | 'contents' | 'bookmarks' | null
   >(null);
   const [workspace, setWorkspace] = useState(false);
+  const more = useRef<HTMLDetailsElement>(null);
+  const closeMore = () => {
+    const menu = more.current;
+    if (menu?.open) {
+      menu.open = false;
+      menu.querySelector('summary')?.focus({ preventScroll: true });
+    }
+  };
   const [focus, setFocus] = useState(false);
   const [outline, setOutline] = useState<HTMLElement[]>([]);
   useEffect(() => {
@@ -221,16 +229,6 @@ export default function Reader({
   return (
     <div className="reader" data-workspace={workspace} data-focus={focus}>
       <nav className="reader-toolbar" aria-label="Reader">
-        <button
-          type="button"
-          className="icon-button reader-workspace"
-          title="Toggle workspace"
-          aria-label="Toggle workspace"
-          aria-pressed={workspace}
-          onClick={() => setWorkspace(!workspace)}
-        >
-          <Icon name="layout-grid" />
-        </button>
         <Link
           {...back.link}
           className="reading-link"
@@ -255,13 +253,6 @@ export default function Reader({
                 setPanel('contents');
               }}
             />
-            <IconButton
-              icon="flag"
-              label="Bookmarks"
-              title="Bookmarks"
-              onClick={() => setPanel('bookmarks')}
-            />
-            <Favorite doc={doc} record={info} />
             <IconButton
               icon="type"
               label="Reader settings"
@@ -289,16 +280,72 @@ export default function Reader({
             }}
           />
         )}
-        <button
-          className="pill reader-focus"
-          title={focusLabel}
-          aria-label={focusLabel}
-          aria-pressed={focus}
-          onClick={() => setFocus(!focus)}
-        >
-          <Icon name={focus ? 'minimize' : 'maximize'} />
-          <span>{focusLabel}</span>
-        </button>
+        {focus ? (
+          <button
+            type="button"
+            className="icon-button"
+            title={focusLabel}
+            aria-label={focusLabel}
+            onClick={() => setFocus(false)}
+          >
+            <Icon name="minimize" />
+          </button>
+        ) : (
+          <details
+            ref={more}
+            className="reader-more"
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget))
+                e.currentTarget.open = false;
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') closeMore();
+            }}
+          >
+            <summary
+              className="icon-button"
+              aria-label="More reading options"
+              title="More reading options"
+            >
+              <Icon name="ellipsis" />
+            </summary>
+            <div>
+              <button
+                type="button"
+                onClick={() => {
+                  closeMore();
+                  setPanel('bookmarks');
+                }}
+              >
+                <Icon name="flag" />
+                Bookmarks
+              </button>
+              <Favorite doc={doc} record={info} labelled />
+              <button
+                type="button"
+                onClick={() => {
+                  closeMore();
+                  setWorkspace(!workspace);
+                }}
+                aria-pressed={workspace}
+                aria-label="Toggle workspace"
+              >
+                <Icon name="layout-grid" />
+                {workspace ? 'Hide workspace' : 'Show workspace'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  closeMore();
+                  setFocus(true);
+                }}
+              >
+                <Icon name="maximize" />
+                {focusLabel}
+              </button>
+            </div>
+          </details>
+        )}
       </nav>
       {fontUrl && (
         <link rel="stylesheet" href={fontUrl} referrerPolicy="no-referrer" />

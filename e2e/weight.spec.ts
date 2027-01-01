@@ -34,6 +34,7 @@ const GOAL = {
 async function seed(page: Page, parts: object, path: string) {
   await page.clock.setFixedTime(NOW);
   await page.goto('/');
+  await page.getByText('Demo data', { exact: true }).click();
   await button(page, 'Start fresh').click();
   const plan = JSON.parse((await storedPlan(page)) ?? '{}') as object;
   await putPlan(page, JSON.stringify({ ...plan, ...parts }));

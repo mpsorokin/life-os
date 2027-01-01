@@ -27,10 +27,7 @@ export default function LookPreview({ theme, accent, look }: Props) {
         className="look-preview landscape"
         style={{ '--accent': ACCENTS[accent].color } as CSSProperties}
       >
-        <div className="look-hero">
-          <b>Good morning</b>
-          <span className="hand">One at a time.</span>
-        </div>
+        <b className="look-hero">Good morning</b>
         <div className="look-card">
           <p>
             <i>

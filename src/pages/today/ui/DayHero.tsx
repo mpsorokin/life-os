@@ -2,6 +2,7 @@ import { useRef, type KeyboardEvent, type Ref, type TouchEvent } from 'react';
 import { Link } from 'react-router';
 import {
   changePlanner,
+  TaskMarks,
   shareOf,
   spanOf,
   spanOn,
@@ -12,7 +13,13 @@ import {
   type Task,
 } from '@/entities/planner/index.ts';
 import { profileStore } from '@/entities/account/index.ts';
-import { editEvent, editTask } from '@/features/edit-task/index.ts';
+import { TimerButton } from '@/features/track-time/index.ts';
+import {
+  editEvent,
+  editTask,
+  MoveButton,
+  newTask,
+} from '@/features/edit-task/index.ts';
 import { FocusButton } from '@/features/focus-timer/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
 import {
@@ -23,8 +30,6 @@ import {
   longDate,
   minuteIn,
   minuteOf,
-  monthName,
-  weekdayName,
   PHONE,
   useMedia,
   useStoredValue,
@@ -44,6 +49,8 @@ interface Props {
   today: string;
   now: Date;
   isCompact: boolean;
+  timeView?: boolean;
+  featured?: Task;
   inSight?: Task[]; // what stands right below, so it is not named here
   onOpen: (day: string) => void;
   customize?: { ref: Ref<HTMLButtonElement>; open: () => void };
@@ -63,7 +70,7 @@ function noteFor(planner: Planner, day: string, today: string): string {
   if (day > today && left === total)
     return `${counted(total, 'task')} planned.`;
   if (left === 0) return 'All done. Time to rest.';
-  return `${counted(left, 'task')} left. One at a time.`;
+  return `${counted(left, 'task')} left.`;
 }
 
 export default function DayHero({
@@ -73,6 +80,8 @@ export default function DayHero({
   now,
   isCompact,
   inSight = [],
+  featured,
+  timeView,
   onOpen,
   onStart,
   customize,
@@ -80,19 +89,18 @@ export default function DayHero({
   const { name, location, message } = useStoredValue(profileStore);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const tasks = tasksOn(planner, day);
-  const main = tasks.find((task) => task.main);
-  // On a phone the day line and the tasks are below the screen, so what comes next today
-  // stands here.
+  const main = featured ?? tasks.find((task) => task.main);
   const isPhone = useMedia(PHONE);
   const timed =
-    isPhone && day === today
-      ? nextTimed(planner, today, minuteIn(today, now))
+    day >= today && (isCompact || isPhone)
+      ? nextTimed(planner, day, day === today ? minuteIn(day, now) : 0)
       : null;
   const ahead =
-    timed?.day === today && !inSight.some(({ id }) => id === timed.id)
+    timed?.day === day &&
+    (!timed.task || !inSight.some((task) => task.id === timed.task?.id))
       ? timed
       : null;
-  const isMainNext = main !== undefined && ahead?.task?.id === main.id;
+  const isMainNext = !!main && ahead?.task?.id === main.id;
   const days = weekOf(day);
   const span = main && spanOf(main);
   const previous = () => onOpen(addDays(day, -7));
@@ -144,7 +152,16 @@ export default function DayHero({
 
   return (
     <>
-      <header className="day-heading">
+      <header className="day-heading" data-compact={isCompact || undefined}>
+        {isCompact && (
+          <h1 className="sr-only">
+            {day === today && name
+              ? titleFor(day, today, Math.floor(minuteOf(now) / 60), name)
+              : day === today
+                ? 'Today'
+                : longDate(day)}
+          </h1>
+        )}
         <div className="hero-date">
           <div className="day-label">
             <button
@@ -152,26 +169,36 @@ export default function DayHero({
               className="return-day"
               title="Back to today"
               aria-label="Back to today"
+              data-today={day === today || undefined}
               disabled={day === today}
               onClick={() => onOpen(today)}
             >
               <strong>{day === today ? 'Today' : dayAndMonthShort(day)}</strong>
               {day !== today && <Icon name="rotate-ccw" />}
+              <span>
+                {weekdayShort(day)}
+                {day === today && ', ' + dayAndMonthShort(day)}
+              </span>
             </button>
-            <span>
-              {weekdayName(day)}, {monthName(day)}
-              {location && ' · ' + location}
-            </span>
+            {location && <span className="hero-location">{location}</span>}
           </div>
           {day >= today ? (
-            <button type="button" onClick={onStart}>
+            <button
+              type="button"
+              onClick={onStart}
+              aria-label={day === today ? 'Start my day' : 'Plan this day'}
+            >
               <Icon name="play" />
-              {day === today ? 'Start my day' : 'Plan this day'}
+              {isPhone
+                ? 'Plan day'
+                : day === today
+                  ? 'Start my day'
+                  : 'Plan this day'}
             </button>
           ) : (
-            <Link to={pathTo.week(day, today)}>
+            <Link to={pathTo.week(day, today)} aria-label="Open in Planner">
               <Icon name="calendar-days" />
-              Open in Planner
+              {isPhone ? 'Planner' : 'Open in Planner'}
             </Link>
           )}
           <button
@@ -236,55 +263,128 @@ export default function DayHero({
           </button>
         </div>
       </header>
-      <section className="hero landscape" data-compact={isCompact || undefined}>
-        <div className="hero-text">
-          <h1>{titleFor(day, today, Math.floor(minuteOf(now) / 60), name)}</h1>
-          <p className="hero-note">
-            {(day === today && message) || noteFor(planner, day, today)}
-          </p>
-        </div>
-        {!main && tasks.length > 0 && day >= today && (
-          <div className="hero-main">
-            <span>If only one thing</span>
-            <p>Open a task and mark it as the main one</p>
-          </div>
-        )}
-        {main && (
-          <div className="hero-main" data-done={main.done || undefined}>
-            <span>
-              Main task
-              {span &&
-                ' · ' +
-                  (main.minutes ? spanOn(day, span) : startOn(day, span.start))}
-            </span>
-            <b>{main.title}</b>
-            <div className="hero-actions">
-              <button
-                type="button"
-                onClick={() => changePlanner((p) => toggleTask(p, main.id))}
-              >
-                <Icon name={main.done ? 'undo-2' : 'check'} />
-                {main.done ? 'Reopen' : 'Done'}
-              </button>
-              {day === today && !main.done && (
-                <FocusButton task={main} showLength />
-              )}
-            </div>
-          </div>
-        )}
-        {ahead && !isMainNext && (
+      {!timeView &&
+        ahead &&
+        !isMainNext &&
+        (!isCompact || main || !ahead.event) && (
           <button
             type="button"
             className="hero-next"
             onClick={() =>
-              ahead.event ? editEvent(ahead.event) : editTask(ahead.task)
+              ahead.event
+                ? editEvent(ahead.event)
+                : ahead.task && editTask(ahead.task)
             }
           >
-            <span>Next at {startOn(today, ahead.start)}</span>
+            <span>Next at {startOn(day, ahead.start)}</span>
             <b>{ahead.title}</b>
           </button>
         )}
-      </section>
+      {!timeView && (
+        <section
+          className="hero landscape"
+          data-compact={isCompact || undefined}
+        >
+          {!isCompact && (
+            <div className="hero-text">
+              <h1>
+                {titleFor(day, today, Math.floor(minuteOf(now) / 60), name)}
+              </h1>
+              <p className="hero-note">
+                {(day === today && message) || noteFor(planner, day, today)}
+              </p>
+            </div>
+          )}
+          {isCompact && day === today && (message || name) && (
+            <p className="hero-note">
+              {name &&
+                titleFor(day, today, Math.floor(minuteOf(now) / 60), name)}
+              {name && message && ' · '}
+              {message}
+            </p>
+          )}
+          {isCompact && !main && ahead?.event ? (
+            <div className="hero-main">
+              <span>Next at {startOn(day, ahead.start)}</span>
+              <button
+                className="main-name"
+                type="button"
+                onClick={() => ahead.event && editEvent(ahead.event)}
+              >
+                {ahead.title}
+              </button>
+            </div>
+          ) : main ? (
+            <div className="hero-main" data-done={main.done || undefined}>
+              <span>
+                {main.main ? 'Main task' : 'Next up'}
+                {span &&
+                  ' · ' +
+                    (main.minutes
+                      ? spanOn(day, span)
+                      : startOn(day, span.start))}
+              </span>
+              <div className="main-line">
+                <button
+                  type="button"
+                  className="main-check"
+                  role={main.main ? undefined : 'checkbox'}
+                  aria-checked={main.main ? undefined : main.done}
+                  title={main.done ? 'Reopen' : 'Done'}
+                  aria-label={
+                    main.main ? (main.done ? 'Reopen' : 'Done') : main.title
+                  }
+                  onClick={() => changePlanner((p) => toggleTask(p, main.id))}
+                >
+                  <Icon name={main.done ? 'undo-2' : 'check'} />
+                </button>
+                <button
+                  className="main-name"
+                  aria-label={
+                    span
+                      ? main.title +
+                        ' ' +
+                        (main.minutes
+                          ? spanOn(day, span)
+                          : startOn(day, span.start))
+                      : main.title
+                  }
+                  type="button"
+                  onClick={() => editTask(main)}
+                >
+                  {main.title}
+                </button>
+              </div>
+              <div className="main-marks">
+                <TaskMarks planner={planner} task={main} now={now} />
+              </div>
+              <div className="hero-actions">
+                {day === today && !main.done && (
+                  <FocusButton task={main} showLength />
+                )}
+                <TimerButton task={main} planner={planner} labelled />
+                <MoveButton task={main} />
+              </div>
+            </div>
+          ) : day >= today && !tasks.length ? (
+            <div className="hero-actions">
+              <button type="button" onClick={() => newTask(day)}>
+                Add a task
+              </button>
+              <button type="button" onClick={onStart}>
+                Plan from template
+              </button>
+            </div>
+          ) : !isCompact && day >= today ? (
+            <div className="hero-main">
+              <span>If only one thing</span>
+              <p>Open a task and mark it as the main one</p>
+            </div>
+          ) : (
+            isCompact && <b>{noteFor(planner, day, today)}</b>
+          )}
+        </section>
+      )}
     </>
   );
 }

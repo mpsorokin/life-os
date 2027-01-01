@@ -81,7 +81,7 @@
 @media (min-width: 1201px) {
   .week-top .top-three {
     display: grid;
-    grid-template-columns: 130px minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 12px;
     padding-block: 10px;
@@ -112,5 +112,10 @@
   }
   .week-top .top-three .task .row-note {
     font-size: var(--size-xs);
+  }
+}
+@media print and (min-width: 1201px) {
+  .week-top .top-three {
+    grid-template-columns: 130px minmax(0, 1fr) auto;
   }
 }

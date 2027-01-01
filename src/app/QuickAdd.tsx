@@ -196,19 +196,25 @@ export default function QuickAdd() {
               onChange={setPlan}
             />
           </QuickRow>
-          <QuickRow
-            icon="flag"
-            name="Deadline"
-            value={due ? dueLabel(due) : 'None'}
-            isOpen={opened === 'due'}
-            onToggle={() => toggle('due')}
-            news={news.due && dueTime(news.due)}
-            mine={due ? dueTime(due) : 'no deadline'}
-            onTake={() => forget('due')}
-            onKeep={() => setDue(due)}
-          >
-            <DueFields due={due} onChange={setDue} />
-          </QuickRow>
+          {!due && !news.due && opened !== 'due' ? (
+            <button className="add" type="button" onClick={() => toggle('due')}>
+              + Deadline
+            </button>
+          ) : (
+            <QuickRow
+              icon="flag"
+              name="Deadline"
+              value={due ? dueLabel(due) : 'None'}
+              isOpen={opened === 'due'}
+              onToggle={() => toggle('due')}
+              news={news.due && dueTime(news.due)}
+              mine={due ? dueTime(due) : 'no deadline'}
+              onTake={() => forget('due')}
+              onKeep={() => setDue(due)}
+            >
+              <DueFields due={due} onChange={setDue} />
+            </QuickRow>
+          )}
           <button type="button" className="add" onClick={() => openForm()}>
             More details
           </button>

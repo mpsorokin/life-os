@@ -1,15 +1,10 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import type { Planner, Task } from '@/entities/planner/index.ts';
 import { Icon } from '@/shared/ui/index.ts';
 import { foldTasks } from '../../model/compact.ts';
 import PagedTasks from './PagedTasks.tsx';
-import TaskList from './TaskList.tsx';
+import TaskList, { type TaskListProps } from './TaskList.tsx';
 
-interface Props {
-  planner: Planner;
-  tasks: Task[];
-  now: Date;
-  nextId?: string;
+interface Props extends TaskListProps {
   children: ReactNode; // a button under the list
 }
 
@@ -35,14 +30,17 @@ export default function FoldedTasks(props: Props) {
     next?.focus({ preventScroll: true });
   }, [ids]);
 
-  const list = { planner, tasks, now, nextId };
+  const list = { planner, tasks, now, nextId, events: props.events };
   return (
     <div
       ref={root}
       onFocus={({ target }) => {
         const row = target.closest('li');
         focused.current = row
-          ? [...(row.parentElement?.children ?? [])].indexOf(row)
+          ? [
+              ...(row.parentElement?.querySelectorAll('li:not(.task-event)') ??
+                []),
+            ].indexOf(row)
           : -1;
       }}
     >

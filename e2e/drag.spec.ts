@@ -7,6 +7,7 @@ import {
   openPlannerDay,
   region,
   showWholeWeek,
+  standaloneLine,
   test,
   type Page,
 } from './fixtures.ts';
@@ -51,6 +52,7 @@ test.describe('mouse', () => {
     page,
   }) => {
     await page.goto('/');
+    await standaloneLine(page);
     const hour = (await boxOf(page.locator('.ribbon-track'))).width / 16;
     const gym = button(page, /^Workout: upper body, /);
     const block = gym.locator('.ribbon-block');

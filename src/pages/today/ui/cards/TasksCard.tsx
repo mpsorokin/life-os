@@ -1,3 +1,10 @@
+import { calendarStore } from '@/entities/account/index.ts';
+import {
+  besideTasks,
+  eventsOn,
+  overlapsOf,
+  taskEntries,
+} from '@/entities/planner/index.ts';
 import { Link } from 'react-router';
 import { newTask } from '@/features/edit-task/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
@@ -16,11 +23,21 @@ export default function TasksCard(props: CardProps) {
   const { planner, day, today, now, isCompact, timeline } = props;
   const folded = useStoredValue(weekFolded);
   const { tasks, deadlines, ofWeek } = dayLists(planner, day, today);
+  const remaining = tasks.filter((task) => task.id !== props.featuredId);
   // The compact look names the next task in its row, not in the header.
   const next =
-    isCompact && day === today
-      ? nextTimed(planner, today, minuteIn(today, now))
+    isCompact && day >= today
+      ? nextTimed(planner, day, day === today ? minuteIn(today, now) : 0)
       : null;
+  const calendar = useStoredValue(calendarStore);
+  const conflict =
+    calendar.overlaps &&
+    timeline &&
+    !timeline.active &&
+    overlapsOf([...taskEntries(tasks), ...besideTasks(planner, day)])[0];
+  const events = eventsOn(planner, day).filter(
+    (event) => event.id !== next?.event?.id || next.day !== day,
+  );
   const DayTasks =
     useDevice() === 'phone' && isCompact ? FoldedTasks : PagedTasks;
   const waiting = ofWeek.filter((task) => !task.done).length;
@@ -54,12 +71,26 @@ export default function TasksCard(props: CardProps) {
         />
       ) : (
         <>
+          {conflict && (
+            <button
+              className="agenda-conflict"
+              type="button"
+              onClick={() => timeline?.show(true)}
+            >
+              <Icon name="triangle-alert" />
+              <span>
+                Overlap · {conflict.first.title} and {conflict.second.title}
+              </span>
+              <Icon name="chevron-right" />
+            </button>
+          )}
           {props.showGap && day >= today && <FreeTime {...props} firstOnly />}
           {/* Another day begins from its first page. */}
           <DayTasks
             key={day}
             planner={planner}
-            tasks={tasks}
+            events={{ day, list: events }}
+            tasks={remaining}
             now={now}
             nextId={next?.task?.id}
           >

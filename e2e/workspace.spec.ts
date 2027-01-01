@@ -9,7 +9,7 @@ test('the schedule can switch views without duplicating the day line', async ({
 }) => {
   await page.goto('/');
   const line = region(page, 'Day line');
-  await expect(line).toHaveCount(1);
+  await expect(line).toHaveCount(0);
   await button(page, 'Timeline').click();
   await expect(button(page, 'Timeline')).toHaveAttribute(
     'aria-pressed',
@@ -22,7 +22,7 @@ test('the schedule can switch views without duplicating the day line', async ({
   expect(await noSideScroll(page)).toBe(true);
   await button(page, 'Agenda').click();
   await expect(button(page, 'Agenda')).toHaveAttribute('aria-pressed', 'true');
-  await expect(line).toHaveCount(1);
+  await expect(line).toHaveCount(0);
   await expect(button(page, 'Add a task').first()).toBeVisible();
 });
 
@@ -91,12 +91,21 @@ test('reading can reveal the workspace and switch themes without leaving the doc
 }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/reading/the-quiet-power-of-discipline');
+  const options = page.locator('.reader-more summary');
+  await options.click();
   const menu = button(page, 'Toggle workspace');
   await menu.click();
-  await expect(menu).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.reader')).toHaveAttribute(
+    'data-workspace',
+    'true',
+  );
   await button(page, 'Switch theme').click();
+  await options.click();
   await menu.click();
-  await expect(menu).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('.reader')).toHaveAttribute(
+    'data-workspace',
+    'false',
+  );
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(page.locator('article.reader-sheet')).toBeVisible();
   expect(await noSideScroll(page)).toBe(true);
@@ -126,4 +135,77 @@ test('the template preview follows the selected day', async ({ page }) => {
   await button(page, 'Regular workday').click();
   await expect(previews).toContainText('Regular workday');
   expect(await noSideScroll(page)).toBe(true);
+});
+
+test('one task, independent timers and a schedule that retains the main task', async ({
+  page,
+  isMobile,
+}) => {
+  if (isMobile) await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.setFixedTime(new Date('2027-03-17T10:15:00+03:00'));
+  await page.goto('/');
+  const title = 'Solve 3 prefix sum problems';
+  await expect(page.locator('.main-name')).toHaveText(title);
+  await expect(
+    page.locator('.agenda .task').filter({ hasText: title }),
+  ).toHaveCount(0);
+  const next = page.locator('.agenda .task').first();
+  await expect(next).toContainText('Write a generic function');
+  if (isMobile) {
+    const bottom = await page.locator('.main-nav').boundingBox();
+    const row = await next.boundingBox();
+    expect((row?.y ?? Infinity) + (row?.height ?? 0)).toBeLessThanOrEqual(
+      bottom?.y ?? 0,
+    );
+  }
+  const tracking = region(page, 'Timer running');
+  await button(page, /Start focus, 25 min: Solve 3/).click();
+  await expect(tracking).toHaveCount(0);
+  await button(page, /Start the timer: Solve 3/).click();
+  await expect(tracking).toContainText('Tracking');
+  await button(page, 'Pause focus session').click();
+  await expect(tracking).toBeVisible();
+  await tracking.getByRole('button', { name: 'Stop' }).click();
+  await expect(button(page, 'Resume focus session')).toBeVisible();
+  await button(page, 'Timeline').click();
+  await expect(page.locator('.main-name')).toHaveCount(0);
+  const line = region(page, 'Day line');
+  if (isMobile) {
+    await expect(line.getByRole('checkbox', { name: title })).toBeVisible();
+    await expect(line.getByRole('heading', { name: 'No time' })).toBeVisible();
+    await button(page, 'Drag & resize').click();
+  }
+  await expect(
+    line.getByRole('button', { name: /^Solve 3 prefix sum problems, / }),
+  ).toBeVisible();
+  await button(page, 'Agenda').click();
+  await button(page, 'Done').click();
+  await expect(button(page, 'Reopen')).toBeVisible();
+  await button(page, 'Reopen').click();
+  await expect(page.locator('.agenda > .card-top')).toContainText('1 of 5');
+});
+
+test('return from a filtered board keeps the planner date and the project', async ({
+  page,
+  isMobile,
+}) => {
+  if (isMobile) await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/planner?day=2026-12-23');
+  const work = page.getByRole('link', { name: /^(Open )?Work$/ });
+  await work.click();
+  const project = page.getByRole('combobox', { name: 'Project', exact: true });
+  await expect(project).toBeVisible();
+  if (isMobile)
+    expect((await page.locator('.board').boundingBox())?.y).toBeLessThan(320);
+  await project.selectOption({ index: 2 });
+  const selected = await project.inputValue();
+  await page
+    .getByRole('link', { name: /^(‹ )?Planner$/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL('/planner?day=2026-12-23');
+  await work.click();
+  await expect(project).toHaveValue(selected);
+  await page.goBack();
+  await expect(page).toHaveURL('/planner?day=2026-12-23');
 });

@@ -4,7 +4,7 @@ import { sectionOf, SECTIONS, type Section } from '@/app/sections.ts';
 import { calendarStore, viewPath } from '@/entities/account/index.ts';
 import { inboxTasks, usePlanner } from '@/entities/planner/index.ts';
 import { PATHS, pathTo } from '@/shared/config/index.ts';
-import { useStoredValue, useDayParam } from '@/shared/lib/index.ts';
+import { useMedia, useStoredValue, useDayParam } from '@/shared/lib/index.ts';
 import { Icon, type IconName } from '@/shared/ui/index.ts';
 import { usePlannerLink } from '@/widgets/section-tabs/index.ts';
 
@@ -21,14 +21,20 @@ export default function MainNav({
   const link = usePlannerLink();
   const { today, day } = useDayParam();
   const count = inboxTasks(usePlanner(today)).length;
+  const wide = useMedia('(min-width: 1001px)');
+  const selected = [PATHS.work, PATHS.inbox, PATHS.gym, PATHS.insights].find(
+    (path) => pathname === path || pathname.startsWith(path + '/'),
+  );
   const section = (id: Section) => {
     const { to, icon, label } = SECTIONS[id];
     return (
       <Link
         key={id}
         title={label}
-        to={id === 'planner' ? viewPath(view) : to}
-        aria-current={id === current ? 'page' : undefined}
+        to={id === 'planner' ? link(viewPath(view)) : to}
+        aria-current={
+          id === current && !(selected && wide) ? 'page' : undefined
+        }
       >
         <Icon name={icon} />
         <span>{label}</span>
@@ -38,9 +44,15 @@ export default function MainNav({
   const shortcut = (to: string, icon: IconName, label: string) => (
     <Link
       className="shortcut"
-      aria-label={'Open ' + label}
+      aria-label={
+        'Open ' +
+        label +
+        (to === PATHS.inbox && count > 0
+          ? ', ' + count + ' open ' + (count === 1 ? 'task' : 'tasks')
+          : '')
+      }
       title={label}
-      data-selected={pathname.startsWith(to) || undefined}
+      aria-current={wide && selected === to ? 'page' : undefined}
       to={
         to === PATHS.insights && current === 'today'
           ? pathTo.insights('7', day)
@@ -73,6 +85,7 @@ export default function MainNav({
           </g>
         </svg>
         <span>Life OS</span>
+        <ExampleNotice />
       </div>
       <nav className="main-nav" aria-label="Sections">
         <small>Workspace</small>
@@ -99,7 +112,6 @@ export default function MainNav({
           <span>Settings</span>
         </button>
       </nav>
-      <ExampleNotice />
       <button
         type="button"
         className="shortcut keys"

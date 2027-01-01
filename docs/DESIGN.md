@@ -1,24 +1,21 @@
 # Design
 
-A light, warm planner: a large thin date, white cards, handwritten notes.
+LifeOS uses quiet surfaces, landscape covers and colour cues for directions.
 
 ## Colours
 
-| Role | Value |
-|---|---|
-| Accent: header, "now", algorithms | `#b8432b`, or one of the palettes below |
-| Green: the Gym area, days of events in the year | `#22604f` |
-| Ochre: frontend | `#a8701a` |
-| Blue: Python | `#3f7fb5` |
-| Lilac: personal | `#75628f` |
-| Peach tiles | `#fae3d8` |
-| Menu | `#f7dfd2` |
-| Text / secondary text | `#2b211d` / `#7b6d66` |
-| Lines | `#eee3dc` |
-| Background | `#eee3dd` at the top, fading into `#f8f3f0` |
-| Bottom bar on the phone | `#33231d` |
+Use the theme tokens from [base.css](../src/app/styles/base.css) and [night.css](../src/app/styles/night.css). Forest is the reference palette. Settings also supports other palettes, including warm accents.
 
-A colour stands for an area and is the same everywhere: in tasks, on the day line, in the tree. Large coloured cards (the Today header, the gym week) always use the chosen accent, `var(--accent)`, not the colour of the area.
+| Surface or state | Light | Dark Forest |
+| --- | --- | --- |
+| Page | `#f6f8f5` | `#101113` |
+| Card | `#ffffff` | `#1b1c1f` |
+| Text | `#172e29` | `#f0f0ef` |
+| Secondary text | `#5b7069` | `#a6a8b0` |
+| Accent | `#115746` | `#a6d9bf` |
+| Control outline | `#798d84` | `#858990` |
+
+Keep direction colours consistent across the list, schedule and roadmap. Use periwinkle for Frontend and mint for habit marks in dark Forest. A check identifies completion and a labelled alert identifies a conflict even without colour.
 
 ## Fonts
 
@@ -46,21 +43,21 @@ A layout changes at 640px (a phone), 800px (what needs two wide columns), 1000px
 
 ## Header
 
-Five sections share the header with quick entry, search and the avatar. Work opens from Planner next to Inbox. Gym opens from Lifestyle next to Habits. The parent stays highlighted while the local tabs switch views. The avatar opens the theme switch and settings. Search accepts a section and page together, such as “gym templates”, and shows the path “Lifestyle → Gym → Templates”. In Reading the texts come first. A result outside the open shelf says In all documents, and Search the library stands above Create the task.
+Five sections share the header with quick entry, search and the avatar. Work opens from Planner next to Inbox. Gym opens from Lifestyle next to Habits. Work and Gym get their own tabs in place of the parent tabs. A phone keeps the parent highlighted and shows a return link. On a wide screen the active sidebar shortcut carries aria-current. The avatar opens the theme switch and settings. Search accepts a section and page together, such as “gym templates”, and shows the path “Lifestyle → Gym → Templates”. In Reading the texts come first. A result outside the open shelf says In all documents, and Search the library stands above Create the task.
 
 The empty quick entry says Add a task, and an example of what to type stands under it only while it is in use: an example inside the field looks like a task that is there already. Its button names the place the task goes to.
 
-Under the text are two quiet rows, Plan for and Deadline, each with its value on the right. A press opens the fields of one of them in place. What is set there by hand stays while the text goes on. If the text then names another day, a line in the accent colour asks which one to take, and its two buttons name both: Use Wed, 30 December, Keep Sat, 2 January. A plan that ends after the deadline is named right above the button. When there is little room above the keyboard or the menu, the rows scroll and the button stays. The first Esc closes the fields, the second clears the text.
+Plan for is always visible. An empty deadline uses a compact + Deadline button. Parsed dates, manual dates and conflicts keep the detailed controls. A press opens the fields of one of them in place. What is set there by hand stays while the text goes on. If the text then names another day, a line in the accent colour asks which one to take, and its two buttons name both: Use Wed, 30 December, Keep Sat, 2 January. A plan that ends after the deadline is named right above the button. When there is little room above the keyboard or the menu, the rows scroll and the button stays. The first Esc closes the fields, the second clears the text.
 
 ## Phone
 
-Quick entry, search and the avatar sit above one column of content. Five equal buttons form the bottom menu. The on-screen keyboard covers the menu, while dialogs and the message stay above it. The inbox icon shows a count when there are waiting tasks. Today starts with the header, day summary, day line, tasks, habits and focus. The user can set a different order for the phone. Unfinished items go above finished ones.
+Quick entry, search and the avatar sit above one column of content. Five equal buttons form the bottom menu. The on-screen keyboard covers the menu, while dialogs and the message stay above it. The inbox icon shows a count when there are waiting tasks. Compact Today shows the date, week, main task, summary and next items. The phone and computer have independent layouts.
 
-What comes next today is in the red card, so that it is seen without scrolling. If it is the main task, only its hour is added to it. Next to Done of the main task is a quieter Focus, on a phone an icon alone, so that the name keeps its room. During the session it shows the time left, and in a pause the word Paused in a dashed outline. The heading of the timer says Focus paused too, over a paler clock. The arrows of the week stand under the days, with the dates between them, and a swipe does the same. Of the day summary the ring, the three numbers and the load are shown, and Details has the rest. The year begins with an index of its months, and the week with its dates.
+Focus counts down. Track time starts a separate work entry and displays the running time. A switch names the work that will stop. The main task has direct controls for completion, editing, moving and both timers.
 
 ## Week on a phone
 
-The period and the print button sit above two rows of links. Days, Hours, Month and Year share the first row. Work, Inbox, Review and Templates share the second. The links keep their positions across Planner, including the four Work views. The period arrows and progress sit below them. Year opens at the top, with a month index for jumping to a specific month.
+The calendar scales, Work, Inbox, Review and Templates appear above the period title, arrows and print action. Work replaces both rows with Board, Projects, Time and Invoices. The return link keeps the selected day.
 
 A dot under a date marks a day with plans. The dates stay in view when scrolling. While a task is held, the dates get dashed outlines and accept the task without scrolling. The top three and the tasks of the week each take one line with their count. The phone shows the selected day. Show the whole week expands the other days and keeps the selected day just below the dates. Printing includes the whole week.
 
@@ -68,9 +65,9 @@ A dot under a date marks a day with plans. The dates stay in view when scrolling
 
 The look of a new user. Whoever used the planner before it keeps the usual one, and Customize Today changes it for a computer and a phone apart. The date is one low band. Switched on over the usual cards it puts the tasks first; an order of the user's own stays, and a hidden card is not brought back.
 
-- On a phone the summary is one line with the ring and three numbers, and opens on a press. A day that holds too much says so while the line is closed. Tasks shows the first three open ones and Show all with the real number. A task past its deadline is never folded. At 390 × 844 two tasks stand above the menu.
-- On a computer the summary is a card between Tasks and Habits while Tasks is the first card and small. Otherwise, and up to 1000px, it is the same line as on a phone.
-- The next task is marked Next in its row. The red card names it only if it is not among the tasks in sight, or is an event.
+- A single task appears in the cover. Agenda excludes that occurrence from the rows and still counts it in the day's totals. An earlier meeting keeps its own reminder.
+- The collapsed summary keeps the counts, focus minutes and overload warning. Details includes the percentage. A wide layout can show the full summary beside the cover.
+- Timeline restores the real schedule, including the main task. The phone starts vertically with free slots and unscheduled tasks. Drag & resize reveals the horizontal schedule. Users can still keep a separate Day line.
 
 ## Forms in a dialog
 
@@ -78,7 +75,7 @@ The buttons of a form stay at the bottom of its dialog, above the on-screen keyb
 
 ## Inbox
 
-One white card with the tasks to sort out, Someday in a second one below. A task has one way to a time, Find time, and the form is behind Choose date & time in that dialog: it opens with the day and the length chosen there. The buttons of a task stand in its row on a wide screen and under its title on a phone. While several are being chosen the rows turn into checkboxes, and the buttons for them stay in sight at the bottom. Choose several stands next to the number of tasks. A task that a filter hides is chosen no more.
+Sort and Filters share one row. Selected filters stay removable. One card with the tasks to sort out, Someday in a second one below. A task has one way to a time, Find time, and the form is behind Choose date & time in that dialog: it opens with the day and the length chosen there. The buttons of a task stand in its row on a wide screen and under its title on a phone. While several are being chosen the rows turn into checkboxes, and the buttons for them stay in sight at the bottom. Choose several stands next to the number of tasks. A task that a filter hides is chosen no more.
 
 ## Moving a task
 
@@ -243,6 +240,6 @@ The time to bill is a list with a checkbox in each row, all of it chosen at firs
 
 ## Dark theme
 
-Follows the system by default, a button behind the avatar switches it by hand. The colours are matched to the light theme: a warm dark brown background `#1a1411`, cards `#29211d`, text `#f3e9e4`. The header stays coloured, and area colours are lightened for contrast. The values are in `src/app/styles/base.css`; add new colours there for both themes.
+The theme follows the system by default. The toolbar switch and appearance settings let the user override it. Forest uses graphite surfaces, mint actions and periwinkle accents. Set colours on the theme boundary so the settings preview can show another palette independently.
 
 The outline of an empty mark and of a field is `--edge`, at least 3 to 1 on the cards, the page and the days of the week in every palette. `--ring` and `--field` are paler and are for charts, dashed places and lines.

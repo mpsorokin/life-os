@@ -76,6 +76,7 @@ const PARTS = {
 async function seed(page: Page, parts: object = PARTS) {
   await page.clock.setFixedTime(NOW);
   await page.goto('/');
+  await page.getByText('Demo data', { exact: true }).click();
   await button(page, 'Start fresh').click();
   const plan = JSON.parse((await storedPlan(page)) ?? '{}') as object;
   await putPlan(page, JSON.stringify({ ...plan, habits: [], ...parts }));
@@ -119,6 +120,10 @@ test('a period holds only its own entries', async ({ page }) => {
 
   await button(page, 'Previous period').click();
   await expect(done).toContainText('1 of 1');
+  await page
+    .locator('.missing-facts summary')
+    .filter({ hasText: 'Put off' })
+    .click();
   await expect(region(page, 'Put off')).toContainText('Not enough data');
 });
 

@@ -39,8 +39,8 @@ export default function StartForm(props: Props) {
         00:00:00
       </b>
       <button type="submit" className="btn">
-        <Icon name="play" />
-        Start
+        <Icon name="timer" />
+        Track time
       </button>
     </form>
   );

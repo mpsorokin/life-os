@@ -102,6 +102,7 @@ test('a roadmap goal: a step is planned once and closed on Today', async ({
   await expect(heading(page, 'Goals for 2027')).toBeVisible();
 
   await page.goto('/');
+  await page.getByText('Demo data', { exact: true }).click();
   await button(page, 'Start fresh').click(); // made-up steps leave no history
   await addGoal(page, 'Senior Fullstack Developer');
   await page.getByLabel('How progress is counted').selectOption('Roadmap');
@@ -124,8 +125,10 @@ test('a roadmap goal: a step is planned once and closed on Today', async ({
 
   const next = region(page, 'Next step');
   const title = (await next.locator('p b').textContent()) ?? '';
+  await next.getByText('More dates', { exact: true }).click();
   await next.getByRole('button', { name: 'This week' }).click();
   await expect(next).toContainText('Planned: week of');
+  await next.getByText('Move', { exact: true }).click();
   await next.getByRole('button', { name: 'Today' }).click();
   await expect(next).toContainText('Planned: Thu, 24 December');
   await expect(next.getByRole('button', { name: 'Today' })).toHaveCount(0);
@@ -196,7 +199,9 @@ test('a milestone: preparation, a new date, the calendar', async ({ page }) => {
   await button(page, 'Add').click();
   const soon = region(page, 'Due soon');
   await expect(soon).toContainText('29 December 2026, in 5 days');
+  await soon.getByText('More dates', { exact: true }).click();
   await soon.getByRole('button', { name: 'This week' }).click();
+  await soon.getByText('Move', { exact: true }).click();
   await soon.getByRole('button', { name: 'Today' }).click();
   expect(await tasksCalled(page, 'Prepare: A test race')).toBe(1);
 

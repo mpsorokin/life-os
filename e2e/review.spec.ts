@@ -47,6 +47,7 @@ const task = (id: string, title: string, extra: object = {}) => ({
 async function seed(page: Page, now: Date, parts: object) {
   await page.clock.setFixedTime(now);
   await page.goto('/');
+  await page.getByText('Demo data', { exact: true }).click();
   await button(page, 'Start fresh').click();
   await putPlan(
     page,
@@ -69,10 +70,13 @@ test('the review reminder sits below Planner and leaves navigation in place in W
   await page.evaluate(() => document.fonts.ready);
   const before = await planner.boundingBox();
   expect((await offer(page).boundingBox())?.y).toBeGreaterThan(before?.y ?? 0);
-  await planner.getByRole('link', { name: 'Work' }).click();
+  await page.getByRole('link', { name: /^(Open )?Work$/ }).click();
   await expect(heading(page, 'Board')).toBeVisible();
   await expect(offer(page)).toHaveCount(0);
-  await expect.poll(() => planner.boundingBox()).toEqual(before);
+  await expect(planner).toHaveCount(0);
+  await expect(
+    page.getByRole('navigation', { name: 'Work view' }),
+  ).toBeVisible();
 });
 
 const what = (page: Page, title: string) =>

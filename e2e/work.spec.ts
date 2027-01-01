@@ -66,7 +66,7 @@ test('a new project, a task in it and tracked time', async ({ page }) => {
   await expect(timer).toContainText('First screen');
   await page.reload();
   await page.clock.fastForward('30:00');
-  await expect(timer.getByRole('timer')).toHaveText(/^1:00:0\d$/);
+  await expect(timer.getByRole('timer')).toHaveText(/^01:00:0\d$/);
   await timer.getByRole('button', { name: 'Stop' }).click();
   await expect(timer).toHaveCount(0);
 

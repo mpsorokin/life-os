@@ -8,6 +8,8 @@ import {
   openSettings,
   region,
   saveToday,
+  standaloneLine,
+  horizontalLine,
   storedPlan,
   test,
   type Page,
@@ -27,6 +29,7 @@ const save = async (page: Page) => {
 async function start(page: Page, path = '/') {
   await page.clock.setFixedTime(NOW);
   await page.goto(path);
+  await page.getByText('Demo data', { exact: true }).click();
   await button(page, 'Start fresh').click();
 }
 
@@ -82,6 +85,7 @@ async function addTask(
 
 test('an event takes time and is not a task', async ({ page }) => {
   await start(page);
+  await standaloneLine(page);
   await openDaySummary(page);
   const summary = page.locator('.summary');
   await addEvent(page, {
@@ -115,6 +119,7 @@ test('an event takes time and is not a task', async ({ page }) => {
   await expect(dialog(page)).toContainText('Takes 23 h 30 min.');
   await save(page);
   await open(page, '/?day=2026-12-25');
+  await horizontalLine(page);
   await expect(
     page.getByRole('button', { name: /^Dentist, .*event$/ }),
   ).toBeAttached();
@@ -146,6 +151,7 @@ test('a free window takes a task, and undo gives it back', async ({ page }) => {
   await button(page, 'Save').click();
   await expect(dialog(page)).toHaveCount(0);
   await addFreeTime(page);
+  await standaloneLine(page);
   await addEvent(page, {
     kind: 'Event',
     title: 'Call',
@@ -207,13 +213,15 @@ test('at 00:30 the plan of the evening is still open', async ({ page }) => {
   await page.getByLabel('A day ends').selectOption('At 3:00, next day');
   await button(page, 'Save').click();
   await expect(dialog(page)).toHaveCount(0);
+  await standaloneLine(page);
   await page.getByLabel('Quick add a task').fill('Pack the bag fri 01:00');
   await page.keyboard.press('Enter');
   await page.clock.setFixedTime(new Date('2026-12-26T00:30:00+03:00'));
   await open(page, '/');
-  await expect(
-    page.getByText('Friday, December', { exact: true }),
-  ).toBeVisible();
+  await expect(page.locator('.hero-day[aria-current]')).toHaveAccessibleName(
+    'Friday, 25 December, today',
+  );
+  await horizontalLine(page);
   await expect(
     page.getByRole('button', {
       name: 'Pack the bag, 26 December · 01:00–02:00',
@@ -240,9 +248,10 @@ test('at 00:30 the plan of the evening is still open', async ({ page }) => {
   // At three the next day begins, and the call is not shown twice.
   await page.clock.setFixedTime(new Date('2026-12-26T03:00:00+03:00'));
   await open(page, '/');
-  await expect(
-    page.getByText('Saturday, December', { exact: true }),
-  ).toBeVisible();
+  await expect(page.locator('.hero-day[aria-current]')).toHaveAccessibleName(
+    'Saturday, 26 December, today',
+  );
+  await horizontalLine(page);
   await expect(page.getByRole('button', { name: /^Night call/ })).toHaveCount(
     0,
   );

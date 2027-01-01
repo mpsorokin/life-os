@@ -130,32 +130,6 @@
     fill: var(--accent);
   }
 
-  /* Countdown on Today. Keep the tape quieter than the handwritten title. */
-  [data-theme='dark'] .note {
-    --note-hand: var(--highlight);
-    --note-ink: var(--menu-ink);
-    box-shadow: inset 0 0 0 1px
-      color-mix(in oklab, var(--highlight) 12%, var(--note));
-  }
-  [data-theme='dark'] .note::before {
-    opacity: 0.48;
-  }
-  [data-theme='dark'] .note :is(.hand + p, .event-list b) {
-    color: var(--ink);
-  }
-  [data-theme='dark'] .note .event-list span {
-    color: var(--soft);
-  }
-  [data-theme='dark'] .note :is(.link-button, .add) {
-    color: var(--highlight);
-  }
-  [data-theme='dark'] .note :is(a, button):not(:hover) {
-    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
-  }
-  [data-theme='dark'] .note :is(a, button):hover {
-    color: var(--ink);
-  }
-
   [data-theme='dark'] .avatar {
     background: var(--raised);
     color: var(--menu-ink);

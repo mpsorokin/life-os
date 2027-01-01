@@ -9,7 +9,6 @@ import {
   DIRECTIONS,
   doneSets,
   emptySet,
-  fillFromLast,
   goalFor,
   groupOf,
   heavierLoads,
@@ -87,7 +86,7 @@ export default function ExerciseBlock(props: Props) {
 
   const about = [
     !previous && 'First time',
-    previous && !onChange && `Last time ${setsLabel(previous, units)}`,
+    previous && last.length > 0 && `Last time ${setsLabel(previous, units)}`,
     heavier && 'Every target was reached last time',
     goal && `Skill goal: ${goal}`,
     partners.length > 0 &&
@@ -171,21 +170,6 @@ export default function ExerciseBlock(props: Props) {
                   )
                 }
                 onMark={(completed) => mark(set.id, completed)}
-                onUseLast={
-                  props.canLink && fillFromLast(set, previous, i) !== set
-                    ? () => {
-                        // The button goes away with the empty fields.
-                        focusNext(`.set:nth-child(${i + 1}) .check`);
-                        changeSets((sets) =>
-                          sets.map((other) =>
-                            other.id === set.id
-                              ? fillFromLast(other, previous, i)
-                              : other,
-                          ),
-                        );
-                      }
-                    : undefined
-                }
                 onRemove={() => {
                   focusNext(`.set:nth-child(${i + 1}) .set-remove`, '.add');
                   changeSets(

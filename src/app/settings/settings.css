@@ -229,17 +229,11 @@
   background-blend-mode: normal;
 }
 .look-hero {
-  display: grid;
   max-width: 66%;
   line-height: 1.24;
   overflow-wrap: anywhere;
-}
-.look-hero b {
   font-size: calc(21px * var(--text));
   font-weight: 610;
-}
-.look-hero .hand {
-  font-size: calc(24px * var(--text) * var(--hand));
 }
 .look-card {
   display: grid;

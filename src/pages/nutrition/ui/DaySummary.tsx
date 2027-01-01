@@ -96,16 +96,14 @@ export default function DaySummary({ logs, targets, ...props }: Props) {
         </>
       ) : (
         <div className="food-none">
-          <p>No entries yet</p>
-          <p>
-            {hasTargets(targets)
-              ? `Targets: ${targetsLabel(targets)}`
-              : 'Add a product or meal to see your daily totals.'}
-          </p>
+          <p>No entries yet. Add food to see your daily totals.</p>
+          {hasTargets(targets) && <p>Targets: {targetsLabel(targets)}</p>}
         </div>
       )}
       <div className="food-foot">
-        <span>{counted(logs.length, 'entry', 'entries')}</span>
+        {logs.length > 0 && (
+          <span>{counted(logs.length, 'entry', 'entries')}</span>
+        )}
         <button type="button" className="btn" onClick={props.onAdd}>
           Add food
           <Icon name="plus" />

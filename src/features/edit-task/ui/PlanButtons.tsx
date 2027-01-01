@@ -1,3 +1,5 @@
+import { Link } from 'react-router';
+import { PATHS, pathTo } from '@/shared/config/index.ts';
 import {
   changeWithUndo,
   planItem,
@@ -29,48 +31,89 @@ export function PlanButtons({ planner, item, today }: Props) {
     planned !== undefined &&
     planned.date === date &&
     (date !== null || planned.week === week);
+  const to = planned?.date
+    ? pathTo.day(planned.date, today)
+    : planned?.week
+      ? pathTo.week(planned.week, today)
+      : PATHS.inbox;
   return (
     <div
       className="pills plan-buttons"
       role="group"
       aria-label={`${planned ? 'Move' : 'Plan'}: ${item.title}`}
     >
-      {planned && (
-        <button type="button" onClick={() => editTask(planned)}>
+      {planned ? (
+        <Link to={to}>
           <Icon name="calendar-days" />
           Planned: {whenLabel(planned)}
+        </Link>
+      ) : (
+        <button
+          type="button"
+          onClick={() =>
+            changeWithUndo(
+              (p) =>
+                planItem(
+                  p,
+                  item,
+                  { date: today, time: null },
+                  { id: uid(), created: today },
+                ),
+              `${item.title}: ${whenLabel({ date: today, time: null })}`,
+            )
+          }
+        >
+          <Icon name="calendar-days" />
+          Today
         </button>
       )}
-      {places
-        .filter(([, place]) => !isThere(place))
-        .map(([name, place]) => (
+      <details key={planned?.id ?? 'new'}>
+        <summary>
+          {planned ? 'Move' : 'More dates'}
+          <Icon name="chevron-down" />
+        </summary>
+        <div className="plan-options">
+          {planned && (
+            <button type="button" onClick={() => editTask(planned)}>
+              Edit task
+            </button>
+          )}
+          {places
+            .filter(
+              ([, place]) => planned !== undefined || place.date !== today,
+            )
+            .filter(([, place]) => !isThere(place))
+            .map(([name, place]) => (
+              <button
+                type="button"
+                key={name}
+                onClick={() =>
+                  changeWithUndo(
+                    (p) =>
+                      planItem(p, item, place, { id: uid(), created: today }),
+                    `${planned?.title ?? item.title}: ${whenLabel(place)}`,
+                  )
+                }
+              >
+                {name}
+              </button>
+            ))}
           <button
             type="button"
-            key={name}
             onClick={() =>
-              changeWithUndo(
-                (p) => planItem(p, item, place, { id: uid(), created: today }),
-                `${planned?.title ?? item.title}: ${whenLabel(place)}`,
-              )
+              planned
+                ? editTask({ ...planned, date: planned.date ?? today })
+                : newTask(today, {
+                    title: item.title,
+                    dir: item.dir,
+                    ...item.links,
+                  })
             }
           >
-            {name}
+            Choose date
           </button>
-        ))}
-      <button
-        type="button"
-        onClick={() =>
-          planned
-            ? editTask({ ...planned, date: planned.date ?? today })
-            : newTask(today, {
-                title: item.title,
-                dir: item.dir,
-                ...item.links,
-              })
-        }
-      >
-        Choose date
-      </button>
+        </div>
+      </details>
     </div>
   );
 }

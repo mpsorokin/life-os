@@ -172,9 +172,9 @@ export const USUAL_CARDS: TodayCard[] = (
   ['dayline', 'tasks', 'habits', 'focus', 'gym', 'countdown'] as const
 ).map(newCard);
 
-// The same cards with the tasks right under the date
+// The Tasks switch includes the timeline. Saved standalone day lines stay in place.
 export const COMPACT_CARDS: TodayCard[] = (
-  ['tasks', 'habits', 'dayline', 'focus', 'gym', 'countdown'] as const
+  ['tasks', 'habits', 'focus', 'gym', 'countdown'] as const
 ).map(newCard);
 
 // What a new user gets

@@ -27,6 +27,7 @@ const reminders = (page: Page) => region(page, 'Reminders');
 async function start(page: Page, now = NOW, path = '/') {
   await page.clock.setFixedTime(now);
   await page.goto(path);
+  await page.getByText('Demo data', { exact: true }).click();
   await button(page, 'Start fresh').click();
 }
 

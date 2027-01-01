@@ -413,3 +413,47 @@
     top: 0;
   }
 }
+.reader-more {
+  position: relative;
+}
+.reader-more summary {
+  display: grid;
+  place-items: center;
+  list-style: none;
+  cursor: pointer;
+}
+.reader-more summary::-webkit-details-marker {
+  display: none;
+}
+.reader-more > div {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  width: min(240px, 80vw);
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  box-shadow: 0 12px 30px #0002;
+}
+.reader-more button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  width: 100%;
+  text-align: left;
+  min-height: 44px;
+}
+.reader-more button:hover,
+.reader-more[open] summary {
+  background: var(--tint);
+}
+.reader-more button[aria-pressed='true'] {
+  color: var(--accent-ink);
+}
+.reader .reader-toolbar :is(.icon-button, .reading-link) {
+  min-width: 44px;
+  min-height: 44px;
+}

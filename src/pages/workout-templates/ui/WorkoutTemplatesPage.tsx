@@ -98,7 +98,7 @@ export default function WorkoutTemplatesPage() {
 
   return (
     <>
-      <LifestyleHead title="Templates" action={active.length > 0 && create}>
+      <LifestyleHead gym title="Templates" action={active.length > 0 && create}>
         <GymTabs />
       </LifestyleHead>
       {draft && (

@@ -1,7 +1,6 @@
 import { useRef } from 'react';
 import type { WeightUnit } from '@/entities/account/index.ts';
 import {
-  doneSets,
   editSet,
   isAhead,
   isFilled,
@@ -24,7 +23,6 @@ interface Props {
   units: WeightUnit;
   onChange: (change: (set: WorkoutSet) => WorkoutSet) => void;
   onMark: (completed: boolean) => void; // by hand, after the change
-  onUseLast?: () => void; // while the set is empty and there is a last time
   onRemove: () => void;
 }
 
@@ -32,7 +30,6 @@ export default function SetRow(props: Props) {
   const { set, previous, units, onChange } = props;
   const { target } = set;
   const name = `${props.exercise}, set ${props.number}`;
-  const last = doneSets(previous)[props.number - 1];
   // Typing other reps into a done set clears the field on the way. The mark comes
   // back with the new reps, but not one that the user has taken away.
   const wasDone = useRef(false);
@@ -46,27 +43,7 @@ export default function SetRow(props: Props) {
         {props.letter}
         {props.number}
       </span>
-      {(target ?? last) && (
-        <span className="set-last">
-          {target && <b>Target {setLabel(target, units)}</b>}
-          {last && (
-            <span>
-              Last time {setLabel(last, units)}
-              {previous?.loadUnclear && ', weight not clear'}
-            </span>
-          )}
-          {props.onUseLast && (
-            <button
-              type="button"
-              className="link-button set-use"
-              aria-label={`${name}: use last time`}
-              onClick={props.onUseLast}
-            >
-              Use last
-            </button>
-          )}
-        </span>
-      )}
+      {target && <b className="set-target">Target {setLabel(target, units)}</b>}
       <RepsInput
         className="field set-reps"
         label={`${name}, reps`}

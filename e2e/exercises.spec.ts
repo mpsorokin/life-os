@@ -143,6 +143,7 @@ test('Escape in a correction closes the list and not the dialog', async ({
 
 test('the catalogue shows the last results and keeps its place', async ({
   page,
+  isMobile,
 }) => {
   await seed(
     page,
@@ -169,7 +170,7 @@ test('the catalogue shows the last results and keeps its place', async ({
     page
       .getByRole('navigation', { name: 'Sections' })
       .locator('[aria-current]'),
-  ).toHaveText('Lifestyle');
+  ).toHaveText(isMobile ? 'Lifestyle' : 'Gym');
 
   const list = region(page, 'Catalogue');
   await expect(region(page, 'Exercise')).toHaveCount(0);
