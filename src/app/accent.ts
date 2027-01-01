@@ -17,7 +17,7 @@ export type Accent = keyof typeof ACCENTS;
 const isAccent = (raw: unknown): raw is Accent =>
   typeof raw === 'string' && Object.hasOwn(ACCENTS, raw);
 
-export const DEFAULT_ACCENT: Accent = 'brick';
+export const DEFAULT_ACCENT: Accent = 'pine';
 
 export const accentStore = storedValue<Accent>('accent', (raw) =>
   isAccent(raw) ? raw : DEFAULT_ACCENT,

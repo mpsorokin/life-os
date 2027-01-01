@@ -191,8 +191,8 @@
 }
 
 .card-days [data-on] {
-  background: var(--accent);
-  color: #fff;
+  background: var(--highlight, var(--accent));
+  color: var(--on-primary, white);
 }
 
 .card-plan {
@@ -251,8 +251,8 @@
 }
 
 .mini-days [aria-current] {
-  background: var(--accent);
-  color: #fff;
+  background: var(--highlight, var(--accent));
+  color: var(--on-primary, white);
 }
 
 .activity {

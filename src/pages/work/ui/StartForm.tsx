@@ -35,6 +35,9 @@ export default function StartForm(props: Props) {
         value={project}
         onChange={onProject}
       />
+      <b className="time-zero" aria-hidden="true">
+        00:00:00
+      </b>
       <button type="submit" className="btn">
         <Icon name="play" />
         Start

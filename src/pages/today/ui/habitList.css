@@ -1,6 +1,6 @@
 .habits {
   display: grid;
-  gap: 7px;
+  gap: 0 16px;
   margin: 12px 0 6px;
 }
 
@@ -10,14 +10,27 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  min-height: 54px;
-  padding: 5px 14px 5px 16px;
-  border-radius: calc(16px * var(--round));
-  background: linear-gradient(90deg, var(--c-fill) var(--p), var(--c-wash) 0);
+  min-height: 64px;
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(90deg, var(--c-fill) var(--p), transparent 0)
+    bottom left/100% 2px no-repeat;
 }
-
-/* On a narrow screen the buttons of an amount go under a long name */
-.habits li > div:first-child {
+.habit-symbol {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: calc(10px * var(--round));
+  background: var(--c-wash);
+  color: var(--c-ink);
+}
+.habits .habit-mark button:not(.check) {
+  border-radius: calc(10px * var(--round));
+  border: 1px solid var(--line);
+}
+.habits li > div:nth-child(2) {
   flex: 1 1 124px;
   min-width: 0;
 }

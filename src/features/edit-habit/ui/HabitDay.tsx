@@ -5,6 +5,7 @@ import {
   changePlanner,
   foodOn,
   habitAmount,
+  habitColor,
   habitFacts,
   habitStart,
   habitTarget,
@@ -91,7 +92,7 @@ function Day(props: {
   });
 
   return (
-    <div className="habit-day tinted" style={color(habit.color)}>
+    <div className="habit-day tinted" style={color(habitColor(habit.color))}>
       <p className="muted">
         {longDate(day)}
         {week && isOn && `. In the week ${weekWords(week, today)}`}

@@ -1,3 +1,5 @@
+import { Link } from 'react-router';
+import { PATHS } from '@/shared/config/index.ts';
 import { useState } from 'react';
 import {
   habitWeek,
@@ -87,6 +89,10 @@ export default function HabitList({ planner, day, today }: Props) {
         <span>
           {done} of {habits.length}
         </span>
+        <Link className="add" to={PATHS.habits + '?day=' + day}>
+          All habits
+          <Icon name="chevron-right" />
+        </Link>
       </div>
       {fixed.length === 0 && (
         <p className="muted">No habits are set for this day.</p>

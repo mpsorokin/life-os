@@ -1,3 +1,4 @@
+import { Icon } from '@/shared/ui/index.ts';
 import type { Place, Planner, Task } from '@/entities/planner/index.ts';
 import { askToMove, TaskItem } from '@/features/edit-task/index.ts';
 import { TimerButton } from '@/features/track-time/index.ts';
@@ -8,6 +9,7 @@ interface Props {
   tasks: Task[];
   now: Date;
   today: string;
+  preview?: { id: string; select: (id: string) => void };
   // `next` is the task that takes its place in the list
   onMove: (task: Task, place: Place, next: Task | undefined) => void;
   onLeave: (next: Task | undefined) => void; // it is about to be moved elsewhere
@@ -27,7 +29,23 @@ export default function InboxList(props: Props) {
             planner={planner}
             task={task}
             now={now}
-            action={<TimerButton planner={planner} task={task} />}
+            action={
+              <>
+                <TimerButton planner={planner} task={task} />
+                {props.preview && (
+                  <button
+                    className="preview-time"
+                    type="button"
+                    aria-label={'Show times for ' + task.title}
+                    title="Show available times"
+                    aria-pressed={props.preview.id === task.id}
+                    onClick={() => props.preview?.select(task.id)}
+                  >
+                    <Icon name="chevron-right" />
+                  </button>
+                )}
+              </>
+            }
             below={
               <>
                 <button

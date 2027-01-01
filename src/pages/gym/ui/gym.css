@@ -14,101 +14,73 @@
   min-width: 0;
 }
 
-.gym-goal {
-  --goal: var(--accent);
-
+.training-days {
   display: flex;
   flex-direction: column;
-  background: var(--goal);
-  color: #fff;
 }
-
-/* Darker, as on the hero of Today, so the white text stays readable */
-@media screen {
-  [data-theme='dark'] .gym-goal {
-    --goal: color-mix(in oklab, var(--accent) 88%, #000);
-  }
-}
-
-.gym-goal :focus-visible {
-  outline-color: #fff;
-}
-
-.gym-goal label {
+.training-days label {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #ffffffd9;
+  color: var(--soft);
   font-size: var(--size-m);
 }
-
-.gym-goal select {
-  width: 60px;
+.training-days select {
+  width: 64px;
   height: 44px;
   padding: 0 8px;
-  border: 0;
-  border-radius: calc(12px * var(--round));
-  background: #ffffff26;
-  color: #fff;
-  font: inherit;
   font-size: calc(16px * var(--text));
 }
-
-.gym-goal option {
-  background: var(--goal);
+.training-days p {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 16px;
+  color: var(--soft);
+  font-size: calc(16px * var(--text));
 }
-
-.gym-goal p {
-  flex: 1;
-  margin: 8px 0 16px;
-  color: #ffffffd9;
-  font-size: calc(19px * var(--text));
-}
-
-.gym-goal p b {
-  margin-right: 6px;
-  color: #fff;
-  font-size: 104px;
-  font-weight: 200;
-  line-height: 0.95;
-  letter-spacing: -0.06em;
-}
-
-.gym-goal .add {
+.training-days .add {
   margin-top: 10px;
-  color: #ffffffd9;
 }
-
-.gym-goal .add:hover {
-  color: #fff;
+.gym-goal {
+  display: grid;
+  place-items: center;
+  background-color: var(--highlight, var(--accent));
+  background-image:
+    radial-gradient(var(--card) 55%, transparent 57%),
+    conic-gradient(transparent var(--p), var(--empty) 0);
+  width: 84px;
+  aspect-ratio: 1;
+  flex: none;
+  border-radius: 50%;
+  color: var(--ink);
+  font-weight: 550;
+  font-size: calc(32px * var(--text));
 }
-
 .gym-days {
   display: flex;
   gap: 5px;
 }
-
 .gym-days span {
   display: grid;
   flex: 1;
   place-items: center;
-  max-width: 46px;
+  min-width: 0;
   height: 38px;
-  border-radius: calc(12px * var(--round));
-  background: #ffffff1f;
-  font-size: var(--size-s);
+  border-radius: calc(9px * var(--round));
+  background: var(--empty);
+  color: var(--soft);
+  font-size: clamp(11px, 3vw, var(--size-s));
 }
-
 .gym-days [data-today] {
-  box-shadow: inset 0 0 0 2px #fff;
+  box-shadow: inset 0 0 0 1.5px var(--accent-ink);
+  color: var(--accent-ink);
 }
-
 .gym-days [data-on] {
-  background: #fff;
-  color: var(--accent);
+  background: var(--highlight, var(--accent));
+  color: var(--on-primary, white);
   font-weight: 650;
 }
-
 /* Workout */
 .sets input:not([type]),
 .workout-name,
@@ -667,4 +639,26 @@ div:has(> .exercises) + .form-actions {
 
 .workout-result li {
   margin-top: 6px;
+}
+
+.set:focus-within,
+.set:not(.set-head, [data-done]):nth-child(
+    1 of .set:not(.set-head, [data-done])
+  ) {
+  background: var(--tint);
+  border-radius: calc(8px * var(--round));
+}
+.set[data-done] .set-number {
+  color: var(--accent-ink);
+  font-weight: 650;
+}
+.set :is(.set-reps, .set-load) {
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--field);
+  border-radius: calc(8px * var(--round));
+}
+.set-head {
+  color: var(--soft);
+  font-size: var(--size-xs);
+  background: var(--empty);
 }

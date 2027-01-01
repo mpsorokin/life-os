@@ -2,17 +2,15 @@ import { useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import {
   byTime,
-  deadlinesOn,
   inboxTasks,
   MilestoneMarks,
   placeTask,
   priorityTotal,
   tasksOfWeek,
-  tasksOn,
   type Task,
 } from '@/entities/planner/index.ts';
 import { shownDays } from '@/entities/account/index.ts';
-import { EventItem, newTask, TaskItem } from '@/features/edit-task/index.ts';
+import { newTask, TaskItem } from '@/features/edit-task/index.ts';
 import { TimerButton } from '@/features/track-time/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
 import {
@@ -28,7 +26,7 @@ import {
 import { Icon } from '@/shared/ui/index.ts';
 import { LoadMark } from '@/widgets/day-load/index.ts';
 import { TopThree } from '@/widgets/top-three/index.ts';
-import { dayRows } from '../model/dayRows.ts';
+import DayContents from './DayContents.tsx';
 import { placeOnDay, useTaskDrag, WEEK } from '../model/useTaskDrag.ts';
 import type { ViewProps } from '../model/viewProps.ts';
 import { weekOpen, type WeekOpen } from '../model/weekOpen.ts';
@@ -92,48 +90,6 @@ export default function DaysView(props: Props) {
       Add
     </button>
   );
-  const dayContent = (date: string) => {
-    const { timed, untimed } = dayRows(
-      planner,
-      date,
-      visible(tasksOn(planner, date)),
-    );
-    const due = deadlinesOn(planner, date);
-    return (
-      <>
-        {timed.length > 0 && (
-          <ul>
-            {timed.map(({ task, event }) =>
-              task ? (
-                row(task)
-              ) : (
-                <EventItem
-                  key={event.id}
-                  planner={planner}
-                  event={event}
-                  day={date}
-                />
-              ),
-            )}
-          </ul>
-        )}
-        {untimed.length > 0 && (
-          <>
-            {timed.length > 0 && <h3>No time</h3>}
-            <ul>{untimed.map(row)}</ul>
-          </>
-        )}
-        {due.length > 0 && (
-          <>
-            <h3>Deadlines</h3>
-            <ul>{due.map(row)}</ul>
-          </>
-        )}
-        {add(date)}
-      </>
-    );
-  };
-
   const list = useRef<HTMLDivElement>(null);
   const showDay = (date: string) =>
     list.current
@@ -226,7 +182,13 @@ export default function DaysView(props: Props) {
             </Link>
             <LoadMark planner={shown} day={d} calendar={calendar} />
             <MilestoneMarks planner={planner} day={d} />
-            {dayContent(d)}
+            <DayContents
+              planner={planner}
+              date={d}
+              visible={visible}
+              row={row}
+            />
+            {add(d)}
           </section>
         ))}
         <section

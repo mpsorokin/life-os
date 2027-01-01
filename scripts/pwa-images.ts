@@ -67,7 +67,7 @@ async function shortcutIcons() {
       <svg width="192" height="192" viewBox="-12 -12 48 48" style="display:block"
         fill="none" stroke="#fff" stroke-width="2"
         stroke-linecap="round" stroke-linejoin="round">
-        <rect x="-12" y="-12" width="48" height="48" fill="#b8432b" stroke="none"/>
+        <rect x="-12" y="-12" width="48" height="48" fill="#2f6655" stroke="none"/>
         ${paths}
       </svg>`);
     await page.screenshot({ path: `public/shortcuts/${name}.png` });

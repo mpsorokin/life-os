@@ -29,11 +29,6 @@ h1[tabindex='-1'] {
   grid-column: 1 / -1;
 }
 
-/* The day summary next to the tasks: it cannot be moved */
-.edit-beside {
-  opacity: 0.7;
-}
-
 /* What was changed and the way out, in sight while the list is scrolled */
 .edit-bar {
   position: sticky;
@@ -43,9 +38,10 @@ h1[tabindex='-1'] {
   align-items: center;
   gap: 8px;
   padding: 8px;
-  border-radius: calc(28px * var(--round));
+  border-radius: calc(14px * var(--round));
   background: var(--card);
-  box-shadow: 0 10px 30px #0002;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--line);
 }
 
 .edit-bar p {
@@ -59,8 +55,9 @@ h1[tabindex='-1'] {
 
 .edit-cell {
   padding: 8px 14px 14px;
-  border: 1.5px dashed var(--field);
-  border-radius: calc(26px * var(--round));
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: calc(14px * var(--round));
 }
 
 .edit-cell[data-moving] {
@@ -227,4 +224,63 @@ h1[tabindex='-1'] {
 .leave {
   display: grid;
   gap: 16px;
+}
+
+.edit-layout:not([data-preview]) .today-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.edit-layout:not([data-preview]) .edit-cell {
+  width: 100%;
+  padding-block: 8px;
+}
+.edit-layout:not([data-preview]) .edit-preview {
+  display: none;
+}
+.edit-layout:not([data-preview]) .edit-cell > .segment {
+  margin: 0;
+}
+.edit-more li + li {
+  border-top: 1px solid var(--line);
+}
+.edit-more .btn {
+  min-width: 60px;
+  color: var(--accent-ink);
+  padding-inline: 10px;
+}
+@media (min-width: 1001px) {
+  .edit-layout:not([data-preview]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+  }
+  .edit-layout:not([data-preview]) .edit-cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 12px;
+  }
+  .edit-layout:not([data-preview]) .edit-tools {
+    grid-area: 1/1;
+  }
+  .edit-layout:not([data-preview]) .edit-cell > .segment {
+    grid-area: 1/2;
+  }
+  .edit-layout .edit-cell > .segment button {
+    font-size: var(--size-xs);
+    padding-inline: 9px;
+  }
+  .edit-layout .edit-settings,
+  .edit-layout .edit-cell > .muted {
+    grid-column: 1/-1;
+  }
+  .edit-layout:not([data-preview]) .edit-more {
+    position: sticky;
+    top: 88px;
+    max-height: calc(100dvh - 106px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
 }

@@ -11,7 +11,7 @@ export default function ExampleNotice() {
   const planner = usePlanner(today);
   if (!planner.example || section === 'reading') return null;
   return (
-    <div className="notice">
+    <div className="notice example-notice">
       This is an example with made-up data.
       <StartFresh planner={planner} className="link-button">
         Start fresh

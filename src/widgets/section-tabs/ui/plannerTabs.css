@@ -261,3 +261,29 @@
     font-size: min(var(--size-s), 4.5vw);
   }
 }
+
+@media screen and (min-width: 1001px) {
+  .planner-head:has(.planner-controls > .period-switch:only-child):not(
+      :has(.work-views)
+    ) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 18px;
+    align-items: center;
+    & .planner-heading {
+      display: contents;
+    }
+    & .planner-context {
+      grid-column: 2;
+      grid-row: 1;
+      flex-direction: row-reverse;
+      gap: 20px;
+    }
+    & .planner-action {
+      grid-column: 3;
+      grid-row: 1;
+    }
+  }
+  .planner-context:has(> p:only-child) {
+    min-height: 0;
+  }
+}

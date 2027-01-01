@@ -52,7 +52,9 @@ export default function Dashboard({
         actions={actions}
         onSkip={onSkip}
       />
+      <WeekGoal planner={planner} today={today} compact />
       <div className="gym-work">
+        {journal}
         <TrainingChart
           planner={planner}
           units={units}
@@ -101,8 +103,6 @@ export default function Dashboard({
           units={units}
           range={range}
         />
-        <WeekGoal planner={planner} today={today} compact />
-        {journal}
       </div>
     </div>
   );

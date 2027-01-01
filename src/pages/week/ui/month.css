@@ -1,11 +1,16 @@
 .plan-month {
   display: grid;
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-  gap: 8px;
+  gap: 1px;
+  padding: 1px;
+  border-radius: calc(14px * var(--round));
+  background: var(--line);
+  overflow: hidden;
 }
 
 .plan-month > small {
-  padding-left: 12px;
+  padding: 10px 0 10px 12px;
+  background: var(--card);
   color: var(--soft);
   font-size: var(--size-s);
 }
@@ -15,16 +20,16 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  min-height: 134px;
+  min-height: clamp(100px, 12.5vh, 132px);
   padding: 7px 7px 9px;
   border: 2px solid transparent;
-  border-radius: calc(18px * var(--round));
+  border-radius: 0;
   background: var(--card);
   box-shadow: var(--shadow);
 }
 
 .plan-day[data-other] {
-  background: none;
+  background: var(--page);
   box-shadow: inset 0 0 0 1px var(--line);
 }
 
@@ -60,8 +65,8 @@
 }
 
 .plan-day[data-today] a b {
-  background: var(--accent);
-  color: #fff;
+  background: var(--highlight, var(--accent));
+  color: var(--on-primary, white);
 }
 
 .plan-day[data-over] {
@@ -75,7 +80,8 @@
   padding: 2px 9px;
   overflow: hidden;
   border-radius: calc(8px * var(--round));
-  background: var(--c-fill);
+  background: var(--c-wash);
+  border-left: 3px solid var(--c-ink);
   font-size: var(--size-s);
   font-weight: 500;
   text-align: left;
@@ -136,7 +142,7 @@
 /* On a phone tasks turn into coloured bars, the day itself opens on tap */
 @media screen and (max-width: 1000px) {
   .plan-month {
-    gap: 4px;
+    gap: 1px;
   }
 
   .plan-month > small {
@@ -146,9 +152,9 @@
 
   .plan-day {
     align-items: center;
-    min-height: 76px;
-    padding: 5px 4px;
-    border-radius: calc(14px * var(--round));
+    min-height: 56px;
+    padding: 2px 0 5px;
+    border-radius: 0;
   }
 
   .plan-day a {
@@ -170,13 +176,16 @@
   }
 
   .plan-bars {
-    display: grid;
-    gap: 3px;
-    width: 70%;
+    display: flex;
+    gap: 4px;
+    justify-content: center;
+    flex-wrap: wrap;
+    width: 100%;
   }
 
   .plan-bars i {
     height: 5px;
+    width: 5px;
     border-radius: calc(9px * var(--round));
     background: var(--c-ink);
   }
@@ -188,5 +197,41 @@
     border: 1px solid var(--line);
     border-radius: calc(10px * var(--round));
     break-inside: avoid;
+  }
+}
+
+.plan-month .plan-day {
+  box-shadow: none;
+}
+.plan-month .plan-day[data-today] {
+  border-color: var(--accent-ink);
+}
+@media (max-width: 640px) {
+  .plan-month {
+    gap: 1px;
+  }
+  .plan-month > small {
+    padding-block: 9px;
+  }
+}
+
+.plan-day[data-chosen] {
+  background: var(--tint);
+}
+.month-agenda {
+  margin-top: 16px;
+}
+.month-agenda .card-top {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.month-agenda h3 {
+  margin-top: 12px;
+  font-size: var(--size-s);
+  color: var(--soft);
+}
+@media print {
+  .month-agenda {
+    display: none;
   }
 }

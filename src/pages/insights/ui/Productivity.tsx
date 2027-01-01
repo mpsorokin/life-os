@@ -157,8 +157,8 @@ export default function Productivity(props: GroupProps) {
     const report = dayReport(planner, day, times, filter);
     return (
       <>
-        <DayTasks planner={planner} report={report} />
         {numbers}
+        <DayTasks planner={planner} report={report} />
         <DayGantt planner={planner} day={day} report={report} />
       </>
     );

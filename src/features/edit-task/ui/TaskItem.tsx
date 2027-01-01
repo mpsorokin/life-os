@@ -22,6 +22,7 @@ interface Props {
   now: Date;
   action?: ReactNode; // a button at the end of the row
   below?: ReactNode; // a line of its own under the title
+  schedule?: boolean;
   isNext?: boolean; // the nearest one of today
   moving?: boolean;
   onGrab?: (event: PointerEvent) => void;
@@ -53,6 +54,11 @@ export function TaskItem(props: Props) {
       data-drag={onGrab ? '' : undefined}
       onPointerDown={onGrab}
     >
+      {props.schedule && (
+        <span className="task-when" aria-hidden="true">
+          {when?.replace('–', ' – ') ?? 'Anytime'}
+        </span>
+      )}
       <CheckButton checked={task.done} label={task.title} onToggle={toggle} />
       <button
         type="button"
@@ -63,7 +69,8 @@ export function TaskItem(props: Props) {
         <span className="row-note">
           <i className="dot" />
           {props.isNext && <strong>Next</strong>}
-          {[when, place].filter(Boolean).join(', ')}
+          {when && <span className="task-hour">{when}, </span>}
+          {place}
           <TaskMarks planner={planner} task={task} now={now} />
         </span>
       </button>

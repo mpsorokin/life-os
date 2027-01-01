@@ -24,7 +24,7 @@ export default function LookPreview({ theme, accent, look }: Props) {
       aria-label={`Preview: ${ACCENTS[accent].name}, ${dark ? 'dark' : 'light'}`}
     >
       <div
-        className="look-preview"
+        className="look-preview landscape"
         style={{ '--accent': ACCENTS[accent].color } as CSSProperties}
       >
         <div className="look-hero">

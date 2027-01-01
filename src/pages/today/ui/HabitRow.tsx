@@ -1,5 +1,6 @@
 import {
   habitAmount,
+  habitColor,
   habitShare,
   habitTarget,
   habitWeek,
@@ -16,7 +17,7 @@ import {
   openHabitDay,
   weekWords,
 } from '@/features/edit-habit/index.ts';
-import { color } from '@/shared/ui/index.ts';
+import { color, Icon, type IconName } from '@/shared/ui/index.ts';
 
 interface Props {
   planner: Planner;
@@ -30,10 +31,19 @@ interface Props {
 export default function HabitRow(props: Props) {
   const { planner, habit, day, today, onMark } = props;
   const target = habitTarget(habit, day);
+  const rule = ruleOn(habit, day);
+  const icon: IconName =
+    rule?.source === 'gym'
+      ? 'dumbbell'
+      : target > 1
+        ? 'gauge'
+        : rule?.perWeek
+          ? 'calendar-days'
+          : 'repeat';
   const week = habitWeek(planner, habit, day, today);
   const about = [
     target > 1 &&
-      `${habitAmount(planner, habit, day)} of ${target} ${ruleOn(habit, day)?.unit ?? ''}`.trim(),
+      `${habitAmount(planner, habit, day)} of ${target} ${rule?.unit ?? ''}`.trim(),
     week && weekWords(week, today),
     isAssigned(planner, habit, day) && 'planned for this day',
   ]
@@ -42,9 +52,12 @@ export default function HabitRow(props: Props) {
   return (
     <li
       className="tinted"
-      style={color(habit.color, habitShare(planner, habit, day))}
+      style={color(habitColor(habit.color), habitShare(planner, habit, day))}
       data-done={isHabitDone(planner, habit, day) || undefined}
     >
+      <span className="habit-symbol">
+        <Icon name={icon} />
+      </span>
       <div>
         {week ? (
           <button

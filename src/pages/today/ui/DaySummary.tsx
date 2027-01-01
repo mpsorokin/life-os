@@ -21,7 +21,10 @@ export default function DaySummary({ planner, day, today }: Props) {
   const links = <SummaryLinks day={day} today={today} />;
   return (
     <section className="card summary" aria-label="Day summary">
-      <h2>Day summary</h2>
+      <div className="summary-title">
+        <h2>Day progress</h2>
+        {!isPhone && links}
+      </div>
       <div className="summary-ring" style={shareStyle(share)}>
         <b>
           {total === 0 ? '–' : isAhead ? total : `${Math.round(share * 100)}%`}
@@ -42,12 +45,12 @@ export default function DaySummary({ planner, day, today }: Props) {
           habits
         </li>
         <li>
-          <b>{focus}</b>
-          focus min
+          <b>{focus} min</b>
+          focus
         </li>
       </ul>
       {!isPhone && <p>{about}</p>}
-      <DayLoad planner={planner} day={day} isFolded={isPhone}>
+      <DayLoad planner={planner} day={day} isFolded>
         {isPhone && (
           <>
             <p>{about}</p>
@@ -55,7 +58,6 @@ export default function DaySummary({ planner, day, today }: Props) {
           </>
         )}
       </DayLoad>
-      {!isPhone && links}
     </section>
   );
 }

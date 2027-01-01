@@ -1,0 +1,298 @@
+/* These tokens live on the theme boundary so Settings can preview another
+   palette and scheme independently of the rest of the window. */
+@media screen {
+  [data-theme='dark'] {
+    color-scheme: dark;
+    --page: #101113;
+    --page-top: var(--page);
+    --card: #1b1c1f;
+    --panel: #151618;
+    --raised: #292b2f;
+    --empty: #252629;
+    --empty-line: #343539;
+    --line: #303135;
+    --field: #494b51;
+    --ring: #51545b;
+    --edge: #858990;
+    --ink: #f0f0ef;
+    --soft: #a6a8b0;
+    --menu-ink: #c2c3c9;
+    --menu-hover: #ffffff0b;
+    --nav: #17181b;
+    --nav-ink: var(--menu-ink);
+    --shadow: 0 1px 2px #0002;
+    --mist: #050608a8;
+    --note: color-mix(in oklab, var(--highlight) 7%, var(--card));
+    --note-ink: #dfddd8;
+    --note-hand: #e3c393;
+    --periwinkle: #596fba;
+    --habit-mint: #309574;
+    --day-a: #3b2828;
+    --day-b: #352e23;
+    --day-c: #1f3231;
+    --day-d: #2e293b;
+    --on-mark: #111417;
+    --keep: 44%;
+    --wash: 22%;
+    --fill: 46%;
+    --highlight: #a6d9bf;
+  }
+  [data-theme='dark'][data-accent='brick'] {
+    --highlight: #f3a185;
+    --note-hand: #f4bca1;
+  }
+  [data-theme='dark'][data-accent='berry'] {
+    --highlight: #f495a6;
+    --note-hand: #f0aeb9;
+  }
+  [data-theme='dark'][data-accent='violet'] {
+    --page: #131117;
+    --panel: #19171e;
+    --card: #201e26;
+    --empty: #2a2733;
+    --line: #373441;
+    --highlight: #c5aff6;
+    --note-hand: #cebbf6;
+  }
+  [data-theme='dark'][data-accent='ocean'] {
+    --page: #0f1319;
+    --panel: #141920;
+    --card: #1a2028;
+    --empty: #242c36;
+    --line: #303a45;
+    --highlight: #95c7f7;
+    --note-hand: #b1d6f5;
+  }
+  [data-theme='dark'][data-accent='espresso'] {
+    --page: #151311;
+    --panel: #1b1815;
+    --card: #221f1c;
+    --empty: #2c2825;
+    --line: #39342f;
+    --highlight: #e6bc96;
+    --soft: #b6aca2;
+  }
+  [data-theme='dark'][data-accent='graphite'] {
+    --page: #0e0e0e;
+    --panel: #151515;
+    --card: #1c1c1c;
+    --empty: #272727;
+    --line: #323232;
+    --highlight: #dedede;
+    --note-hand: #ccc;
+  }
+  [data-theme='dark'][data-accent='sakura'] {
+    --page: #161215;
+    --panel: #1b171a;
+    --card: #221e22;
+    --empty: #2f272d;
+    --line: #3a3238;
+    --highlight: #efaacc;
+    --note-hand: #eeb7cb;
+  }
+
+  [data-theme='dark'] > .look-preview,
+  [data-theme='dark'] .app {
+    --accent-ink: var(--highlight);
+    --primary: var(--highlight);
+    --on-primary: #111715;
+    --primary-hover: color-mix(in oklab, var(--primary) 84%, white);
+    --tint: color-mix(in oklab, var(--highlight) 12%, var(--card));
+  }
+
+  /* The image is anchored on the right so that the moon stays clear of copy. */
+  [data-theme='dark'] .landscape:not(.look-preview),
+  [data-theme='dark'] > .look-preview.landscape {
+    --sky: #0e131b;
+    background-color: var(--sky);
+    background-image:
+      linear-gradient(90deg, var(--sky) 0%, #0e131ba8 38%, transparent 73%),
+      url('../../shared/ui/moonlight.webp');
+    background-size:
+      100% 100%,
+      auto 100%;
+    color: #f6f4ee;
+    box-shadow: inset 0 0 0 1px #ffffff17;
+  }
+
+  /* Keep the same focal point on narrow, tall cards. */
+  @media (max-width: 640px) {
+    [data-theme='dark'] .landscape:not(.look-preview) {
+      background-size:
+        100% 100%,
+        cover;
+      background-position:
+        center,
+        81% center;
+    }
+  }
+  [data-theme='dark'] .brand-mark rect {
+    fill: var(--accent);
+  }
+
+  /* Countdown on Today. Keep the tape quieter than the handwritten title. */
+  [data-theme='dark'] .note {
+    --note-hand: var(--highlight);
+    --note-ink: var(--menu-ink);
+    box-shadow: inset 0 0 0 1px
+      color-mix(in oklab, var(--highlight) 12%, var(--note));
+  }
+  [data-theme='dark'] .note::before {
+    opacity: 0.48;
+  }
+  [data-theme='dark'] .note :is(.hand + p, .event-list b) {
+    color: var(--ink);
+  }
+  [data-theme='dark'] .note .event-list span {
+    color: var(--soft);
+  }
+  [data-theme='dark'] .note :is(.link-button, .add) {
+    color: var(--highlight);
+  }
+  [data-theme='dark'] .note :is(a, button):not(:hover) {
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  }
+  [data-theme='dark'] .note :is(a, button):hover {
+    color: var(--ink);
+  }
+
+  [data-theme='dark'] .avatar {
+    background: var(--raised);
+    color: var(--menu-ink);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  /* The navigation stays one step below the working surface. */
+  [data-theme='dark'] :is(.rail, .bar) {
+    background-color: var(--panel);
+  }
+
+  [data-theme='dark'] .bar-views .planner-tabs .planner-scales {
+    --empty: var(--panel);
+  }
+  [data-theme='dark'] .bar {
+    border-bottom-color: var(--line);
+  }
+  [data-theme='dark'] .main-nav small {
+    color: var(--soft);
+    font-weight: 550;
+  }
+  [data-theme='dark'] .main-nav a:not([aria-current], [data-selected]) .icon,
+  [data-theme='dark'] .rail button.shortcut .icon {
+    color: var(--soft);
+  }
+  [data-theme='dark'] .rail .example-notice {
+    background: none;
+    color: var(--soft);
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+  }
+  [data-theme='dark'] .example-notice .link-button {
+    color: var(--menu-ink);
+  }
+  [data-theme='dark']
+    .bar-views
+    .segment
+    :is([aria-current], [aria-pressed='true']) {
+    background: transparent;
+    box-shadow: inset 0 -2px var(--highlight);
+    color: var(--ink);
+  }
+  [data-theme='dark'] .bar-views .segment :is(a, button):hover {
+    background: var(--menu-hover);
+  }
+  [data-theme='dark'] .quick input::placeholder {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  [data-theme='dark'] .quick kbd {
+    color: var(--soft);
+  }
+
+  /* Raised controls and recessed input fields. */
+  [data-theme='light'] > .look-preview {
+    --on-primary: #fff;
+  }
+
+  [data-theme='dark'] .weekday-picker [aria-pressed='true'] {
+    background: var(--tint);
+    color: var(--accent-ink);
+    box-shadow: inset 0 0 0 1px
+      color-mix(in srgb, var(--accent-ink) 45%, transparent);
+  }
+  [data-theme='dark'] .toast p {
+    background: var(--raised);
+    color: var(--ink);
+    box-shadow:
+      0 4px 24px #0005,
+      0 0 0 1px var(--field);
+  }
+  [data-theme='dark'] .toast button {
+    color: var(--accent-ink);
+  }
+  [data-theme='dark'] .btn.soft {
+    background: var(--raised);
+    border-color: #ffffff0e;
+  }
+  [data-theme='dark'] .btn.soft:hover {
+    background: var(--empty-line);
+    box-shadow: none;
+  }
+  [data-theme='dark'] .btn:disabled {
+    opacity: 0.55;
+  }
+  [data-theme='dark']
+    :is(.dialog-body, .form)
+    :is(input, textarea, select):not([type='checkbox']) {
+    background-color: var(--panel);
+  }
+  [data-theme='dark'] :is(input, textarea)::placeholder {
+    color: var(--soft);
+    opacity: 1;
+  }
+  [data-theme='dark'] :is(input, textarea, select) {
+    accent-color: var(--highlight);
+  }
+  [data-theme='dark'] dialog:not(:has(.settings, .start-day)) {
+    box-shadow:
+      0 15px 64px #0007,
+      0 0 0 1px #ffffff12;
+  }
+
+  [data-theme='dark']
+    .segment:not(.bar-views *)
+    :is(a, button):not([aria-current], [aria-pressed='true'], :hover) {
+    color: var(--soft);
+  }
+  [data-theme='dark'] .segment:not(.bar-views *) {
+    background-color: var(--panel);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  [data-theme='dark']
+    .segment:not(.bar-views *)
+    :is([aria-current], [aria-pressed='true']) {
+    color: var(--ink);
+    background: var(--raised);
+    box-shadow:
+      0 1px 3px #0003,
+      inset 0 0 0 1px #ffffff0b;
+  }
+
+  @media (max-width: 1000px) {
+    [data-theme='dark'] .main-nav {
+      background: var(--panel);
+      box-shadow: none;
+    }
+    [data-theme='dark'] .rail .example-notice {
+      border: 0;
+    }
+  }
+  @media (max-width: 800px) {
+    [data-theme='dark'] .bar-views .planner-scales a[aria-current] {
+      background: var(--raised);
+      color: var(--ink);
+      box-shadow:
+        0 1px 3px #0003,
+        inset 0 0 0 1px #ffffff12;
+    }
+  }
+}

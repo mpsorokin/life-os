@@ -37,7 +37,7 @@ function NextLesson({ lesson }: { lesson: LessonState }) {
   const { id, skill, level, title, topic, record } = lesson;
   const minutes = courseMinutes(id);
   return (
-    <section className="card course-next" aria-label="Next lesson">
+    <section className="card course-next landscape" aria-label="Next lesson">
       <div>
         <span className="row-note">
           Next lesson · {level === 'advanced' ? 'Advanced' : 'Intermediate'}
@@ -89,41 +89,47 @@ function Overview() {
           label="Read the program"
         />
       </GoalsHead>
-      {lesson && <NextLesson lesson={lesson} />}
-      <Measures planner={planner} />
-      <div className="course-pair">
-        <section className="card" aria-label="Repeat today">
-          <div className="card-top">
-            <h2>Repeat today</h2>
-            {due.length > 0 && <span>{due.length}</span>}
-          </div>
-          {due.length > 0 ? (
-            <>
-              <ReviewList
-                reviews={isWhole ? due : due.slice(0, SHOWN)}
-                today={today}
-              />
-              {due.length > SHOWN && (
-                <button
-                  type="button"
-                  className="add"
-                  onClick={() => setWhole(!isWhole)}
-                >
-                  {isWhole ? 'Show fewer' : `Show all ${due.length}`}
-                </button>
+      <div className="course-overview">
+        <div>
+          {lesson && <NextLesson lesson={lesson} />}
+          <Topics planner={planner} today={today} />
+        </div>
+        <div>
+          <Measures planner={planner} />
+          <div className="course-pair">
+            <section className="card" aria-label="Repeat today">
+              <div className="card-top">
+                <h2>Repeat today</h2>
+                {due.length > 0 && <span>{due.length}</span>}
+              </div>
+              {due.length > 0 ? (
+                <>
+                  <ReviewList
+                    reviews={isWhole ? due : due.slice(0, SHOWN)}
+                    today={today}
+                  />
+                  {due.length > SHOWN && (
+                    <button
+                      type="button"
+                      className="add"
+                      onClick={() => setWhole(!isWhole)}
+                    >
+                      {isWhole ? 'Show fewer' : `Show all ${due.length}`}
+                    </button>
+                  )}
+                </>
+              ) : (
+                <p className="muted">
+                  {next
+                    ? `Nothing for today. Next: ${next.lesson.title}, ${shortDate(next.day)}.`
+                    : 'A finished lesson comes back here after 1, 3, 7, 14 and 30 days.'}
+                </p>
               )}
-            </>
-          ) : (
-            <p className="muted">
-              {next
-                ? `Nothing for today. Next: ${next.lesson.title}, ${shortDate(next.day)}.`
-                : 'A finished lesson comes back here after 1, 3, 7, 14 and 30 days.'}
-            </p>
-          )}
-        </section>
-        <InterviewCard planner={planner} today={today} />
+            </section>
+            <InterviewCard planner={planner} today={today} />
+          </div>
+        </div>
       </div>
-      <Topics planner={planner} today={today} />
       {isPlanning && (
         <PlanDialog
           planner={planner}

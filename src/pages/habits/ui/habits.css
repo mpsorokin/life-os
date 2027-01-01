@@ -230,11 +230,14 @@
 @media (max-width: 640px) {
   .habit-week > div {
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    margin-top: 6px;
+    margin-top: 8px;
+    padding-top: 8px;
+    row-gap: 5px;
   }
 
   .habit-week .habit-week-head {
     margin: 0;
+    padding-top: 0;
   }
 
   .habit-week [role='rowheader'] {
@@ -247,6 +250,7 @@
   }
 
   .habit-week [role='cell'] {
+    border-radius: calc(10px * var(--round));
     display: grid;
     place-items: center;
     min-height: 44px;
@@ -280,5 +284,30 @@
 
   .habit-week [role='rowheader'] {
     padding-inline: 8px;
+  }
+}
+
+.habit-week [role='row'] + [role='row'] {
+  border-top: 1px solid var(--line);
+  min-height: 56px;
+}
+.habit-week [data-today] {
+  background: var(--tint);
+}
+.habit-week [role='cell'] {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+}
+.habit-week .habit-week-head span {
+  padding-block: 10px;
+}
+@media (min-width: 801px) {
+  .habit-week .habit-cell {
+    outline-offset: 3px;
+    box-shadow: inset 0 0 0 6px var(--card);
+  }
+  .habit-week [data-today] .habit-cell {
+    box-shadow: inset 0 0 0 6px var(--tint);
   }
 }

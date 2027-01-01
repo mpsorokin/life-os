@@ -1,10 +1,11 @@
 import { Link } from 'react-router';
 import {
   changeWithUndo,
+  isGoalActive,
   reopenGoal,
   usePlanner,
 } from '@/entities/planner/index.ts';
-import { pathTo } from '@/shared/config/index.ts';
+import { PATHS, pathTo } from '@/shared/config/index.ts';
 import { useToday } from '@/shared/lib/index.ts';
 import { color, EmptyCard } from '@/shared/ui/index.ts';
 import { GoalsHead } from '@/widgets/section-tabs/index.ts';
@@ -12,6 +13,7 @@ import GoalBar from './GoalBar.tsx';
 
 export default function Completed() {
   const planner = usePlanner(useToday());
+  const active = planner.goals.filter(isGoalActive);
   const goals = planner.goals
     .filter(({ completed }) => completed)
     .sort((a, b) =>
@@ -20,12 +22,36 @@ export default function Completed() {
   return (
     <>
       <GoalsHead title="Completed goals">
-        <p className="muted">Reopen a goal to work on it again.</p>
+        {goals.length > 0 && (
+          <p className="muted">Reopen a goal to work on it again.</p>
+        )}
       </GoalsHead>
       {goals.length === 0 && (
-        <EmptyCard icon="flag">
-          Nothing here yet. A goal comes here when you complete it on its page.
-        </EmptyCard>
+        <div className="goal-archive">
+          <EmptyCard icon="flag">
+            <strong>No completed goals yet</strong>
+            When you complete a goal, its results and history appear here.
+            <Link to={PATHS.goals} className="btn">
+              {active.length > 0 ? 'View active goals' : 'Go to goals'}
+            </Link>
+          </EmptyCard>
+          {active.length > 0 && (
+            <section className="card" aria-label="In progress">
+              <h2>In progress</h2>
+              {active.map((goal) => (
+                <Link
+                  key={goal.id}
+                  to={pathTo.goal(goal.id)}
+                  className="tinted"
+                  style={color(goal.color)}
+                >
+                  <b>{goal.title}</b>
+                  <GoalBar planner={planner} goal={goal} />
+                </Link>
+              ))}
+            </section>
+          )}
+        </div>
       )}
       <div className="goals">
         {goals.map((goal) => (

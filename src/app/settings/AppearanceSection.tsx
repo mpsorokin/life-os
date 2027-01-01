@@ -36,77 +36,82 @@ export default function AppearanceSection({ draft, patch }: SectionProps) {
   return (
     <>
       <LookPreview theme={theme} accent={peek ?? accent} look={look} />
-      <fieldset>
-        <legend>Theme</legend>
-        <Segment
-          options={THEMES}
-          value={theme}
-          onChange={(next) => patch({ theme: next })}
-        />
-      </fieldset>
-      <fieldset>
-        <legend>Colours</legend>
-        <AccentPicker
-          value={accent}
-          onChange={(next) => patch({ accent: next })}
-          onPeek={setPeek}
-        />
-      </fieldset>
-      <fieldset>
-        <legend>Space between things</legend>
-        <Segment
-          options={DENSITIES}
-          value={look.density}
-          onChange={(density) => change({ density })}
-        />
-      </fieldset>
-      <div className="form-pair">
+      <div className="preference-group">
         <fieldset>
-          <legend>Text size</legend>
+          <legend>Theme</legend>
           <Segment
-            options={SIZES}
-            value={look.text}
-            onChange={(text) => change({ text })}
+            options={THEMES}
+            value={theme}
+            onChange={(next) => patch({ theme: next })}
           />
         </fieldset>
         <fieldset>
-          <legend>Corners</legend>
-          <Segment
-            options={CORNERS}
-            value={look.corners}
-            onChange={(corners) => change({ corners })}
+          <legend>Colours</legend>
+          <AccentPicker
+            value={accent}
+            onChange={(next) => patch({ accent: next })}
+            onPeek={setPeek}
           />
         </fieldset>
       </div>
-      <div className="settings-checks">
-        <Check
-          checked={look.handwriting}
-          onChange={(handwriting) => change({ handwriting })}
+      <div className="preference-group">
+        <h4>Layout</h4>
+        <fieldset>
+          <legend>Space between things</legend>
+          <Segment
+            options={DENSITIES}
+            value={look.density}
+            onChange={(density) => change({ density })}
+          />
+        </fieldset>
+        <div className="form-pair">
+          <fieldset>
+            <legend>Text size</legend>
+            <Segment
+              options={SIZES}
+              value={look.text}
+              onChange={(text) => change({ text })}
+            />
+          </fieldset>
+          <fieldset>
+            <legend>Corners</legend>
+            <Segment
+              options={CORNERS}
+              value={look.corners}
+              onChange={(corners) => change({ corners })}
+            />
+          </fieldset>
+        </div>
+        <div className="settings-checks">
+          <Check
+            checked={look.handwriting}
+            onChange={(handwriting) => change({ handwriting })}
+          >
+            Handwritten notes
+          </Check>
+          <Check
+            checked={look.plainDays}
+            onChange={(plainDays) => change({ plainDays })}
+          >
+            Days of the week in one colour
+          </Check>
+          <Check
+            checked={look.lessMotion}
+            onChange={(lessMotion) => change({ lessMotion })}
+          >
+            Less motion, even if the system allows it
+          </Check>
+        </div>
+        <button
+          type="button"
+          className="add"
+          disabled={isDefault}
+          onClick={() => patch(DEFAULT_APPEARANCE)}
         >
-          Handwritten notes
-        </Check>
-        <Check
-          checked={look.plainDays}
-          onChange={(plainDays) => change({ plainDays })}
-        >
-          Days of the week in one colour
-        </Check>
-        <Check
-          checked={look.lessMotion}
-          onChange={(lessMotion) => change({ lessMotion })}
-        >
-          Less motion, even if the system allows it
-        </Check>
+          <Icon name="rotate-ccw" />
+          Reset the appearance
+        </button>
       </div>
-      <button
-        type="button"
-        className="add"
-        disabled={isDefault}
-        onClick={() => patch(DEFAULT_APPEARANCE)}
-      >
-        <Icon name="rotate-ccw" />
-        Reset the appearance
-      </button>
     </>
   );
 }

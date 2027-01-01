@@ -13,7 +13,7 @@ import {
   type WeekTemplate,
 } from '@/entities/planner/index.ts';
 import { counted, WEEKDAY_LABELS } from '@/shared/lib/index.ts';
-import { color } from '@/shared/ui/index.ts';
+import { color, Icon } from '@/shared/ui/index.ts';
 import { TemplateActions } from '@/widgets/template-actions/index.ts';
 
 interface Props {
@@ -21,14 +21,14 @@ interface Props {
   template: Template;
   onUse: () => void;
   onEdit: () => void;
+  selected: boolean;
+  onSelect: () => void;
 }
-
-const SHOWN = 5;
 
 function DayItems({ items }: { items: DayTemplate['items'] }) {
   return (
     <ul className="template-items">
-      {items.slice(0, SHOWN).map((item) => (
+      {items.map((item) => (
         <li
           key={item.id}
           className="tinted"
@@ -49,9 +49,6 @@ function DayItems({ items }: { items: DayTemplate['items'] }) {
           </span>
         </li>
       ))}
-      {items.length > SHOWN && (
-        <li className="muted">and {items.length - SHOWN} more</li>
-      )}
     </ul>
   );
 }
@@ -95,37 +92,64 @@ export default function TemplateCard(props: Props) {
   const { id, name, archived } = template;
   return (
     <li className="card tile">
-      <div className="template-top">
-        <div>
-          <h3>{name}</h3>
-          <p className="muted">{summaryOf(planner, template)}</p>
+      <div
+        className="template-row"
+        data-picked={(!archived && props.selected) || undefined}
+      >
+        <div className="template-top">
+          <div>
+            <h3>
+              {archived ? (
+                name
+              ) : (
+                <button
+                  className="template-select"
+                  type="button"
+                  aria-pressed={props.selected}
+                  onClick={props.onSelect}
+                >
+                  <Icon
+                    name={template.kind === 'day' ? 'sun' : 'calendar-days'}
+                  />
+                  {name}
+                </button>
+              )}
+            </h3>
+            <p className="muted">{summaryOf(planner, template)}</p>
+          </div>
+          {!archived && (
+            <button
+              type="button"
+              className="btn"
+              aria-label={'Use: ' + name}
+              onClick={onUse}
+            >
+              Use
+            </button>
+          )}
         </div>
-        {!archived && (
-          <button
-            type="button"
-            className="btn"
-            aria-label={`Use: ${name}`}
-            onClick={onUse}
-          >
-            Use
-          </button>
-        )}
+        <div className="form-actions tile-foot">
+          <TemplateActions
+            id={id}
+            name={name}
+            archived={archived}
+            onEdit={onEdit}
+            archive={archiveTemplate}
+            copy={copyTemplate}
+            remove={removeTemplate}
+          />
+        </div>
       </div>
-      {template.kind === 'day' ? (
-        <DayItems items={template.items} />
-      ) : (
-        <WeekItems planner={planner} template={template} />
-      )}
-      <div className="form-actions tile-foot">
-        <TemplateActions
-          id={id}
-          name={name}
-          archived={archived}
-          onEdit={onEdit}
-          archive={archiveTemplate}
-          copy={copyTemplate}
-          remove={removeTemplate}
-        />
+      <div
+        className="template-example"
+        data-hidden={(!archived && !props.selected) || undefined}
+      >
+        {!archived && <b>{name}</b>}
+        {template.kind === 'day' ? (
+          <DayItems items={template.items} />
+        ) : (
+          <WeekItems planner={planner} template={template} />
+        )}
       </div>
     </li>
   );

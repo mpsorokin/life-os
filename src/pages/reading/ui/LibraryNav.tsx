@@ -8,7 +8,7 @@ import {
   type Shelf,
 } from '@/entities/reading/index.ts';
 import { isSame } from '@/shared/lib/index.ts';
-import { Icon, type IconName } from '@/shared/ui/index.ts';
+import { PageNavigation, Icon, type IconName } from '@/shared/ui/index.ts';
 import { coverColor } from '../model/cover.ts';
 import type { Option } from '../model/options.ts';
 
@@ -133,40 +133,47 @@ function destinations(
 export function LibraryNav(props: Props & { languages: readonly Option[] }) {
   const { params, count, languages } = props;
   return (
-    <nav className="library-nav" aria-label="Library">
-      <h2>Library</h2>
-      <ul>{destinations(props, false)}</ul>
-      <h2>Languages</h2>
-      <ul>
-        {languages.map(([code, name]) => {
-          const rules = { ...noRules, language: [code] };
-          return (
-            <li key={code}>
-              <Link
-                to={{ search: placeOf(params, { rules }).toString() }}
-                aria-current={isAt(params, rules) ? 'page' : undefined}
-              >
-                <i
-                  className="library-mark"
-                  style={{ '--cover': coverColor(code) } as CSSProperties}
-                />
-                <span>{name}</span>
-                <small>{count(rules).toLocaleString('en')}</small>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-      <h2>Saved shelves</h2>
-      <ShelfLinks {...props} />
-    </nav>
+    <>
+      <PageNavigation>
+        <nav className="library-places" aria-label="Library">
+          <ul className="segment">{destinations(props, false)}</ul>
+        </nav>
+      </PageNavigation>
+      <nav className="library-nav" aria-label="Languages and shelves">
+        <h2>Languages</h2>
+        <ul>
+          {languages.map(([code, name]) => {
+            const rules = { ...noRules, language: [code] };
+            return (
+              <li key={code}>
+                <Link
+                  to={{ search: placeOf(params, { rules }).toString() }}
+                  aria-current={isAt(params, rules) ? 'page' : undefined}
+                >
+                  <i
+                    className="library-mark"
+                    style={{ '--cover': coverColor(code) } as CSSProperties}
+                  />
+                  <span>{name}</span>
+                  <small>{count(rules).toLocaleString('en')}</small>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        <h2>Saved shelves</h2>
+        <ShelfLinks {...props} />
+      </nav>
+    </>
   );
 }
 
 export function LibraryTabs(props: Props) {
   return (
-    <nav className="library-tabs" aria-label="Library">
-      {destinations(props, true)}
-    </nav>
+    <PageNavigation>
+      <nav className="library-tabs segment" aria-label="Library">
+        {destinations(props, true)}
+      </nav>
+    </PageNavigation>
   );
 }

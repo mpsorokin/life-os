@@ -54,7 +54,7 @@ export default function UpNext({ planner, today, onSkip, actions }: Props) {
     <section className="card gym-next" aria-label="Up next" tabIndex={-1}>
       {/* An unfinished workout is gone on with before anything else is started */}
       {isOpen && tools}
-      <div className="gym-schedule">
+      <div className={actions ? 'gym-schedule landscape' : 'gym-schedule'}>
         <h2>Up next</h2>
         {next ? (
           <button

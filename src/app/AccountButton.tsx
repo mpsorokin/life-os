@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router';
+import MainNav from '@/app/MainNav.tsx';
 import Avatar from '@/app/Avatar.tsx';
 import type { SectionId } from '@/app/settings/sections.ts';
 import ThemeButton from '@/app/ThemeButton.tsx';
@@ -29,22 +30,37 @@ export default function AccountButton() {
   const close = () => setOpen(null);
   return (
     <>
-      <button
-        type="button"
-        className="bar-button avatar"
-        aria-label="My account"
-        aria-haspopup="dialog"
-        title="My account"
-        onClick={(event) => {
-          // Safari does not focus a clicked button, and the dialog returns the
-          // focus to where it was.
-          event.currentTarget.focus();
-          void loadSettings();
-          setOpen('menu');
-        }}
-      >
-        <Avatar profile={profile} />
-      </button>
+      <div className="rail">
+        <MainNav
+          settings={() => setOpen({ section: null })}
+          shortcuts={() => setOpen({ section: 'shortcuts' })}
+        />
+        <div className="profile-wrap">
+          <button
+            type="button"
+            className="bar-button profile-menu"
+            aria-label="My account"
+            aria-haspopup="dialog"
+            title="My account"
+            onClick={(event) => {
+              // Safari does not focus a clicked button, and the dialog returns the
+              // focus to where it was.
+              event.currentTarget.focus();
+              void loadSettings();
+              setOpen('menu');
+            }}
+          >
+            <span className="avatar">
+              <Avatar profile={profile} />
+            </span>
+          </button>
+          <span className="profile-caption">
+            <b>{profile.name || 'My account'}</b>
+            <small>{profile.location || 'On this device'}</small>
+          </span>
+          <Icon name="chevron-down" />
+        </div>
+      </div>
       {open === 'menu' && (
         <Dialog title="My account" onClose={close}>
           <div className="account-menu">

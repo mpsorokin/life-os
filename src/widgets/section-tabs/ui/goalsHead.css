@@ -5,7 +5,7 @@
 
   .goals-head {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px 24px;
     align-items: center;
     margin: 10px 0 calc(20px * var(--space));
@@ -35,7 +35,7 @@
   }
 
   .goals-controls {
-    justify-content: flex-end;
+    justify-content: flex-start;
   }
 
   .goals-controls .muted {

@@ -22,10 +22,14 @@ import {
 import { setStep } from './growth/skills.ts';
 import type { Deadline, Direction, Habit, Planner, Task } from './types.ts';
 
+const TERRACOTTA = '#b8432b';
+const OCHRE = '#a8701a';
+const PERIWINKLE = `var(--periwinkle, ${OCHRE})`;
+
 // A direction has the same colour in tasks, on the day line and in the tree.
 export const DIRECTIONS: Record<Direction, { name: string; color: string }> = {
   alg: { name: 'Algorithms', color: 'var(--accent)' },
-  front: { name: 'Frontend', color: '#a8701a' },
+  front: { name: 'Frontend', color: PERIWINKLE },
   python: { name: 'Python', color: '#3f7fb5' },
   gym: { name: 'Gym', color: '#22604f' },
   life: { name: 'Personal', color: 'var(--life)' },
@@ -33,14 +37,29 @@ export const DIRECTIONS: Record<Direction, { name: string; color: string }> = {
 
 // Colours to pick from for habits, goals and projects
 export const COLORS = [
-  ['Terracotta', '#b8432b'],
-  ['Ochre', '#a8701a'],
+  ['Terracotta', TERRACOTTA],
+  ['Ochre', OCHRE],
   ['Green', '#22604f'],
   ['Blue', '#3f7fb5'],
   ['Lilac', '#75628f'],
   ['Purple', '#6b45b8'],
   ['Pink', '#b0527a'],
 ] as const;
+
+// The picker and the charts share the same colours. Keep the saved swatch
+// as the key so that switching themes never changes the habit or its backup.
+const nightHabits = new Map<string, { name: string; color: string }>([
+  [TERRACOTTA, { name: 'Mint', color: `var(--habit-mint, ${TERRACOTTA})` }],
+  [OCHRE, { name: 'Periwinkle', color: PERIWINKLE }],
+]);
+
+export const habitColor = (value: string) =>
+  nightHabits.get(value.toLowerCase())?.color ?? value;
+
+export const NIGHT_HABIT_COLORS = COLORS.map(([name, value]) => {
+  const swatch = nightHabits.get(value);
+  return [value, swatch?.name ?? name, swatch?.color ?? value] as const;
+});
 
 // The next colour for a new item, so that neighbours differ
 export const nextColor = (count: number): string =>

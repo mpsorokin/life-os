@@ -6,7 +6,7 @@
 }
 
 .goal {
-  background: linear-gradient(var(--c-wash), var(--card) 170px);
+  background: var(--card);
 }
 
 .goal .hand {
@@ -140,8 +140,9 @@
   display: grid;
   gap: 10px;
   margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
+  padding: 14px;
+  border-radius: calc(12px * var(--round));
+  background: var(--page);
 }
 
 p.goal-next {
@@ -578,5 +579,181 @@ div.goal-warning p {
 
   .goal-steps select {
     margin: 0 auto 0 40px;
+  }
+}
+
+.goal-now.landscape {
+  border: none;
+  min-height: 194px;
+  display: grid;
+  align-content: center;
+}
+.goal-now.landscape p:not(.box) {
+  max-width: 70%;
+  color: inherit;
+}
+.goal-now.landscape p b {
+  font-size: calc(23px * var(--text));
+  letter-spacing: -0.03em;
+}
+.goal-now.landscape p span {
+  color: inherit;
+}
+.goal-now.landscape .card-top .add {
+  background: var(--card);
+  padding-inline: 10px;
+  border-radius: calc(10px * var(--round));
+}
+.goal .card-top a {
+  letter-spacing: -0.025em;
+}
+.goal .goal-share .share-bar {
+  height: 7px;
+}
+@media (min-width: 1001px) {
+  .goals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1001px) {
+  main > .milestones > ul:has(.milestone:nth-child(2)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  main > .milestones .milestone {
+    background: var(--page);
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: calc(12px * var(--round));
+  }
+}
+.milestone .plan-buttons button,
+.goal .plan-buttons button,
+.goal-now .plan-buttons button {
+  border-radius: calc(9px * var(--round));
+  background: var(--card);
+  border: 1px solid var(--field);
+}
+.milestone .plan-buttons button:hover,
+.goal .plan-buttons button:hover,
+.goal-now .plan-buttons button:hover {
+  background: var(--tint);
+}
+
+.goal-archive {
+  display: grid;
+  gap: calc(20px * var(--space));
+}
+.goal-archive .empty-card {
+  min-height: 270px;
+}
+.goal-archive .empty-card p {
+  display: grid;
+  gap: 12px;
+  max-width: 38ch;
+  justify-items: center;
+}
+.goal-archive .empty-card strong {
+  font-size: calc(21px * var(--text));
+  color: var(--ink);
+  font-weight: 610;
+}
+.goal-archive .empty-card .btn {
+  margin-top: 6px;
+  color: var(--on-primary, white);
+}
+.goal-archive .tinted {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(100px, 30%);
+  align-items: center;
+  gap: 3px 20px;
+  color: var(--ink);
+  text-decoration: none;
+  padding: calc(15px * var(--space)) 0;
+  overflow-wrap: anywhere;
+}
+.goal-archive .tinted + .tinted {
+  border-top: 1px solid var(--line);
+}
+.goal-archive .tinted:hover b {
+  text-decoration: underline;
+}
+.goal-archive .goal-share {
+  grid-area: 1 / 2 / 3;
+  color: var(--c-ink);
+  margin: 0;
+}
+.goal-archive .goal-numbers {
+  grid-column: 1;
+  margin: 0;
+}
+
+.milestone-distance {
+  font-size: calc(24px * var(--text));
+  font-weight: 610;
+  letter-spacing: -0.035em;
+  color: var(--c-ink);
+}
+.milestone-distance::first-letter {
+  text-transform: uppercase;
+}
+.milestone .share-bar {
+  margin-block: 4px;
+}
+
+.goal-page .goal-head {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0 2px;
+}
+.goal-head .goal-actions {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.goal-head .goal-actions .btn {
+  min-height: 44px;
+}
+@media (min-width: 1101px) {
+  .goal-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 18px;
+    align-items: center;
+  }
+  .goal-head > * {
+    grid-column: 1/-1;
+  }
+  .goal-head > .add:first-child {
+    grid-column: 1;
+    justify-self: start;
+  }
+  .goal-head > .goal-actions:not(.goal-course) {
+    grid-area: 1/2;
+    margin: 0;
+    justify-content: flex-end;
+    max-width: 48vw;
+  }
+  .goal-head:has(.goal-course) h1 {
+    grid-area: 2/1;
+  }
+  .goal-head .goal-course {
+    grid-area: 2/2;
+    justify-content: flex-end;
+    max-width: 42vw;
+  }
+}
+
+@media screen {
+  [data-theme='dark'] .goal-now.landscape .card-top {
+    justify-content: start;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+  [data-theme='dark'] .goal-now.landscape .card-top .add {
+    color: #f1e4ce;
+    background: #0e131bad;
   }
 }

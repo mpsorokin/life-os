@@ -1,11 +1,11 @@
 /* A deep panel in the accent colour with glowing tasks on it */
 .ribbon {
-  --panel: color-mix(in oklab, var(--accent) 66%, #0b0714);
-  --floor: color-mix(in oklab, var(--accent) 38%, #0b0714);
+  --panel: color-mix(in oklab, var(--accent) 71%, #14231c);
+  --floor: color-mix(in oklab, var(--accent) 50%, #0b1814);
   --warn: #ffd166;
 
   padding: 18px 20px 16px;
-  border-radius: calc(28px * var(--round));
+  border-radius: calc(18px * var(--round));
   background: var(--panel);
   box-shadow: var(--shadow);
   color: #fff;
@@ -13,8 +13,27 @@
 
 @media screen {
   [data-theme='dark'] .ribbon {
-    --panel: color-mix(in oklab, var(--accent) 40%, var(--card));
-    --floor: color-mix(in oklab, var(--accent) 18%, var(--page));
+    --panel: var(--card);
+    --floor: var(--page);
+    --warn: #f3a5b3;
+  }
+
+  [data-theme='dark'] .ribbon-block {
+    background: color-mix(in oklab, var(--c) 62%, var(--floor));
+    box-shadow: none;
+  }
+
+  [data-theme='dark'] .ribbon-task[data-moving] .ribbon-block {
+    box-shadow: 0 6px 16px #0006;
+  }
+
+  [data-theme='dark'] .ribbon-alert {
+    background: color-mix(in oklab, var(--warn) 10%, var(--card));
+    color: var(--ink);
+  }
+
+  [data-theme='dark'] :is(.ribbon-overlap b, .ribbon-alert button) {
+    color: var(--on-mark);
   }
 }
 
@@ -286,7 +305,7 @@
   border-inline: 2px solid var(--warn);
   background: repeating-linear-gradient(
     -45deg,
-    #ffd16652 0 6px,
+    color-mix(in srgb, var(--warn) 32%, transparent) 0 6px,
     transparent 6px 13px
   );
   pointer-events: none;

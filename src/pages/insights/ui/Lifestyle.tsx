@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { weightLabel } from '@/entities/account/index.ts';
 import {
   bestSet,
+  habitColor,
   percentOf,
   weighings,
   weightLine,
@@ -191,7 +192,7 @@ export default function Lifestyle(props: GroupProps) {
             bars={fixed.map(({ id, name, color, fixed: { done, total } }) => ({
               id,
               name,
-              color,
+              color: habitColor(color),
               value: done / total,
               text: `${share(done / total)}, ${counted(total, 'day')}`,
             }))}

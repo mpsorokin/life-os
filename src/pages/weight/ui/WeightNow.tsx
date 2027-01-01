@@ -46,60 +46,90 @@ export default function WeightNow(props: Props) {
   const before = weightWeek(planner, addDays(today, -7 * weeks));
 
   return (
-    <section className="card weight-now" aria-label="Weight">
-      <h2>{day === today ? 'Today' : fullDate(day)}</h2>
-      <WeightForm
-        key={`${day}:${units}`}
-        id={props.fieldId}
-        day={day}
-        saved={planner.weights[day]}
-        units={units}
-        disabled={props.invalidDay}
-        canDelete
-      />
-      {day !== today && (
-        <button
-          type="button"
-          className="add"
-          onClick={() => props.onDay(today)}
-        >
-          Back to today
-        </button>
-      )}
-      <h3>Last measurement</h3>
-      <p className="weight-last">
-        {last ? (
-          <>
-            <b>{weightLabel(last.kg, units)}</b>, {fullDate(last.day)}
-          </>
-        ) : (
-          'Nothing is written down yet'
+    <>
+      <div className="card weight-now">
+        <h2>{day === today ? 'Today' : fullDate(day)}</h2>
+        <WeightForm
+          key={`${day}:${units}`}
+          id={props.fieldId}
+          day={day}
+          saved={planner.weights[day]}
+          units={units}
+          disabled={props.invalidDay}
+          canDelete
+        />
+        {day !== today && (
+          <button
+            type="button"
+            className="add"
+            onClick={() => props.onDay(today)}
+          >
+            Back to today
+          </button>
         )}
-      </p>
-      <h3>7-day average</h3>
-      <p className="weight-value">
-        <b>{now.average === null ? '–' : formatWeight(now.average, units)}</b>
-        {now.average !== null && ` ${units}`}
-      </p>
-      <p className="muted">
-        {now.count > 0 ? counted(now.count, 'measurement') : 'No measurements'},{' '}
-        {daysLabel(now)}.
-      </p>
-      {now.average !== null && (
-        <>
-          <Segment
-            label="Compare with"
-            options={WEEKS_AGO}
-            value={weeks}
-            onChange={setWeeks}
-          />
-          <p className="muted" role="status">
-            {before.average === null
-              ? `No comparison: nothing was measured on ${daysLabel(before)}, ${counted(weeks, 'week')} before.`
-              : `${weightChange(now.average, before.average, units)} from the average of ${daysLabel(before)}, ${counted(weeks, 'week')} before: ${weightLabel(before.average, units)}, ${counted(before.count, 'measurement')}.`}
+        {now.average !== null && (
+          <>
+            <Segment
+              label="Compare with"
+              options={WEEKS_AGO}
+              value={weeks}
+              onChange={setWeeks}
+            />
+            <p className="muted" role="status">
+              {before.average === null
+                ? `No comparison: nothing was measured on ${daysLabel(before)}, ${counted(weeks, 'week')} before.`
+                : `${weightChange(now.average, before.average, units)} from the average of ${daysLabel(before)}, ${counted(weeks, 'week')} before: ${weightLabel(before.average, units)}, ${counted(before.count, 'measurement')}.`}
+            </p>
+          </>
+        )}
+      </div>
+      <div className="card overview-numbers weight-stats">
+        <div>
+          <span>Last measurement</span>
+          <p className="weight-last">
+            {last ? (
+              <>
+                <b>{weightLabel(last.kg, units)}</b>
+                <span className="sr-only">, </span>
+                {fullDate(last.day)}
+              </>
+            ) : (
+              'Nothing is written down yet'
+            )}
           </p>
-        </>
-      )}
-    </section>
+        </div>
+        <div>
+          <span>7-day average</span>
+          <p className="weight-value">
+            <b>
+              {now.average === null ? '–' : formatWeight(now.average, units)}
+            </b>
+            {now.average !== null && ' ' + units}
+          </p>
+          <small>
+            {now.count > 0
+              ? counted(now.count, 'measurement')
+              : 'No measurements'}
+            , {daysLabel(now)}.
+          </small>
+        </div>
+        <div>
+          <span>{weeks === 1 ? 'Last week' : '4 weeks ago'}</span>
+          <b>
+            {before.average === null ? '–' : weightLabel(before.average, units)}
+          </b>
+          <small>{daysLabel(before)}</small>
+        </div>
+        <div>
+          <span>Change</span>
+          <b>
+            {now.average === null || before.average === null
+              ? '–'
+              : weightChange(now.average, before.average, units)}
+          </b>
+          <small>Based on 7-day averages</small>
+        </div>
+      </div>
+    </>
   );
 }

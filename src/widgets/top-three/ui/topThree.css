@@ -77,3 +77,40 @@
   color: var(--soft);
   font-size: var(--size-s);
 }
+
+@media (min-width: 1201px) {
+  .week-top .top-three {
+    display: grid;
+    grid-template-columns: 130px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding-block: 10px;
+  }
+  .week-top .card-top {
+    display: block;
+  }
+  .week-top .card-top h2 {
+    font-size: var(--size-m);
+  }
+  .week-top .card-top span {
+    white-space: normal;
+    font-size: var(--size-xs);
+  }
+  .week-top .top-three ol {
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .week-top .top-three .task {
+    gap: 6px;
+    align-self: center;
+  }
+  .week-top .top-three .task::before {
+    display: none;
+  }
+  .week-top .top-three .task .row-title {
+    font-size: var(--size-s);
+  }
+  .week-top .top-three .task .row-note {
+    font-size: var(--size-xs);
+  }
+}

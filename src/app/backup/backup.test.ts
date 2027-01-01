@@ -388,7 +388,7 @@ it('puts defaults in place of wrong settings', () => {
   const { settings } = backup.readBackup(
     fileOf({ settings: { accent: 'none', profile: { name: 'Alex' } } }),
   );
-  expect(settings.accent).toBe('brick');
+  expect(settings.accent).toBe('pine');
   expect(settings.profile).toMatchObject({ name: 'Alex', units: 'kg' });
 });
 

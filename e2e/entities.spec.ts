@@ -63,9 +63,11 @@ test('a task on a weekday and dragging to the inbox', async ({
 });
 
 test('a new habit', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/lifestyle/habits');
   await button(page, 'New habit').click();
   await page.getByLabel('Name', { exact: true }).fill('Stretching');
+  await button(page, 'Mint').click();
   await page.getByLabel('Times a day').fill('2');
   await page.getByLabel('Of what').fill('times');
   await page.keyboard.press('Enter');
@@ -79,6 +81,12 @@ test('a new habit', async ({ page }) => {
   await expect(cell).toHaveAccessibleName('Stretching, 24 December: 2 of 2');
 
   await button(page, 'Edit: Stretching').click();
+  await expect(button(page, 'Mint')).toHaveAttribute('aria-pressed', 'true');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(button(page, 'Terracotta')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await button(page, 'Delete').click();
   await expect(cell).toHaveCount(0);
 });

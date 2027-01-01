@@ -106,3 +106,101 @@
   flex-basis: 100%;
   margin: 0;
 }
+
+.quick-title {
+  display: none;
+}
+/* Keep the same input and DOM order while the parsed task is being edited. */
+.bar:has(.quick:focus-within .quick-preview)::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: var(--mist);
+  backdrop-filter: blur(4px);
+  z-index: 11;
+}
+.bar .quick:focus-within:has(.quick-preview) {
+  position: fixed;
+  inset: 0 0 var(--keyboard, 0px);
+  z-index: 12;
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  width: min(560px, calc(100vw - 24px));
+  height: fit-content;
+  max-height: calc(100dvh - var(--keyboard, 0px) - 24px);
+  background: var(--card);
+  border-radius: calc(18px * var(--round));
+  padding: 16px 24px 0;
+  color: var(--ink);
+  box-shadow: 0 28px 80px #00120833;
+  gap: 10px;
+}
+.quick:focus-within .quick-title {
+  display: block;
+  font-size: calc(21px * var(--text));
+  letter-spacing: -0.04em;
+  font-weight: 620;
+}
+.quick:focus-within:has(.quick-preview) > .icon {
+  display: none;
+}
+.quick:focus-within:has(.quick-preview) > .icon-button {
+  grid-area: 1/2;
+}
+.quick:focus-within:has(.quick-preview) > input {
+  grid-area: 2/1/3/-1;
+  padding-inline: 12px;
+  width: 100%;
+  border: 1.5px solid var(--accent-ink);
+  border-radius: calc(10px * var(--round));
+  font-size: max(var(--size-m), 16px);
+}
+.bar .quick:focus-within .quick-preview {
+  position: relative;
+  inset: auto;
+  grid-area: 3/1/4/-1;
+  width: 100%;
+  max-height: none;
+  min-height: 0;
+  margin: 0;
+  padding: 4px 2px 0;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+  scrollbar-width: thin;
+}
+.quick:focus-within .quick-row {
+  background: var(--empty);
+  border-radius: calc(10px * var(--round));
+  min-height: 56px;
+}
+.quick:focus-within .quick-row:hover {
+  background: var(--tint);
+}
+.quick:focus-within .quick-actions {
+  justify-content: end;
+  margin: 0;
+  padding-inline: 0;
+  border-top: 1px solid var(--line);
+}
+.quick:focus-within .quick-actions .btn {
+  flex: none;
+}
+.quick:not(:focus-within) .quick-preview {
+  display: none;
+}
+@media (max-width: 640px) {
+  .bar .quick:focus-within:has(.quick-preview) {
+    padding: 10px 14px 0;
+    gap: 6px;
+  }
+  .quick:focus-within .quick-row {
+    padding: 6px;
+    gap: 6px;
+  }
+  .quick:focus-within .quick-row b {
+    font-size: var(--size-s);
+  }
+}

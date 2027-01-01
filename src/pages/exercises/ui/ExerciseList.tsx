@@ -30,6 +30,11 @@ export default function ExerciseList(props: Props) {
   const { active, archived, isKnown } = listOf(planner, filters);
   const isFiltered = Boolean(name || filters.muscle);
 
+  const recent = isFiltered
+    ? []
+    : active.filter((item) => item.last).slice(0, 4);
+  const rest = active.slice(recent.length);
+
   const rows = (list: FoundExercise[], label: string) => (
     <ul className="exercise-grid" aria-label={label}>
       {list.map(({ exercise }) => (
@@ -92,7 +97,19 @@ export default function ExerciseList(props: Props) {
           </button>
         )}
       </div>
-      {active.length > 0 && rows(active, 'Exercises')}
+
+      {recent.length > 0 && (
+        <section className="card exercise-recent">
+          <h2>Recently used</h2>
+          {rows(recent, 'Recently used')}
+        </section>
+      )}
+      {rest.length > 0 && (
+        <section className="card exercise-directory">
+          <h2>{recent.length ? 'More exercises' : 'Exercise list'}</h2>
+          {rows(rest, 'Exercises')}
+        </section>
+      )}
       {active.length === 0 && (
         <p className="muted">
           {archived.length > 0

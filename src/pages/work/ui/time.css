@@ -216,3 +216,59 @@
     padding: 0;
   }
 }
+
+.time-entry {
+  padding-inline: 6px;
+}
+.time-entry:hover {
+  background: var(--empty);
+}
+.time-span {
+  font-variant-numeric: tabular-nums;
+}
+.time-day {
+  color: var(--soft);
+  font-size: var(--size-xs);
+  font-weight: 550;
+  letter-spacing: 0.04em;
+}
+.time-start {
+  border: 1px solid var(--line);
+  border-radius: calc(14px * var(--round));
+}
+
+.time-start {
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+}
+.time-start select,
+.time-start input {
+  border: 1px solid var(--field);
+  border-radius: calc(10px * var(--round));
+  background: var(--card);
+  padding-inline: 13px;
+  font-size: var(--size-m);
+}
+.time-zero {
+  font-size: calc(25px * var(--text));
+  letter-spacing: -0.04em;
+  font-weight: 610;
+}
+@media (max-width: 830px) {
+  .time-start {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+  .time-start :is(input, select) {
+    grid-column: 1/-1;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
+  .time-start .btn {
+    width: auto;
+    justify-content: center;
+  }
+}

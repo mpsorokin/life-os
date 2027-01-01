@@ -1,6 +1,7 @@
 import {
   changePlanner,
   habitAmount,
+  habitColor,
   habitShare,
   habitStart,
   habitTarget,
@@ -69,7 +70,7 @@ export default function HabitWeek({ planner, habits, days, today }: Props) {
     // Days ahead can only be planned.
     const isLocked = isAway || (day > today && !isWeekly(habit, day));
     return (
-      <div role="cell" key={day}>
+      <div role="cell" key={day} data-today={day === today || undefined}>
         <button
           type="button"
           className="habit-cell"
@@ -80,7 +81,10 @@ export default function HabitWeek({ planner, habits, days, today }: Props) {
           aria-pressed={isOpened ? undefined : done}
           aria-haspopup={isOpened ? 'dialog' : undefined}
           aria-label={`${habit.name}, ${dayAndMonth(day)}: ${state}`}
-          style={color(habit.color, habitShare(planner, habit, day))}
+          style={color(
+            habitColor(habit.color),
+            habitShare(planner, habit, day),
+          )}
           onClick={() =>
             isOpened
               ? openHabitDay(habit, day)
@@ -130,7 +134,7 @@ export default function HabitWeek({ planner, habits, days, today }: Props) {
             role="row"
             key={habit.id}
             className="tinted"
-            style={color(habit.color)}
+            style={color(habitColor(habit.color))}
           >
             <span role="rowheader">
               <span>

@@ -53,9 +53,12 @@ function Updates() {
 export default function AboutSection() {
   return (
     <>
-      <p>
-        Version <b>{appVersion}</b>
-      </p>
+      <div className="about-brand">
+        <span className="brand-mark" aria-hidden="true" />
+        <div>
+          <h4>Life OS</h4>Version <b>{appVersion}</b>
+        </div>
+      </div>
       <div className="settings-group">
         <h4>Updates</h4>
         <Updates />

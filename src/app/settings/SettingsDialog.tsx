@@ -85,6 +85,7 @@ export default function SettingsDialog({ start, onClose }: Props) {
     <Dialog title="Settings" onClose={onClose}>
       <form
         className="settings"
+        data-page={shown}
         data-list={chosen === null || undefined}
         noValidate
         onSubmit={submit}

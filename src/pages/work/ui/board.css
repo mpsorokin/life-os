@@ -13,18 +13,24 @@
   min-height: 420px;
   padding: 16px 14px 10px;
   border: 2px solid transparent;
-  border-radius: calc(26px * var(--round));
-  background: var(--day-b);
+  border-radius: calc(16px * var(--round));
+  background: var(--empty);
+  --status: #6697d9;
 }
-
 .board-column[data-stage='doing'] {
-  background: var(--day-d);
+  --status: #e4a449;
 }
-
 .board-column[data-stage='done'] {
-  background: var(--day-c);
+  --status: var(--accent-ink);
 }
-
+.board-column .card-top::before {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--status);
+}
 .board-column[data-over] {
   border-color: var(--accent-ink);
 }
@@ -123,7 +129,8 @@
   min-width: 0;
   padding-right: 4px;
   border-radius: calc(16px * var(--round));
-  background: linear-gradient(90deg, var(--c-ink) 5px, var(--card) 0);
+  background: var(--card);
+  border: 1px solid var(--line);
   box-shadow: var(--shadow);
 }
 
@@ -236,5 +243,102 @@
      data-dragging: it is gone before the place of the drop is looked for. */
   .board[data-moving] {
     align-items: stretch;
+  }
+}
+
+.board-tag {
+  display: inline-block;
+  margin-right: 8px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: var(--size-xs);
+  font-weight: 550;
+  padding: 3px 8px;
+  background: var(--c-wash);
+  color: var(--c-ink);
+  border-radius: calc(6px * var(--round));
+}
+.board-card .board-title {
+  padding-block: 10px;
+}
+.board-card .board-title .row-note {
+  margin-top: 5px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.board-card:hover {
+  border-color: var(--c-ink);
+}
+.board-column .card-top h2 {
+  font-size: calc(17px * var(--text));
+}
+
+.board-column ul {
+  gap: 12px;
+}
+.board-card {
+  border-radius: calc(13px * var(--round));
+  align-items: flex-start;
+}
+.board-card .board-title {
+  padding: 14px 4px 14px 16px;
+}
+.board-card .board-title .row-title {
+  margin-top: 8px;
+  font-weight: 600;
+}
+.board-card .board-title .row-note:empty {
+  display: none;
+}
+.board-card .board-more {
+  margin-top: 4px;
+}
+.board-card > .icon-button:not(.board-more) {
+  align-self: flex-end;
+}
+.board-card[data-done] .board-title .row-title {
+  font-weight: 510;
+}
+
+/* Keep both ends of a drag in view on a busy board. */
+@media (min-width: 801px) {
+  .board-column:has(li:nth-child(9)) {
+    ul {
+      gap: 8px;
+    }
+    .board-title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      padding: 9px 5px 9px 14px;
+      row-gap: 5px;
+    }
+    .board-title .row-title {
+      order: -1;
+      flex-basis: 100%;
+      margin: 0;
+    }
+    .board-title .row-note {
+      margin: 0;
+    }
+    .board-tag {
+      padding-block: 2px;
+    }
+  }
+}
+
+@media screen {
+  [data-theme='dark'] .board-column {
+    background: var(--panel);
+  }
+  [data-theme='dark'] .board-column:not([data-over]) {
+    border-color: var(--line);
+  }
+  [data-theme='dark'] .board-card {
+    background: color-mix(in srgb, var(--card) 65%, var(--raised));
+  }
+  [data-theme='dark'] .board-tag {
+    font-weight: 500;
   }
 }

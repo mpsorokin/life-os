@@ -1,6 +1,7 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import {
+  habitColor,
   habitDates,
   isArchived,
   usePlanner,
@@ -28,6 +29,7 @@ export default function YearPage() {
   const planner = usePlanner(today);
   const thisYear = fromDay(today).getFullYear();
   const year = fromDay(day).getFullYear();
+  const [detailed, setDetailed] = useState(false);
   const months = useRef<HTMLDivElement>(null);
   const options = useRef<HTMLDivElement>(null);
   const habit = planner.habits.find((h) => h.id === params.get(HABIT));
@@ -95,38 +97,47 @@ export default function YearPage() {
           />
         </div>
       </PlannerHead>
-      <div className="chips" role="group" aria-label="What to show">
+      <div className="year-filters">
+        <div className="chips" role="group" aria-label="What to show">
+          <button
+            type="button"
+            aria-pressed={!habit}
+            onClick={() => setOnly(null)}
+          >
+            {!habit && <Icon name="check" />}
+            Whole day
+          </button>
+          {planner.habits
+            .filter((h) => h === habit || !isArchived(h, today))
+            .map((h) => (
+              <button
+                type="button"
+                key={h.id}
+                className="tinted"
+                style={color(habitColor(h.color))}
+                aria-pressed={h.id === habit?.id}
+                onClick={() => setOnly(h.id)}
+              >
+                <i className="dot" />
+                {h.name}
+                {isArchived(h, today) && ' (archived)'}
+              </button>
+            ))}
+        </div>
         <button
           type="button"
-          aria-pressed={!habit}
-          onClick={() => setOnly(null)}
+          className="btn soft"
+          aria-pressed={detailed}
+          onClick={() => setDetailed(!detailed)}
         >
-          {!habit && <Icon name="check" />}
-          Whole day
+          {detailed ? 'Show heatmap' : 'Show dates'}
         </button>
-        {planner.habits
-          .filter((h) => h === habit || !isArchived(h, today))
-          .map((h) => (
-            <button
-              type="button"
-              key={h.id}
-              className="tinted"
-              style={color(h.color)}
-              aria-pressed={h.id === habit?.id}
-              onClick={() => setOnly(h.id)}
-            >
-              <i className="dot" />
-              {h.name}
-              {isArchived(h, today) && ' (archived)'}
-            </button>
-          ))}
       </div>
       <p className="muted year-tip">
-        The darker the day, the more is done. A dot marks a workout, green is a
-        day of a countdown or a milestone. Tap a day to open it, add tasks and
-        mark habits.
+        Stronger colour means more is done. A dot marks a workout. Green marks a
+        countdown or milestone. Tap a day to open it, add tasks and mark habits.
       </p>
-      <nav className="year-index" aria-label="Months">
+      <nav className="year-index" data-expanded={detailed} aria-label="Months">
         {Array.from({ length: 12 }, (_, month) => {
           const first = `${year}-${pad2(month + 1)}-01`;
           return (
@@ -150,8 +161,9 @@ export default function YearPage() {
       </nav>
       <div
         ref={months}
+        data-expanded={detailed}
         className="year tinted"
-        style={color(habit?.color ?? 'var(--accent)')}
+        style={color(habit ? habitColor(habit.color) : 'var(--accent)')}
       >
         {Array.from({ length: 12 }, (_, month) => (
           <MonthCard

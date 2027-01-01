@@ -8,12 +8,12 @@ const BreakDialog = lazyDialog(() => import('./BreakDialog.tsx'));
 const LinkDialog = lazyDialog(() => import('./LinkDialog.tsx'));
 
 // The dialogs about habits, one for the whole app: see model/dialogs.ts
-export function HabitEditor() {
+export function HabitEditor({ dark = false }: { dark?: boolean }) {
   const opened = useStoredValue(openedDialog);
   if (!opened) return null;
   switch (opened.kind) {
     case 'edit':
-      return <HabitDialog draft={opened.draft} />;
+      return <HabitDialog draft={opened.draft} dark={dark} />;
     case 'day':
       return <HabitDay id={opened.id} day={opened.day} />;
     case 'link':

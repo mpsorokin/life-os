@@ -9,7 +9,7 @@ import {
 import { PlanButtons } from '@/features/edit-task/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
 import { fullDate } from '@/shared/lib/index.ts';
-import { color, IconButton } from '@/shared/ui/index.ts';
+import { color, Icon, IconButton } from '@/shared/ui/index.ts';
 import GoalBar from './GoalBar.tsx';
 
 interface Props {
@@ -30,6 +30,9 @@ export default function GoalCard({ goal, planner, today, onEdit }: Props) {
       style={color(goal.color)}
     >
       <div className="card-top">
+        <span className="tile-symbol">
+          <Icon name="target" />
+        </span>
         <h2>
           <Link to={pathTo.goal(goal.id)}>{goal.title}</Link>
         </h2>

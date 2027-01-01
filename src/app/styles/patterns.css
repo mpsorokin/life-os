@@ -33,8 +33,9 @@
   min-width: 44px;
   min-height: 44px;
   padding: 0 14px;
-  border-radius: 99px;
-  background: var(--tint);
+  border-radius: calc(10px * var(--round));
+  border: 1px solid var(--line);
+  background: var(--card);
   color: var(--ink);
   font-size: var(--size-s);
   font-weight: 500;
@@ -196,4 +197,96 @@
   margin: 0;
   overflow: hidden;
   clip-path: inset(50%);
+}
+
+/* Illustration shared by the next action on Today, Course and Gym. */
+.landscape {
+  --sky: #e1f2e5;
+  background-color: var(--accent);
+  background-image:
+    linear-gradient(
+      90deg,
+      var(--sky) 2%,
+      color-mix(in srgb, var(--sky) 95%, transparent) 33%,
+      transparent 73%
+    ),
+    url('../../shared/ui/morning.webp'), linear-gradient(var(--sky), var(--sky));
+  background-size:
+    100% 100%,
+    auto 100%,
+    100% 100%;
+  background-position: right center;
+  background-repeat: no-repeat;
+  border-radius: calc(18px * var(--round));
+  color: #103c31;
+}
+
+.tile-symbol {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: var(--c-wash, var(--tint));
+  color: var(--c-ink, var(--accent-ink));
+  border-radius: calc(11px * var(--round));
+  font-size: 19px;
+}
+.overview-numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 16px;
+  margin: 0 0 calc(18px * var(--space));
+}
+.overview-numbers div {
+  padding-inline: 10px;
+  overflow-wrap: anywhere;
+}
+.overview-numbers div + div {
+  border-left: 1px solid var(--line);
+  padding-left: 22px;
+}
+.overview-numbers dt {
+  color: var(--soft);
+  font-size: var(--size-s);
+}
+.overview-numbers dd {
+  margin: 5px 0 0;
+  font-size: calc(24px * var(--text));
+  font-weight: 620;
+  letter-spacing: -0.03em;
+}
+@media (max-width: 770px) {
+  .overview-numbers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 6px;
+  }
+  .overview-numbers div,
+  .overview-numbers div + div {
+    padding-inline: 3px;
+    border: none;
+  }
+  .overview-numbers dd {
+    font-size: calc(20px * var(--text));
+  }
+}
+
+.tile .tile-symbol {
+  margin-bottom: 14px;
+}
+.tile .tile-foot {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.tile-archive summary {
+  border-radius: calc(10px * var(--round));
+  padding: 10px;
+}
+.tile-archive summary:hover {
+  background: var(--tint);
+}
+@media (min-width: 1201px) {
+  .tile-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }

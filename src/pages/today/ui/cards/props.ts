@@ -10,5 +10,11 @@ export interface CardProps {
   now: Date;
   onOpen: (day: string) => void;
   card: TodayCard;
+  timeline?: {
+    active: boolean;
+    show: (active: boolean) => void;
+    next: boolean;
+  };
+  showGap?: boolean;
   isCompact?: boolean; // the look of the page
 }

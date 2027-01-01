@@ -6,7 +6,13 @@ import { useTimer } from '../useTimer.ts';
 
 // Starts a session for a task. While one is on, for this task or not, it leads to the
 // timer instead: a session never changes its task by itself.
-export function FocusButton({ task }: { task: Task }) {
+export function FocusButton({
+  task,
+  showLength,
+}: {
+  task: Task;
+  showLength?: boolean;
+}) {
   const { timer, clock, isPaused } = useTimer();
   const isOn = timer.id !== null;
   const isMine = isOn && !timer.rest && timer.task === task.id;
@@ -31,7 +37,11 @@ export function FocusButton({ task }: { task: Task }) {
       }}
     >
       <Icon name={isOn ? 'timer' : 'play'} />
-      {isMine ? <b>{isPaused ? 'Paused' : clock}</b> : <span>Focus</span>}
+      {isMine ? (
+        <b>{isPaused ? 'Paused' : clock}</b>
+      ) : (
+        <span>Focus{showLength && !isOn && ' · ' + timer.length + ' min'}</span>
+      )}
     </button>
   );
 }

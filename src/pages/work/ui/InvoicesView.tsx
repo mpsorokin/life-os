@@ -54,6 +54,38 @@ export default function InvoicesView() {
           </button>
         }
       />
+      {(planner.invoices.length > 0 || ready.length > 0) && (
+        <dl className="card overview-numbers">
+          <div>
+            <dt>Ready to bill</dt>
+            <dd>
+              {moneyTotal(
+                ready.map((p) => ({
+                  amount: unbilledAmount(planner, p.id),
+                  currency: p.currency,
+                })),
+              ) || '–'}
+            </dd>
+          </div>
+          <div>
+            <dt>Awaiting payment</dt>
+            <dd>{waiting || '–'}</dd>
+          </div>
+          <div>
+            <dt>Paid</dt>
+            <dd>
+              {moneyTotal(
+                planner.invoices
+                  .filter((i) => i.paid)
+                  .map((i) => ({
+                    amount: invoiceTotal(i),
+                    currency: i.currency,
+                  })),
+              ) || '–'}
+            </dd>
+          </div>
+        </dl>
+      )}
       {ready.length > 0 && (
         <section className="invoice-ready" aria-label="Ready to bill">
           {ready.map((project) => {
@@ -69,10 +101,15 @@ export default function InvoicesView() {
                 style={color(project.color)}
                 onClick={() => setBilled(project)}
               >
-                <Icon name="plus" />
+                <span className="tile-symbol">
+                  <Icon name="briefcase" />
+                </span>
                 <span>
                   <b>Invoice for “{project.name}”</b>
                   {hours}, {money(amount, project.currency)}
+                </span>
+                <span className="review-invoice">
+                  Review <Icon name="chevron-right" />
                 </span>
               </button>
             );
@@ -85,31 +122,54 @@ export default function InvoicesView() {
           invoice.
         </EmptyCard>
       ) : (
-        <ul className="card invoices">
-          {[...planner.invoices].reverse().map((invoice) => {
-            const overdue = isOverdue(invoice, today);
-            return (
-              <li key={invoice.id}>
-                <Link to={link(pathTo.invoice(invoice.id))}>
-                  <span>
-                    <b>{invoice.number || 'No number'}</b>
-                    {[dayAndMonth(invoice.date), invoice.to.split('\n')[0]]
-                      .filter(Boolean)
-                      .join(', ')}
-                  </span>
-                  <em data-overdue={overdue || undefined}>
-                    {invoice.paid
-                      ? 'Paid'
-                      : overdue
-                        ? 'Overdue'
-                        : 'Awaiting payment'}
-                  </em>
-                  <b>{money(invoiceTotal(invoice), invoice.currency)}</b>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <section className="card invoice-history">
+          <h2>Invoice history</h2>
+          <div className="invoice-columns" aria-hidden="true">
+            <span>Invoice</span>
+            <span>Client</span>
+            <span>Issued</span>
+            <span>Due</span>
+            <span>Status</span>
+            <span>Amount</span>
+          </div>
+          <ul className="invoices">
+            {[...planner.invoices].reverse().map((invoice) => {
+              const overdue = isOverdue(invoice, today);
+              return (
+                <li key={invoice.id}>
+                  <Link to={link(pathTo.invoice(invoice.id))}>
+                    <span>
+                      <b>{invoice.number || 'No number'}</b>
+                    </span>
+                    <span>{invoice.to.split('\n')[0] || '–'}</span>
+                    <span>
+                      <span className="sr-only">Issued </span>
+                      {dayAndMonth(invoice.date)}
+                    </span>
+                    <span>
+                      {invoice.due ? (
+                        <>
+                          <span className="sr-only">Due </span>
+                          {dayAndMonth(invoice.due)}
+                        </>
+                      ) : (
+                        '–'
+                      )}
+                    </span>
+                    <em data-overdue={overdue || undefined}>
+                      {invoice.paid
+                        ? 'Paid'
+                        : overdue
+                          ? 'Overdue'
+                          : 'Awaiting payment'}
+                    </em>
+                    <b>{money(invoiceTotal(invoice), invoice.currency)}</b>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       )}
       {billed && (
         <NewInvoice

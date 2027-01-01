@@ -5,6 +5,7 @@ import {
   changePlanner,
   changeWithUndo,
   endBreak,
+  habitColor,
   habitPeriod,
   habitShare,
   habitWeek,
@@ -79,7 +80,7 @@ export default function HabitCard(props: Props) {
       id={habit.id}
       tabIndex={-1}
       className="card tinted"
-      style={color(habit.color)}
+      style={color(habitColor(habit.color))}
       aria-label={habit.name}
     >
       <div className="card-top">
@@ -104,7 +105,10 @@ export default function HabitCard(props: Props) {
             key={one}
             title={dayAndMonth(one)}
             data-future={one > today || undefined}
-            style={color(habit.color, habitShare(planner, habit, one))}
+            style={color(
+              habitColor(habit.color),
+              habitShare(planner, habit, one),
+            )}
           />
         ))}
       </div>

@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useBlocker } from 'react-router';
 import { CARDS, type CardKey, type Device } from '@/entities/account/index.ts';
 import { shownCountdown, tasksOn } from '@/entities/planner/index.ts';
@@ -12,11 +12,9 @@ import {
   showToast,
 } from '@/shared/ui/index.ts';
 import { isSummaryBeside, tasksInSight, WIDE } from '../model/compact.ts';
-import { fitRows } from '../model/fitRows.ts';
 import { useCardDrag } from '../model/useCardDrag.ts';
 import { useLayoutDraft } from '../model/useLayoutDraft.ts';
 import type { CardProps } from './cards/props.ts';
-import DaySummary from './DaySummary.tsx';
 import EditableCard from './EditableCard.tsx';
 import MoreCards from './MoreCards.tsx';
 import TodayTop from './TodayTop.tsx';
@@ -47,7 +45,7 @@ export default function Customize({ context, start, onClose }: Props) {
   const draft = useLayoutDraft(start, page);
   const { device, cards, message, isCompact } = draft;
   const isWide = useMedia(WIDE);
-  const { planner, day, today, now } = context;
+  const { planner, day, now } = context;
   const isBeside =
     isCompact && device === 'desktop' && isSummaryBeside(cards, isWide);
   const names = DEVICES.filter(([kind]) => draft.changed.includes(kind))
@@ -136,7 +134,7 @@ export default function Customize({ context, start, onClose }: Props) {
             ? 'Full summary and task list.'
             : device === 'phone'
               ? 'Short summary and three open tasks.'
-              : 'Summary beside tasks or in one line.'}
+              : 'Summary beside the main task or in one line.'}
         </p>
         <button
           type="button"
@@ -164,41 +162,45 @@ export default function Customize({ context, start, onClose }: Props) {
           </div>
         )}
       </section>
-      {/* Another list: the cells are measured anew */}
-      <ul
-        className="today-cards"
-        data-device={device}
-        data-compact={isCompact || undefined}
-        key={device}
+      <div
+        className="edit-layout"
+        data-preview={(preview && device === start) || undefined}
       >
-        {cards.map((card, i) => (
-          <Fragment key={card.key}>
-            <EditableCard
-              context={{
-                ...context,
-                isCompact,
-              }}
-              card={card}
-              index={i}
-              draft={draft}
-              isEmpty={card.key === 'countdown' && noCountdown}
-              opened={opened === card.key}
-              onOpen={setOpened}
-              dragged={dragged}
-              onGrab={grab}
-            />
-            {i === 0 && isBeside && (
-              <li className="today-cell edit-beside" ref={fitRows} inert>
-                <DaySummary planner={planner} day={day} today={today} />
-              </li>
-            )}
-          </Fragment>
-        ))}
-      </ul>
-      {cards.length === 0 && (
-        <p className="muted">No cards: only the date and the day summary.</p>
-      )}
-      <MoreCards hidden={draft.hidden} onAdd={add} />
+        <div>
+          {/* Another list: the cells are measured anew */}
+          <ul
+            className="today-cards"
+            data-device={device}
+            data-compact={isCompact || undefined}
+            key={device}
+          >
+            {cards.map((card, i) => (
+              <EditableCard
+                key={card.key}
+                context={{
+                  ...context,
+                  isCompact,
+                  showGap: !cards.some((c) => c.key === 'free'),
+                }}
+                card={card}
+                index={i}
+                draft={draft}
+                isEmpty={card.key === 'countdown' && noCountdown}
+                opened={opened === card.key}
+                onOpen={setOpened}
+                dragged={dragged}
+                onGrab={grab}
+              />
+            ))}
+          </ul>
+          {cards.length === 0 && (
+            <p className="muted">
+              No cards: only the date and the day summary.
+            </p>
+          )}
+        </div>
+        <MoreCards hidden={draft.hidden} onAdd={add} />
+      </div>
       {blocker.state === 'blocked' && (
         <Dialog title="Leave without saving?" onClose={() => blocker.reset()}>
           <div className="leave">

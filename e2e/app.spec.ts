@@ -92,6 +92,8 @@ test('theme and colours survive a reload', async ({ page }) => {
   expect(await theme()).toBe('light');
   await page.keyboard.press('Escape');
 
+  // Exercise an actual colour change even when Forest is the default.
+  await chooseColours(page, 'Ocean');
   await chooseColours(page, 'Forest');
   await page.reload();
   await openSettings(page, 'Appearance');
@@ -111,9 +113,9 @@ test('theme and colours survive a reload', async ({ page }) => {
   expect(await pageColor()).toBe('#f6f2fd');
   await button(page, 'My account').click();
   await dark.click();
-  expect(await pageColor()).toBe('#1c0a21');
+  expect(await pageColor()).toBe('#131117');
   await page.reload();
-  expect(await pageColor()).toBe('#1c0a21');
+  expect(await pageColor()).toBe('#131117');
 });
 
 test('tap targets are at least 44px on a phone', async ({ page, isMobile }) => {

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { calendarStore } from '@/entities/account/index.ts';
 import { lengthLabel } from '@/entities/planner/index.ts';
 import { isApple, useStoredValue } from '@/shared/lib/index.ts';
@@ -46,21 +47,43 @@ export default function ShortcutsSection() {
       ],
     ],
   ];
-  return groups.map(([where, keys]) => (
-    <div key={where} className="shortcuts">
-      <h4>{where}</h4>
-      <dl>
-        {keys.map(([combo, what]) => (
-          <div key={what}>
-            <dt>
-              {combo.map((key) => (
-                <kbd key={key}>{key}</kbd>
-              ))}
-            </dt>
-            <dd>{what}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  ));
+  const [query, setQuery] = useState('');
+  const term = query.trim().toLowerCase();
+  const matches = groups
+    .map(([where, entries]) => ({
+      where,
+      keys: entries.filter(([keys, what]) =>
+        [where, what, keys.join(' ')].join(' ').toLowerCase().includes(term),
+      ),
+    }))
+    .filter((group) => group.keys.length);
+  return (
+    <>
+      <input
+        type="search"
+        aria-label="Find a shortcut"
+        placeholder="Find a shortcut"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
+      {!matches.length && <p role="status">No shortcuts found.</p>}
+      {matches.map(({ where, keys }) => (
+        <div key={where} className="shortcuts">
+          <h4>{where}</h4>
+          <dl>
+            {keys.map(([combo, what]) => (
+              <div key={what}>
+                <dt>
+                  {combo.map((key) => (
+                    <kbd key={key}>{key}</kbd>
+                  ))}
+                </dt>
+                <dd>{what}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))}
+    </>
+  );
 }

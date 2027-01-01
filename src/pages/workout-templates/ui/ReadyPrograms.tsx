@@ -6,7 +6,7 @@ import {
   type Planner,
 } from '@/entities/planner/index.ts';
 import { counted, uid } from '@/shared/lib/index.ts';
-import { Fold } from '@/shared/ui/index.ts';
+import { Fold, Icon } from '@/shared/ui/index.ts';
 
 // Programs to begin with. An added one is an ordinary template from then on.
 export default function ReadyPrograms({ planner }: { planner: Planner }) {
@@ -15,6 +15,7 @@ export default function ReadyPrograms({ planner }: { planner: Planner }) {
   );
   return (
     <Fold
+      open
       title={`Ready programs, ${READY_PROGRAMS.length}`}
       className="tile-archive"
     >
@@ -27,6 +28,9 @@ export default function ReadyPrograms({ planner }: { planner: Planner }) {
             return (
               <li className="card tile" key={name}>
                 <div>
+                  <span className="tile-symbol">
+                    <Icon name="dumbbell" />
+                  </span>
                   <h3>{name}</h3>
                   <p className="muted">
                     {about}. {counted(items.length, 'exercise')},{' '}

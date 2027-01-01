@@ -81,21 +81,22 @@ export default function WeightPage() {
           Choose a day up to today.
         </p>
       )}
-      <div className="weight">
-        <div>
-          <WeightNow
-            fieldId={FIELD}
-            planner={planner}
-            units={units}
-            day={day}
-            today={today}
-            invalidDay={wrong !== null}
-            onDay={openDay}
-          />
+      <section className="weight" aria-label="Weight">
+        <WeightNow
+          fieldId={FIELD}
+          planner={planner}
+          units={units}
+          day={day}
+          today={today}
+          invalidDay={wrong !== null}
+          onDay={openDay}
+        />
+        <div className="weight-target">
           <WeightGoals planner={planner} units={units} />
         </div>
-        <div>
+        <div className="weight-history">
           <section className="card" aria-label="Chart">
+            <h2>Weight trend</h2>
             <Segment
               label="Period"
               options={PERIODS}
@@ -121,7 +122,7 @@ export default function WeightPage() {
             linkTo={linkTo}
           />
         </div>
-      </div>
+      </section>
     </>
   );
 }

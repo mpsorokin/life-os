@@ -1,3 +1,4 @@
+import { PageNavigation } from '@/shared/ui/index.ts';
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { courseStore } from '@/entities/planner/index.ts';
 import { PATHS } from '@/shared/config/index.ts';
@@ -13,6 +14,20 @@ const TABS = [
   [PATHS.completedGoals, 'Completed'],
 ] as const;
 
+export function GoalsNavigation() {
+  const { plan } = useStoredValue(courseStore);
+  return (
+    <PageNavigation>
+      <div className="goals-views" data-noprint="">
+        <SectionTabs
+          label="Goals view"
+          tabs={plan ? TABS : TABS.filter(([to]) => to !== PATHS.course)}
+        />
+      </div>
+    </PageNavigation>
+  );
+}
+
 interface Props {
   title: string;
   action?: ReactNode;
@@ -21,7 +36,6 @@ interface Props {
 
 // Keep page-specific controls out of the navigation row on small screens.
 export function GoalsHead({ title, action, children }: Props) {
-  const { plan } = useStoredValue(courseStore);
   const controls = useRef<HTMLDivElement>(null);
 
   // A deep link may select a year or roadmap beyond the end of the visible strip.
@@ -51,12 +65,7 @@ export function GoalsHead({ title, action, children }: Props) {
         <h1>{title}</h1>
         {action && <div data-noprint="">{action}</div>}
       </div>
-      <div className="goals-views" data-noprint="">
-        <SectionTabs
-          label="Goals view"
-          tabs={plan ? TABS : TABS.filter(([to]) => to !== PATHS.course)}
-        />
-      </div>
+      <GoalsNavigation />
       <div className="goals-controls" ref={controls} data-noprint="">
         {children}
       </div>

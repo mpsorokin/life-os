@@ -9,6 +9,7 @@ import {
 } from '@/entities/planner/index.ts';
 import { shownDays } from '@/entities/account/index.ts';
 import {
+  TaskItem,
   editEvent,
   editTask,
   EVENT_ICONS,
@@ -18,6 +19,7 @@ import {
   counted,
   dayAndMonth,
   fromDay,
+  longDate,
   monthWeeks,
   timeLabel,
   WEEKDAY_LABELS,
@@ -28,6 +30,7 @@ import {
 import { color, Icon } from '@/shared/ui/index.ts';
 import { placeOnDay, useTaskDrag } from '../model/useTaskDrag.ts';
 import type { ViewProps } from '../model/viewProps.ts';
+import DayContents from './DayContents.tsx';
 import TaskGhost from './TaskGhost.tsx';
 import './month.css';
 
@@ -69,6 +72,7 @@ export default function MonthView(props: ViewProps) {
                 key={date}
                 className="plan-day"
                 data-drop={date}
+                data-chosen={date === day || undefined}
                 data-today={date === today || undefined}
                 data-other={date.slice(0, 7) !== day.slice(0, 7) || undefined}
                 data-over={dragged?.place?.date === date || undefined}
@@ -148,6 +152,29 @@ export default function MonthView(props: ViewProps) {
             );
           })}
       </div>
+
+      <section className="card month-agenda" aria-label="Day schedule">
+        <div className="card-top">
+          <h2>{longDate(day)}</h2>
+          <Link className="add" to={pathTo.day(day, today)}>
+            Open day <Icon name="chevron-right" />
+          </Link>
+        </div>
+        <DayContents
+          empty={<p className="muted">No tasks or events for this day</p>}
+          date={day}
+          planner={planner}
+          visible={visible}
+          row={(task) => (
+            <TaskItem
+              key={task.id}
+              planner={planner}
+              task={task}
+              now={props.now}
+            />
+          )}
+        />
+      </section>
       <p className="muted week-tip">
         Tap a day to open it. On a wide screen you can drag tasks between days.
       </p>

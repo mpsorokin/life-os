@@ -26,6 +26,7 @@ import {
   useToday,
 } from '@/shared/lib/index.ts';
 import { color, EmptyCard, Icon, PageHead } from '@/shared/ui/index.ts';
+import { GoalsNavigation } from '@/widgets/section-tabs/index.ts';
 import GoalEditor from './GoalEditor.tsx';
 import GoalHead from './GoalHead.tsx';
 import GoalHistory from './GoalHistory.tsx';
@@ -46,7 +47,7 @@ function NextStep({ goal, planner, today }: SectionProps) {
   const next = isGoalActive(goal) ? nextPart(planner, goal) : null;
   if (!next) return null;
   return (
-    <section className="card goal-now" aria-label="Next step">
+    <section className="card goal-now landscape" aria-label="Next step">
       {isCourse(goal.id) && next.link.kind === 'skill' ? (
         <div className="card-top">
           <h2>Next step</h2>
@@ -165,6 +166,7 @@ export default function GoalPage({ id }: { id: string }) {
   const course = isCourse(goal.id);
   return (
     <div className="goal-page tinted" style={color(goal.color)}>
+      <GoalsNavigation />
       <GoalHead {...props} onEdit={() => setEditing(true)} />
       <div>
         {course ? <NextStep {...props} /> : <GoalSteps {...props} />}

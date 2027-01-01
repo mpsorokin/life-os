@@ -84,6 +84,34 @@ test('Cancel and Escape leave everything as it was', async ({ page }) => {
   expect(await stored(page, 'accent')).toBeNull();
 });
 
+test('the appearance preview uses the chosen landscape without changing Today', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  const hero = page.locator('.hero.landscape');
+  const preview = page.locator('.look-preview');
+  const light = await hero.evaluate(
+    (el) => getComputedStyle(el).backgroundImage,
+  );
+  await openSettings(page, 'Appearance');
+  await button(page, 'Dark').click();
+  const night = await preview.evaluate(
+    (el) => getComputedStyle(el).backgroundImage,
+  );
+  expect(night).toContain('url(');
+  expect(night).not.toEqual(light);
+  await expect(hero).toHaveCSS('background-image', light);
+  await save(page);
+  await expect(hero).toHaveCSS('background-image', night);
+  await openSettings(page, 'Appearance');
+  await button(page, 'Light').click();
+  await expect(preview).toHaveCSS('color-scheme', 'light');
+  await expect(preview).not.toHaveCSS('background-image', night);
+  await button(page, 'Cancel').click();
+  await expect(hero).toHaveCSS('background-image', night);
+});
+
 test('a reset touches neither the tasks nor the profile', async ({ page }) => {
   await page.goto('/');
   await (await taskCheckbox(page, 'Pick up a parcel')).click();

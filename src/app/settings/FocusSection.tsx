@@ -28,6 +28,20 @@ export default function FocusSection({ draft, patch }: SectionProps) {
 
   return (
     <>
+      <div className="focus-example" aria-hidden="true">
+        <b>
+          {focus.length || '–'}
+          <small>minutes</small>
+        </b>
+        <div>
+          <h4>Focus timer</h4>
+          <p className="muted">
+            {focus.rest
+              ? 'Followed by a ' + focus.rest + ' min break'
+              : 'No break after the session'}
+          </p>
+        </div>
+      </div>
       <fieldset>
         <legend>Lengths to choose from, minutes</legend>
         <div className="form-trio">

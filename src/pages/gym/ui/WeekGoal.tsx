@@ -6,7 +6,7 @@ import {
 } from '@/entities/planner/index.ts';
 import { PATHS } from '@/shared/config/index.ts';
 import { counted, weekdayShort, weekOf } from '@/shared/lib/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
+import { Icon, shareStyle } from '@/shared/ui/index.ts';
 
 const GOALS = [1, 2, 3, 4, 5, 6, 7];
 
@@ -20,7 +20,7 @@ export default function WeekGoal(props: {
     planner.workouts.filter((w) => w.done).map((w) => w.date),
   );
   return (
-    <section className="card gym-goal">
+    <section className="card training-days">
       <div className="card-top">
         <h2>This week</h2>
         <label>
@@ -39,8 +39,15 @@ export default function WeekGoal(props: {
         </label>
       </div>
       <p>
-        <b>{workoutsInWeek(planner, today)}</b> of{' '}
-        {counted(planner.workoutGoal, 'training day')}
+        <b
+          className="gym-goal"
+          style={shareStyle(
+            Math.min(1, workoutsInWeek(planner, today) / planner.workoutGoal),
+          )}
+        >
+          {workoutsInWeek(planner, today)}
+        </b>{' '}
+        of {counted(planner.workoutGoal, 'training day')}
       </p>
       <div className="gym-days">
         {weekOf(today).map((day) => (

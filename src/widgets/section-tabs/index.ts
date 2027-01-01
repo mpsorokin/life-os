@@ -1,4 +1,4 @@
-export { GoalsHead } from './ui/GoalsHead.tsx';
+export { GoalsHead, GoalsNavigation } from './ui/GoalsHead.tsx';
 export { GymTabs } from './ui/GymTabs.tsx';
 export { LifestyleDay } from './ui/LifestyleDay.tsx';
 export { LifestyleHead } from './ui/LifestyleHead.tsx';

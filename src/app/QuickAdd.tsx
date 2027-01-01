@@ -124,6 +124,8 @@ export default function QuickAdd() {
       `Added: ${task.title}, ${[entry.when, due && dueLabel(due)].filter(Boolean).join(', ')}`,
     );
     clear();
+    // Close the on-screen keyboard and reveal the section switcher again.
+    if (window.matchMedia('(max-width: 1000px)').matches) input.current?.blur();
   };
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.nativeEvent.isComposing) return;
@@ -144,12 +146,13 @@ export default function QuickAdd() {
 
   return (
     <form className="quick" onSubmit={submit} onKeyDown={onKeyDown}>
+      {task.title && <strong className="quick-title">Quick add</strong>}
       <Icon name="plus" />
       <input
         ref={input}
         aria-label="Quick add a task"
         aria-describedby={text ? undefined : exampleId}
-        placeholder="Add a task"
+        placeholder="Quick add"
         enterKeyHint="done"
         value={text}
         onChange={(event) => write(event.target.value)}

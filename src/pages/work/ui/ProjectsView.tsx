@@ -5,6 +5,7 @@ import {
   hoursLabel,
   lengthLabel,
   money,
+  moneyTotal,
   nextColor,
   runningEntry,
   stageOf,
@@ -50,6 +51,8 @@ export default function ProjectsView() {
     (a, b) => Number(a.archived) - Number(b.archived),
   );
 
+  const active = projects.filter((p) => !p.archived);
+  const ids = new Set(active.map((p) => p.id));
   const facts = (project: Project) => {
     const tasks = planner.tasks.filter((task) => task.project === project.id);
     const open = tasks.filter((task) => !task.done).length;
@@ -96,6 +99,49 @@ export default function ProjectsView() {
           No projects yet. Add the first one to link tasks and time to it.
         </EmptyCard>
       )}
+      {active.length > 0 && (
+        <dl className="card overview-numbers">
+          <div>
+            <dt>Active projects</dt>
+            <dd>{active.length}</dd>
+          </div>
+          <div>
+            <dt>Tracked time</dt>
+            <dd>
+              {lengthLabel(
+                sumMinutes(
+                  planner.time.filter((t) => t.project && ids.has(t.project)),
+                ),
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt>Not billed</dt>
+            <dd>
+              {moneyTotal(
+                active
+                  .filter((p) => p.rate !== null)
+                  .map((p) => ({
+                    amount: unbilledAmount(planner, p.id),
+                    currency: p.currency,
+                  })),
+              ) || '–'}
+            </dd>
+          </div>
+          <div>
+            <dt>In progress</dt>
+            <dd>
+              {counted(
+                planner.tasks.filter(
+                  (t) =>
+                    t.project && ids.has(t.project) && stageOf(t) === 'doing',
+                ).length,
+                'task',
+              )}
+            </dd>
+          </div>
+        </dl>
+      )}
       <div className="projects">
         {projects.map((project) => {
           const spent = sumMinutes(
@@ -111,6 +157,9 @@ export default function ProjectsView() {
               data-archived={project.archived || undefined}
             >
               <div className="card-top">
+                <span className="tile-symbol">
+                  <Icon name="briefcase" />
+                </span>
                 <h2>{project.name}</h2>
                 <IconButton
                   icon="pencil"

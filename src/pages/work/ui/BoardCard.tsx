@@ -2,7 +2,6 @@ import type { KeyboardEvent, PointerEvent } from 'react';
 import {
   DIRECTIONS,
   findProject,
-  GAP,
   TaskMarks,
   type Planner,
   type Task,
@@ -56,17 +55,13 @@ export default function BoardCard(props: Props) {
         onClick={() => editTask({ ...task, onBoard: true })}
         onKeyDown={props.onKeyDown}
       >
-        <b className="row-title">{task.title}</b>
-        <span className="row-note">
-          <i className="dot" />
+        <span className="board-tag">
           {findProject(planner, task.project)?.name ??
             DIRECTIONS[task.dir].name}
-          {when && (
-            <>
-              {GAP}
-              <em data-late={late || undefined}>{when}</em>
-            </>
-          )}
+        </span>
+        <b className="row-title">{task.title}</b>
+        <span className="row-note">
+          {when && <em data-late={late || undefined}>{when}</em>}
           <TaskMarks planner={planner} task={task} now={now} />
         </span>
       </button>

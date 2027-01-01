@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import {
   isCompact as isCompactOn,
@@ -16,18 +16,19 @@ import { InstallCard } from '@/features/install-app/index.ts';
 import { CountdownEditor } from '@/features/edit-countdown/index.ts';
 import { StartDay } from '@/features/start-day/index.ts';
 import {
+  longDate,
   useDayParam,
   useMedia,
   useNow,
   useReveal,
   useStoredValue,
 } from '@/shared/lib/index.ts';
+import { PageNavigation, Icon } from '@/shared/ui/index.ts';
 import { isSummaryBeside, tasksInSight, WIDE } from '../model/compact.ts';
 import { fitRows } from '../model/fitRows.ts';
 import { useDevice } from '../model/useDevice.ts';
 import Card from './cards/Card.tsx';
 import Customize from './Customize.tsx';
-import DaySummary from './DaySummary.tsx';
 import TodayTop from './TodayTop.tsx';
 import './today.css';
 
@@ -63,6 +64,7 @@ export default function TodayPage() {
     edited.current = editing;
   }, [editing]);
 
+  const [timeline, setTimeline] = useState(false);
   const [starting, setStarting] = useState(false);
 
   const setEditing = (on: boolean) => {
@@ -72,8 +74,10 @@ export default function TodayPage() {
       return;
     }
     const next = new URLSearchParams(params);
-    if (on) next.set(EDITING, '');
-    else next.delete(EDITING);
+    if (on) {
+      setTimeline(false);
+      next.set(EDITING, '');
+    } else next.delete(EDITING);
     void setParams(next, { replace: !on, state: on ? FROM_TODAY : null });
   };
   const context = { planner, day, today, now, onOpen: openDay };
@@ -97,6 +101,9 @@ export default function TodayPage() {
     (key !== 'countdown' || shownCountdown(planner) !== null) &&
     (key !== 'next' || day === today);
   const shown = cards.filter(({ key }) => isShown(key));
+  const line = shown.find((item) => item.key === 'dayline');
+  const hasTasks = shown.some((item) => item.key === 'tasks');
+  const showGap = !shown.some((item) => item.key === 'free');
   const isBeside = isCompact && isSummaryBeside(shown, isWide);
 
   return (
@@ -104,6 +111,14 @@ export default function TodayPage() {
       {!cards.some(({ key }) => key === 'focus') && (
         <FocusStrip planner={planner} />
       )}
+      <PageNavigation>
+        <div className="today-crumb">
+          <Icon name="sun" />
+          <b>Today</b>
+          <Icon name="chevron-right" />
+          {longDate(day)}
+        </div>
+      </PageNavigation>
       <TodayTop
         {...context}
         isCompact={isCompact}
@@ -115,18 +130,28 @@ export default function TodayPage() {
         customize={{ ref: customize, open: () => setEditing(true) }}
       />
       <div className="today-cards" data-compact={isCompact || undefined}>
-        {shown.map((card, i) => (
-          <Fragment key={card.key}>
-            <div className="today-cell" data-size={card.size} ref={fitRows}>
-              <Card {...context} card={card} isCompact={isCompact} />
+        {shown
+          .filter((card) => !timeline || !hasTasks || card.key !== 'dayline')
+          .map((card) => (
+            <div
+              key={card.key}
+              className="today-cell"
+              data-size={card.size}
+              ref={fitRows}
+            >
+              <Card
+                {...context}
+                showGap={showGap}
+                timeline={{
+                  active: timeline,
+                  show: setTimeline,
+                  next: line?.next !== false,
+                }}
+                card={card}
+                isCompact={isCompact}
+              />
             </div>
-            {i === 0 && isBeside && (
-              <div className="today-cell" ref={fitRows}>
-                <DaySummary planner={planner} day={day} today={today} />
-              </div>
-            )}
-          </Fragment>
-        ))}
+          ))}
       </div>
       <InstallCard />
       <CountdownEditor />

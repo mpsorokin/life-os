@@ -6,8 +6,9 @@
 }
 
 .gym-dashboard .gym-next {
-  grid-column: 1/-1;
-  padding-block: calc(10px * var(--space));
+  padding: 0;
+  align-self: stretch;
+  overflow-wrap: anywhere;
 }
 .gym-tools,
 .gym-schedule {
@@ -17,9 +18,7 @@
   gap: 4px 20px;
 }
 .gym-dashboard :is(.gym-schedule + .gym-tools, .gym-tools + .gym-schedule) {
-  border-top: 1px solid var(--line);
-  padding-top: 6px;
-  margin-top: 8px;
+  padding: 12px;
 }
 .gym-schedule .muted {
   margin: 0;
@@ -67,19 +66,6 @@
 .gym-dashboard .add .icon {
   width: 17px;
 }
-.gym-dashboard .gym-goal p {
-  margin: 0 0 12px;
-  font-size: calc(16px * var(--text));
-}
-.gym-dashboard .gym-goal p b {
-  font-size: calc(36px * var(--text));
-}
-.gym-dashboard .gym-days span {
-  max-width: none;
-  min-width: 0;
-  font-size: clamp(11px, 3vw, var(--size-s));
-}
-
 .gym-stats {
   display: grid;
   grid-template-columns: 1fr 1fr 1.05fr 1.85fr;
@@ -283,7 +269,7 @@
   .gym-dashboard .gym-performance {
     order: 3;
   }
-  .gym-dashboard .gym-goal {
+  .gym-dashboard .training-days {
     order: 4;
   }
   .gym-dashboard #journal {
@@ -345,5 +331,54 @@
     width: 80%;
     height: 20px;
     margin-top: 8px;
+  }
+}
+
+.gym-dashboard .gym-next .gym-schedule {
+  display: grid;
+  justify-content: start;
+  gap: 8px;
+  min-height: 188px;
+  padding: calc(22px * var(--space));
+  align-content: center;
+}
+.gym-dashboard .gym-schedule h2 {
+  color: inherit;
+  font-size: var(--size-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.gym-dashboard .gym-schedule :is(.gym-plan, .muted) {
+  width: fit-content;
+  max-width: 70%;
+  color: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.gym-dashboard .gym-schedule .gym-plan b {
+  font-size: calc(22px * var(--text));
+  line-height: 1.2;
+}
+.gym-dashboard .gym-schedule .gym-plan span {
+  color: inherit;
+}
+.gym-dashboard .gym-tools {
+  padding: 10px 14px;
+  gap: 8px;
+}
+.gym-dashboard .gym-next > section {
+  padding: 0 16px 16px;
+}
+.gym-dashboard .training-days {
+  align-self: stretch;
+  justify-content: center;
+  gap: 12px;
+}
+@media (max-width: 900px) {
+  .gym-dashboard #journal {
+    order: 1;
+  }
+  .gym-dashboard .training-days {
+    order: 0;
   }
 }

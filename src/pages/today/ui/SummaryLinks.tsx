@@ -8,11 +8,11 @@ export default function SummaryLinks(props: { day: string; today: string }) {
   if (day > today) return null;
   return (
     <div className="summary-links">
-      <Link className="add" to={pathTo.insights('7', day)}>
+      <Link className="add" title="Insights" to={pathTo.insights('7', day)}>
         <Icon name="chart" />
         Insights
       </Link>
-      <Link className="add" to={pathTo.insights('day', day)}>
+      <Link className="add" title="Day report" to={pathTo.insights('day', day)}>
         <Icon name="file-text" />
         Day report
       </Link>

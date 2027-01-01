@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import {
   dayTemplates,
   usePlanner,
@@ -28,31 +28,50 @@ export default function TemplatesPage() {
   const { today, day: asked } = useDayParam();
   const planner = usePlanner(today);
   const [open, setOpen] = useState<Open | null>(null);
+  const [picked, setPicked] = useState<
+    Partial<Record<Template['kind'], string>>
+  >({});
   const close = () => setOpen(null);
   const day = asked < today ? today : asked;
   const isActive = ({ archived }: Template) => !archived;
   const days = dayTemplates(planner).filter(isActive);
   const weeks = weekTemplates(planner).filter(isActive);
   const archived = planner.templates.filter((template) => !isActive(template));
-  const cards = (templates: Template[]) => (
-    <ul className="tile-grid">
-      {templates.map((template) => (
-        <TemplateCard
-          key={template.id}
-          planner={planner}
-          template={template}
-          onUse={() => setOpen({ kind: 'use', template })}
-          onEdit={() =>
-            setOpen(
-              template.kind === 'day'
-                ? { kind: 'day', template }
-                : { kind: 'week', template },
-            )
-          }
-        />
-      ))}
-    </ul>
-  );
+  const cards = (templates: Template[]) => {
+    const first = templates[0];
+    if (!first) return null;
+    const selected =
+      templates.find((item) => item.id === picked[first.kind]) ?? first;
+    return (
+      <ul
+        className={first.archived ? 'tile-grid' : 'template-list'}
+        style={{ '--count': templates.length } as CSSProperties}
+      >
+        {templates.map((template) => (
+          <TemplateCard
+            key={template.id}
+            planner={planner}
+            template={template}
+            selected={template === selected}
+            onSelect={() =>
+              setPicked((before) => ({
+                ...before,
+                [template.kind]: template.id,
+              }))
+            }
+            onUse={() => setOpen({ kind: 'use', template })}
+            onEdit={() =>
+              setOpen(
+                template.kind === 'day'
+                  ? { kind: 'day', template }
+                  : { kind: 'week', template },
+              )
+            }
+          />
+        ))}
+      </ul>
+    );
+  };
 
   return (
     <>

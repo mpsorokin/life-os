@@ -62,6 +62,7 @@ export default function MonthCard(props: Props) {
             <Link
               key={day}
               to={pathTo.day(day, today)}
+              title={label.filter(Boolean).join(', ')}
               aria-label={label.filter(Boolean).join(', ')}
               data-today={day === today || undefined}
               data-event={events.length > 0 || undefined}
@@ -77,7 +78,7 @@ export default function MonthCard(props: Props) {
                 } as CSSProperties
               }
             >
-              {i + 1}
+              <span>{i + 1}</span>
             </Link>
           );
         })}

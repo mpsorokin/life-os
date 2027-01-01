@@ -54,115 +54,121 @@ export default function ProfileSection(props: SectionProps) {
 
   return (
     <>
-      <div className="photo">
-        <span className="avatar">
-          <Avatar profile={profile} />
-        </span>
-        <button
-          type="button"
-          className="btn soft"
-          onClick={() => file.current?.click()}
-        >
-          {profile.photo ? 'Replace the picture' : 'Add a picture'}
-        </button>
-        {(profile.photo || picture === 'loading') && (
+      <div className="preference-group">
+        <h4>Personal details</h4>
+        <div className="photo">
+          <span className="avatar">
+            <Avatar profile={profile} />
+          </span>
           <button
             type="button"
-            className="add"
-            onClick={() => {
-              settle(null);
-              change({ photo: null });
-            }}
+            className="btn soft"
+            onClick={() => file.current?.click()}
           >
-            Remove
+            {profile.photo ? 'Replace the picture' : 'Add a picture'}
           </button>
-        )}
-        <input
-          ref={file}
-          type="file"
-          accept="image/*"
-          aria-label="Profile picture"
-          hidden
-          onChange={(event) => {
-            void choose(event.target.files?.[0]);
-            event.target.value = ''; // the same file can be chosen again
-          }}
-        />
-        {picture === 'loading' && (
-          <p className="muted" role="status">
-            Opening the picture…
-          </p>
-        )}
-        {picture === 'broken' && (
-          <p role="alert">This file does not open as a picture.</p>
-        )}
-      </div>
-      <div className="form-pair">
-        <label>
-          Name
+          {(profile.photo || picture === 'loading') && (
+            <button
+              type="button"
+              className="add"
+              onClick={() => {
+                settle(null);
+                change({ photo: null });
+              }}
+            >
+              Remove
+            </button>
+          )}
           <input
-            autoComplete="given-name"
-            maxLength={40}
-            value={profile.name}
-            onChange={(event) => change({ name: event.target.value })}
+            ref={file}
+            type="file"
+            accept="image/*"
+            aria-label="Profile picture"
+            hidden
+            onChange={(event) => {
+              void choose(event.target.files?.[0]);
+              event.target.value = ''; // the same file can be chosen again
+            }}
+          />
+          {picture === 'loading' && (
+            <p className="muted" role="status">
+              Opening the picture…
+            </p>
+          )}
+          {picture === 'broken' && (
+            <p role="alert">This file does not open as a picture.</p>
+          )}
+        </div>
+        <div className="form-pair">
+          <label>
+            Name
+            <input
+              autoComplete="given-name"
+              maxLength={40}
+              value={profile.name}
+              onChange={(event) => change({ name: event.target.value })}
+            />
+          </label>
+          <label>
+            Location
+            <input
+              maxLength={40}
+              value={profile.location}
+              onChange={(event) => change({ location: event.target.value })}
+            />
+          </label>
+        </div>
+        <label>
+          A line for yourself on Today. Empty: how many tasks are left
+          <input
+            maxLength={60}
+            value={profile.message}
+            onChange={(event) => change({ message: event.target.value })}
           />
         </label>
-        <label>
-          Location
-          <input
-            maxLength={40}
-            value={profile.location}
-            onChange={(event) => change({ location: event.target.value })}
-          />
-        </label>
       </div>
-      <label>
-        A line for yourself on Today. Empty: how many tasks are left
-        <input
-          maxLength={60}
-          value={profile.message}
-          onChange={(event) => change({ message: event.target.value })}
-        />
-      </label>
-      <ZoneField zone={formats.zone} onChange={(zone) => format({ zone })} />
-      <div className="form-pair">
-        <fieldset>
-          <legend>Time</legend>
-          <Segment
-            options={CLOCKS}
-            value={formats.clock}
-            onChange={(clock) => format({ clock })}
-          />
-        </fieldset>
-        <fieldset>
-          <legend>Date</legend>
-          <Segment
-            options={DATES}
-            value={formats.date}
-            onChange={(date) => format({ date })}
-          />
-        </fieldset>
-        <fieldset>
-          <legend>Weight</legend>
-          <Segment
-            options={UNITS}
-            value={profile.units}
-            onChange={(units) => change({ units })}
-          />
-        </fieldset>
-        <fieldset>
-          <legend>Currency of new projects</legend>
-          <Segment
-            options={CURRENCIES}
-            value={profile.currency ?? 'last'}
-            onChange={(id) => change({ currency: id === 'last' ? null : id })}
-          />
-        </fieldset>
+      <div className="preference-group">
+        <h4>Region and formats</h4>
+        <ZoneField zone={formats.zone} onChange={(zone) => format({ zone })} />
+        <div className="form-pair">
+          <fieldset>
+            <legend>Time</legend>
+            <Segment
+              options={CLOCKS}
+              value={formats.clock}
+              onChange={(clock) => format({ clock })}
+            />
+          </fieldset>
+          <fieldset>
+            <legend>Date</legend>
+            <Segment
+              options={DATES}
+              value={formats.date}
+              onChange={(date) => format({ date })}
+            />
+          </fieldset>
+          <fieldset>
+            <legend>Weight</legend>
+            <Segment
+              options={UNITS}
+              value={profile.units}
+              onChange={(units) => change({ units })}
+            />
+          </fieldset>
+          <fieldset>
+            <legend>Currency of new projects</legend>
+            <Segment
+              options={CURRENCIES}
+              value={profile.currency ?? 'last'}
+              onChange={(id) => change({ currency: id === 'last' ? null : id })}
+            />
+          </fieldset>
+        </div>
+        <p className="muted">
+          Fields where a date or a time is typed look the way your browser shows
+          them. Projects and invoices that exist keep their currency.
+        </p>
       </div>
-      <p className="muted">
-        Fields where a date or a time is typed look the way your browser shows
-        them. Projects and invoices that exist keep their currency.
-      </p>
     </>
   );
 }

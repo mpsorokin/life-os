@@ -14,7 +14,7 @@ const { version } = JSON.parse(readFileSync('package.json', 'utf8')) as {
 
 // The icon background is full-bleed and the drawing sits in the safe zone,
 // so Android and iOS need no extra padding.
-const opaque = { padding: 0, resizeOptions: { background: '#b8432b' } };
+const opaque = { padding: 0, resizeOptions: { background: '#2f6655' } };
 const iconPreset = {
   ...minimal2023Preset,
   maskable: { ...minimal2023Preset.maskable, ...opaque },
@@ -59,16 +59,16 @@ export default defineConfig({
         injectThemeColor: false,
       },
       manifest: {
-        name: 'Planner 2027',
-        short_name: 'Planner',
+        name: 'Life OS',
+        short_name: 'Life OS',
         description: 'A personal planner for 2027',
         lang: 'en',
         categories: ['productivity', 'lifestyle'],
         // No id: it resolves from the domain root, so './' would clash with other sites
         // on the same github.io. The default is start_url, that is /life-os/.
         display: 'standalone',
-        theme_color: '#eee3dd',
-        background_color: '#f8f3f0',
+        theme_color: '#f6f8f5',
+        background_color: '#f6f8f5',
         // The long-press menu of the icon
         shortcuts: [
           shortcut('Planner', 'planner', 'planner'),

@@ -12,7 +12,12 @@ import {
   useNow,
   useStoredValue,
 } from '@/shared/lib/index.ts';
-import { PageHead, PrintButton, Segment } from '@/shared/ui/index.ts';
+import {
+  PageNavigation,
+  PageHead,
+  PrintButton,
+  Segment,
+} from '@/shared/ui/index.ts';
 import { isOneDay, periodOf, rangeLabel } from '../model/period.ts';
 import { GROUPS, readQuery, type Group } from '../model/query.ts';
 import Goals from './Goals.tsx';
@@ -93,21 +98,23 @@ export default function InsightsPage() {
           </>
         }
       >
-        <Segment
-          label="Reports"
-          options={GROUPS}
-          value={query.group}
-          onChange={(group) => change({ group, show: null })}
+        <PageNavigation>
+          <Segment
+            label="Reports"
+            options={GROUPS}
+            value={query.group}
+            onChange={(group) => change({ group, show: null })}
+          />
+        </PageNavigation>
+        <Tools
+          planner={planner}
+          query={{ ...query, ...filter }}
+          period={period}
+          today={today}
+          onChange={(patch) => change({ ...patch, show: null })}
         />
         <PrintButton name={`Insights, ${groupName}, ${rangeLabel(period)}`} />
       </PageHead>
-      <Tools
-        planner={planner}
-        query={{ ...query, ...filter }}
-        period={period}
-        today={today}
-        onChange={(patch) => change({ ...patch, show: null })}
-      />
       {period.ahead ? (
         <section className="card">
           <h2>This period has not begun yet</h2>

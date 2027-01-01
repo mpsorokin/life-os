@@ -41,7 +41,12 @@ const EVERY_DAY = [1, 2, 3, 4, 5, 6, 7];
 const COUNTS = EVERY_DAY.map((n) => [n, String(n)] as const);
 const SOURCE_IDS = Object.keys(SOURCES) as HabitSource[];
 
-function HabitForm({ draft }: { draft: HabitDraft }) {
+interface Props {
+  draft: HabitDraft;
+  dark: boolean;
+}
+
+function HabitForm({ draft, dark }: Props) {
   const reminders = useStoredValue(notificationStore);
   const today = useToday();
   const planner = usePlanner(today);
@@ -274,16 +279,23 @@ function HabitForm({ draft }: { draft: HabitDraft }) {
           Reminders of habits are off now: Settings, Notifications.
         </p>
       )}
-      <ColorPicker value={habit.color} onChange={(color) => patch({ color })} />
+      <ColorPicker
+        nightHabit={dark}
+        value={habit.color}
+        onChange={(color) => patch({ color })}
+      />
       <FormActions ready={editor.ready} onRemove={editor.remove} />
     </form>
   );
 }
 
-export default function HabitDialog({ draft }: { draft: HabitDraft }) {
+export default function HabitDialog(props: Props) {
   return (
-    <Dialog title={draft.id ? 'Habit' : 'New habit'} onClose={closeDialog}>
-      <HabitForm draft={draft} />
+    <Dialog
+      title={props.draft.id ? 'Habit' : 'New habit'}
+      onClose={closeDialog}
+    >
+      <HabitForm {...props} />
     </Dialog>
   );
 }

@@ -25,7 +25,7 @@
   white-space: nowrap;
 }
 
-/* Checkbox: 28px circle, 44px tap target */
+/* Checkbox: 22px circle, 44px tap target */
 .check {
   display: grid;
   flex: none;
@@ -38,9 +38,9 @@
 .check span {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 2px solid var(--edge);
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--edge);
   border-radius: 50%;
   color: var(--on-mark);
   font-size: var(--size-s);
@@ -228,8 +228,8 @@ input[type='date'] {
 .segment {
   display: flex;
   padding: 4px;
-  border-radius: 99px;
-  background: var(--tint);
+  border-radius: calc(10px * var(--round));
+  background: var(--empty);
 }
 
 .segment :is(a, button) {
@@ -237,10 +237,10 @@ input[type='date'] {
   place-items: center;
   min-width: 44px;
   min-height: 44px;
-  padding: 0 15px;
-  border-radius: 99px;
+  padding: 0 13px;
+  border-radius: calc(10px * var(--round));
   color: var(--ink);
-  font-size: var(--size-m);
+  font-size: var(--size-s);
   font-weight: 500;
   text-decoration: none;
 }
@@ -248,6 +248,8 @@ input[type='date'] {
 .segment :is(a, button):hover,
 .segment :is([aria-pressed='true'], [aria-current]) {
   background: var(--card);
+  color: var(--accent-ink);
+  box-shadow: 0 1px 4px #14281e14;
 }
 
 .segment button:disabled {
@@ -268,7 +270,7 @@ input[type='date'] {
   min-height: 44px;
   padding: 0 15px;
   border: 1.5px solid var(--line);
-  border-radius: 99px;
+  border-radius: calc(10px * var(--round));
   background: var(--card);
   font-size: var(--size-m);
   font-weight: 500;

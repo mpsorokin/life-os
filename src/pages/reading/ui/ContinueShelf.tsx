@@ -6,7 +6,7 @@ import {
   type DocumentState,
 } from '@/entities/reading/index.ts';
 import { Icon } from '@/shared/ui/index.ts';
-import { percent } from '../model/labels.ts';
+import { language, percent } from '../model/labels.ts';
 import { BookCover } from './BookCover.tsx';
 
 export function ContinueShelf({
@@ -85,6 +85,12 @@ export function ContinueShelf({
                 aria-label={`${doc.title}, ${percent(record.read)} read`}
               >
                 <BookCover doc={doc} size="full" />
+                <span className="shelf-about">
+                  <small>
+                    {language(doc.language)} · {doc.minutes} min
+                  </small>
+                  <b lang={doc.language}>{doc.title}</b>
+                </span>
                 <span className="library-progress">
                   <progress max={1} value={record.read} />
                   {percent(record.read)}

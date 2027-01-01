@@ -1,3 +1,4 @@
+import { PageNavigation } from '@/shared/ui/index.ts';
 import type { ReactNode } from 'react';
 import { useOutletContext } from 'react-router';
 import type { Planner } from '@/entities/planner/index.ts';
@@ -40,7 +41,9 @@ export function PlannerHead({
             </div>
           )}
         </div>
-        <PlannerTabs planner={planner} />
+        <PageNavigation>
+          <PlannerTabs planner={planner} />
+        </PageNavigation>
         <div className="planner-context">
           {work && (
             <div className="work-views" data-noprint="">

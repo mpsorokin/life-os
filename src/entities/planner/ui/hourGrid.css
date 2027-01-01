@@ -63,8 +63,8 @@
 }
 
 .hours-head[data-today] b {
-  background: var(--accent);
-  color: #fff;
+  background: var(--highlight, var(--accent));
+  color: var(--on-primary, white);
 }
 
 .hours-head[data-over] {
@@ -194,10 +194,11 @@
   min-height: 24px;
   padding: 6px 10px;
   overflow: hidden;
-  border: 1.5px solid var(--c-ink);
-  border-radius: calc(13px * var(--round));
-  background: var(--c-fill);
-  box-shadow: 0 3px 14px color-mix(in oklab, var(--c) 24%, transparent);
+  border: 1px solid var(--c-fill);
+  border-left: 3px solid var(--c-ink);
+  border-radius: calc(7px * var(--round));
+  background: var(--c-wash);
+  box-shadow: none;
   font-size: var(--size-s);
   line-height: 1.2;
   text-align: left;

@@ -1,3 +1,4 @@
+import { PageNavigation } from '@/shared/ui/index.ts';
 import type { ReactNode } from 'react';
 import { LifestyleTabs } from './LifestyleTabs.tsx';
 import './lifestyleHead.css';
@@ -17,9 +18,11 @@ export function LifestyleHead({ title, action, children, noPrint }: Props) {
         <h1>{title}</h1>
         {action && <div data-noprint="">{action}</div>}
       </div>
-      <div className="lifestyle-views" data-noprint="">
-        <LifestyleTabs />
-      </div>
+      <PageNavigation>
+        <div className="lifestyle-views" data-noprint="">
+          <LifestyleTabs />
+        </div>
+      </PageNavigation>
       <div className="lifestyle-controls" data-noprint="">
         {children}
       </div>

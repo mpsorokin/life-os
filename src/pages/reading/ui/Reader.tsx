@@ -1,3 +1,4 @@
+import { BookCover } from './BookCover.tsx';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import Markdown from 'react-markdown';
@@ -184,8 +185,15 @@ export default function Reader({
   const [panel, setPanel] = useState<
     'settings' | 'contents' | 'bookmarks' | null
   >(null);
+  const [workspace, setWorkspace] = useState(false);
   const [focus, setFocus] = useState(false);
   const [outline, setOutline] = useState<HTMLElement[]>([]);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() =>
+      setOutline(headings(article.current)),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [article, body]);
   const back = useLibraryBack();
   const close = () => setPanel(null);
   const complete = info.status === 'Completed';
@@ -211,8 +219,18 @@ export default function Reader({
     });
   }
   return (
-    <div className="reader" data-focus={focus}>
+    <div className="reader" data-workspace={workspace} data-focus={focus}>
       <nav className="reader-toolbar" aria-label="Reader">
+        <button
+          type="button"
+          className="icon-button reader-workspace"
+          title="Toggle workspace"
+          aria-label="Toggle workspace"
+          aria-pressed={workspace}
+          onClick={() => setWorkspace(!workspace)}
+        >
+          <Icon name="layout-grid" />
+        </button>
         <Link
           {...back.link}
           className="reading-link"
@@ -285,10 +303,35 @@ export default function Reader({
       {fontUrl && (
         <link rel="stylesheet" href={fontUrl} referrerPolicy="no-referrer" />
       )}
+      {outline.length > 1 && (
+        <aside className="reading-contents">
+          <h2>Contents</h2>
+          {outline.map((h, i) => (
+            <button
+              type="button"
+              key={i}
+              aria-label={'Go to ' + h.textContent}
+              data-level={h.tagName}
+              onClick={() => {
+                h.tabIndex = -1;
+                h.focus({ preventScroll: true });
+                h.scrollIntoView();
+              }}
+            >
+              {h.textContent}
+            </button>
+          ))}
+        </aside>
+      )}
       <article ref={article} {...sheetProps(prefs)} lang={doc.language}>
         <header>
-          <Details doc={doc} />
-          <h1>{doc.title}</h1>
+          <div className="reader-title">
+            <BookCover doc={doc} size="small" />
+            <div>
+              <Details doc={doc} />
+              <h1>{doc.title}</h1>
+            </div>
+          </div>
           {doc.audio && (
             <audio
               className="reader-recording"

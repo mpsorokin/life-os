@@ -8,7 +8,7 @@ import {
   type FoodTargets,
 } from '@/entities/planner/index.ts';
 import { counted, dayAndMonthShort } from '@/shared/lib/index.ts';
-import { Icon } from '@/shared/ui/index.ts';
+import { Icon, shareStyle } from '@/shared/ui/index.ts';
 import { picturesOf } from '../model/pictures.ts';
 
 interface Props {
@@ -44,6 +44,13 @@ export default function DaySummary({ logs, targets, ...props }: Props) {
       {logs.length > 0 ? (
         <>
           <p className="food-kcal">
+            {targets.kcal && (
+              <span
+                className="food-ring"
+                style={shareStyle(Math.min(1, total.kcal / targets.kcal))}
+                aria-hidden="true"
+              />
+            )}
             <b>{kcal}</b> {targets.kcal !== null && `of ${targets.kcal} `}kcal
           </p>
           {pictures.length > 0 && (
@@ -55,7 +62,26 @@ export default function DaySummary({ logs, targets, ...props }: Props) {
           )}
           <dl>
             {rows.map(([name, value, target]) => (
-              <div key={name} data-of={name}>
+              <div
+                key={name}
+                data-of={name}
+                style={
+                  target
+                    ? shareStyle(
+                        Math.min(
+                          1,
+                          total[
+                            name === 'Protein'
+                              ? 'protein'
+                              : name === 'Fat'
+                                ? 'fat'
+                                : 'carbs'
+                          ] / target,
+                        ),
+                      )
+                    : undefined
+                }
+              >
                 <dt>{name}</dt>
                 <dd>
                   {value}

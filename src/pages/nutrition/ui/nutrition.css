@@ -1,10 +1,7 @@
-/* The day and its week above, the journal and the catalogues below. The cards take the
-   pale surfaces of the palette, so they follow it and the theme. */
 .nutrition {
-  /* A lighter place on a coloured card */
-  --frost: color-mix(in oklab, var(--card) 48%, transparent);
+  --frost: var(--empty);
   display: grid;
-  grid-template-areas: 'day week' 'journal shelf';
+  grid-template-areas: 'journal day' 'shelf week';
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   gap: calc(18px * var(--space));
   align-items: start;
@@ -12,41 +9,22 @@
 }
 
 .nutrition > .card {
-  /* Small text keeps its contrast on a colour, and a line can be seen */
-  --soft: color-mix(in oklab, var(--ink) 76%, var(--card));
-  --line: color-mix(in oklab, var(--ink) 12%, transparent);
-  --tint: var(--frost);
-  padding: calc(24px * var(--space)) calc(28px * var(--space));
-  border-radius: calc(28px * var(--round));
-  background: linear-gradient(
-    145deg,
-    var(--surface),
-    color-mix(in oklab, var(--surface) 92%, var(--deeper))
-  );
-  box-shadow: none;
+  padding: calc(22px * var(--space));
 }
 
 .nutrition > .food-summary {
-  --surface: var(--day-a);
-  --deeper: var(--accent);
   grid-area: day;
 }
 
 .nutrition > .food-week {
-  --surface: var(--day-d);
-  --deeper: var(--life);
   grid-area: week;
 }
 
 .nutrition > .food-shelf {
-  --surface: var(--day-c);
-  --deeper: var(--note-hand);
   grid-area: shelf;
 }
 
 .nutrition > .food-journal {
-  --surface: var(--empty);
-  --deeper: var(--empty);
   grid-area: journal;
 }
 
@@ -58,7 +36,7 @@
 }
 
 .nutrition h2 {
-  font-size: calc(25px * var(--text));
+  font-size: calc(20px * var(--text));
   font-weight: 550;
   line-height: 1.2;
   letter-spacing: -0.04em;
@@ -864,4 +842,59 @@ dialog:has(.food-steps) {
   .food-summary dd {
     font-size: calc(19px * var(--text));
   }
+}
+
+.food-summary .food-kcal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  line-height: 1.2;
+  font-size: var(--size-m);
+}
+.food-summary .food-kcal b {
+  font-size: calc(32px * var(--text));
+  font-weight: 615;
+}
+.food-ring {
+  width: 62px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(var(--card) 55%, transparent 57%),
+    conic-gradient(var(--accent-ink) var(--p), var(--empty) 0);
+}
+.food-summary dl {
+  grid-template-columns: 1fr;
+}
+.food-summary dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 0 12px;
+  border-radius: 0;
+  background: linear-gradient(to right, var(--dot) var(--p, 0%), var(--empty) 0)
+    bottom / 100% 6px no-repeat;
+}
+.food-summary dd {
+  font-size: var(--size-m);
+}
+.food-summary dd small {
+  display: inline;
+}
+.nutrition .food-pill {
+  border-radius: calc(9px * var(--round));
+}
+.food-summary .card-top .food-pill {
+  position: static;
+}
+.food-summary > .card-top {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.food-week .columns-plot i {
+  border-radius: calc(5px * var(--round)) calc(5px * var(--round)) 0 0;
 }

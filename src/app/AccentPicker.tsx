@@ -14,6 +14,8 @@ export default function AccentPicker({ value, onChange, onPeek }: Props) {
         <button
           type="button"
           key={id}
+          title={ACCENTS[id].name}
+          aria-label={ACCENTS[id].name}
           aria-pressed={id === value}
           onPointerEnter={(event) => {
             if (event.pointerType === 'mouse') onPeek(id);
@@ -23,7 +25,6 @@ export default function AccentPicker({ value, onChange, onPeek }: Props) {
           <i style={color(ACCENTS[id].color)}>
             {id === value && <Icon name="check" />}
           </i>
-          {ACCENTS[id].name}
         </button>
       ))}
     </div>

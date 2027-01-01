@@ -16,6 +16,12 @@ import { EmblemIcon } from './EmblemIcon.tsx';
 import './cover.css';
 
 const FRAMES = 3;
+const illustrations: Partial<Record<string, string>> = {
+  'the-quiet-power-of-discipline': 'left top',
+  'airbus-a320-a380-fuel-burn': 'right top',
+  'paris-a-travers-les-siecles': 'left bottom',
+  'bali-lombok-and-the-wallace-line': 'right bottom',
+};
 
 function dateOf({ createdAt, language }: DocumentInfo) {
   return new Date(createdAt).toLocaleDateString(language, {
@@ -51,6 +57,16 @@ export function BookCover({
   doc: DocumentInfo;
   size: 'full' | 'small';
 }) {
+  const position = illustrations[doc.id];
+  if (position)
+    return (
+      <span
+        aria-hidden="true"
+        className="cover illustrated"
+        data-size={size}
+        style={{ backgroundPosition: position }}
+      />
+    );
   const style = {
     '--cover': coverColor(doc.language),
     '--title': titleSize(doc.title),

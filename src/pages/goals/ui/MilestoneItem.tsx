@@ -11,7 +11,7 @@ import {
 import { PlanButtons } from '@/features/edit-task/index.ts';
 import { pathTo } from '@/shared/config/index.ts';
 import { counted, daysBetween, fullDate } from '@/shared/lib/index.ts';
-import { CheckButton, color, IconButton } from '@/shared/ui/index.ts';
+import { CheckButton, color, IconButton, ShareBar } from '@/shared/ui/index.ts';
 import { STATUS } from '../model/labels.ts';
 
 const distance = (today: string, date: string) => {
@@ -33,6 +33,8 @@ export default function MilestoneItem(props: Props) {
   const { planner, goal, milestone, today, withGoal, onEdit } = props;
   const status = milestoneStatus(milestone, today);
   const parts = milestoneParts(planner, goal, milestone);
+  const ready = parts.filter(({ done }) => done).length;
+  const remaining = distance(today, milestone.date);
   const [original] = milestone.moved ?? [];
   const waits = new Set(parts.flatMap((part) => (part.done ? [] : part.waits)));
   return (
@@ -59,22 +61,36 @@ export default function MilestoneItem(props: Props) {
         }
       />
       <div>
+        {withGoal && !milestone.completed && (
+          <strong className="milestone-distance" aria-hidden="true">
+            {remaining}
+          </strong>
+        )}
         <b>{milestone.title}</b>
         <p>
           <em>{STATUS[status]}</em>{' '}
-          {milestone.completed
-            ? `on ${fullDate(milestone.completed)}, planned for ${fullDate(milestone.date)}`
-            : `${fullDate(milestone.date)}, ${distance(today, milestone.date)}`}
+          {milestone.completed ? (
+            `on ${fullDate(milestone.completed)}, planned for ${fullDate(milestone.date)}`
+          ) : (
+            <>
+              {fullDate(milestone.date)}
+              <span className={withGoal ? 'sr-only' : undefined}>
+                , {remaining}
+              </span>
+            </>
+          )}
           {original && `. At first ${fullDate(original)}`}
         </p>
         {milestone.criterion && <p>{milestone.criterion}</p>}
         {parts.length > 0 && (
           <p>
-            Ready: {parts.filter(({ done }) => done).length} of{' '}
-            {counted(parts.length, 'step')}
+            Ready: {ready} of {counted(parts.length, 'step')}
             {waits.size > 0 &&
               `. To be learned first: ${[...waits].join(', ')}`}
           </p>
+        )}
+        {withGoal && parts.length > 0 && (
+          <ShareBar share={ready / parts.length} />
         )}
         {withGoal && (
           <p>

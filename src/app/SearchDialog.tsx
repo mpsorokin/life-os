@@ -245,7 +245,7 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
   });
 
   return (
-    <Dialog title="Search" onClose={onClose}>
+    <Dialog title="Search Life OS" onClose={onClose}>
       <div className="search">
         <input
           {...fieldProps}
@@ -273,9 +273,23 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
                     style={color(colorOf(item))}
                     onClick={() => open(item)}
                   >
+                    <span className="tile-symbol" aria-hidden="true">
+                      <Icon
+                        name={
+                          item.kind === 'document'
+                            ? 'book-open'
+                            : item.kind === 'goal'
+                              ? 'target'
+                              : item.kind === 'project'
+                                ? 'briefcase'
+                                : item.kind === 'exercise'
+                                  ? 'dumbbell'
+                                  : 'circle-check'
+                        }
+                      />
+                    </span>
                     <b className="row-title">{item.title}</b>
                     <span className="row-note">
-                      <i className="dot" />
                       {contextOf(item, planner, today)}
                       {item.done &&
                         (item.kind === 'project' || item.kind === 'exercise'

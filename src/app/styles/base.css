@@ -2,38 +2,39 @@
 :root,
 [data-theme] {
   color-scheme: light;
-  --ink: #2b211d;
-  --soft: #74665f;
-  --line: #eee3dc;
-  --accent: #b8432b;
+  --ink: #172e29;
+  --soft: #5b7069;
+  --mist: #19372f4d;
+  --line: #dfe6e1;
+  --accent: #115746;
   --card: #fff;
-  --page: #f8f3f0;
-  --page-top: #eee3dd;
-  --shadow: 0 1px 2px #6b3a2312, 0 10px 28px #6b3a230d;
-  --field: #dcc7bb;
-  --ring: #cdb8ad;
+  --page: #f6f8f5;
+  --page-top: #f6f8f5;
+  --shadow: 0 2px 4px #18372a04, 0 6px 16px #18372a03;
+  --field: #cbd9d1;
+  --ring: #c5d3cb;
   /* The outline of an empty mark and of a field: 3 to 1 on cards, the page and the days
      of the week. Lines, grids and charts keep the paler ones above. */
-  --edge: #8e7d75;
-  --menu-ink: #5d463c;
+  --edge: #798d84;
+  --menu-ink: #304a41;
   --menu-hover: #ffffff80;
-  --note: #fbe6db;
-  --note-ink: #5d463c;
+  --note: #fff9e9;
+  --note-ink: #304a41;
   --note-hand: #22604f;
   --on-mark: #fff;
   /* How much of the direction colour stays in text, lines and fills */
   --keep: 100%;
   --wash: 10%;
   --fill: 26%;
-  --empty: #f4e9e3;
-  --empty-line: #eee0d8;
+  --empty: #eff4f1;
+  --empty-line: #dee8e1;
   --day-a: #fbdfd6;
   --day-b: #fcebcf;
   --day-c: #dcebe2;
   --day-d: #e9e1f0;
   --life: #75628f;
   --nav: #33231d;
-  --nav-ink: #e0cdc3;
+  --nav-ink: #c4d6ce;
 }
 
 /* The looks from the settings. Every size in the styles is multiplied by these. */
@@ -104,39 +105,7 @@
   line-height: 1.25;
 }
 
-/* Warm dark theme: same hues, direction colours lightened for contrast */
-@media screen {
-  [data-theme='dark'] {
-    color-scheme: dark;
-    --ink: #f3e9e4;
-    --soft: #b9a89f;
-    --line: #3d312b;
-    --card: #29211d;
-    --page: #1a1411;
-    --page-top: #2b211c;
-    --shadow: 0 1px 2px #0004, 0 10px 28px #0003;
-    --field: #5a473e;
-    --ring: #7d685d;
-    --edge: #8a766c;
-    --menu-ink: #e0cdc3;
-    --menu-hover: #ffffff14;
-    --note: #3b2b23;
-    --note-ink: #d9c6bb;
-    --note-hand: #8fcab7;
-    --on-mark: #1a1411;
-    --keep: 58%;
-    --wash: 20%;
-    --fill: 42%;
-    --empty: #3b302a;
-    --empty-line: #4a3c35;
-    --day-a: #3f2822;
-    --day-b: #3a2e1d;
-    --day-c: #22332b;
-    --day-d: #302a3a;
-  }
-}
-
-/* Violet recolours the whole planner, not just the accent: lavender by day, plum by night */
+/* Lavender palette */
 [data-accent='violet'] {
   --ink: #241a3a;
   --soft: #675b80;
@@ -162,31 +131,6 @@
   --nav-ink: #d9ccf2;
 }
 
-@media screen {
-  [data-accent='violet'][data-theme='dark'] {
-    --ink: #f7ebf7;
-    --soft: #c6abc8;
-    --line: #482a4c;
-    --card: #321637;
-    --page: #1c0a21;
-    --page-top: #3b1642;
-    --field: #6d4673;
-    --ring: #906699;
-    --edge: #956d9e;
-    --menu-ink: #e6cfe8;
-    --note: #46214c;
-    --note-ink: #e6cfe8;
-    --note-hand: #cdb2f5;
-    --on-mark: #1c0a21;
-    --empty: #45254a;
-    --empty-line: #56325b;
-    --day-a: #4a1c3b;
-    --day-b: #45292c;
-    --day-c: #293046;
-    --day-d: #3b2159;
-  }
-}
-
 /* An element with a direction or habit colour in --c */
 .tinted {
   --c-ink: color-mix(in oklab, var(--c) var(--keep), #fff);
@@ -205,9 +149,11 @@ body {
     var(--page);
   color: var(--ink);
   font:
-    400 calc(16px * var(--text)) / 1.4 'Onest Variable',
+    410 calc(15px * var(--text)) / 1.43 'Onest Variable',
     system-ui,
     sans-serif;
+  letter-spacing: -0.014em;
+  font-variant-numeric: tabular-nums;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -234,16 +180,16 @@ body {
 }
 
 h1 {
-  font-size: calc(40px * var(--text));
-  font-weight: 350;
+  font-size: calc(35px * var(--text));
+  font-weight: 620;
   line-height: 1.1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.04em;
 }
 
 h2 {
-  font-size: calc(18px * var(--text));
+  font-size: calc(20px * var(--text));
   font-weight: 620;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.025em;
 }
 
 .hand {
@@ -255,7 +201,8 @@ h2 {
 .card {
   min-width: 0;
   padding: calc(20px * var(--space)) calc(22px * var(--space));
-  border-radius: calc(24px * var(--round));
+  border: 1px solid var(--line);
+  border-radius: calc(18px * var(--round));
   background: var(--card);
   box-shadow: var(--shadow);
 }
@@ -265,11 +212,12 @@ button:disabled {
 }
 
 .btn {
-  min-height: 46px;
-  padding: 0 22px;
-  border-radius: 99px;
-  background: var(--accent);
-  color: #fff;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: calc(10px * var(--round));
+  background: var(--primary, var(--accent));
+  color: var(--on-primary, #fff);
+  font-size: var(--size-s);
   font-weight: 600;
 }
 
@@ -282,16 +230,17 @@ button:disabled {
 }
 
 .btn:hover {
-  background: var(--deep);
+  background: var(--primary-hover, var(--deep));
 }
 
 .btn.dark {
-  background: var(--ink);
-  color: var(--card);
+  background: var(--deep);
+  color: #fff;
 }
 
 .btn.soft {
-  background: var(--tint);
+  border: 1px solid var(--line);
+  background: var(--card);
   color: var(--ink);
 }
 
@@ -301,7 +250,7 @@ button:disabled {
 
 @media (max-width: 640px) {
   h1 {
-    font-size: calc(32px * var(--text));
+    font-size: calc(26px * var(--text));
   }
 
   .card {
@@ -319,4 +268,14 @@ button:disabled {
     transition: none !important;
     animation: none !important;
   }
+}
+
+@media (max-width: 640px) {
+  h2 {
+    font-size: calc(18px * var(--text));
+  }
+}
+.btn.soft:hover,
+.btn.dark:hover {
+  box-shadow: inset 0 0 0 2px var(--accent-ink);
 }

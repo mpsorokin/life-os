@@ -403,3 +403,99 @@
     font-size: calc(12px * var(--text));
   }
 }
+
+.exercise-list .exercise-tile {
+  padding: 12px;
+  border-radius: calc(15px * var(--round));
+}
+.exercise-list .exercise-tile:hover {
+  border-color: var(--accent-ink);
+  box-shadow: var(--shadow);
+}
+.exercise-grid .exercise-image {
+  border-radius: calc(10px * var(--round));
+  background: var(--page);
+}
+.exercise-progress .exercise-best b {
+  font-weight: 590;
+  font-size: calc(29px * var(--text));
+}
+.exercise-filters {
+  padding: 0 0 6px;
+  gap: 12px;
+}
+
+.exercise-list :is(.exercise-recent, .exercise-directory) {
+  margin-top: 16px;
+}
+.exercise-recent .exercise-grid,
+.exercise-directory .exercise-grid {
+  margin-top: 16px;
+}
+.exercise-recent .exercise-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.exercise-recent .exercise-tile {
+  padding: 0;
+  background: var(--page);
+  border-color: transparent;
+  overflow: hidden;
+}
+.exercise-recent .exercise-image {
+  height: clamp(100px, 9vw, 146px);
+}
+.exercise-recent .exercise-caption {
+  padding: 8px 12px 12px;
+}
+.exercise-directory .exercise-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 28px;
+}
+.exercise-directory li {
+  border-top: 1px solid var(--line);
+}
+.exercise-directory .exercise-tile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 4px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  border: 0;
+}
+.exercise-directory .exercise-tile:hover {
+  background: var(--tint);
+  box-shadow: none;
+}
+.exercise-directory .exercise-image {
+  height: 52px;
+  width: 58px;
+  flex: none;
+}
+.exercise-directory .exercise-image img {
+  padding: 2px;
+}
+.exercise-directory .exercise-caption {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+}
+.exercise-directory .exercise-caption b {
+  font-size: var(--size-m);
+}
+@media (max-width: 800px) {
+  .exercise-recent .exercise-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .exercise-directory .exercise-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .exercise-recent .exercise-caption {
+    padding-inline: 6px;
+  }
+  .exercise-recent .exercise-caption b {
+    font-size: var(--size-m);
+  }
+}

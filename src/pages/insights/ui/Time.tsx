@@ -174,18 +174,18 @@ export default function Time(props: GroupProps) {
 
   return (
     <>
+      <Facts
+        facts={facts}
+        others={[...areaFacts, clashFact]}
+        show={props.show}
+        onShow={props.onShow}
+      />
       <PlanAndFact
         planner={planner}
         plan={plan}
         time={time}
         comparison={comparison}
         since={since}
-        onShow={props.onShow}
-      />
-      <Facts
-        facts={facts}
-        others={[...areaFacts, clashFact]}
-        show={props.show}
         onShow={props.onShow}
       />
       <section className="card" aria-label="Hours of the day">

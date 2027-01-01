@@ -1,11 +1,22 @@
 .empty-card {
   display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  min-height: 180px;
+  padding: 24px;
   align-items: center;
   gap: 14px;
   color: var(--soft);
 }
 
 .empty-card .icon {
+  color: var(--accent-ink);
+  padding: 10px;
+  border-radius: calc(12px * var(--round));
+  background: var(--tint);
+  width: 48px;
+  height: 48px;
   font-size: calc(24px * var(--text));
 }
 

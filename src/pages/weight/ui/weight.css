@@ -1,7 +1,6 @@
-/* The form and the goal on the left, the chart and its numbers on the right */
 .weight {
   display: grid;
-  grid-template-columns: 340px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 340px;
   align-items: start;
 }
 
@@ -45,8 +44,8 @@
 
 .weight-value b {
   color: var(--ink);
-  font-size: 66px;
-  font-weight: 220;
+  font-size: 40px;
+  font-weight: 580;
   line-height: 1;
   letter-spacing: -0.05em;
 }
@@ -140,4 +139,85 @@
   .weight thead th {
     font-size: var(--size-s);
   }
+}
+
+.weight-stats {
+  grid-column: 1/-1;
+  grid-row: 1;
+  margin: 0;
+}
+.weight .weight-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 0;
+}
+.weight .weight-value b,
+.weight .weight-stats b {
+  font-weight: 620;
+  font-size: calc(27px * var(--text));
+  color: var(--ink);
+  letter-spacing: -0.04em;
+}
+.weight .weight-last,
+.weight .weight-value {
+  margin: 0;
+  font-size: var(--size-xs);
+}
+.weight .weight-stats small {
+  color: var(--soft);
+}
+.weight .weight-now {
+  gap: 10px;
+}
+.weight-history h2 {
+  margin-bottom: 14px;
+}
+@media (min-width: 801px) {
+  .weight {
+    grid-template-rows: auto auto 1fr;
+  }
+  .weight-now {
+    grid-area: 2/2;
+  }
+  .weight-target {
+    grid-area: 3/2;
+  }
+  .weight-history {
+    grid-area: 2/1/4/2;
+  }
+}
+@media (max-width: 800px) {
+  .weight .weight-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .weight .weight-stats div {
+    padding: 0 10px;
+  }
+  .weight .weight-stats div:nth-child(odd) {
+    border: none;
+    padding-left: 0;
+  }
+  .weight .weight-stats b {
+    font-size: calc(21px * var(--text));
+  }
+  .weight-target {
+    order: 1;
+  }
+}
+
+.weight-stats > div > :is(b, span, small) {
+  display: block;
+}
+.weight-stats > div > span {
+  color: var(--soft);
+  font-size: var(--size-s);
+}
+.weight .weight-stats b {
+  line-height: 1.25;
+  margin: 6px 0;
+}
+.weight .weight-stats .weight-last b {
+  display: block;
+}
+.weight .weight-stats .weight-value b {
+  display: inline-block;
 }

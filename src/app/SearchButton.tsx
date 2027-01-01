@@ -26,7 +26,7 @@ export default function SearchButton() {
     <>
       <button
         type="button"
-        className="bar-button"
+        className="bar-button search-toggle"
         aria-label="Search"
         aria-haspopup="dialog"
         aria-keyshortcuts="Control+Shift+F Meta+Shift+F"
@@ -39,6 +39,12 @@ export default function SearchButton() {
         }}
       >
         <Icon name="search" />
+        <span>Search</span>
+        <kbd>
+          {/mac|iphone|ipad/i.test(navigator.userAgent)
+            ? 'Cmd Shift F'
+            : 'Ctrl Shift F'}
+        </kbd>
       </button>
       {open && <SearchDialog onClose={() => setOpen(false)} />}
     </>

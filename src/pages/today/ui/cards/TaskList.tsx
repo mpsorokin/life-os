@@ -24,6 +24,7 @@ export default function TaskList(props: Props) {
       ))}
       {tasks.map((task) => (
         <TaskItem
+          schedule
           key={task.id}
           planner={planner}
           task={task}

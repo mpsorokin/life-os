@@ -228,3 +228,13 @@
   border-width: 1px;
   border-style: solid;
 }
+
+.cover.illustrated {
+  background-image: url('./covers.webp');
+  background-size: 202% 202%;
+  box-shadow: 0 2px 6px #18302122;
+}
+.cover.illustrated::before,
+.cover.illustrated::after {
+  display: none;
+}

@@ -20,7 +20,7 @@ h2.week-fold,
     padding: 4px;
     border-radius: calc(18px * var(--round));
     background: var(--card);
-    box-shadow: 0 6px 20px color-mix(in oklab, var(--ink) 9%, transparent);
+    box-shadow: 0 6px 20px light-dark(#172e2917, #0005);
   }
 
   .week-dates button {
@@ -60,12 +60,12 @@ h2.week-fold,
   }
 
   .week-dates [aria-current] {
-    background: var(--accent);
-    color: #fff;
+    background: var(--highlight, var(--accent));
+    color: var(--on-primary, white);
   }
 
   .week-dates [aria-current] b {
-    color: #fff;
+    color: inherit;
   }
 
   .week-dates[data-dragging] button {

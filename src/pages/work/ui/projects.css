@@ -1,13 +1,13 @@
 .projects {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
   gap: calc(16px * var(--space));
 }
 
 .project {
   display: flex;
   flex-direction: column;
-  background: linear-gradient(var(--c-wash), var(--card) 150px);
+  background: var(--card);
 }
 
 .project .card-top h2 {

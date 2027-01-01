@@ -3,6 +3,7 @@ import { Link, useLocation, useSearchParams } from 'react-router';
 import {
   beginReview,
   isEmptyWeek,
+  lengthLabel,
   reviewOf,
   reviewWeek,
   usePlanner,
@@ -19,7 +20,7 @@ import {
   useNow,
   weekLabel,
 } from '@/shared/lib/index.ts';
-import { Icon, WeekSwitch } from '@/shared/ui/index.ts';
+import { Icon, shareStyle, WeekSwitch } from '@/shared/ui/index.ts';
 import { PlannerHead } from '@/widgets/section-tabs/index.ts';
 import { STEPS } from '../model/labels.ts';
 import Draft from './Draft.tsx';
@@ -83,45 +84,86 @@ export default function ReviewPage() {
         />
       );
     const step = STEPS.findIndex(([id]) => id === review?.step);
-    const isEmpty =
-      !review && isEmptyWeek(weekResult(planner, null, monday, today));
+    const result = review?.result ?? weekResult(planner, null, monday, today);
+    const isEmpty = !review && isEmptyWeek(result);
+    const share = result.tasks.total
+      ? result.tasks.done / result.tasks.total
+      : 0;
     return (
-      <section className="card review-intro">
-        <h2 tabIndex={-1}>
-          {review ? 'This review is not finished' : 'Look back and go on'}
-        </h2>
-        <p>
-          {review
-            ? `You stopped at step ${step + 1} of ${STEPS.length}: ${STEPS[step]?.[1]}. Nothing in the plan has changed yet.`
-            : isEmpty
-              ? 'Nothing was planned for this week. You can go straight to the next one.'
-              : 'See what the week came to, sort out what is left and choose up to three results for the next one. It takes 3 to 5 minutes.'}
-        </p>
-        {!review && !isEmpty && (
-          <p className="muted">
-            The plan of the week and its results are put aside at the start.
-            What you choose here for a task waits until you finish.
-            {monday === thisWeek &&
-              today < addDays(monday, 6) &&
-              ' This week is not over yet, so what is planned for the days ahead will count as not done.'}
-          </p>
-        )}
-        <button
-          type="button"
-          className="btn"
-          onClick={() => {
-            if (!review) return void start();
-            focusTop();
-            setOpened(monday);
-          }}
-        >
-          {review
-            ? 'Continue'
-            : isEmpty
-              ? 'Plan the next week'
-              : 'Start the review'}
-        </button>
-      </section>
+      <>
+        <ol className="card review-outline">
+          {STEPS.map(([id, label], i) => (
+            <li
+              key={id}
+              aria-current={i === Math.max(0, step) ? 'step' : undefined}
+            >
+              <b>{i + 1}</b>
+              {label}
+            </li>
+          ))}
+        </ol>
+        <div className="review-welcome">
+          <section className="card review-intro">
+            <h2 tabIndex={-1}>
+              {review ? 'This review is not finished' : 'Look back and go on'}
+            </h2>
+            <p>
+              {review
+                ? `You stopped at step ${step + 1} of ${STEPS.length}: ${STEPS[step]?.[1]}. Nothing in the plan has changed yet.`
+                : isEmpty
+                  ? 'Nothing was planned for this week. You can go straight to the next one.'
+                  : 'See what the week came to, sort out what is left and choose up to three results for the next one. It takes 3 to 5 minutes.'}
+            </p>
+            {!review && !isEmpty && (
+              <p className="muted">
+                The plan of the week and its results are put aside at the start.
+                What you choose here for a task waits until you finish.
+                {monday === thisWeek &&
+                  today < addDays(monday, 6) &&
+                  ' This week is not over yet, so what is planned for the days ahead will count as not done.'}
+              </p>
+            )}
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                if (!review) return void start();
+                focusTop();
+                setOpened(monday);
+              }}
+            >
+              {review
+                ? 'Continue'
+                : isEmpty
+                  ? 'Plan the next week'
+                  : 'Start the review'}
+            </button>
+          </section>
+          <aside className="card review-summary">
+            <h2>Week at a glance</h2>
+            <div>
+              <b style={shareStyle(share)}>
+                {result.tasks.total ? Math.round(share * 100) + '%' : '–'}
+              </b>
+              <span>
+                {result.tasks.done} of {result.tasks.total} tasks done
+              </span>
+            </div>
+            <p>
+              Focus <b>{lengthLabel(result.focus)}</b>
+            </p>
+            <p>
+              Habits{' '}
+              <b>
+                {result.habits.done} of {result.habits.total}
+              </b>
+            </p>
+            <p>
+              Training days <b>{result.workouts.done}</b>
+            </p>
+          </aside>
+        </div>
+      </>
     );
   };
 
